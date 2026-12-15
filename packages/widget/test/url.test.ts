@@ -41,6 +41,10 @@ describe('safeUrl', () => {
     '\\/evil.example/a11y',
     '/\t/evil.example/a11y',
     ' //evil.example/a11y',
+    // ... also when the named host equals a validation placeholder
+    '//x/share',
+    '//a.invalid/a11y',
+    '//b.invalid/a11y',
   ])('rejects %j', (input) => {
     expect(safeUrl(input)).toBeNull();
   });
