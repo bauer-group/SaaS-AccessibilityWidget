@@ -66,6 +66,41 @@ describe('state module', () => {
     expect(loadState('aw-fab').fabPosition).toEqual({ x: 120, y: 340 });
   });
 
+  // V1-03: the host's initialFeatures stand in for features nothing stored.
+  describe('initialFeatures', () => {
+    const initial = { focusOutline: true, highlightLinks: true };
+
+    it('are in force while nothing is stored, and stored by the first save', () => {
+      const loaded = loadState('aw-seed', initial);
+      expect(loaded.features).toMatchObject(initial);
+      expect(localStorage.getItem('aw-seed')).toBeNull();
+      loaded.features.grayscale = true;
+      saveState('aw-seed', loaded);
+      expect(loadState('aw-seed').features).toMatchObject({ ...initial, grayscale: true });
+    });
+
+    it('still apply when only a FAB position is stored', () => {
+      localStorage.setItem('aw-seed', JSON.stringify({ fabPosition: { x: 1, y: 2 } }));
+      const loaded = loadState('aw-seed', initial);
+      expect(loaded.features).toMatchObject(initial);
+      expect(loaded.fabPosition).toEqual({ x: 1, y: 2 });
+    });
+
+    it('give way to stored features entirely', () => {
+      localStorage.setItem('aw-seed', JSON.stringify({ features: { grayscale: true } }));
+      expect(loadState('aw-seed', initial).features).toMatchObject({
+        grayscale: true,
+        focusOutline: false,
+        highlightLinks: false,
+      });
+    });
+
+    it('also apply when the storage cannot be read', () => {
+      localStorage.setItem('aw-seed', '{not json');
+      expect(loadState('aw-seed', initial).features).toMatchObject(initial);
+    });
+  });
+
   // ARCH-06: read aloud and structure navigation are session-only toggles.
   describe('session-only toggles', () => {
     it('stores read aloud and structure navigation off, without changing the state', () => {

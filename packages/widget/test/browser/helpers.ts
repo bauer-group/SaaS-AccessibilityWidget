@@ -40,7 +40,11 @@ export type HostWindow = Window & typeof globalThis & { axe?: typeof import('axe
 export interface MountOptions {
   /** Becomes `window.AccessibilityWidgetConfig` before the loader runs. */
   config?: WidgetConfig;
-  /** Persisted widget state, written before the loader runs (returning visitor). */
+  /**
+   * Persisted widget state, written before the loader runs (returning
+   * visitor). Gets `oversized: false` unless given, like every state the core
+   * stores: the loader warms the core only for such a state (V1-03).
+   */
   state?: Partial<WidgetState>;
   /** Extra markup for <head> (e.g. a host stylesheet). */
   head?: string;
@@ -95,7 +99,9 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
   seq += 1;
   const storageKey = opts.config?.storageKey ?? `aw-browser-test-${FILE_ID}-${seq}`;
   const config: WidgetConfig = { ...opts.config, storageKey };
-  if (opts.state) localStorage.setItem(storageKey, JSON.stringify(opts.state));
+  if (opts.state) {
+    localStorage.setItem(storageKey, JSON.stringify({ oversized: false, ...opts.state }));
+  }
 
   const frame = document.createElement('iframe');
   frame.title = 'Host page';

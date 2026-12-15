@@ -471,29 +471,129 @@ describe('FAB aria-expanded sync via events', () => {
   });
 });
 
-describe('initialFeatures seeding', () => {
-  it('writes a seed state when localStorage is empty and initialFeatures is provided', async () => {
-    await bootLoader({ initialFeatures: { focusOutline: true } });
-    const raw = localStorage.getItem('accessibility-widget');
-    expect(raw).not.toBeNull();
-    const parsed = raw ? (JSON.parse(raw) as { features: Record<string, boolean> }) : null;
-    expect(parsed?.features.focusOutline).toBe(true);
+/** Record idle callbacks instead of running them: the core warm-up is scheduled there. */
+function stubIdle(): ReturnType<typeof vi.fn> {
+  const idle = vi.fn();
+  vi.stubGlobal('requestIdleCallback', idle);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  return idle;
+}
+
+/** A state as the core stores it: every feature key, levels and `oversized`. */
+function savedByCore(on: Partial<Record<string, boolean>> = {}): WidgetState {
+  return {
+    features: {
+      fontSize: false,
+      lineHeight: false,
+      letterSpacing: false,
+      textSpacing: false,
+      contrast: false,
+      grayscale: false,
+      invertColors: false,
+      dyslexiaFont: false,
+      highlightLinks: false,
+      pauseAnimations: false,
+      bigCursor: false,
+      focusOutline: false,
+      readingMask: false,
+      readingGuide: false,
+      tts: false,
+      structureNav: false,
+      ...on,
+    },
+    fontSizeLevel: 1,
+    lineHeightLevel: 1.5,
+    letterSpacingLevel: 0,
+    contrastMode: 'off',
+    oversized: false,
+  };
+}
+
+// V1-03: initialFeatures stay in memory (nothing stored before the visitor
+// changes something, § 25 TDDDG) and no longer load the core on every view.
+describe('initialFeatures', () => {
+  it('applies them before first paint, stores nothing and does not warm the core', async () => {
+    const idle = stubIdle();
+    await bootLoader({ initialFeatures: { focusOutline: true, highlightLinks: true } });
+    const html = document.documentElement;
+    expect(html.getAttribute('data-aw-focus')).toBe('1');
+    expect(html.getAttribute('data-aw-highlight-links')).toBe('1');
+    expect(localStorage.getItem('accessibility-widget')).toBeNull();
+    expect(idle).not.toHaveBeenCalled();
+    expect(document.querySelector('script[src*="core"]')).toBeNull();
   });
 
-  it('does NOT overwrite existing state', async () => {
+  it('getState() reports them as the state of a first visit', async () => {
+    await bootLoader({ initialFeatures: { focusOutline: true } });
+    expect(window.AccessibilityWidget!.getState()).toMatchObject({
+      features: { focusOutline: true },
+      fontSizeLevel: 1,
+      contrastMode: 'off',
+    });
+  });
+
+  it('still apply when only a FAB position is stored', async () => {
+    await bootLoader({ initialFeatures: { grayscale: true } }, {
+      fabPosition: { x: 10, y: 20 },
+    } as unknown as WidgetState);
+    expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
+    expect(window.AccessibilityWidget!.getState()?.fabPosition).toEqual({ x: 10, y: 20 });
+  });
+
+  it('give way to stored features, which stay untouched', async () => {
+    const stored = savedByCore({ grayscale: true });
+    await bootLoader({ initialFeatures: { focusOutline: true } }, stored);
+    const html = document.documentElement;
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(true);
+    expect(html.hasAttribute('data-aw-focus')).toBe(false);
+    expect(JSON.parse(localStorage.getItem('accessibility-widget')!)).toEqual(stored);
+  });
+});
+
+describe('core warm-up in idle time', () => {
+  it('warms the core when the visitor saved a feature', async () => {
+    const idle = stubIdle();
+    await bootLoader(undefined, savedByCore({ grayscale: true }));
+    expect(idle).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not warm it for a state with every feature off', async () => {
+    const idle = stubIdle();
+    await bootLoader(undefined, savedByCore());
+    expect(idle).not.toHaveBeenCalled();
+  });
+
+  // The seed a loader up to 1.5 stored has no `oversized` (V1-03).
+  it('does not warm it for the initialFeatures seed a 1.5 loader stored', async () => {
+    const idle = stubIdle();
     await bootLoader({ initialFeatures: { focusOutline: true } }, {
-      features: { grayscale: true },
+      features: { focusOutline: true },
       fontSizeLevel: 1,
       lineHeightLevel: 1.5,
       letterSpacingLevel: 0,
       contrastMode: 'off',
     } as unknown as WidgetState);
-    const parsed = JSON.parse(localStorage.getItem('accessibility-widget')!) as {
-      features: Record<string, boolean>;
-    };
-    // Original grayscale stays ON; focusOutline is NOT seeded because state was already present.
-    expect(parsed.features.grayscale).toBe(true);
-    expect(parsed.features.focusOutline).toBeUndefined();
+    expect(document.documentElement.getAttribute('data-aw-focus')).toBe('1');
+    expect(idle).not.toHaveBeenCalled();
+  });
+
+  // ARCH-06: 1.5 stored read aloud and structure navigation like preferences.
+  it('does not warm it for read aloud or structure navigation stored by 1.5', async () => {
+    const idle = stubIdle();
+    await bootLoader(undefined, savedByCore({ tts: true, structureNav: true }));
+    expect(idle).not.toHaveBeenCalled();
+  });
+
+  it('loads the core and its stylesheet when the idle callback runs', async () => {
+    const idle = stubIdle();
+    await bootLoader(undefined, savedByCore({ grayscale: true }));
+    (idle.mock.calls[0]![0] as () => void)();
+    expect(
+      document.querySelector('script[src$="accessibility-widget-core.min.js"]'),
+    ).not.toBeNull();
+    expect(document.querySelector('link[data-aw-css]')).not.toBeNull();
   });
 });
 

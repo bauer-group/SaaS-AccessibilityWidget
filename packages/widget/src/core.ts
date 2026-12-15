@@ -53,12 +53,13 @@ function readUserConfig(): WidgetConfig {
 }
 
 /**
- * The state in force: the stored preferences, and whether read aloud is
- * reading right now — a session toggle that is never stored (ARCH-06), so
- * an API change while it reads does not switch it off.
+ * The state in force: the stored preferences (else the host's
+ * initialFeatures), and whether read aloud is reading right now — a session
+ * toggle that is never stored (ARCH-06), so an API change while it reads
+ * does not switch it off.
  */
 function current(cfg: ResolvedConfig): WidgetState {
-  const state = loadState(cfg.storageKey);
+  const state = loadState(cfg.storageKey, cfg.initialFeatures);
   state.features.tts = ttsActive();
   return state;
 }
@@ -81,7 +82,7 @@ function open(opts: CoreOpenOptions = {}): void {
     ...(opts.locale && opts.locale !== 'auto' ? { locale: opts.locale } : {}),
   };
   const config: ResolvedConfig = resolveConfig(mergedInput, navigator.language);
-  const state = loadState(config.storageKey);
+  const state = current(config);
   const locale: Locale = resolveActiveLocale(config, state, opts.locale);
 
   lastTrigger = opts.trigger ?? (document.activeElement as HTMLElement | null);
@@ -213,7 +214,8 @@ function reset(): void {
   clearState(cfg.storageKey);
   // The dragged panel position is a setting too (A11Y-11).
   savePanelPosition(cfg.storageKey, null);
-  const fresh = loadState(cfg.storageKey);
+  // Back to what a first visit shows: the initialFeatures, stored nowhere.
+  const fresh = loadState(cfg.storageKey, cfg.initialFeatures);
   applyState(fresh);
   panel?.update(fresh, (T) => T.resetDone);
   dispatchWidgetEvent('reset', {});

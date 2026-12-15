@@ -205,12 +205,11 @@ if (window.__accessibilityWidgetLoaded) {
 
 function boot(): void {
   injectCriticalCSS();
-  seedInitialFeaturesIfEmpty();
+  const state = readState();
   // Persisted preferences before first paint — same projection as the core.
-  applyHostEffects(readState());
+  applyHostEffects(state);
   renderFab();
-  if (hasPersistedSettings()) {
-    // user has settings → warm core in idle time so next open is instant
+  if (warmCore(state)) {
     const idle = (cb: () => void) => {
       const w = window as unknown as {
         requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
@@ -241,52 +240,41 @@ function isSupportedLocale(x: string): x is Locale {
   return Boolean(x) && x in LABELS;
 }
 
+/**
+ * The stored state. Without stored features, the host's `initialFeatures`
+ * as the state of a first visit: in memory only, the loader stores nothing
+ * (V1-03). The first change in the panel or by the API stores them.
+ */
 function readState(): WidgetState | null {
+  let s: WidgetState | null = null;
   try {
-    const raw = localStorage.getItem(cfg.storageKey);
-    return raw ? (JSON.parse(raw) as WidgetState) : null;
+    // Nothing stored: getItem() returns null, which parses as null.
+    s = JSON.parse(localStorage.getItem(cfg.storageKey) as string) as WidgetState | null;
   } catch (err) {
     warn('loader.readState failed', err);
-    return null;
   }
-}
-
-function hasPersistedSettings(): boolean {
-  const s = readState();
-  return Boolean(s?.features && Object.values(s.features).some(Boolean));
+  // Object.assign: object spread is ES2018, which esbuild lowers to helpers.
+  return (s && s.features) || !cfg.initialFeatures
+    ? s
+    : Object.assign(
+        { fontSizeLevel: 1, lineHeightLevel: 1.5, letterSpacingLevel: 0, contrastMode: 'off' },
+        s,
+        { features: cfg.initialFeatures },
+      );
 }
 
 /**
- * If the visitor has no persisted state yet and the host declared
- * `initialFeatures`, write that as the initial state. Next-load
- * behavior is identical to a normal returning user — once something
- * is persisted, the persisted state takes over.
+ * Whether to load the core in idle time, so that the panel opens at once:
+ * when the visitor saved settings with a feature on. Only the core saves
+ * features, and it always writes `oversized` with them; neither the
+ * initialFeatures (in memory) nor the seed a loader up to 1.5 stored count
+ * (V1-03), nor the session-only read aloud and structure navigation that
+ * 1.5 stored (ARCH-06).
  */
-function seedInitialFeaturesIfEmpty(): void {
-  if (!cfg.initialFeatures) return;
-  let existing: string | null;
-  try {
-    existing = localStorage.getItem(cfg.storageKey);
-  } catch {
-    return;
-  }
-  if (existing) return;
-  const features: Record<string, boolean> = {};
-  for (const [id, on] of Object.entries(cfg.initialFeatures)) {
-    features[id] = Boolean(on);
-  }
-  const seed = {
-    features,
-    fontSizeLevel: 1,
-    lineHeightLevel: 1.5,
-    letterSpacingLevel: 0,
-    contrastMode: 'off',
-  };
-  try {
-    localStorage.setItem(cfg.storageKey, JSON.stringify(seed));
-  } catch (err) {
-    warn('loader.seedInitialFeatures failed', err);
-  }
+function warmCore(s: WidgetState | null): boolean {
+  return Object.entries((s && s.features) || {}).some(
+    ([id, on]) => on && 'oversized' in s! && !/^(tts|structureNav)$/.test(id),
+  );
 }
 
 /**

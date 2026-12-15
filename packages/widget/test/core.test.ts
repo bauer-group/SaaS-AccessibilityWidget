@@ -255,6 +255,39 @@ describe('core.reset', () => {
   });
 });
 
+// V1-03: the initialFeatures are in force without being stored.
+describe('initialFeatures', () => {
+  beforeEach(() => {
+    window.AccessibilityWidgetConfig = {
+      storageKey: STORAGE,
+      initialFeatures: { focusOutline: true },
+    };
+  });
+
+  it('show in the panel and are stored only with the first change', () => {
+    api().open({});
+    const focus = document.querySelector('[data-feature="focusOutline"]')!;
+    expect(focus.getAttribute('aria-checked')).toBe('true');
+    expect(localStorage.getItem(STORAGE)).toBeNull();
+    document.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    expect(loadState(STORAGE).features).toMatchObject({ focusOutline: true, grayscale: true });
+  });
+
+  it('are stored with the first API change too', () => {
+    expect(api().getState().features.focusOutline).toBe(true);
+    api().set('bigCursor', true);
+    expect(loadState(STORAGE).features).toMatchObject({ focusOutline: true, bigCursor: true });
+  });
+
+  it('come back with reset(), which stores nothing', () => {
+    api().set('focusOutline', false);
+    api().reset();
+    expect(localStorage.getItem(STORAGE)).toBeNull();
+    expect(api().getState().features.focusOutline).toBe(true);
+    expect(document.documentElement.getAttribute('data-aw-focus')).toBe('1');
+  });
+});
+
 describe('core.open / close', () => {
   it('creates a dialog on open() and removes it on close()', () => {
     api().open({});

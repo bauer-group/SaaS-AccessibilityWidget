@@ -180,9 +180,10 @@ export interface WidgetConfig {
 
   // ─── initial experience ───────────────────────────────────────────
   /**
-   * Features turned ON for a first-time visitor (no persisted state yet).
-   * Only applies once — once the user has modified anything in the panel,
-   * the persisted state wins.
+   * Features turned ON for a visitor who has no stored settings yet. They
+   * apply without being stored: nothing is written to localStorage until a
+   * setting changes (in the panel or by the API), which stores them along
+   * with that change — from then on the stored state wins.
    *
    * @example Public-sector site that wants a visible focus ring by default
    * ```ts

@@ -102,19 +102,29 @@ export function createDefaultState(): WidgetState {
   };
 }
 
-export function loadState(storageKey: string): WidgetState {
+/**
+ * The stored preferences, validated. Without stored features (a first visit,
+ * or only a FAB position stored) the host's `initialFeatures` are in force:
+ * they stay in memory, and the first save — a change by the visitor or the
+ * API — stores them together with that change (V1-03).
+ */
+export function loadState(
+  storageKey: string,
+  initial?: Readonly<Partial<Record<FeatureId, boolean>>>,
+): WidgetState {
+  const fresh = createDefaultState();
   try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return createDefaultState();
-    const parsed = JSON.parse(raw, sessionOff) as Partial<WidgetState>;
-    const fresh = createDefaultState();
+    const parsed = JSON.parse(
+      localStorage.getItem(storageKey) || '{}',
+      sessionOff,
+    ) as Partial<WidgetState>;
     // Re-validate every persisted field against its known domain. localStorage
     // is same-origin-writable, so treat its contents as untrusted: clamp step
     // values to the real steps, the contrast mode to a supported mode, and drop
     // unknown feature keys — otherwise a poisoned payload flows straight into a
     // `data-aw-*` attribute / CSS custom property.
     const next: WidgetState = {
-      features: sanitizeFeatures(parsed.features, fresh.features),
+      features: sanitizeFeatures(parsed.features || initial, fresh.features),
       fontSizeLevel: coerceStep(parsed.fontSizeLevel, STEPS.fontSize, fresh.fontSizeLevel),
       lineHeightLevel: coerceStep(parsed.lineHeightLevel, STEPS.lineHeight, fresh.lineHeightLevel),
       letterSpacingLevel: coerceStep(
@@ -123,7 +133,8 @@ export function loadState(storageKey: string): WidgetState {
         fresh.letterSpacingLevel,
       ),
       contrastMode: coerceContrastMode(parsed.contrastMode, fresh.contrastMode),
-      oversized: Boolean(parsed.oversized ?? fresh.oversized),
+      // Off by default (DEFAULT_STATE), so an absent flag reads as off.
+      oversized: Boolean(parsed.oversized),
     };
     // Preserve optional runtime-override fields. Without these the next save
     // (triggered by any feature toggle) would wipe the user's language
@@ -149,7 +160,8 @@ export function loadState(storageKey: string): WidgetState {
     return next;
   } catch (err) {
     warnIfDebug(`loadState("${storageKey}") failed, falling back to defaults`, err);
-    return createDefaultState();
+    fresh.features = sanitizeFeatures(initial, fresh.features);
+    return fresh;
   }
 }
 
