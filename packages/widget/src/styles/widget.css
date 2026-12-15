@@ -766,8 +766,9 @@ html[data-aw-reading] [aria-hidden='true'] * {
   .aw-feat.is-on .aw-feat-icon {
     color: #cfe1f7;
   }
+  /* FEAT-11: 5.06:1 (WCAG 1.4.3); on #3b3b3b the value reached 4.48:1. */
   .aw-feat-badge {
-    background: #3b3b3b;
+    background: #333;
     color: #6ea8e6;
   }
   .aw-feat.is-on .aw-feat-badge {
