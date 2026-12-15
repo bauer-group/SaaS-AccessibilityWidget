@@ -170,7 +170,8 @@ export interface WidgetConfig {
   /**
    * URL of the site's accessibility statement. When set, a link is rendered
    * in the panel footer (label is localized — see `Translation.statementLink`).
-   * Recommended for BFSG § 14 / EN 301 549 § 12.1.1 compliance.
+   * Recommended, e.g. to link the service information required by
+   * § 14 BFSG i. V. m. Anlage 3 BFSG.
    *
    * Absolute URLs (`http://`, `https://`, protocol-relative `//…`) open in a
    * new tab with `rel="noopener noreferrer"`; relative paths stay same-tab.

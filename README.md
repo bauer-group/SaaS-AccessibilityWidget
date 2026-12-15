@@ -2,8 +2,11 @@
 
 <a id="english"></a>
 
-> **BFSG · EN 301 549 · WCAG 2.2 AA** — lazy-loading, CDN-ready, zero-tracking Accessibility-Widget.
-> Loader ~5.7 KB gzip, Core ~26 KB gzip (28 locales embedded). No cookies, no DOM/ARIA overrides of the host page.
+> **Accessibility settings for your visitors** — they complement, never replace, the accessibility of your website.
+> Lazy-loading, CDN-ready, zero-tracking. Loader ~6 KB gzip, Core ~28 KB gzip (28 locales embedded). No cookies, no DOM/ARIA overrides of the host page.
+
+> [!IMPORTANT]
+> Embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
@@ -11,7 +14,7 @@ Built by [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only or commercial (
 
 [![npm version](https://img.shields.io/npm/v/@bauer-group/accessibility-widget?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bauer-group/accessibility-widget)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only%20or%20commercial-0058a3)](./LICENSING.md)
-![loader size](https://img.shields.io/badge/loader-~5.7%20KB%20gzip-success)
+![loader size](https://img.shields.io/badge/loader-~6%20KB%20gzip-success)
 ![locales](https://img.shields.io/badge/locales-28-success)
 ![runtime deps](https://img.shields.io/badge/runtime%20deps-0-success)
 
@@ -23,12 +26,15 @@ Most accessibility overlays in the wild either **pretend to fix** inaccessible s
 
 It gives **end users** a lightweight preferences panel — font size, contrast, reading helpers, TTS, structure navigation — without touching the host's DOM semantics. Preferences persist in `localStorage`, are applied **before first paint** on return visits, and can be fully controlled by the host via both a declarative config and a runtime API.
 
+It is an **addition** to an accessible website, not a substitute for one: the site itself still has to meet the BFSG / EN 301 549 / WCAG 2.2 AA requirements that apply to it.
+
 ## At a glance
 
 |                          |                                                                          |
 | ------------------------ | ------------------------------------------------------------------------ |
-| **Compliance targets**   | BFSG (§ 14 BAnfrE), EN 301 549 § 9.1–9.4, WCAG 2.2 AA                    |
-| **Bundle sizes**         | Loader ~5.7 KB · Core ~26 KB · CSS ~3 KB (gzip)                          |
+| **Role**                 | User settings that complement the site's accessibility — no auto-fix     |
+| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                               |
+| **Bundle sizes**         | Loader ~6 KB · Core ~28 KB · CSS ~3 KB (gzip)                            |
 | **Locales**              | 28 — all languages with ≥ 8 M speakers + RTL support (ar, fa, ur, he)    |
 | **Runtime dependencies** | 0                                                                        |
 | **Tracking**             | none — no cookies, no network requests beyond core/CSS fetch             |
@@ -155,8 +161,11 @@ Details: [LICENSING.md](./LICENSING.md). Contributions require a signed [CLA](./
 
 ## 🇩🇪 Deutsch
 
-> **BFSG · EN 301 549 · WCAG 2.2 AA** — lazy-loading, CDN-ready, tracking-freies Accessibility-Widget.
-> Loader ~5,7 KB gzip, Core ~26 KB gzip (28 Locales eingebettet). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> **Barrierefreiheits-Einstellungen für Ihre Besucher:innen** — ergänzt die Barrierefreiheit Ihrer Website, ersetzt sie nicht.
+> Lazy-loading, CDN-ready, tracking-frei. Loader ~6 KB gzip, Core ~28 KB gzip (28 Locales eingebettet). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+
+> [!IMPORTANT]
+> Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
@@ -164,7 +173,7 @@ Entwickelt von [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only oder komm
 
 [![npm version](https://img.shields.io/npm/v/@bauer-group/accessibility-widget?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bauer-group/accessibility-widget)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only%20or%20commercial-0058a3)](./LICENSING.md)
-![loader size](https://img.shields.io/badge/loader-~5.7%20KB%20gzip-success)
+![loader size](https://img.shields.io/badge/loader-~6%20KB%20gzip-success)
 ![locales](https://img.shields.io/badge/locales-28-success)
 ![runtime deps](https://img.shields.io/badge/runtime%20deps-0-success)
 
@@ -176,18 +185,21 @@ Die meisten Accessibility-Overlays da draußen **täuschen** entweder vor, unzug
 
 Es gibt **End-Usern** ein leichtgewichtiges Präferenz-Panel — Schriftgröße, Kontrast, Lesehilfen, TTS, Struktur-Navigation — ohne die DOM-Semantik der Host-Seite anzufassen. Präferenzen persistieren im `localStorage`, werden bei Folgebesuchen **vor First Paint** angewendet und lassen sich vom Host vollständig über sowohl eine deklarative Config als auch eine Runtime-API steuern.
 
+Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Website selbst muss die für sie geltenden Anforderungen aus BFSG / EN 301 549 / WCAG 2.2 AA weiterhin erfüllen.
+
 ### Auf einen Blick
 
-|                          |                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| **Compliance-Ziele**     | BFSG (§ 14 BAnfrE), EN 301 549 § 9.1–9.4, WCAG 2.2 AA                        |
-| **Bundle-Größen**        | Loader ~5,7 KB · Core ~26 KB · CSS ~3 KB (gzip)                              |
-| **Locales**              | 28 — alle Sprachen mit ≥ 8 Mio. Sprechern + RTL-Support (ar, fa, ur, he)     |
-| **Runtime-Dependencies** | 0                                                                            |
-| **Tracking**             | keines — kein Cookie, keine Netzwerk-Requests außer dem Core-/CSS-Fetch      |
-| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                             |
-| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]    |
-| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int] |
+|                          |                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix |
+| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                            |
+| **Bundle-Größen**        | Loader ~6 KB · Core ~28 KB · CSS ~3 KB (gzip)                                       |
+| **Locales**              | 28 — alle Sprachen mit ≥ 8 Mio. Sprechern + RTL-Support (ar, fa, ur, he)            |
+| **Runtime-Dependencies** | 0                                                                                   |
+| **Tracking**             | keines — kein Cookie, keine Netzwerk-Requests außer dem Core-/CSS-Fetch             |
+| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                                    |
+| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]           |
+| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int]        |
 
 ### 1-Zeilen-Integration
 

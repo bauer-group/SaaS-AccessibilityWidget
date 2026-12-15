@@ -2,8 +2,10 @@
 
 <a id="english"></a>
 
-> Lazy-loading accessibility widget for **BFSG · EN 301 549 · WCAG 2.2 AA**.
-> Loader ~5.7 KB gzip · Core ~26 KB gzip (28 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> **Accessibility settings for your visitors** — a lazy-loading widget that complements, never replaces, the accessibility of your website.
+> Loader ~6 KB gzip · Core ~28 KB gzip (28 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+
+> **Important:** embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
@@ -110,9 +112,9 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 ### Legal / compliance
 
-| Field          | Type     | Default | Purpose                                                                                                                                                                                                                                                   |
-| -------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statementUrl` | `string` | —       | URL to the accessibility statement (panel footer link). Recommended for BFSG § 14 / EN 301 549 § 12.1.1. Only `http(s)`, `mailto:` and relative URLs; every other scheme (`javascript:`, `data:`, …) is dropped. Also applies to `open({ statementUrl })` |
+| Field          | Type     | Default | Purpose                                                                                                                                                                                                                                                                             |
+| -------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statementUrl` | `string` | —       | URL to the accessibility statement (panel footer link), e.g. the service information required by § 14 BFSG i. V. m. Anlage 3 BFSG. Only `http(s)`, `mailto:` and relative URLs; every other scheme (`javascript:`, `data:`, …) is dropped. Also applies to `open({ statementUrl })` |
 
 ### Behavior
 
@@ -150,7 +152,7 @@ RTL: `ar`, `fa`, `ur`, `he`.
     // Don't offer TTS on the corporate site (too little text content)
     disabledFeatures: ['tts'],
 
-    // Compliance
+    // Link to your own accessibility statement
     statementUrl: '/accessibility-statement',
 
     debug: false,
@@ -163,19 +165,19 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 The widget provides **user-preference features** — it **never** alters the host page's ARIA/semantics. Everything runs via `data-aw-*` attributes on `<html>` and CSS filters.
 
-| Feature                                     | Effect                                |
-| ------------------------------------------- | ------------------------------------- |
-| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` text scaling    |
-| `lineHeight`                                | `1.5 → 1.8 → 2.0`                     |
-| `letterSpacing`                             | `0 → 0.05 → 0.1em`                    |
-| `contrast`                                  | off / high / dark / inverted          |
-| `grayscale`, `invertColors`, `dyslexiaFont` | filters / font overrides              |
-| `highlightLinks`                            | underline, outline, yellow background |
-| `pauseAnimations`                           | `animation: none !important`          |
-| `bigCursor`, `focusOutline`                 | visibility aids                       |
-| `readingMask`, `readingGuide`               | reading aids                          |
-| `tts`                                       | Web Speech API, local TTS per locale  |
-| `structureNav`                              | generated headings navigation         |
+| Feature                                     | Effect                                                  |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` text scaling                      |
+| `lineHeight`                                | `1.5 → 1.8 → 2.0`                                       |
+| `letterSpacing`                             | `0 → 0.05 → 0.1em`                                      |
+| `contrast`                                  | off / high / dark / inverted                            |
+| `grayscale`, `invertColors`, `dyslexiaFont` | filters / font overrides                                |
+| `highlightLinks`                            | underline, outline, yellow background                   |
+| `pauseAnimations`                           | `animation: none !important`                            |
+| `bigCursor`, `focusOutline`                 | visibility aids                                         |
+| `readingMask`, `readingGuide`               | reading aids                                            |
+| `tts`                                       | read-aloud via the browser's Web Speech API, per locale |
+| `structureNav`                              | generated headings navigation                           |
 
 ## Profiles
 
@@ -241,7 +243,7 @@ document.addEventListener('accessibility-widget:profileApplied', (e) => {
 
 ## Architecture
 
-- `loader.ts` — IIFE, ~5.7 KB gzip, injects critical CSS, renders the FAB, loads the core on click
+- `loader.ts` — IIFE, ~6 KB gzip, injects critical CSS, renders the FAB, loads the core on click
 - `core.ts` — panel UI, features, focus trap, TTS; loaded on demand only
 - `config.ts` — config resolution with runtime validation (`resolveConfig`)
 - `state.ts` — localStorage persistence with debug-aware catches
@@ -272,8 +274,10 @@ Details: [LICENSING.md](../../LICENSING.md).
 
 ## 🇩🇪 Deutsch
 
-> Lazy-loading Accessibility-Widget nach **BFSG · EN 301 549 · WCAG 2.2 AA**.
-> Loader ~5,7 KB gzip · Core ~26 KB gzip (28 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> **Barrierefreiheits-Einstellungen für deine Besucher:innen** — ein Lazy-Loading-Widget, das die Barrierefreiheit deiner Website ergänzt, nicht ersetzt.
+> Loader ~6 KB gzip · Core ~28 KB gzip (28 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+
+> **Wichtig:** Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
@@ -372,9 +376,9 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### Legal / Compliance
 
-| Feld           | Typ      | Default | Zweck                                                                                                                                                                          |
-| -------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `statementUrl` | `string` | —       | URL zur Barrierefreiheitserklärung (Panel-Footer-Link). Empfohlen für BFSG § 14 / EN 301 549 § 12.1.1. Nur `http(s)` + relative URLs; `javascript:` / `data:` werden blockiert |
+| Feld           | Typ      | Default | Zweck                                                                                                                                                                                                                                                                            |
+| -------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statementUrl` | `string` | —       | URL zur Barrierefreiheitserklärung (Panel-Footer-Link), z. B. zu den Informationen nach § 14 BFSG i. V. m. Anlage 3 BFSG. Nur `http(s)`, `mailto:` und relative URLs; alle anderen Schemata (`javascript:`, `data:`, …) werden verworfen. Gilt auch für `open({ statementUrl })` |
 
 #### Verhalten
 
@@ -412,7 +416,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
     // TTS auf der Corporate-Site nicht anbieten (zu wenig Text-Content)
     disabledFeatures: ['tts'],
 
-    // Compliance
+    // Link zur eigenen Barrierefreiheitserklärung
     statementUrl: '/barrierefreiheit',
 
     debug: false,
@@ -425,19 +429,19 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 Das Widget stellt **User-Preference-Features** bereit — es verändert **niemals** ARIA/Semantik der Host-Seite. Alles läuft über `data-aw-*`-Attribute auf `<html>` und CSS-Filter.
 
-| Feature                                     | Wirkung                                    |
-| ------------------------------------------- | ------------------------------------------ |
-| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` Textskalierung       |
-| `lineHeight`                                | `1.5 → 1.8 → 2.0`                          |
-| `letterSpacing`                             | `0 → 0.05 → 0.1em`                         |
-| `contrast`                                  | off / hoch / dunkel / invertiert           |
-| `grayscale`, `invertColors`, `dyslexiaFont` | Filter / Font-Overrides                    |
-| `highlightLinks`                            | Unterstreichen, Rahmen, gelber Hintergrund |
-| `pauseAnimations`                           | `animation: none !important`               |
-| `bigCursor`, `focusOutline`                 | Sichtbarkeitshilfen                        |
-| `readingMask`, `readingGuide`               | Lesehilfen                                 |
-| `tts`                                       | Web Speech API, lokale TTS pro Locale      |
-| `structureNav`                              | Generierte Überschriften-Navigation        |
+| Feature                                     | Wirkung                                                   |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` Textskalierung                      |
+| `lineHeight`                                | `1.5 → 1.8 → 2.0`                                         |
+| `letterSpacing`                             | `0 → 0.05 → 0.1em`                                        |
+| `contrast`                                  | off / hoch / dunkel / invertiert                          |
+| `grayscale`, `invertColors`, `dyslexiaFont` | Filter / Font-Overrides                                   |
+| `highlightLinks`                            | Unterstreichen, Rahmen, gelber Hintergrund                |
+| `pauseAnimations`                           | `animation: none !important`                              |
+| `bigCursor`, `focusOutline`                 | Sichtbarkeitshilfen                                       |
+| `readingMask`, `readingGuide`               | Lesehilfen                                                |
+| `tts`                                       | Vorlesen über die Web Speech API des Browsers, pro Locale |
+| `structureNav`                              | Generierte Überschriften-Navigation                       |
 
 ### Profile
 
@@ -503,7 +507,7 @@ document.addEventListener('accessibility-widget:profileApplied', (e) => {
 
 ### Architektur
 
-- `loader.ts` — IIFE, ~5,7 KB gzip, injiziert Critical-CSS, rendert FAB, lädt Core bei Klick
+- `loader.ts` — IIFE, ~6 KB gzip, injiziert Critical-CSS, rendert FAB, lädt Core bei Klick
 - `core.ts` — Panel-UI, Features, Focus-Trap, TTS; erst on-demand geladen
 - `config.ts` — Config-Resolution mit Runtime-Validation (`resolveConfig`)
 - `state.ts` — localStorage-Persistenz mit debug-aware catches
