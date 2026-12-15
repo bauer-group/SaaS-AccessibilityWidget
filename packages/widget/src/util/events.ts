@@ -16,9 +16,11 @@ export interface WidgetEventMap {
   /**
    * A widget asset failed to load (network error, 404, SRI mismatch, or the
    * core script ran without registering itself). The loader retries on the
-   * next FAB click / API call.
+   * next FAB click / API call. `trusted-types`: the page's `trusted-types`
+   * CSP directive does not allow the policy name `accessibility-widget`;
+   * the core URL is then assigned as a plain string (see docs/csp.md).
    */
-  error: { phase: 'core-load' | 'css-load'; url: string };
+  error: { phase: 'core-load' | 'css-load' | 'trusted-types'; url: string };
 }
 
 export type WidgetEventName = keyof WidgetEventMap;

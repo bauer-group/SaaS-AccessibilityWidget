@@ -7,7 +7,7 @@
  * `window.AccessibilityWidgetCore.close()` is real when the toggle path
  * needs to call it.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, onTestFinished } from 'vitest';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
 import { CRITICAL_CSS } from '../src/styles/critical.js';
 
@@ -903,5 +903,109 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     const fab = await bootLoader();
     fab.click();
     expect(coreScripts()[0]!.nonce).toBe('');
+  });
+});
+
+describe('Trusted Types (SEC-02)', () => {
+  const CORE_URL = '/accessibility-widget/accessibility-widget-core.min.js';
+  type Rules = { createScriptURL(url: string): string };
+  const tt = window as unknown as { trustedTypes?: { createPolicy(n: string, r: Rules): unknown } };
+
+  afterEach(() => {
+    delete tt.trustedTypes;
+  });
+
+  /** A trustedTypes stand-in whose policies wrap URLs like TrustedScriptURL. */
+  function fakeTrustedTypes(refuse = false) {
+    const createPolicy = vi.fn((name: string, rules: Rules) => {
+      if (refuse) throw new TypeError(`Policy "${name}" disallowed`);
+      return { createScriptURL: (url: string) => ({ toString: () => rules.createScriptURL(url) }) };
+    });
+    tt.trustedTypes = { createPolicy };
+    return createPolicy;
+  }
+
+  function collectErrors(): unknown[] {
+    const errors: unknown[] = [];
+    const off = window.AccessibilityWidget!.on('error', (d) => errors.push(d));
+    onTestFinished(off);
+    return errors;
+  }
+
+  it('assigns the core URL through the "accessibility-widget" policy', async () => {
+    const createPolicy = fakeTrustedTypes();
+    const fab = await bootLoader();
+    fab.click();
+    expect(createPolicy).toHaveBeenCalledTimes(1);
+    expect(createPolicy.mock.calls[0]![0]).toBe('accessibility-widget');
+    expect(coreScripts()[0]!.getAttribute('src')).toBe(CORE_URL);
+  });
+
+  it('lets the policy vouch for the computed core URL only', async () => {
+    const createPolicy = fakeTrustedTypes();
+    (await bootLoader()).click();
+    const rules = createPolicy.mock.calls[0]![1];
+    expect(rules.createScriptURL(CORE_URL)).toBe(CORE_URL);
+    expect(() => rules.createScriptURL('https://evil.example/x.js')).toThrow(TypeError);
+  });
+
+  it('creates the policy once, also across a retry', async () => {
+    const createPolicy = fakeTrustedTypes();
+    const fab = await bootLoader();
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('error'));
+    await flush();
+    fab.click();
+    expect(coreScripts()).toHaveLength(1);
+    expect(createPolicy).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a refused policy name and falls back to the plain URL', async () => {
+    const createPolicy = fakeTrustedTypes(true);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fab = await bootLoader({ debug: true });
+    const errors = collectErrors();
+    fab.click();
+    expect(errors).toEqual([{ phase: 'trusted-types', url: CORE_URL }]);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Trusted Types'),
+      expect.any(TypeError),
+    );
+    expect(coreScripts()[0]!.getAttribute('src')).toBe(CORE_URL);
+    // Not retried: the page's trusted-types directive does not change.
+    coreScripts()[0]!.dispatchEvent(new Event('error'));
+    await flush();
+    fab.click();
+    expect(createPolicy).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it('fails like a load error when the page enforces Trusted Types without the policy', async () => {
+    fakeTrustedTypes(true);
+    const proto = HTMLScriptElement.prototype;
+    const src = Object.getOwnPropertyDescriptor(proto, 'src')!;
+    Object.defineProperty(proto, 'src', {
+      ...src,
+      set() {
+        throw new TypeError('This document requires TrustedScriptURL assignment.');
+      },
+    });
+    try {
+      const fab = await bootLoader();
+      const errors = collectErrors();
+      await expect(window.AccessibilityWidget!.open()).rejects.toThrow(TypeError);
+      expect(errors).toEqual([
+        { phase: 'trusted-types', url: CORE_URL },
+        { phase: 'core-load', url: CORE_URL },
+      ]);
+      expect(coreScripts()).toHaveLength(0);
+      // No cached rejection: the next click tries again and clears its busy state.
+      fab.click();
+      await flush();
+      expect(errors).toHaveLength(3);
+      expect(fab.hasAttribute('aria-busy')).toBe(false);
+    } finally {
+      Object.defineProperty(proto, 'src', src);
+    }
   });
 });

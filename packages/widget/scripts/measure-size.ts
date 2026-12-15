@@ -40,7 +40,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // aria-keyshortcuts and tooltip on the FAB). +80 B for A11Y-11 (the FAB
   // corner chosen in the panel applied before first paint, dropped by
   // setPosition(null); reset() also forgets the dragged panel position).
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 944 },
+  // +80 B (to the 7 KB Phase 2 cap) for SEC-02: the Trusted Types policy
+  // that the core script URL passes, with its error event and a retry path
+  // for a synchronous failure. Dropping an unused config field and no-op
+  // script flags and sharing one debug-warning helper paid back ~45 B.
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for

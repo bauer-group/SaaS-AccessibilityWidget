@@ -83,14 +83,12 @@ const cfg = {
   position: userCfg.position ?? 'bottom-right',
   storageKey: userCfg.storageKey ?? 'accessibility-widget',
   draggableFab: Boolean(userCfg.draggableFab),
-  respectReducedMotion: userCfg.respectReducedMotion ?? true,
   debug: Boolean(userCfg.debug),
   locale: userCfg.locale ?? 'auto',
   // A host-supplied integrity always wins; the baked one only covers the
   // derived default URLs, never a host-supplied corePath / cssPath.
   coreIntegrity: userCfg.coreIntegrity ?? bakedSri(userCfg.corePath, __AW_CORE_SRI__),
   cssIntegrity: userCfg.cssIntegrity ?? bakedSri(userCfg.cssPath, __AW_CSS_SRI__),
-  buttonLabel: userCfg.buttonLabel ?? null,
   initialFeatures: userCfg.initialFeatures ?? null,
   // Alt+Shift+K (ARCH-05): Ctrl+Alt+A was VoiceOver's "read all" (VO =
   // Control+Option) and AltGr+A on Windows. See keyboardShortcut in
@@ -98,6 +96,10 @@ const cfg = {
   keyboardShortcut:
     userCfg.keyboardShortcut === undefined ? 'alt+shift+k' : userCfg.keyboardShortcut,
 };
+
+/** Debug-only console warning, prefixed `[aw]`. */
+const warn = (msg: string, ...details: unknown[]): unknown =>
+  cfg.debug && console.warn('[aw] ' + msg, ...details);
 
 interface ShortcutSpec {
   /** Modifier bits: ctrl 1, alt 2, shift 4, meta 8 (see `modifierMask`). */
@@ -244,7 +246,7 @@ function readState(): WidgetState | null {
     const raw = localStorage.getItem(cfg.storageKey);
     return raw ? (JSON.parse(raw) as WidgetState) : null;
   } catch (err) {
-    if (cfg.debug) console.warn('[aw] loader.readState failed', err);
+    warn('loader.readState failed', err);
     return null;
   }
 }
@@ -283,7 +285,7 @@ function seedInitialFeaturesIfEmpty(): void {
   try {
     localStorage.setItem(cfg.storageKey, JSON.stringify(seed));
   } catch (err) {
-    if (cfg.debug) console.warn('[aw] loader.seedInitialFeatures failed', err);
+    warn('loader.seedInitialFeatures failed', err);
   }
 }
 
@@ -324,7 +326,7 @@ function injectCriticalCSS(): void {
 
 function renderFab(): void {
   const locale = detectLocale();
-  const label = cfg.buttonLabel ?? LABELS[locale];
+  const label = userCfg.buttonLabel ?? LABELS[locale];
 
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -402,8 +404,8 @@ function renderFab(): void {
   });
 
   const shortcut = parseShortcut(cfg.keyboardShortcut);
-  if (!shortcut && cfg.debug && cfg.keyboardShortcut !== false) {
-    console.warn(`[aw] invalid keyboardShortcut: ${cfg.keyboardShortcut}`);
+  if (!shortcut && cfg.keyboardShortcut !== false) {
+    warn(`invalid keyboardShortcut: ${cfg.keyboardShortcut}`);
   }
   // Discoverable shortcuts (A11Y-11): aria-keyshortcuts for assistive
   // technology, the same keys as a tooltip (and description) for everyone.
@@ -453,7 +455,7 @@ function persistFab(x: number, y: number): void {
     parsed.fabPosition = { x, y };
     localStorage.setItem(cfg.storageKey, JSON.stringify(parsed));
   } catch (err) {
-    if (cfg.debug) console.warn('[aw] persistFab failed', err);
+    warn('persistFab failed', err);
   }
 }
 
@@ -532,6 +534,48 @@ function attachDragHandlers(btn: HTMLButtonElement): void {
   });
 }
 
+/** The Trusted Types surface the loader uses (not in TypeScript's lib.dom). */
+interface ScriptUrlPolicy {
+  createScriptURL(url: string): unknown;
+}
+type PolicyFactory = {
+  createPolicy(name: string, rules: { createScriptURL(url: string): string }): ScriptUrlPolicy;
+};
+
+/**
+ * Trusted Types policy "accessibility-widget" for the core <script src>, a
+ * Trusted Types sink (SEC-02). Created on first use; null when the page's
+ * `trusted-types` directive does not allow the name.
+ */
+let policy: ScriptUrlPolicy | null | undefined;
+
+/**
+ * The core URL as the script sink accepts it: through the policy, which
+ * passes exactly the computed core URL and throws for any other, so it can
+ * never vouch for a foreign script. Without the policy the plain string —
+ * a page enforcing Trusted Types then rejects it unless its default policy
+ * accepts it.
+ */
+function coreScriptUrl(): string {
+  const tt = (window as { trustedTypes?: PolicyFactory }).trustedTypes;
+  const url = cfg.corePath;
+  if (tt && policy === undefined) {
+    try {
+      policy = tt.createPolicy('accessibility-widget', {
+        createScriptURL: (u) => {
+          if (u === url) return u;
+          throw new TypeError(u);
+        },
+      });
+    } catch (err) {
+      policy = null;
+      warn('Trusted Types policy failed', err);
+      dispatchWidgetEvent('error', { phase: 'trusted-types', url });
+    }
+  }
+  return (policy ? policy.createScriptURL(url) : url) as string;
+}
+
 /**
  * Load the core bundle (+ stylesheet) once. A failed attempt is fully undone
  * — failed elements removed, promise cache cleared — so the next click or
@@ -563,14 +607,12 @@ function loadCore(): Promise<CoreApi> {
     const s = document.createElement('script');
     const fail = (msg: string): void => {
       s.remove();
-      corePromise = null;
-      dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath });
       reject(new Error(msg));
     };
-    s.src = cfg.corePath;
+    // Throws on a page that enforces Trusted Types but refused the policy.
+    s.src = coreScriptUrl();
+    // No async / defer: a script added by script is async anyway.
     s.nonce = nonce;
-    s.async = true;
-    s.defer = true;
     if (cfg.coreIntegrity) {
       s.integrity = cfg.coreIntegrity;
       s.crossOrigin = 'anonymous';
@@ -581,6 +623,12 @@ function loadCore(): Promise<CoreApi> {
     };
     s.onerror = () => fail(`Failed to load ${cfg.corePath}`);
     document.head.appendChild(s);
+  }).catch((err: unknown) => {
+    // Any failure, also a synchronous one: forget the attempt so the next
+    // click or API call retries instead of replaying the rejection.
+    corePromise = null;
+    dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath });
+    throw err;
   });
   return corePromise;
 }
@@ -598,7 +646,7 @@ const publicApi = {
       // The dragged panel position too (A11Y-11).
       localStorage.removeItem(cfg.storageKey + '-pos');
     } catch (err) {
-      if (cfg.debug) console.warn('[aw] loader.reset clear failed', err);
+      warn('loader.reset clear failed', err);
     }
     location.reload();
   },
@@ -634,12 +682,12 @@ const publicApi = {
           localStorage.setItem(cfg.storageKey, JSON.stringify(parsed));
         }
       } catch (err) {
-        if (cfg.debug) console.warn('[aw] setPosition(null) clear failed', err);
+        warn('setPosition(null) clear failed', err);
       }
       return;
     }
     if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
-      if (cfg.debug) console.warn('[aw] setPosition: x and y must be finite numbers');
+      warn('setPosition: x and y must be finite numbers');
       return;
     }
     setFabPos(btn, pos.x, pos.y);
