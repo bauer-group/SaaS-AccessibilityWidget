@@ -586,6 +586,18 @@ describe('core warm-up in idle time', () => {
     expect(idle).not.toHaveBeenCalled();
   });
 
+  // ARCH-06: only the core applies these, so they need it after a reload.
+  it.each(['readingMask', 'readingGuide', 'pauseAnimations'])(
+    'warms it for %s, also from initialFeatures or a 1.5 seed',
+    async (id) => {
+      const idle = stubIdle();
+      await bootLoader(undefined, savedByCore({ [id]: true }));
+      await bootLoader({ initialFeatures: { [id]: true } });
+      await bootLoader(undefined, { features: { [id]: true } } as unknown as WidgetState);
+      expect(idle).toHaveBeenCalledTimes(3);
+    },
+  );
+
   it('loads the core and its stylesheet when the idle callback runs', async () => {
     const idle = stubIdle();
     await bootLoader(undefined, savedByCore({ grayscale: true }));

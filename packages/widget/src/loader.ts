@@ -264,16 +264,22 @@ function readState(): WidgetState | null {
 }
 
 /**
- * Whether to load the core in idle time, so that the panel opens at once:
- * when the visitor saved settings with a feature on. Only the core saves
- * features, and it always writes `oversized` with them; neither the
- * initialFeatures (in memory) nor the seed a loader up to 1.5 stored count
- * (V1-03), nor the session-only read aloud and structure navigation that
- * 1.5 stored (ARCH-06).
+ * Whether to load the core in idle time: when a feature is on that only the
+ * core applies — reading mask, reading guide, the script part of pause
+ * animations — so it comes back after a reload without the panel (ARCH-06),
+ * also from initialFeatures; and, so that the panel opens at once, when the
+ * visitor saved settings with a feature on. Only the core saves features,
+ * and it always writes `oversized` with them; neither the initialFeatures
+ * (in memory) nor the seed a loader up to 1.5 stored count as saved
+ * (V1-03), nor the session-only read aloud and structure navigation 1.5
+ * stored. CSS-only features need no core: the loader applies them.
  */
 function warmCore(s: WidgetState | null): boolean {
   return Object.entries((s && s.features) || {}).some(
-    ([id, on]) => on && 'oversized' in s! && !/^(tts|structureNav)$/.test(id),
+    ([id, on]) =>
+      on &&
+      (/^(readingMask|readingGuide|pauseAnimations)$/.test(id) ||
+        ('oversized' in s! && !/^(tts|structureNav)$/.test(id))),
   );
 }
 

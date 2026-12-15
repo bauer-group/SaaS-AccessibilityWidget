@@ -469,3 +469,22 @@ describe('API changes while the panel is open', () => {
     expect(liveText()).toBe(`${de.features.grayscale}: ${de.values.on}`);
   });
 });
+
+// ARCH-06: reading mask and guide exist only in the core. Last in this file:
+// it evaluates a second core instance, which window.AccessibilityWidgetCore
+// then points to.
+describe('core load', () => {
+  it('applies the stored state, so the reading aids come back after a reload', async () => {
+    const stored = loadState(STORAGE);
+    stored.features.readingMask = true;
+    stored.features.readingGuide = true;
+    saveState(STORAGE, stored);
+    vi.resetModules();
+    await import('../src/core.js');
+    expect(document.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(document.querySelector('.aw-reading-guide')).not.toBeNull();
+    api().set('readingMask', false);
+    api().set('readingGuide', false);
+    expect(document.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+  });
+});

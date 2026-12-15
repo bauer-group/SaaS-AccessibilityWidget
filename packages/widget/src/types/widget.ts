@@ -183,7 +183,9 @@ export interface WidgetConfig {
    * Features turned ON for a visitor who has no stored settings yet. They
    * apply without being stored: nothing is written to localStorage until a
    * setting changes (in the panel or by the API), which stores them along
-   * with that change — from then on the stored state wins.
+   * with that change — from then on the stored state wins. The loader
+   * applies the CSS features itself; reading mask, reading guide and pause
+   * animations also load the core in idle time.
    *
    * @example Public-sector site that wants a visible focus ring by default
    * ```ts

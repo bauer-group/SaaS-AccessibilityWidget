@@ -239,6 +239,10 @@ const api = {
 
 if (typeof window !== 'undefined') {
   window.AccessibilityWidgetCore = api;
+  // Apply the state on load (ARCH-06): reading mask and guide and the script
+  // part of pause animations exist only here. The loader warms the core when
+  // one of them is on, so they come back after a reload without the panel.
+  applyState(getState());
 }
 
 export default api;
