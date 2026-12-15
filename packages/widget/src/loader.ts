@@ -485,11 +485,12 @@ function attachDragHandlers(btn: HTMLButtonElement): void {
  * Load the core bundle (+ stylesheet) once. A failed attempt is fully undone
  * — failed elements removed, promise cache cleared — so the next click or
  * API call retries instead of replaying the cached rejection forever.
+ * The stylesheet is checked on every call, before the cached promise, so a
+ * CSS-only failure is retried even after the core has loaded.
  * Failures are reported as `accessibility-widget:error` events.
  */
 let corePromise: Promise<CoreApi> | null = null;
 function loadCore(): Promise<CoreApi> {
-  if (corePromise) return corePromise;
   if (cfg.cssPath && !document.querySelector('link[data-aw-css]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -505,6 +506,7 @@ function loadCore(): Promise<CoreApi> {
     };
     document.head.appendChild(link);
   }
+  if (corePromise) return corePromise;
   corePromise = new Promise<CoreApi>((resolve, reject) => {
     const s = document.createElement('script');
     const fail = (msg: string): void => {

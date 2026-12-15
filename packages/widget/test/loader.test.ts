@@ -366,6 +366,32 @@ describe('core load failure → retry (ARCH-05)', () => {
     off();
   });
 
+  it('re-adds a failed stylesheet on the next attempt even though the core loaded', async () => {
+    const fab = await bootLoader();
+    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
+    fab.click();
+    const link = cssLink()!;
+    link.dispatchEvent(new Event('error')); // only the CSS fails …
+    coreScripts()[0]!.dispatchEvent(new Event('load')); // … the core loads fine
+    await flush();
+    expect(cssLink()).toBeNull();
+
+    // Next click (panel closed again) and API calls re-request the stylesheet.
+    fab.setAttribute('aria-expanded', 'false');
+    fab.click();
+    const retried = cssLink();
+    expect(retried).not.toBeNull();
+    expect(retried).not.toBe(link);
+    // The resolved core is reused, not requested again.
+    expect(coreScripts()).toHaveLength(1);
+
+    retried!.dispatchEvent(new Event('error'));
+    await window.AccessibilityWidget!.open();
+    expect(cssLink()).not.toBeNull();
+    expect(document.head.querySelectorAll('link[data-aw-css]')).toHaveLength(1);
+    openSpy.mockRestore();
+  });
+
   it('keeps a stylesheet that did not fail when only the core failed', async () => {
     const fab = await bootLoader();
     fab.click();
