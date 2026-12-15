@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { resolveConfig } from '../src/config.js';
 
 describe('resolveConfig — defaults', () => {
@@ -41,6 +41,27 @@ describe('resolveConfig — locale', () => {
   it('respects BCP47 primary subtag', () => {
     expect(resolveConfig({ locale: 'auto' }, 'pt-BR').locale).toBe('pt');
     expect(resolveConfig({ locale: 'auto' }, 'zh-Hans-CN').locale).toBe('zh');
+  });
+
+  // PLAT-09: the loader's rule, so FAB label and panel agree.
+  describe('with <html lang>', () => {
+    afterEach(() => document.documentElement.removeAttribute('lang'));
+
+    it('prefers a supported page language over the browser language', () => {
+      document.documentElement.lang = 'it-CH';
+      expect(resolveConfig({ locale: 'auto' }, 'en-US').locale).toBe('it');
+      expect(resolveConfig({}, 'en-US').locale).toBe('it');
+    });
+
+    it('falls back to the browser language for an unsupported page language', () => {
+      document.documentElement.lang = 'is';
+      expect(resolveConfig({ locale: 'auto' }, 'fr-FR').locale).toBe('fr');
+    });
+
+    it('detects for an unsupported configured locale, too', () => {
+      document.documentElement.lang = 'nl';
+      expect(resolveConfig({ locale: 'xx' as never }, 'en').locale).toBe('nl');
+    });
   });
 });
 

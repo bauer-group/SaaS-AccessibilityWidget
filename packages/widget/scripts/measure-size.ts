@@ -50,7 +50,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
   // PLAT-10 (structure navigation as a panel view: "Back" and 8 landmark
   // names in 29 locales ~2.4 KB, the view and the page scan ~0.7 KB).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 3152 },
+  // +288 B for PLAT-09 (read aloud in the page language, rendered text only,
+  // a sentence queue, local voices first, a switch that follows the speech).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 3440 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

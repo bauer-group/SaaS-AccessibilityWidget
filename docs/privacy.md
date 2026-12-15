@@ -13,7 +13,7 @@
 - **No cookies, no tracking, no analytics, no fingerprinting.** The widget sends no data anywhere.
 - **Settings stay on the device:** the visitor's choices are stored only in the browser's `localStorage`.
 - **CDN embed:** the visitor's browser loads the widget files from `widgets.professional-hosting.com` (served via Cloudflare). Like every web request, this transmits the visitor's IP address. **Self-hosting** the files avoids this request.
-- **Read-aloud (TTS):** uses the browser's speech synthesis. Depending on browser and voice, the text read aloud can be sent to the browser or OS vendor.
+- **Read-aloud (TTS):** uses the browser's speech synthesis with a voice on the device. Only when the device has no voice for the page's language does it use a network voice, which can send the text read aloud to the browser or OS vendor.
 - **Never forward widget events or state to analytics** — see [Analytics and events](#analytics-and-events).
 
 ## What is stored
@@ -40,11 +40,11 @@ Apart from loading its own files, the widget makes **no** network requests (no b
 
 ## Text-to-speech (Web Speech API)
 
-The read-aloud feature uses the browser's built-in [Web Speech API](https://developer.mozilla.org/docs/Web/API/SpeechSynthesis) with the browser's default voice for the selected language. The widget does not choose a specific voice.
+The read-aloud feature uses the browser's built-in [Web Speech API](https://developer.mozilla.org/docs/Web/API/SpeechSynthesis). It reads the selected text, or else the page's main content, in the language the page declares for it, and chooses the voice itself:
 
-- **Local voices** synthesise the text on the device.
-- **Network / cloud voices** (offered by some browsers, e.g. some voices in Chrome) send the text to the browser or OS vendor for synthesis. The widget cannot control this.
-- Visitors who want to avoid this can install and select local voices in their operating system. As the host, mention it in your privacy policy, or turn the feature off with `disabledFeatures: ['tts']`.
+- **Local voices** synthesise the text on the device. The widget always takes a local voice for the page's language when the device has one.
+- **Network / cloud voices** (offered by some browsers, e.g. some voices in Chrome) send the text to the browser or OS vendor for synthesis. The widget uses one only when the device has no local voice for the page's language.
+- Visitors who want to rule this out can install a local voice for the language in their operating system. As the host, mention it in your privacy policy, or turn the feature off with `disabledFeatures: ['tts']`.
 
 ## Analytics and events
 
@@ -78,7 +78,7 @@ A German model text (_Mustertext_) for the host's privacy policy is in the [Germ
 - **Keine Cookies, kein Tracking, keine Analytics, kein Fingerprinting.** Das Widget sendet keine Daten.
 - **Einstellungen bleiben auf dem Gerät:** Die Auswahl der Besucher:innen liegt ausschließlich im `localStorage` des Browsers.
 - **Einbindung über das CDN:** Der Browser der Besucher:innen lädt die Widget-Dateien von `widgets.professional-hosting.com` (ausgeliefert über Cloudflare). Wie bei jedem Web-Request wird dabei die IP-Adresse übertragen. **Self-Hosting** der Dateien vermeidet diesen Request.
-- **Vorlesefunktion (TTS):** nutzt die Sprachausgabe des Browsers. Je nach Browser und Stimme kann der vorgelesene Text an den Browser- bzw. Betriebssystem-Anbieter übertragen werden.
+- **Vorlesefunktion (TTS):** nutzt die Sprachausgabe des Browsers mit einer Stimme auf dem Gerät. Nur wenn das Gerät keine Stimme für die Sprache der Seite hat, nutzt sie eine Netzwerk-Stimme, die den vorgelesenen Text an den Browser- bzw. Betriebssystem-Anbieter übertragen kann.
 - **Widget-Events oder -Zustand nie an Analytics weitergeben** — siehe [Analytics und Events](#analytics-und-events).
 
 ### Was gespeichert wird
@@ -105,11 +105,11 @@ Abgesehen vom Laden seiner eigenen Dateien stellt das Widget **keine** Netzwerk-
 
 ### Vorlesefunktion (Web Speech API)
 
-Die Vorlesefunktion nutzt die eingebaute [Web Speech API](https://developer.mozilla.org/de/docs/Web/API/SpeechSynthesis) des Browsers mit dessen Standardstimme für die gewählte Sprache. Das Widget wählt keine bestimmte Stimme aus.
+Die Vorlesefunktion nutzt die eingebaute [Web Speech API](https://developer.mozilla.org/de/docs/Web/API/SpeechSynthesis) des Browsers. Sie liest den markierten Text, sonst den Hauptinhalt der Seite, in der Sprache, die die Seite dafür angibt, und wählt die Stimme selbst:
 
-- **Lokale Stimmen** erzeugen die Sprachausgabe auf dem Gerät.
-- **Netzwerk-/Cloud-Stimmen** (bieten manche Browser an, z. B. einige Stimmen in Chrome) senden den Text zur Sprachsynthese an den Browser- bzw. Betriebssystem-Anbieter. Darauf hat das Widget keinen Einfluss.
-- Wer das vermeiden möchte, kann im Betriebssystem lokale Stimmen installieren und auswählen. Als Betreiber:in erwähnst du das in der Datenschutzerklärung oder schaltest die Funktion mit `disabledFeatures: ['tts']` ab.
+- **Lokale Stimmen** erzeugen die Sprachausgabe auf dem Gerät. Das Widget nimmt immer eine lokale Stimme für die Sprache der Seite, wenn das Gerät eine hat.
+- **Netzwerk-/Cloud-Stimmen** (bieten manche Browser an, z. B. einige Stimmen in Chrome) senden den Text zur Sprachsynthese an den Browser- bzw. Betriebssystem-Anbieter. Das Widget nutzt sie nur, wenn das Gerät keine lokale Stimme für die Sprache der Seite hat.
+- Wer das ausschließen möchte, installiert im Betriebssystem eine lokale Stimme für die Sprache. Als Betreiber:in erwähnst du das in der Datenschutzerklärung oder schaltest die Funktion mit `disabledFeatures: ['tts']` ab.
 
 ### Analytics und Events
 
@@ -153,10 +153,11 @@ Auslieferung der Website (Art. 6 Abs. 1 lit. f DSGVO). [Angaben zu
 Empfängern und ggf. Drittlandübermittlung ergänzen.]
 
 Vorlesefunktion: Die Vorlesefunktion nutzt die Sprachausgabe Ihres
-Browsers bzw. Betriebssystems (Web Speech API). Je nach Browser und
-Stimme kann der vorzulesende Text zur Sprachsynthese an den Anbieter
-Ihres Browsers oder Betriebssystems übertragen werden (Online- bzw.
-Cloud-Stimmen). Auf diese Verarbeitung haben wir keinen Einfluss. Lokale
-Stimmen verarbeiten den Text auf Ihrem Gerät; Sie können sie in den
-Einstellungen Ihres Betriebssystems auswählen.
+Browsers bzw. Betriebssystems (Web Speech API) und wählt dafür eine
+Stimme, die den Text auf Ihrem Gerät verarbeitet. Nur wenn Ihr Gerät für
+die Sprache der Seite keine solche Stimme hat, nutzt sie eine Online-
+bzw. Cloud-Stimme; dabei kann der vorzulesende Text zur Sprachsynthese an
+den Anbieter Ihres Browsers oder Betriebssystems übertragen werden. Auf
+diese Verarbeitung haben wir keinen Einfluss. Lokale Stimmen können Sie
+in den Einstellungen Ihres Betriebssystems installieren.
 ```

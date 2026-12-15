@@ -6,7 +6,8 @@ import {
   type Position,
 } from './types/widget.js';
 import type { Locale } from './types/locale.js';
-import { normalizeLocale, isLocale } from './types/index.js';
+import { isLocale } from './types/index.js';
+import { detectLocale } from './util/locale.js';
 import { warnIfDebug } from './util/debug.js';
 import { safeUrl } from './util/url.js';
 
@@ -88,13 +89,15 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
 // ─── individual field resolvers ──────────────────────────────────────
 
 function resolveLocale(requested: WidgetConfig['locale'], navLang: string, debug: boolean): Locale {
-  if (!requested || requested === 'auto') return normalizeLocale(navLang, 'de');
-  if (isLocale(requested)) return requested;
-  if (debug)
-    warnIfDebug(
-      `config.locale "${String(requested)}" is not supported; falling back to auto-detect`,
-    );
-  return normalizeLocale(navLang, 'de');
+  if (requested && requested !== 'auto') {
+    if (isLocale(requested)) return requested;
+    if (debug)
+      warnIfDebug(
+        `config.locale "${String(requested)}" is not supported; falling back to auto-detect`,
+      );
+  }
+  // <html lang>, then the browser language: the loader's rule (PLAT-09).
+  return detectLocale(isLocale, navLang);
 }
 
 function resolvePosition(requested: WidgetConfig['position'], debug: boolean): Position {

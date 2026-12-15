@@ -144,6 +144,34 @@ describe('locale detection', () => {
     // "xx" is not a supported locale — fall through to config.locale (de).
     expect(fab.getAttribute('aria-label')).toContain('Barrierefreiheit');
   });
+
+  // PLAT-09: one rule with the core (util/locale.ts).
+  describe('auto', () => {
+    afterEach(() => {
+      document.documentElement.removeAttribute('lang');
+      vi.restoreAllMocks();
+    });
+
+    it('labels the FAB in a supported page language', async () => {
+      document.documentElement.lang = 'es-MX';
+      const fab = await bootLoader();
+      expect(fab.getAttribute('aria-label')).toBe('Ajustes de accesibilidad');
+    });
+
+    it('uses the browser language when the page language is unsupported', async () => {
+      document.documentElement.lang = 'is';
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('sv-SE');
+      const fab = await bootLoader();
+      expect(fab.getAttribute('aria-label')).toBe('Tillgänglighetsinställningar');
+    });
+
+    it('falls back to German when neither is supported', async () => {
+      document.documentElement.lang = 'is';
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('fi-FI');
+      const fab = await bootLoader();
+      expect(fab.getAttribute('aria-label')).toBe('Barrierefreiheit einstellen');
+    });
+  });
 });
 
 const coreScripts = (): HTMLScriptElement[] =>

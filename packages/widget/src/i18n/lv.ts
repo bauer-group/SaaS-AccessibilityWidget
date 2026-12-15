@@ -47,7 +47,7 @@ export const lv: Translation = {
     focusOutline: 'Ap fokusētajiem elementiem uzzīmē biezu rāmi.',
     readingMask: 'Aptumšo lapu, atstājot tikai horizontālu lasīšanas joslu.',
     readingGuide: 'Seko pelei ar horizontālu palīgjoslu.',
-    tts: 'Nolasa pašreizējo lapu skaļi, izmantojot pārlūka balsi.',
+    tts: 'Nolasa atlasīto tekstu vai lapu skaļi tās valodā.',
     structureNav: 'Parāda virsrakstus un orientierus ātrai pārvietošanai.',
   },
   values: { off: 'Izslēgts', on: 'Ieslēgts' },

@@ -47,7 +47,7 @@ export const en: Translation = {
     focusOutline: 'Draws a thick outline around focused elements.',
     readingMask: 'Dims the page except for a horizontal reading strip.',
     readingGuide: 'Follows the mouse with a horizontal guide bar.',
-    tts: 'Reads the current page aloud using the browser voice.',
+    tts: 'Reads the selected text or the page aloud in its language.',
     structureNav: 'Lists headings and landmarks to jump to.',
   },
   values: { off: 'Off', on: 'On' },

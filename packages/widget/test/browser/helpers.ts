@@ -219,3 +219,53 @@ export function contrast(a: string, b: string): number {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
+
+export interface Utterance {
+  text: string;
+  lang: string;
+  rate: number;
+  voice: { name: string } | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+}
+
+export interface Speech {
+  spoken: Utterance[];
+  cancels: number;
+  /** End the current utterance as an engine does after speaking it. */
+  finish(): void;
+}
+
+/**
+ * Replace the host page's Web Speech API (both globals: Playwright's WebKit
+ * on Windows has no SpeechSynthesisUtterance) before reading starts.
+ * Records every utterance; the test ends them, as an engine would.
+ */
+export function stubSpeech(host: Host, voices: object[] = []): Speech {
+  const speech: Speech = {
+    spoken: [],
+    cancels: 0,
+    finish: () => speech.spoken[speech.spoken.length - 1]!.onend?.(),
+  };
+  Object.defineProperty(host.win, 'speechSynthesis', {
+    configurable: true,
+    value: {
+      speak: (u: Utterance) => speech.spoken.push(u),
+      cancel: () => (speech.cancels += 1),
+      getVoices: () => voices,
+    },
+  });
+  Object.defineProperty(host.win, 'SpeechSynthesisUtterance', {
+    configurable: true,
+    writable: true,
+    value: class {
+      lang = '';
+      rate = 1;
+      voice = null;
+      onend = null;
+      onerror = null;
+      constructor(public text: string) {}
+    },
+  });
+  return speech;
+}

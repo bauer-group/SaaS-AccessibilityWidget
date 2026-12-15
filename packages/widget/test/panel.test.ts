@@ -14,7 +14,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { openPanel, type PanelHandle } from '../src/panel/panel.js';
 import { resolveConfig, type ResolvedConfig } from '../src/config.js';
 import { createDefaultState, loadState, saveState } from '../src/state.js';
-import { ttsActive, ttsStart, ttsStop } from '../src/features/tts.js';
+import { ttsActive, ttsStop } from '../src/features/tts.js';
+import { stubSpeech, type SpeechStub } from './speech-stub.js';
 import { t } from '../src/i18n/index.js';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
 
@@ -1030,46 +1031,106 @@ describe('accessibility statement link (statementUrl)', () => {
   );
 });
 
-describe('TTS lifecycle on panel destroy', () => {
-  // jsdom ships neither speechSynthesis nor SpeechSynthesisUtterance — stub the
-  // minimal surface tts.ts touches so ttsStart/ttsStop have something to drive.
-  let cancel: ReturnType<typeof vi.fn>;
+describe('read aloud (PLAT-09)', () => {
+  const T = t('en');
+  let speech: SpeechStub;
+  const tile = (): HTMLButtonElement =>
+    document.querySelector<HTMLButtonElement>('[data-feature="tts"]')!;
+  const live = (): string => document.querySelector('.aw-live')!.textContent!;
 
   beforeEach(() => {
-    cancel = vi.fn();
-    Object.defineProperty(globalThis, 'SpeechSynthesisUtterance', {
-      configurable: true,
-      writable: true,
-      value: class {
-        lang = '';
-        rate = 1;
-        onend: (() => void) | null = null;
-        onerror: (() => void) | null = null;
-        constructor(public text: string) {}
-      },
-    });
-    Object.defineProperty(window, 'speechSynthesis', {
-      configurable: true,
-      writable: true,
-      value: { speak: vi.fn(), cancel },
-    });
+    speech = stubSpeech();
+    vi.useFakeTimers();
+    // Line breaks between the blocks, as innerText has them.
+    document.body.innerHTML =
+      '<main lang="de"><h1>Titel</h1>\n<p>Erster Satz. Zweiter Satz.</p></main>';
   });
 
   afterEach(() => {
+    mounted?.destroy();
+    mounted = null;
     ttsStop();
-    delete (globalThis as { SpeechSynthesisUtterance?: unknown }).SpeechSynthesisUtterance;
-    delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    document.documentElement.removeAttribute('lang');
   });
 
-  it('destroying the panel cancels in-progress speech', () => {
+  it('offers no tile where the browser cannot speak', () => {
+    vi.unstubAllGlobals();
+    mounted = mount().handle;
+    expect(tile()).toBeNull();
+  });
+
+  it('reads the main content in the page language, not the panel language', () => {
+    const { handle, onStateChange } = mount();
+    mounted = handle;
+    tile().click();
+    expect(speech.last()).toMatchObject({ text: 'Titel', lang: 'de', rate: 1 });
+    expect(tile().getAttribute('aria-checked')).toBe('true');
+    expect(loadState(STORAGE).features.tts).toBe(true);
+    expect(onStateChange).toHaveBeenCalled();
+    vi.advanceTimersByTime(150);
+    expect(live()).toBe(`${T.features.tts}: ${T.values.on}`);
+  });
+
+  it('switches off and says so when the text has been read', () => {
+    mounted = mount().handle;
+    tile().click();
+    speech.finish();
+    speech.finish();
+    expect(speech.texts()).toEqual(['Titel', 'Erster Satz.', 'Zweiter Satz.']);
+    speech.finish();
+    expect(tile().getAttribute('aria-checked')).toBe('false');
+    expect(tile().querySelector('.aw-feat-badge')!.textContent).toBe(T.values.off);
+    expect(loadState(STORAGE).features.tts).toBe(false);
+    vi.advanceTimersByTime(150);
+    expect(live()).toBe(`${T.features.tts}: ${T.values.off}`);
+  });
+
+  it('switches off when speech is cancelled from outside', () => {
+    mounted = mount().handle;
+    tile().click();
+    speech.last().onerror?.();
+    expect(tile().getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('a second click stops reading', () => {
+    mounted = mount().handle;
+    tile().click();
+    tile().click();
+    expect(speech.cancel).toHaveBeenCalled();
+    expect(tile().getAttribute('aria-checked')).toBe('false');
+    expect(loadState(STORAGE).features.tts).toBe(false);
+  });
+
+  it('shows the tile off at open, whatever an API call stored', () => {
+    const stored = createDefaultState();
+    stored.features.tts = true;
+    mounted = mount(stored).handle;
+    expect(tile().getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('an API change that switches it off (reset) stops reading', () => {
     const { handle } = mount();
-    expect(ttsStart('Some page text to read aloud.', 'en')).toBe(true);
-    expect(ttsActive()).toBe(true);
+    mounted = handle;
+    tile().click();
+    const reading = loadState(STORAGE);
+    handle.update({ ...reading, features: { ...reading.features, grayscale: true } }, () => 'x');
+    expect(tile().getAttribute('aria-checked')).toBe('true');
+    handle.update(createDefaultState(), (T) => T.resetDone);
+    expect(tile().getAttribute('aria-checked')).toBe('false');
+    expect(speech.cancel).toHaveBeenCalled();
+    vi.advanceTimersByTime(150);
+    expect(live()).toBe(T.resetDone);
+  });
 
+  it('closing the panel stops reading and stores it off', () => {
+    const { handle } = mount();
+    tile().click();
     handle.destroy();
-
-    expect(cancel).toHaveBeenCalled();
+    expect(speech.cancel).toHaveBeenCalled();
     expect(ttsActive()).toBe(false);
+    expect(loadState(STORAGE).features.tts).toBe(false);
   });
 });
 

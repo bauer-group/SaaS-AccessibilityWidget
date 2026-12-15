@@ -46,7 +46,7 @@ if (typeof PointerEvent === 'undefined') {
   });
 }
 
-// jsdom has no layout and so no innerText (structure names):
+// jsdom has no layout and so no innerText (read aloud, structure names):
 // its text content stands in. Rendering-aware behaviour (hidden content,
 // line breaks) is covered by the browser project.
 if (!('innerText' in HTMLElement.prototype)) {

@@ -23,6 +23,7 @@ import {
   type WidgetEventMap,
   type WidgetEventName,
 } from './util/events.js';
+import { detectLocale } from './util/locale.js';
 
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;
 
@@ -225,20 +226,19 @@ function boot(): void {
   }
 }
 
-function detectLocale(): Locale {
+function uiLocale(): Locale {
   // Runtime override wins: setLocale() persists the user choice to
   // state.locale and we must honor it here so the FAB aria-label matches
   // the language the panel will render in.
   const stateLocale = readState()?.locale;
   if (typeof stateLocale === 'string' && isSupportedLocale(stateLocale)) return stateLocale;
   if (cfg.locale !== 'auto') return cfg.locale as Locale;
-  const htmlLang = (document.documentElement.lang || '').toLowerCase();
-  const candidate = (htmlLang || (navigator.language ?? 'en').toLowerCase()).split(/[-_]/)[0];
-  return isSupportedLocale(candidate) ? candidate : 'de';
+  // The core's rule too (PLAT-09).
+  return detectLocale(isSupportedLocale);
 }
 
-function isSupportedLocale(x: string | undefined): x is Locale {
-  return Boolean(x) && x! in LABELS;
+function isSupportedLocale(x: string): x is Locale {
+  return Boolean(x) && x in LABELS;
 }
 
 function readState(): WidgetState | null {
@@ -325,7 +325,7 @@ function injectCriticalCSS(): void {
 }
 
 function renderFab(): void {
-  const locale = detectLocale();
+  const locale = uiLocale();
   const label = userCfg.buttonLabel ?? LABELS[locale];
 
   const btn = document.createElement('button');

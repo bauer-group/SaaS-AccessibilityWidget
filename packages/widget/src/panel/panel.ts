@@ -33,7 +33,7 @@ import { makeDraggable } from './drag.js';
 import { t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
 import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
-import { collectReadableText, ttsActive, ttsStart, ttsStop } from '../features/tts.js';
+import { readableText, ttsActive, ttsStart, ttsStop, ttsSupported } from '../features/tts.js';
 import { jumpTo, pageStructure, type StructureEntry } from '../features/structure-nav.js';
 import { createDefaultState, saveState, STEPS } from '../state.js';
 
@@ -339,6 +339,11 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   });
 
   // Features -------------------------------------------------------
+  // Contrast last: its modes take a whole row below the tiles. Read aloud
+  // only where the browser can speak.
+  const shown = [...FEATURE_IDS.filter((id) => id !== 'contrast'), 'contrast' as const].filter(
+    (id) => !ctx.config.disabledFeatures.has(id) && (id !== 'tts' || ttsSupported()),
+  );
   const featSection = make('div', {
     class: 'aw-section',
     children: [
@@ -347,10 +352,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         make('div', {
           class: 'aw-feat-grid',
           attrs: { role: 'group' },
-          // Contrast last: its modes take a whole row below the tiles.
-          children: [...FEATURE_IDS.filter((id) => id !== 'contrast'), 'contrast' as const]
-            .filter((id) => !ctx.config.disabledFeatures.has(id))
-            .map(buildFeature),
+          children: shown.map(buildFeature),
         }),
         (T) => T.features.h,
         'aria-label',
@@ -640,9 +642,10 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         return;
       }
       if (opens) return;
-      const on = Boolean(state.features[id]);
+      // Read aloud is on while it reads, whatever an API call stored.
+      const on = id === 'tts' ? ttsActive() : Boolean(state.features[id]);
       tile.classList.toggle('is-on', on);
-      badge.textContent = valueText(id, state, T);
+      badge.textContent = level && on ? String(state[level[0]]) : onOff(on, T);
       if (!level) {
         tile.setAttribute('aria-checked', String(on));
         return;
@@ -748,16 +751,15 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   }
 
   function onFeatureClick(id: FeatureId, value: string | null): void {
-    const label = T.features[id];
     if (id === 'tts') {
-      if (ttsActive()) {
-        ttsStop();
-        commit({ ...state, features: { ...state.features, tts: false } }, label);
-      } else {
-        const text = collectReadableText();
-        ttsStart(text, ctx.locale);
-        commit({ ...state, features: { ...state.features, tts: true } }, label);
-      }
+      // Off on stop and at the end of the text alike: ttsStart's callback.
+      if (ttsActive()) return ttsStop();
+      const reading = (on: boolean): void => {
+        const next = { ...state, features: { ...state.features, tts: on } };
+        commit(next, settingStatus(id, next, T));
+      };
+      const [text, lang] = readableText(locale);
+      if (ttsStart(text, lang, 1, () => reading(false))) reading(true);
       return;
     }
     if (id === 'structureNav') return showNav(true);
@@ -778,7 +780,10 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       commit(next, settingStatus(id, next, T));
       return;
     }
-    commit({ ...state, features: { ...state.features, [id]: !state.features[id] } }, label);
+    commit(
+      { ...state, features: { ...state.features, [id]: !state.features[id] } },
+      T.features[id],
+    );
   }
 
   // The one click listener for every button (the language select reacts to
@@ -891,6 +896,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       // An API reset drops the chosen corner: follow it.
       if (next.fabCorner !== state.fabCorner) place(next.fabCorner ?? null);
       state = next;
+      // set('tts', false) and reset() stop reading.
+      if (!next.features.tts) ttsStop();
       sync();
       announce(message(T));
     },

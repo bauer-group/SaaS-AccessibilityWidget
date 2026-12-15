@@ -47,7 +47,7 @@ export const de: Translation = {
     focusOutline: 'Zeichnet einen dicken Rahmen um fokussierte Elemente.',
     readingMask: 'Verdunkelt die Seite bis auf einen Lesestreifen.',
     readingGuide: 'Horizontaler Leseführer folgt der Maus.',
-    tts: 'Liest die Seite mit der Browser-Stimme vor.',
+    tts: 'Liest den markierten Text oder die Seite in ihrer Sprache vor.',
     structureNav: 'Listet Überschriften und Seitenbereiche zum Anspringen auf.',
   },
   values: { off: 'Aus', on: 'An' },

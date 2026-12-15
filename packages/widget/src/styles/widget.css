@@ -647,6 +647,13 @@ button.aw-feat:hover,
   z-index: 2147483644;
 }
 
+/* innerText skips what is invisible: aria-hidden content and the widget's
+   own UI while the text to read is taken (features/tts.ts). */
+html[data-aw-reading] :is([aria-hidden='true'], [data-aw-panel], [data-aw-panel] *),
+html[data-aw-reading] [aria-hidden='true'] * {
+  visibility: hidden !important;
+}
+
 /* PLAT-10: structure navigation view. Chevrons point back and forward in
    the reading direction. */
 .aw-back {

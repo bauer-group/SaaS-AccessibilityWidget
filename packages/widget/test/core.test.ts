@@ -37,6 +37,16 @@ afterEach(() => {
   api().close();
 });
 
+describe('core.open — language (PLAT-09)', () => {
+  afterEach(() => document.documentElement.removeAttribute('lang'));
+
+  it('opens in the page language, the rule the loader labels the FAB by', () => {
+    document.documentElement.lang = 'fr-CA';
+    api().open({});
+    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('fr');
+  });
+});
+
 describe('core.setLocale', () => {
   it('persists a supported locale to WidgetState under the configured key', () => {
     expect(api().setLocale('ja')).toBe(true);
