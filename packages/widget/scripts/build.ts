@@ -122,9 +122,11 @@ async function writeIntegrity(version: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  // Version source: AW_WIDGET_VERSION (set by CI from the semantic-release git
-  // tag) → packages/widget/package.json (semantic-release keeps it in sync via
-  // pkgRoot; also the local-build fallback). The leading "v" of a tag is stripped.
+  // Version source: packages/widget/package.json — semantic-release commits the
+  // released version there (pkgRoot + @semantic-release/git), and CI builds the
+  // release tag, so the tag's package.json is the release version (deploy-cdn
+  // verifies it). AW_WIDGET_VERSION is only an optional manual override; a
+  // leading "v" is stripped.
   const pkg: { version: string } = JSON.parse(
     await readFile(resolve(root, 'package.json'), 'utf8'),
   );

@@ -52,7 +52,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Released version to (re)deploy, e.g. 1.4.9'
+        description: 'Released version to (re)deploy, e.g. 1.5.0'
         required: true
         type: string
       ref:
