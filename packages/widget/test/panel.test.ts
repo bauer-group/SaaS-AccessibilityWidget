@@ -323,6 +323,26 @@ describe('profile auto-application', () => {
     expect(stored.features.contrast).toBe(true);
   });
 
+  it('keeps XL mode and the chosen locale when a profile is applied', () => {
+    // Regression: the profile result dropped `oversized` and `locale`, so the
+    // XL switch flipped off and the language choice was lost on reload.
+    const seed: WidgetState = { ...createDefaultState(), oversized: true, locale: 'en' };
+    saveState(STORAGE, seed);
+    mounted = mount(seed).handle;
+    document.querySelector<HTMLButtonElement>('[data-profile="motor"]')?.click();
+
+    const stored = loadState(STORAGE);
+    expect(stored.features.bigCursor).toBe(true);
+    expect(stored.oversized).toBe(true);
+    expect(stored.locale).toBe('en');
+    expect(
+      document.querySelector('[data-aw-action="oversized"]')?.getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(document.querySelector('[data-aw-panel]')?.classList.contains('aw-panel--xl')).toBe(
+      true,
+    );
+  });
+
   it('refuses to enable features that the host has disabled, even via a profile', () => {
     const { handle } = mount(undefined, { disabledFeatures: ['fontSize'] });
     mounted = handle;

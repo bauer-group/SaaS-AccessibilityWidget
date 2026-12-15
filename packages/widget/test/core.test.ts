@@ -77,6 +77,21 @@ describe('core.applyProfile', () => {
     expect(saved.contrastMode).toBe('high');
   });
 
+  it('keeps the persisted locale, XL mode and FAB position', () => {
+    saveState(STORAGE, {
+      ...loadState(STORAGE),
+      oversized: true,
+      fabPosition: { x: 40, y: 60 },
+      locale: 'fr',
+    });
+    api().applyProfile('motor');
+    const saved = loadState(STORAGE);
+    expect(saved.features.bigCursor).toBe(true);
+    expect(saved.locale).toBe('fr');
+    expect(saved.oversized).toBe(true);
+    expect(saved.fabPosition).toEqual({ x: 40, y: 60 });
+  });
+
   it('refuses unknown profile ids without mutating state', () => {
     const before = loadState(STORAGE);
     expect(api().applyProfile('nope')).toBe(false);
