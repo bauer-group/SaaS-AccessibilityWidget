@@ -30,6 +30,7 @@ Every release is published under **two** roots:
 
 - **Immutable** `…/<x.y.z>/…` — content is frozen for that version. Safe to pin with SRI. Never overwritten or purged.
 - **Floating** `…/v<major>/…` — always points at the newest release of that major. Exactly this URL is invalidated in the CDN cache on each release. **Do not** pin it with SRI (its content changes).
+- A loader served from `…/v<major>/…` loads core + CSS from the immutable `…/<version>/…` directory of **its own** release, verified against the SRI hashes baked into it. A browser-cached older floating loader therefore never pairs with a newer core.
 
 ### Which URL for what?
 
@@ -100,6 +101,7 @@ Jedes Release wird unter **zwei** Roots veröffentlicht:
 
 - **Immutable** `…/<x.y.z>/…` — der Inhalt ist für diese Version eingefroren. Sicher per SRI pinnbar. Wird nie überschrieben oder gepurgt.
 - **Floating** `…/v<major>/…` — zeigt stets auf das neueste Release dieses Majors. Genau diese URL wird bei jedem Release im CDN-Cache invalidiert. **Nicht** per SRI pinnen (ihr Inhalt ändert sich).
+- Ein von `…/v<major>/…` geladener Loader holt Core + CSS aus dem unveränderlichen `…/<version>/…`-Verzeichnis **seines eigenen** Releases, geprüft gegen die in ihn eingebackenen SRI-Hashes. Ein im Browser gecachter älterer Floating-Loader passt dadurch nie zu einem neueren Core.
 
 #### Welche URL wofür?
 

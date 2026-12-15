@@ -19,7 +19,7 @@ There are two ways to add the widget to a page. **The CDN is the preferred path.
 ></script>
 ```
 
-The `v<major>` alias always serves the latest release of that major (automatic patch/minor updates). The lightweight loader detects the language, renders the floating action button (FAB) in the bottom-right corner, and lazy-loads the core + CSS only when the user opens the panel.
+The `v<major>` alias always serves the latest release of that major (automatic patch/minor updates). The lightweight loader detects the language, renders the floating action button (FAB) in the bottom-right corner, and lazy-loads the core + CSS only when the user opens the panel — from the **immutable** `…/<version>/…` directory of its own release, checked against the SRI hashes baked into the loader. A loader still cached from an older release therefore always pairs with its own core.
 
 ### Production — pin an immutable version + SRI
 
@@ -36,7 +36,7 @@ For production, **pin an immutable version** and protect it with Subresource Int
 
 Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json`. **Important:** only pin SRI against an **immutable** `…/<version>/…` URL — see [versioning.md](./versioning.md).
 
-> The loader fetches the core + CSS from the **same** `…/<version>/…` directory it was loaded from, so a pinned loader implies pinned core/CSS. You can additionally pin the core and CSS with `coreIntegrity` / `cssIntegrity` (see [configuration.md](./configuration.md)).
+> The loader fetches the core + CSS from the **same** `…/<version>/…` directory it was loaded from and verifies them against the SRI hashes baked into it at build time, so a pinned loader implies pinned core/CSS — no extra config needed. `coreIntegrity` / `cssIntegrity` (see [configuration.md](./configuration.md)) override the baked hashes.
 
 ## 2. npm / self-hosted
 
@@ -54,19 +54,37 @@ The package ships the prebuilt bundles under `dist/` plus TypeScript types:
 | `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`   |
 | `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`       |
 
-Copy the three bundles into a statically served folder (e.g. `public/accessibility-widget/`), load the loader via a script tag, and point the core/CSS paths at your origin:
+Copy the three bundles of **one build** into **one** statically served folder (e.g. `public/accessibility-widget/`, keep the file names) and load the loader via a script tag — nothing else to configure:
 
 ```html
-<script>
-  window.AccessibilityWidgetConfig = {
-    corePath: '/assets/accessibility-widget-core.min.js',
-    cssPath: '/assets/accessibility-widget.min.css',
-  };
-</script>
-<script src="/assets/accessibility-widget-loader.min.js" defer></script>
+<script src="/accessibility-widget/accessibility-widget-loader.min.js" defer></script>
 ```
 
-> `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path, because the loader resolves core/CSS by URL at runtime.
+### Self-hosting: where the loader looks for core + CSS
+
+| How the loader runs                                                                      | Default core / CSS location                                     |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `<script src="…/accessibility-widget-loader.min.js">` (any folder)                       | the **same directory** as the loader file                       |
+| from the official CDN `…/v<major>/…`                                                     | the immutable `…/<version>/…` directory of the loader's release |
+| bundled into your app (`import '@bauer-group/accessibility-widget'`), inlined or renamed | legacy fallback `/accessibility-widget/` on the page's origin   |
+
+- **Core and CSS must sit next to the loader file.** If they live elsewhere, set `corePath` / `cssPath` (they always win over the default):
+
+  ```html
+  <script>
+    window.AccessibilityWidgetConfig = {
+      corePath: '/assets/a11y/accessibility-widget-core.min.js',
+      cssPath: '/assets/a11y/accessibility-widget.min.css',
+    };
+  </script>
+  <script src="/static/js/accessibility-widget-loader.min.js" defer></script>
+  ```
+
+- **SRI:** for the default (next-to-the-loader) URLs on the page's own origin, the loader pins core + CSS to the hashes of its own build — always deploy the three files of one build together. Explicit `corePath` / `cssPath` get no hash unless you set `coreIntegrity` / `cssIntegrity`. A loader on a **different origin** than the page (other than the official CDN) applies no baked hash, because SRI requires CORS headers a static host may not send.
+- **Upgrading:** loaders up to 1.4.8 always used `/accessibility-widget/` on the page's origin. If your loader lives in a different directory than core/CSS, set `corePath` / `cssPath`.
+- If loading fails (network, 404, SRI mismatch), the widget dispatches an `accessibility-widget:error` event and retries on the next click.
+
+> `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path: a bundled loader cannot see its own URL and falls back to `/accessibility-widget/` (or your `corePath` / `cssPath`).
 
 See [configuration.md](./configuration.md) for every option.
 
@@ -93,7 +111,7 @@ Es gibt zwei Wege, das Widget in eine Seite einzubinden. **Das CDN ist der bevor
 ></script>
 ```
 
-Der `v<major>`-Alias liefert stets das neueste Release dieses Majors (automatische Patch/Minor-Updates). Der leichtgewichtige Loader erkennt die Sprache, rendert den Floating Action Button (FAB) unten rechts und lädt Core + CSS erst per Lazy-Load, wenn der User das Panel öffnet.
+Der `v<major>`-Alias liefert stets das neueste Release dieses Majors (automatische Patch/Minor-Updates). Der leichtgewichtige Loader erkennt die Sprache, rendert den Floating Action Button (FAB) unten rechts und lädt Core + CSS erst per Lazy-Load, wenn der User das Panel öffnet — aus dem **unveränderlichen** `…/<version>/…`-Verzeichnis seines eigenen Releases, geprüft gegen die in den Loader eingebackenen SRI-Hashes. Ein noch aus einem älteren Release gecachter Loader passt dadurch immer zu seinem eigenen Core.
 
 #### Produktion — unveränderliche Version pinnen + SRI
 
@@ -110,7 +128,7 @@ Für Produktion eine **unveränderliche Version pinnen** und mit Subresource Int
 
 SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.json`. **Wichtig:** SRI nur gegen eine **unveränderliche** `…/<version>/…`-URL pinnen — siehe [versioning.md](./versioning.md).
 
-> Der Loader holt Core + CSS aus **demselben** `…/<version>/…`-Verzeichnis, aus dem er geladen wurde, sodass ein gepinnter Loader gepinntes Core/CSS impliziert. Zusätzlich kannst du Core und CSS mit `coreIntegrity` / `cssIntegrity` pinnen (siehe [configuration.md](./configuration.md)).
+> Der Loader holt Core + CSS aus **demselben** `…/<version>/…`-Verzeichnis, aus dem er geladen wurde, und prüft sie gegen die beim Build eingebackenen SRI-Hashes, sodass ein gepinnter Loader gepinntes Core/CSS impliziert — ohne zusätzliche Config. `coreIntegrity` / `cssIntegrity` (siehe [configuration.md](./configuration.md)) überschreiben die eingebackenen Hashes.
 
 ### 2. npm / Self-Hosted
 
@@ -128,18 +146,36 @@ Das Paket liefert die vorgebauten Bundles unter `dist/` plus TypeScript-Typen:
 | `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`   |
 | `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`       |
 
-Kopiere die drei Bundles in einen statisch ausgelieferten Ordner (z. B. `public/accessibility-widget/`), lade den Loader per Script-Tag und richte die Core-/CSS-Pfade auf deinen Origin:
+Kopiere die drei Bundles **eines Builds** in **einen** statisch ausgelieferten Ordner (z. B. `public/accessibility-widget/`, Dateinamen beibehalten) und lade den Loader per Script-Tag — sonst ist nichts zu konfigurieren:
 
 ```html
-<script>
-  window.AccessibilityWidgetConfig = {
-    corePath: '/assets/accessibility-widget-core.min.js',
-    cssPath: '/assets/accessibility-widget.min.css',
-  };
-</script>
-<script src="/assets/accessibility-widget-loader.min.js" defer></script>
+<script src="/accessibility-widget/accessibility-widget-loader.min.js" defer></script>
 ```
 
-> `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg, weil der Loader Core/CSS zur Laufzeit per URL auflöst.
+#### Self-Hosting: wo der Loader Core + CSS sucht
+
+| Wie der Loader läuft                                                                         | Standard-Ort für Core / CSS                                       |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `<script src="…/accessibility-widget-loader.min.js">` (beliebiger Ordner)                    | **dasselbe Verzeichnis** wie die Loader-Datei                     |
+| vom offiziellen CDN `…/v<major>/…`                                                           | das unveränderliche `…/<version>/…`-Verzeichnis seines Releases   |
+| in deine App gebündelt (`import '@bauer-group/accessibility-widget'`), inline oder umbenannt | Legacy-Fallback `/accessibility-widget/` auf dem Origin der Seite |
+
+- **Core und CSS müssen neben der Loader-Datei liegen.** Liegen sie woanders, `corePath` / `cssPath` setzen (die gewinnen immer gegen den Standard):
+
+  ```html
+  <script>
+    window.AccessibilityWidgetConfig = {
+      corePath: '/assets/a11y/accessibility-widget-core.min.js',
+      cssPath: '/assets/a11y/accessibility-widget.min.css',
+    };
+  </script>
+  <script src="/static/js/accessibility-widget-loader.min.js" defer></script>
+  ```
+
+- **SRI:** Für die Standard-URLs (neben dem Loader) auf dem eigenen Origin der Seite pinnt der Loader Core + CSS auf die Hashes seines eigenen Builds — die drei Dateien eines Builds daher immer gemeinsam deployen. Explizite `corePath` / `cssPath` bekommen keinen Hash, außer du setzt `coreIntegrity` / `cssIntegrity`. Ein Loader auf einem **anderen Origin** als die Seite (außer dem offiziellen CDN) setzt keinen eingebackenen Hash, weil SRI CORS-Header voraussetzt, die ein statischer Host evtl. nicht sendet.
+- **Upgrade:** Loader bis einschließlich 1.4.8 nutzten immer `/accessibility-widget/` auf dem Origin der Seite. Liegt dein Loader in einem anderen Verzeichnis als Core/CSS, `corePath` / `cssPath` setzen.
+- Schlägt das Laden fehl (Netzwerk, 404, SRI-Mismatch), dispatcht das Widget ein `accessibility-widget:error`-Event und versucht es beim nächsten Klick erneut.
+
+> `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deine `corePath` / `cssPath`) zurück.
 
 Siehe [configuration.md](./configuration.md) für jede Option.

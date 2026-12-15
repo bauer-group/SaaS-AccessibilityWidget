@@ -63,7 +63,7 @@ const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
 AccessibilityWidget.version; // the built version string
 ```
 
-Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset` (also dispatched as `document` CustomEvents named `accessibility-widget:*`). The full API with examples is in the [package README](../packages/widget/README.md#runtime-api).
+Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (core/CSS failed to load; the next click retries) (also dispatched as `document` CustomEvents named `accessibility-widget:*`). The full API with examples is in the [package README](../packages/widget/README.md#runtime-api).
 
 ## Security
 
@@ -136,7 +136,7 @@ const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
 AccessibilityWidget.version; // der gebaute Versions-String
 ```
 
-Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset` (zusätzlich als `document`-CustomEvents mit dem Namen `accessibility-widget:*` dispatcht). Die vollständige API mit Beispielen steht im [Package-README](../packages/widget/README.md#runtime-api).
+Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (Core/CSS konnte nicht geladen werden; der nächste Klick versucht es erneut) (zusätzlich als `document`-CustomEvents mit dem Namen `accessibility-widget:*` dispatcht). Die vollständige API mit Beispielen steht im [Package-README](../packages/widget/README.md#runtime-api).
 
 ### Sicherheit
 

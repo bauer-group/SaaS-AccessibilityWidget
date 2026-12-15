@@ -55,12 +55,16 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 ### Asset loading
 
-| Field           | Type             | Default                                                  | Purpose                                                      |
-| --------------- | ---------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| `corePath`      | `string`         | `/accessibility-widget/accessibility-widget-core.min.js` | URL of the on-demand core bundle                             |
-| `cssPath`       | `string`         | `/accessibility-widget/accessibility-widget.min.css`     | URL of the widget CSS                                        |
-| `coreIntegrity` | `string \| null` | `null`                                                   | SRI hash for the core (`sha384-…`, see `dist/integrity.txt`) |
-| `cssIntegrity`  | `string \| null` | `null`                                                   | SRI hash for the CSS                                         |
+| Field           | Type             | Default                     | Purpose                                                      |
+| --------------- | ---------------- | --------------------------- | ------------------------------------------------------------ |
+| `corePath`      | `string`         | next to the loader¹         | URL of the on-demand core bundle                             |
+| `cssPath`       | `string`         | next to the loader¹         | URL of the widget CSS                                        |
+| `coreIntegrity` | `string \| null` | hash of the loader's build² | SRI hash for the core (`sha384-…`, see `dist/integrity.txt`) |
+| `cssIntegrity`  | `string \| null` | hash of the loader's build² | SRI hash for the CSS                                         |
+
+¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of the loader's release). A loader bundled into an app bundle or inlined cannot see its URL and falls back to `/accessibility-widget/…`. See [docs/usage.md](../../docs/usage.md).
+
+² Only for the default URLs from ¹ on the official CDN or the page's own origin; otherwise `null`. Never applied to an explicit `corePath` / `cssPath`.
 
 ### Localization
 
@@ -225,14 +229,15 @@ document.addEventListener('accessibility-widget:profileApplied', (e) => {
 
 ### Events
 
-| Event            | Payload                                      | Fires on                                             |
-| ---------------- | -------------------------------------------- | ---------------------------------------------------- |
-| `stateChange`    | `{ state: WidgetState }`                     | every state change (feature, profile, locale, reset) |
-| `open`           | `{ trigger: HTMLElement \| null }`           | the panel opens                                      |
-| `close`          | `{}`                                         | the panel closes                                     |
-| `profileApplied` | `{ profile: ProfileId; state: WidgetState }` | a profile preset is applied                          |
-| `localeChanged`  | `{ locale: Locale }`                         | the locale changes                                   |
-| `reset`          | `{}`                                         | all preferences are cleared                          |
+| Event            | Payload                                             | Fires on                                                                          |
+| ---------------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `stateChange`    | `{ state: WidgetState }`                            | every state change (feature, profile, locale, reset)                              |
+| `open`           | `{ trigger: HTMLElement \| null }`                  | the panel opens                                                                   |
+| `close`          | `{}`                                                | the panel closes                                                                  |
+| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`        | a profile preset is applied                                                       |
+| `localeChanged`  | `{ locale: Locale }`                                | the locale changes                                                                |
+| `reset`          | `{}`                                                | all preferences are cleared                                                       |
+| `error`          | `{ phase: 'core-load' \| 'css-load'; url: string }` | core or CSS failed to load (network, 404, SRI); the next click / API call retries |
 
 ## Architecture
 
@@ -320,12 +325,16 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### Asset-Loading
 
-| Feld            | Typ              | Default                                                  | Zweck                                                      |
-| --------------- | ---------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
-| `corePath`      | `string`         | `/accessibility-widget/accessibility-widget-core.min.js` | URL des On-Demand-Core-Bundles                             |
-| `cssPath`       | `string`         | `/accessibility-widget/accessibility-widget.min.css`     | URL der Widget-CSS                                         |
-| `coreIntegrity` | `string \| null` | `null`                                                   | SRI-Hash für Core (`sha384-…`, siehe `dist/integrity.txt`) |
-| `cssIntegrity`  | `string \| null` | `null`                                                   | SRI-Hash für CSS                                           |
+| Feld            | Typ              | Default                 | Zweck                                                      |
+| --------------- | ---------------- | ----------------------- | ---------------------------------------------------------- |
+| `corePath`      | `string`         | neben dem Loader¹       | URL des On-Demand-Core-Bundles                             |
+| `cssPath`       | `string`         | neben dem Loader¹       | URL der Widget-CSS                                         |
+| `coreIntegrity` | `string \| null` | Hash des Loader-Builds² | SRI-Hash für Core (`sha384-…`, siehe `dist/integrity.txt`) |
+| `cssIntegrity`  | `string \| null` | Hash des Loader-Builds² | SRI-Hash für CSS                                           |
+
+¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis seines Releases). Ein in ein App-Bundle gebündelter oder inline eingebetteter Loader kennt seine URL nicht und fällt auf `/accessibility-widget/…` zurück. Siehe [docs/usage.md](../../docs/usage.md).
+
+² Nur für die Standard-URLs aus ¹ auf dem offiziellen CDN oder dem Origin der Seite; sonst `null`. Nie für explizite `corePath` / `cssPath`.
 
 #### Lokalisierung
 
@@ -482,14 +491,15 @@ document.addEventListener('accessibility-widget:profileApplied', (e) => {
 
 #### Events
 
-| Event            | Payload                                      | Feuert bei                                            |
-| ---------------- | -------------------------------------------- | ----------------------------------------------------- |
-| `stateChange`    | `{ state: WidgetState }`                     | jeder State-Änderung (Feature, Profil, Locale, Reset) |
-| `open`           | `{ trigger: HTMLElement \| null }`           | Panel wird geöffnet                                   |
-| `close`          | `{}`                                         | Panel wird geschlossen                                |
-| `profileApplied` | `{ profile: ProfileId; state: WidgetState }` | Profil-Preset wird angewendet                         |
-| `localeChanged`  | `{ locale: Locale }`                         | Locale wechselt                                       |
-| `reset`          | `{}`                                         | alle Präferenzen gelöscht                             |
+| Event            | Payload                                             | Feuert bei                                                                                                     |
+| ---------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `stateChange`    | `{ state: WidgetState }`                            | jeder State-Änderung (Feature, Profil, Locale, Reset)                                                          |
+| `open`           | `{ trigger: HTMLElement \| null }`                  | Panel wird geöffnet                                                                                            |
+| `close`          | `{}`                                                | Panel wird geschlossen                                                                                         |
+| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`        | Profil-Preset wird angewendet                                                                                  |
+| `localeChanged`  | `{ locale: Locale }`                                | Locale wechselt                                                                                                |
+| `reset`          | `{}`                                                | alle Präferenzen gelöscht                                                                                      |
+| `error`          | `{ phase: 'core-load' \| 'css-load'; url: string }` | Core oder CSS konnte nicht geladen werden (Netzwerk, 404, SRI); nächster Klick / API-Aufruf versucht es erneut |
 
 ### Architektur
 
