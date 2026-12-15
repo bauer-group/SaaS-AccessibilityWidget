@@ -431,10 +431,9 @@ describe('accessibility statement link (statementUrl)', () => {
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
-  it('treats protocol-relative URLs (//cdn.example.com/...) as external', () => {
+  it('renders no link for scheme-relative URLs (//host/...)', () => {
     mounted = mountWithStatement('//cdn.example.com/a11y.html');
-    const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
-    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(document.querySelector('.aw-statement-link')).toBeNull();
   });
 
   it('keeps hash-fragment URLs in same tab', () => {

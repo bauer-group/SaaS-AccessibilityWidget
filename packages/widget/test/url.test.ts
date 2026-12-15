@@ -7,7 +7,6 @@ describe('safeUrl', () => {
     'barrierefreiheit.html',
     '#a11y',
     '?page=a11y',
-    '//cdn.example.com/a11y.html',
     'https://example.com/a11y',
     'http://example.com/a11y',
     'HTTPS://EXAMPLE.COM/a11y',
@@ -35,6 +34,13 @@ describe('safeUrl', () => {
     'file:///etc/passwd',
     'ftp://example.com/a11y',
     'blob:https://example.com/0000',
+    // scheme-relative: looks relative, names another host
+    '//evil.example/a11y.html',
+    '\\\\evil.example\\share',
+    '/\\evil.example/a11y',
+    '\\/evil.example/a11y',
+    '/\t/evil.example/a11y',
+    ' //evil.example/a11y',
   ])('rejects %j', (input) => {
     expect(safeUrl(input)).toBeNull();
   });
@@ -62,6 +68,9 @@ describe('safeUrl', () => {
         expect(safeUrl('#a11y')).toBe('#a11y');
         expect(safeUrl('java\tscript:alert(1)')).toBeNull();
         expect(safeUrl('file:///etc/passwd')).toBeNull();
+        // would become file://evil.example/share, a remote share on Windows
+        expect(safeUrl('//evil.example/share')).toBeNull();
+        expect(safeUrl('\\\\evil.example\\share')).toBeNull();
       },
     );
   });

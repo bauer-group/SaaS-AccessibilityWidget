@@ -174,10 +174,11 @@ export interface WidgetConfig {
    * Recommended, e.g. to link the service information required by
    * § 14 BFSG i. V. m. Anlage 3 BFSG.
    *
-   * Absolute URLs (`http://`, `https://`, protocol-relative `//…`) open in a
-   * new tab with `rel="noopener noreferrer"`; relative paths stay same-tab.
-   * Only `http(s)`, `mailto:` and relative URLs are accepted — any other
-   * scheme (`javascript:`, `data:`, …) is dropped and no link is rendered.
+   * Absolute URLs (`http://`, `https://`) open in a new tab with
+   * `rel="noopener noreferrer"`; relative paths stay same-tab.
+   * Only absolute `http(s)` / `mailto:` URLs and relative paths, queries or
+   * fragments are accepted — any other scheme (`javascript:`, `data:`, …)
+   * and scheme-relative `//host/…` are dropped and no link is rendered.
    */
   statementUrl?: string;
 

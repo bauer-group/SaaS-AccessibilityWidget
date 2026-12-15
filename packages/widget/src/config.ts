@@ -196,7 +196,9 @@ function resolveStatementUrl(
   const safe = safeUrl(requested);
   const raw = String(requested ?? '').trim();
   if (!safe && raw && debug)
-    warnIfDebug(`config.statementUrl "${raw}" is not an http(s), mailto or relative URL; ignoring`);
+    warnIfDebug(
+      `config.statementUrl "${raw}" is not an absolute http(s)/mailto URL or a relative path; ignoring`,
+    );
   return safe;
 }
 

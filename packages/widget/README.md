@@ -114,9 +114,9 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 ### Legal / compliance
 
-| Field          | Type     | Default | Purpose                                                                                                                                                                                                                                                                             |
-| -------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statementUrl` | `string` | —       | URL to the accessibility statement (panel footer link), e.g. the service information required by § 14 BFSG i. V. m. Anlage 3 BFSG. Only `http(s)`, `mailto:` and relative URLs; every other scheme (`javascript:`, `data:`, …) is dropped. Also applies to `open({ statementUrl })` |
+| Field          | Type     | Default | Purpose                                                                                                                                                                                                                                                                                                                            |
+| -------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statementUrl` | `string` | —       | URL to the accessibility statement (panel footer link), e.g. the service information required by § 14 BFSG i. V. m. Anlage 3 BFSG. Only absolute `http(s)` / `mailto:` URLs and relative paths; every other scheme (`javascript:`, `data:`, …) and scheme-relative `//host/…` is dropped. Also applies to `open({ statementUrl })` |
 
 ### Behavior
 
@@ -383,9 +383,9 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### Legal / Compliance
 
-| Feld           | Typ      | Default | Zweck                                                                                                                                                                                                                                                                            |
-| -------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statementUrl` | `string` | —       | URL zur Barrierefreiheitserklärung (Panel-Footer-Link), z. B. zu den Informationen nach § 14 BFSG i. V. m. Anlage 3 BFSG. Nur `http(s)`, `mailto:` und relative URLs; alle anderen Schemata (`javascript:`, `data:`, …) werden verworfen. Gilt auch für `open({ statementUrl })` |
+| Feld           | Typ      | Default | Zweck                                                                                                                                                                                                                                                                                                                          |
+| -------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `statementUrl` | `string` | —       | URL zur Barrierefreiheitserklärung (Panel-Footer-Link), z. B. zu den Informationen nach § 14 BFSG i. V. m. Anlage 3 BFSG. Nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade; alle anderen Schemata (`javascript:`, `data:`, …) und schema-relative `//host/…` werden verworfen. Gilt auch für `open({ statementUrl })` |
 
 #### Verhalten
 

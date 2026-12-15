@@ -70,7 +70,7 @@ Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `rese
 
 ## Security
 
-No configuration injects HTML: `statementUrl` (config or `open({ statementUrl })`) only accepts `http(s)`, `mailto:` and relative URLs, every other scheme is dropped, and `disclaimer` is plain text. The widget never overrides the host page's ARIA/DOM semantics. Validate and escape any host-supplied values you pass in.
+No configuration injects HTML: `statementUrl` (config or `open({ statementUrl })`) only accepts absolute `http(s)` / `mailto:` URLs and relative paths; every other scheme and scheme-relative `//host/…` values are dropped, and `disclaimer` is plain text. The widget never overrides the host page's ARIA/DOM semantics. Validate and escape any host-supplied values you pass in.
 
 ---
 
@@ -146,4 +146,4 @@ Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `rese
 
 ### Sicherheit
 
-Keine Konfiguration injiziert HTML: `statementUrl` (Config oder `open({ statementUrl })`) akzeptiert nur `http(s)`-, `mailto:`- und relative URLs, alle anderen Schemata werden verworfen, und `disclaimer` ist reiner Text. Das Widget überschreibt niemals die ARIA-/DOM-Semantik der Host-Seite. Validiere und escape alle host-seitig gelieferten Werte, die du übergibst.
+Keine Konfiguration injiziert HTML: `statementUrl` (Config oder `open({ statementUrl })`) akzeptiert nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade; alle anderen Schemata und schema-relative `//host/…`-Werte werden verworfen, und `disclaimer` ist reiner Text. Das Widget überschreibt niemals die ARIA-/DOM-Semantik der Host-Seite. Validiere und escape alle host-seitig gelieferten Werte, die du übergibst.
