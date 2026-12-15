@@ -51,4 +51,15 @@ export const bn: Translation = {
   },
   poweredBy: 'দ্বারা চালিত',
   statementLink: 'অ্যাক্সেসযোগ্যতা বিবৃতি',
+  back: 'ফিরে যান',
+  landmarks: {
+    main: 'মূল বিষয়বস্তু',
+    navigation: 'নেভিগেশন',
+    banner: 'হেডার',
+    contentinfo: 'ফুটার',
+    complementary: 'পরিপূরক বিষয়বস্তু',
+    region: 'অঞ্চল',
+    form: 'ফর্ম',
+    search: 'অনুসন্ধান',
+  },
 };

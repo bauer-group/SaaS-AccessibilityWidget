@@ -51,4 +51,15 @@ export const ko: Translation = {
   },
   poweredBy: '제공',
   statementLink: '접근성 선언문',
+  back: '뒤로',
+  landmarks: {
+    main: '주요 콘텐츠',
+    navigation: '탐색',
+    banner: '머리글',
+    contentinfo: '바닥글',
+    complementary: '보충 콘텐츠',
+    region: '영역',
+    form: '양식',
+    search: '검색',
+  },
 };

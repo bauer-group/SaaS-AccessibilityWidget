@@ -51,4 +51,15 @@ export const id: Translation = {
   },
   poweredBy: 'Didukung oleh',
   statementLink: 'Pernyataan aksesibilitas',
+  back: 'Kembali',
+  landmarks: {
+    main: 'Konten utama',
+    navigation: 'Navigasi',
+    banner: 'Kepala halaman',
+    contentinfo: 'Kaki halaman',
+    complementary: 'Konten pelengkap',
+    region: 'Wilayah',
+    form: 'Formulir',
+    search: 'Pencarian',
+  },
 };

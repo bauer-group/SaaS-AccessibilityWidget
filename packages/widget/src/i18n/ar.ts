@@ -51,4 +51,15 @@ export const ar: Translation = {
   },
   poweredBy: 'بدعم من',
   statementLink: 'بيان إمكانية الوصول',
+  back: 'رجوع',
+  landmarks: {
+    main: 'المحتوى الرئيسي',
+    navigation: 'التنقل',
+    banner: 'الترويسة',
+    contentinfo: 'التذييل',
+    complementary: 'محتوى تكميلي',
+    region: 'منطقة',
+    form: 'نموذج',
+    search: 'بحث',
+  },
 };

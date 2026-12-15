@@ -51,4 +51,15 @@ export const pl: Translation = {
   },
   poweredBy: 'Dostarczone przez',
   statementLink: 'Oświadczenie o dostępności',
+  back: 'Wstecz',
+  landmarks: {
+    main: 'Treść główna',
+    navigation: 'Nawigacja',
+    banner: 'Nagłówek',
+    contentinfo: 'Stopka',
+    complementary: 'Treść uzupełniająca',
+    region: 'Region',
+    form: 'Formularz',
+    search: 'Wyszukiwanie',
+  },
 };

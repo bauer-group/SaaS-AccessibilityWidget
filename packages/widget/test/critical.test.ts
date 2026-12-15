@@ -22,13 +22,7 @@ describe('CRITICAL_CSS', () => {
   it('keeps the panel, FAB and overlays at 100 % while the host is zoomed', () => {
     const css = CRITICAL_CSS;
     const rule = css.split('}').find((r) => r.includes('zoom:calc(1/var(--aw-font-scale))'));
-    for (const ui of [
-      '.aw-fab',
-      '[data-aw-panel]',
-      '.aw-reading-mask',
-      '.aw-reading-guide',
-      '#aw-struct-nav',
-    ]) {
+    for (const ui of ['.aw-fab', '[data-aw-panel]', '.aw-reading-mask', '.aw-reading-guide']) {
       expect(rule).toContain(ui);
     }
   });

@@ -8,10 +8,13 @@
    a panel capped to the viewport stays inside it — whatever box-sizing the
    host page sets globally. */
 .aw-panel,
-.aw-panel *,
-#aw-struct-nav,
-#aw-struct-nav * {
+.aw-panel * {
   box-sizing: border-box;
+}
+/* The structure view and the settings it replaces (PLAT-10) hide via the
+   hidden attribute, whatever display a class gives them. */
+.aw-panel [hidden] {
+  display: none !important;
 }
 
 .aw-panel {
@@ -644,65 +647,34 @@ button.aw-feat:hover,
   z-index: 2147483644;
 }
 
-#aw-struct-nav {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 2147483647;
-  width: 320px;
-  max-width: calc(100% - 40px);
-  max-height: 70vh;
-  overflow-y: auto;
-  background: #fff;
-  color: #111;
-  border-radius: 12px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
-  padding: 12px 16px;
-  font:
-    15px / 1.4 -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+/* PLAT-10: structure navigation view. Chevrons point back and forward in
+   the reading direction. */
+.aw-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
 }
-#aw-struct-nav .aw-struct-nav__close {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  background: transparent;
-  border: 0;
-  font-size: 22px;
-  cursor: pointer;
-  color: #666;
+.aw-back svg,
+[dir='rtl'] .aw-fwd svg {
+  transform: rotate(90deg);
 }
-#aw-struct-nav ul {
+.aw-fwd svg,
+[dir='rtl'] .aw-back svg {
+  transform: rotate(-90deg);
+}
+.aw-nav {
   list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-}
-#aw-struct-nav .aw-struct-nav__empty {
-  margin: 8px 24px 0 0;
-  color: #666;
-  font-size: 14px;
-}
-#aw-struct-nav li {
   margin: 0;
+  padding: 0;
 }
-#aw-struct-nav li[data-level='2'] a {
-  padding-left: 16px;
-}
-#aw-struct-nav li[data-level='3'] a {
-  padding-left: 32px;
-}
-#aw-struct-nav a {
-  display: block;
-  padding: 6px 8px;
-  color: #0058a3;
-  text-decoration: none;
-  border-radius: 4px;
-}
-#aw-struct-nav a:hover,
-#aw-struct-nav a:focus-visible {
-  background: #eaf1f9;
+.aw-nav .aw-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+  text-align: start;
 }
 
 /* A11Y-07: two-colour focus indicator (WCAG technique C40) on every widget
@@ -710,7 +682,6 @@ button.aw-feat:hover,
    so one of them reaches 3:1 against any colour next to it — light, dark or
    brand surfaces alike. Orange alone reached 2.87:1 on white. */
 .aw-panel :focus-visible,
-#aw-struct-nav :focus-visible,
 .aw-tool:focus-within {
   outline: 3px solid #1a1a1a;
   outline-offset: 0;
@@ -849,16 +820,6 @@ button.aw-feat:hover,
   .aw-poweredby a:focus-visible {
     color: #6ea8e6;
   }
-  #aw-struct-nav {
-    background: #1b1b1b;
-    color: #eee;
-  }
-  #aw-struct-nav a {
-    color: #6ea8e6;
-  }
-  #aw-struct-nav .aw-struct-nav__empty {
-    color: #aaa;
-  }
 }
 
 /* A11Y-07: forced colours (Windows contrast themes). The browser swaps all
@@ -871,15 +832,13 @@ button.aw-feat:hover,
    their HighlightText. Everything inside them follows (!important beats the
    per-state colours of label, badge, check and dots). */
 @media (forced-colors: active) {
-  .aw-panel,
-  #aw-struct-nav {
+  .aw-panel {
     border: 2px solid CanvasText;
   }
   .aw-panel:not(.aw-panel--xl) .aw-feat-tooltip {
     border: 1px solid CanvasText;
   }
   .aw-panel :focus-visible,
-  #aw-struct-nav :focus-visible,
   .aw-tool:focus-within {
     outline-color: CanvasText;
     outline-offset: 2px;

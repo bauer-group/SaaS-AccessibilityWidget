@@ -51,4 +51,15 @@ export const ja: Translation = {
   },
   poweredBy: '提供',
   statementLink: 'アクセシビリティ声明',
+  back: '戻る',
+  landmarks: {
+    main: 'メインコンテンツ',
+    navigation: 'ナビゲーション',
+    banner: 'ヘッダー',
+    contentinfo: 'フッター',
+    complementary: '補足コンテンツ',
+    region: '領域',
+    form: 'フォーム',
+    search: '検索',
+  },
 };

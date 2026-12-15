@@ -1072,3 +1072,119 @@ describe('TTS lifecycle on panel destroy', () => {
     expect(ttsActive()).toBe(false);
   });
 });
+
+describe('structure navigation view (PLAT-10)', () => {
+  const T = t('en');
+  const tile = (): HTMLButtonElement =>
+    document.querySelector<HTMLButtonElement>('[data-feature="structureNav"]')!;
+  const view = (): HTMLElement =>
+    document.querySelector<HTMLElement>('[aria-labelledby="aw-nav-h"]')!;
+  const entries = (): HTMLButtonElement[] =>
+    Array.from(view().querySelectorAll<HTMLButtonElement>('.aw-nav button'));
+
+  beforeEach(() => {
+    document.body.innerHTML =
+      '<nav aria-label="Main menu"><a href="/">Home</a></nav>' +
+      '<main><h1 id="top">Welcome</h1><h3>Details</h3></main>';
+  });
+
+  it('opens from a plain button tile, not a switch', () => {
+    mounted = mount().handle;
+    expect(tile().hasAttribute('role')).toBe(false);
+    expect(tile().hasAttribute('aria-checked')).toBe(false);
+    expect(tile().querySelector('.aw-feat-badge')).toBeNull();
+  });
+
+  it('replaces the settings inside the dialog and lists the page structure', () => {
+    const { handle } = mount();
+    mounted = handle;
+    tile().click();
+    const main = handle.root.querySelector('.aw-feat-grid')!.closest('[hidden]');
+    expect(main).not.toBeNull();
+    expect(view().hidden).toBe(false);
+    expect(handle.root.contains(view())).toBe(true);
+    expect(view().getAttribute('role')).toBe('group');
+    expect(document.getElementById('aw-nav-h')!.textContent).toBe(T.features.structureNav);
+    // Landmark type or heading level, then the name — never the panel's own headings.
+    expect(entries().map((b) => b.textContent)).toEqual([
+      `${T.landmarks.navigation}Main menu`,
+      T.landmarks.main,
+      'H1Welcome',
+      'H3Details',
+    ]);
+    expect(entries()[3]!.parentElement!.style.paddingInlineStart).toBe('2em');
+    expect(document.activeElement).toBe(entries()[0]);
+    // Nothing changed in the state.
+    expect(loadState(STORAGE).features.structureNav).toBe(false);
+  });
+
+  it('shows the empty message and focuses the back button on a page without structure', () => {
+    document.body.innerHTML = '<p>Just text.</p>';
+    mounted = mount().handle;
+    tile().click();
+    expect(entries()).toEqual([]);
+    expect(view().querySelector('.aw-nav li')!.textContent).toBe(T.structureNavEmpty);
+    expect(document.activeElement).toBe(view().querySelector('[data-aw-action="back"]'));
+  });
+
+  it('Escape returns to the settings and keeps the panel open', () => {
+    const { handle, onClose } = mount();
+    mounted = handle;
+    tile().click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(view().hidden).toBe(true);
+    expect(handle.root.querySelector('.aw-feat-grid')!.closest('[hidden]')).toBeNull();
+    expect(document.activeElement).toBe(tile());
+    // Then as before: the focused tile's tooltip first, then the panel.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(onClose).not.toHaveBeenCalled();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('the back button returns to the settings', () => {
+    mounted = mount().handle;
+    tile().click();
+    const back = view().querySelector<HTMLButtonElement>('[data-aw-action="back"]')!;
+    expect(back.textContent).toBe(T.back);
+    back.click();
+    expect(view().hidden).toBe(true);
+    expect(document.activeElement).toBe(tile());
+  });
+
+  it('an entry closes the dialog, then focuses and scrolls to its target without ids', () => {
+    const { handle, onClose } = mount();
+    mounted = handle;
+    const h3 = document.querySelector('h3')!;
+    h3.scrollIntoView = vi.fn();
+    const hash = location.hash;
+    tile().click();
+    entries()[3]!.click();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(h3);
+    expect(h3.getAttribute('tabindex')).toBe('-1');
+    expect(h3.hasAttribute('id')).toBe(false);
+    expect(h3.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(location.hash).toBe(hash);
+  });
+
+  it('jumps without smooth scrolling while animations are paused', () => {
+    const stored = createDefaultState();
+    stored.features.pauseAnimations = true;
+    mounted = mount(stored).handle;
+    const h1 = document.querySelector('h1')!;
+    h1.scrollIntoView = vi.fn();
+    tile().click();
+    entries()[2]!.click();
+    expect(h1.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+  });
+
+  it('names landmarks and the back button in the panel language', () => {
+    mounted = mount(undefined, {}, 'de').handle;
+    tile().click();
+    const de = t('de');
+    expect(entries()[1]!.textContent).toBe(de.landmarks.main);
+    expect(view().querySelector('[data-aw-action="back"]')!.textContent).toBe(de.back);
+  });
+});

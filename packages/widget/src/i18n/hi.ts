@@ -51,4 +51,15 @@ export const hi: Translation = {
   },
   poweredBy: 'द्वारा संचालित',
   statementLink: 'सुगम्यता वक्तव्य',
+  back: 'वापस',
+  landmarks: {
+    main: 'मुख्य सामग्री',
+    navigation: 'नेविगेशन',
+    banner: 'हेडर',
+    contentinfo: 'फ़ुटर',
+    complementary: 'पूरक सामग्री',
+    region: 'क्षेत्र',
+    form: 'फ़ॉर्म',
+    search: 'खोज',
+  },
 };

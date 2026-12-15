@@ -51,4 +51,15 @@ export const th: Translation = {
   },
   poweredBy: 'ขับเคลื่อนโดย',
   statementLink: 'คำประกาศการเข้าถึง',
+  back: 'กลับ',
+  landmarks: {
+    main: 'เนื้อหาหลัก',
+    navigation: 'การนำทาง',
+    banner: 'ส่วนหัว',
+    contentinfo: 'ส่วนท้าย',
+    complementary: 'เนื้อหาเสริม',
+    region: 'พื้นที่',
+    form: 'แบบฟอร์ม',
+    search: 'ค้นหา',
+  },
 };

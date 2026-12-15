@@ -46,6 +46,18 @@ if (typeof PointerEvent === 'undefined') {
   });
 }
 
+// jsdom has no layout and so no innerText (structure names):
+// its text content stands in. Rendering-aware behaviour (hidden content,
+// line breaks) is covered by the browser project.
+if (!('innerText' in HTMLElement.prototype)) {
+  Object.defineProperty(HTMLElement.prototype, 'innerText', {
+    configurable: true,
+    get(this: HTMLElement) {
+      return this.textContent ?? '';
+    },
+  });
+}
+
 class InMemoryStorage implements Storage {
   private data = new Map<string, string>();
   get length(): number {

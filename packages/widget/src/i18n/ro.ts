@@ -51,4 +51,15 @@ export const ro: Translation = {
   },
   poweredBy: 'Oferit de',
   statementLink: 'Declarație de accesibilitate',
+  back: 'Înapoi',
+  landmarks: {
+    main: 'Conținut principal',
+    navigation: 'Navigare',
+    banner: 'Antet',
+    contentinfo: 'Subsol',
+    complementary: 'Conținut complementar',
+    region: 'Regiune',
+    form: 'Formular',
+    search: 'Căutare',
+  },
 };

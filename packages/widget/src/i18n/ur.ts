@@ -51,4 +51,15 @@ export const ur: Translation = {
   },
   poweredBy: 'پاورڈ بائی',
   statementLink: 'رسائی بیان',
+  back: 'واپس',
+  landmarks: {
+    main: 'مرکزی مواد',
+    navigation: 'نیویگیشن',
+    banner: 'ہیڈر',
+    contentinfo: 'فوٹر',
+    complementary: 'تکمیلی مواد',
+    region: 'علاقہ',
+    form: 'فارم',
+    search: 'تلاش',
+  },
 };

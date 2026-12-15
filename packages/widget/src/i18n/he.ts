@@ -51,4 +51,15 @@ export const he: Translation = {
   },
   poweredBy: 'מופעל על ידי',
   statementLink: 'הצהרת נגישות',
+  back: 'חזרה',
+  landmarks: {
+    main: 'תוכן ראשי',
+    navigation: 'ניווט',
+    banner: 'כותרת עליונה',
+    contentinfo: 'כותרת תחתונה',
+    complementary: 'תוכן משלים',
+    region: 'אזור',
+    form: 'טופס',
+    search: 'חיפוש',
+  },
 };

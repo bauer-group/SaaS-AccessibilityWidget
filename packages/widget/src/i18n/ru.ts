@@ -51,4 +51,15 @@ export const ru: Translation = {
   },
   poweredBy: 'Работает на',
   statementLink: 'Декларация о доступности',
+  back: 'Назад',
+  landmarks: {
+    main: 'Основное содержимое',
+    navigation: 'Навигация',
+    banner: 'Шапка',
+    contentinfo: 'Подвал',
+    complementary: 'Дополнительное содержимое',
+    region: 'Область',
+    form: 'Форма',
+    search: 'Поиск',
+  },
 };

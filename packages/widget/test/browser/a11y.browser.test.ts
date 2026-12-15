@@ -21,4 +21,14 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
     const panel = await host.openPanel();
     expect(ids(await runAxe(host, panel))).toEqual([]);
   });
+
+  it('the structure navigation view has no violations (PLAT-10)', async () => {
+    const host = await mountWidget({
+      body: '<header>Logo</header><main><h1>Title</h1><h2>Part</h2></main>',
+    });
+    const panel = await host.openPanel();
+    panel.querySelector<HTMLElement>('[data-feature="structureNav"]')!.click();
+    expect(panel.querySelectorAll('.aw-nav button')).toHaveLength(4);
+    expect(ids(await runAxe(host, panel))).toEqual([]);
+  });
 });

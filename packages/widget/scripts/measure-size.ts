@@ -45,7 +45,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // for a synchronous failure. Dropping an unused config field and no-op
   // script flags and sharing one debug-warning helper paid back ~45 B.
   'accessibility-widget-loader.min.js': { gzip: 7 * 1024 },
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
+  // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
+  // out of it. The PLAT items below could not stay inside: every new panel
+  // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
+  // PLAT-10 (structure navigation as a panel view: "Back" and 8 landmark
+  // names in 29 locales ~2.4 KB, the view and the page scan ~0.7 KB).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 3152 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

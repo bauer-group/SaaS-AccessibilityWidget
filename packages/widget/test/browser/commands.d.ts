@@ -7,6 +7,7 @@ declare module 'vitest/browser' {
       colorScheme?: 'light' | 'dark' | null;
       forcedColors?: 'active' | 'none' | null;
       media?: 'print' | 'screen' | null;
+      reducedMotion?: 'reduce' | 'no-preference' | null;
     }) => Promise<void>;
   }
 }

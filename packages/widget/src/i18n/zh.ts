@@ -51,4 +51,15 @@ export const zh: Translation = {
   },
   poweredBy: '技术支持',
   statementLink: '无障碍声明',
+  back: '返回',
+  landmarks: {
+    main: '主要内容',
+    navigation: '导航',
+    banner: '页眉',
+    contentinfo: '页脚',
+    complementary: '补充内容',
+    region: '区域',
+    form: '表单',
+    search: '搜索',
+  },
 };

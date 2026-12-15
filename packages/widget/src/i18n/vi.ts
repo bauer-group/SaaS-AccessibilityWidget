@@ -51,4 +51,15 @@ export const vi: Translation = {
   },
   poweredBy: 'Cung cấp bởi',
   statementLink: 'Tuyên bố trợ năng',
+  back: 'Quay lại',
+  landmarks: {
+    main: 'Nội dung chính',
+    navigation: 'Điều hướng',
+    banner: 'Đầu trang',
+    contentinfo: 'Chân trang',
+    complementary: 'Nội dung bổ sung',
+    region: 'Vùng',
+    form: 'Biểu mẫu',
+    search: 'Tìm kiếm',
+  },
 };

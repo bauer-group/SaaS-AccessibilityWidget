@@ -51,4 +51,15 @@ export const uk: Translation = {
   },
   poweredBy: 'Працює на',
   statementLink: 'Декларація доступності',
+  back: 'Назад',
+  landmarks: {
+    main: 'Основний вміст',
+    navigation: 'Навігація',
+    banner: 'Шапка',
+    contentinfo: 'Підвал',
+    complementary: 'Додатковий вміст',
+    region: 'Область',
+    form: 'Форма',
+    search: 'Пошук',
+  },
 };

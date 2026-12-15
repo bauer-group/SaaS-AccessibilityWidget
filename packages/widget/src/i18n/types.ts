@@ -1,4 +1,5 @@
 import type { FeatureId, ProfileId, ContrastMode, Position } from '../types/index.js';
+import type { Landmark } from '../features/structure-nav.js';
 
 /** Profiles the panel offers: all but the deprecated `blind` (FEAT-04). */
 export type PanelProfileId = Exclude<ProfileId, 'blind'>;
@@ -42,10 +43,14 @@ export interface Translation {
    */
   poweredBy: string;
   statementLink: string;
+  /** Back from the structure navigation view to the settings (PLAT-10). */
+  back: string;
+  /** Landmark types listed by the structure navigation view (PLAT-10). */
+  landmarks: Record<Landmark, string>;
   /**
-   * Shown inside the structure-navigation overlay when the page exposes no
-   * headings (`h1`–`h3`). Optional like {@link featureDescriptions}: locales
-   * that omit it fall back to the English string.
+   * Shown in the structure navigation view when the page exposes no
+   * headings or landmarks. Optional like {@link featureDescriptions}:
+   * locales that omit it fall back to the English string.
    */
   structureNavEmpty?: string;
 }

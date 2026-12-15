@@ -168,22 +168,22 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 The widget provides **user-preference features** — it **never** alters the host page's ARIA/semantics. Everything runs via `data-aw-*` attributes on `<html>`, set only while their feature is active — with every feature off, no widget rule touches the host page.
 
-| Feature                       | Effect                                                           |
-| ----------------------------- | ---------------------------------------------------------------- |
-| `fontSize`                    | `1 → 1.2 → 1.4 → 1.6` via CSS `zoom` on `<body>` ¹               |
-| `lineHeight`                  | `1.5 → 1.8 → 2.0`, unitless on text elements                     |
-| `letterSpacing`               | `0 → 0.05 → 0.12em` (stored `0.1` migrates to `0.12`)            |
-| `textSpacing`                 | WCAG 1.4.12: line 1.5, paragraph 2em, letter 0.12em, word 0.16em |
-| `contrast`                    | off / high / dark / inverted ²                                   |
-| `grayscale`, `invertColors`   | colour filters ²                                                 |
-| `dyslexiaFont`                | readable font ⁴                                                  |
-| `highlightLinks`              | underline, outline, yellow background                            |
-| `pauseAnimations`             | animations jump to their end state, media pauses ³               |
-| `bigCursor`                   | 48 px arrow, hand on links and buttons, I-beam on text fields    |
-| `focusOutline`                | thick focus outline                                              |
-| `readingMask`, `readingGuide` | reading aids                                                     |
-| `tts`                         | read-aloud via the browser's Web Speech API, per locale          |
-| `structureNav`                | generated headings navigation                                    |
+| Feature                       | Effect                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| `fontSize`                    | `1 → 1.2 → 1.4 → 1.6` via CSS `zoom` on `<body>` ¹                               |
+| `lineHeight`                  | `1.5 → 1.8 → 2.0`, unitless on text elements                                     |
+| `letterSpacing`               | `0 → 0.05 → 0.12em` (stored `0.1` migrates to `0.12`)                            |
+| `textSpacing`                 | WCAG 1.4.12: line 1.5, paragraph 2em, letter 0.12em, word 0.16em                 |
+| `contrast`                    | off / high / dark / inverted ²                                                   |
+| `grayscale`, `invertColors`   | colour filters ²                                                                 |
+| `dyslexiaFont`                | readable font ⁴                                                                  |
+| `highlightLinks`              | underline, outline, yellow background                                            |
+| `pauseAnimations`             | animations jump to their end state, media pauses ³                               |
+| `bigCursor`                   | 48 px arrow, hand on links and buttons, I-beam on text fields                    |
+| `focusOutline`                | thick focus outline                                                              |
+| `readingMask`, `readingGuide` | reading aids                                                                     |
+| `tts`                         | read-aloud via the browser's Web Speech API, per locale                          |
+| `structureNav`                | panel view listing the page's headings and landmarks; an entry moves focus there |
 
 ¹ Scales the page once, like browser zoom: nested markup never compounds and host classes keep their proportions. The widget's own UI stays at 100 %. Content sized in viewport units (`100vw`, `100vh`) grows with the text and can overflow the viewport.
 
@@ -454,22 +454,22 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 Das Widget stellt **User-Preference-Features** bereit — es verändert **niemals** ARIA/Semantik der Host-Seite. Alles läuft über `data-aw-*`-Attribute auf `<html>`, die nur gesetzt sind, solange ihr Feature aktiv ist — sind alle Features aus, wirkt keine Widget-Regel auf die Host-Seite.
 
-| Feature                       | Wirkung                                                            |
-| ----------------------------- | ------------------------------------------------------------------ |
-| `fontSize`                    | `1 → 1.2 → 1.4 → 1.6` per CSS-`zoom` auf `<body>` ¹                |
-| `lineHeight`                  | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen                  |
-| `letterSpacing`               | `0 → 0.05 → 0.12em` (gespeichertes `0.1` wird zu `0.12`)           |
-| `textSpacing`                 | WCAG 1.4.12: Zeile 1,5, Absatz 2em, Buchstaben 0,12em, Wort 0,16em |
-| `contrast`                    | off / hoch / dunkel / invertiert ²                                 |
-| `grayscale`, `invertColors`   | Farbfilter ²                                                       |
-| `dyslexiaFont`                | lesefreundliche Schrift ⁴                                          |
-| `highlightLinks`              | Unterstreichen, Rahmen, gelber Hintergrund                         |
-| `pauseAnimations`             | Animationen springen in den Endzustand, Medien pausieren ³         |
-| `bigCursor`                   | 48-px-Pfeil, Hand auf Links und Buttons, Textcursor in Textfeldern |
-| `focusOutline`                | dicker Fokusrahmen                                                 |
-| `readingMask`, `readingGuide` | Lesehilfen                                                         |
-| `tts`                         | Vorlesen über die Web Speech API des Browsers, pro Locale          |
-| `structureNav`                | Generierte Überschriften-Navigation                                |
+| Feature                       | Wirkung                                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `fontSize`                    | `1 → 1.2 → 1.4 → 1.6` per CSS-`zoom` auf `<body>` ¹                                                |
+| `lineHeight`                  | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen                                                  |
+| `letterSpacing`               | `0 → 0.05 → 0.12em` (gespeichertes `0.1` wird zu `0.12`)                                           |
+| `textSpacing`                 | WCAG 1.4.12: Zeile 1,5, Absatz 2em, Buchstaben 0,12em, Wort 0,16em                                 |
+| `contrast`                    | off / hoch / dunkel / invertiert ²                                                                 |
+| `grayscale`, `invertColors`   | Farbfilter ²                                                                                       |
+| `dyslexiaFont`                | lesefreundliche Schrift ⁴                                                                          |
+| `highlightLinks`              | Unterstreichen, Rahmen, gelber Hintergrund                                                         |
+| `pauseAnimations`             | Animationen springen in den Endzustand, Medien pausieren ³                                         |
+| `bigCursor`                   | 48-px-Pfeil, Hand auf Links und Buttons, Textcursor in Textfeldern                                 |
+| `focusOutline`                | dicker Fokusrahmen                                                                                 |
+| `readingMask`, `readingGuide` | Lesehilfen                                                                                         |
+| `tts`                         | Vorlesen über die Web Speech API des Browsers, pro Locale                                          |
+| `structureNav`                | Panel-Ansicht mit Überschriften und Seitenbereichen der Seite; ein Eintrag setzt den Fokus dorthin |
 
 ¹ Skaliert die Seite einmal wie der Browser-Zoom: verschachteltes Markup multipliziert nichts auf, Host-Klassen behalten ihre Proportionen. Die Widget-Oberfläche bleibt bei 100 %. In Viewport-Einheiten bemessene Inhalte (`100vw`, `100vh`) wachsen mit dem Text und können über den Viewport hinausragen.
 

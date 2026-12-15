@@ -51,4 +51,15 @@ export const sv: Translation = {
   },
   poweredBy: 'Driven av',
   statementLink: 'Tillgänglighetsredogörelse',
+  back: 'Tillbaka',
+  landmarks: {
+    main: 'Huvudinnehåll',
+    navigation: 'Navigering',
+    banner: 'Sidhuvud',
+    contentinfo: 'Sidfot',
+    complementary: 'Kompletterande innehåll',
+    region: 'Region',
+    form: 'Formulär',
+    search: 'Sök',
+  },
 };

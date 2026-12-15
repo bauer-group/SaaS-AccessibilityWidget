@@ -51,4 +51,15 @@ export const tr: Translation = {
   },
   poweredBy: 'Geliştiren',
   statementLink: 'Erişilebilirlik beyanı',
+  back: 'Geri',
+  landmarks: {
+    main: 'Ana içerik',
+    navigation: 'Gezinme',
+    banner: 'Üst bilgi',
+    contentinfo: 'Alt bilgi',
+    complementary: 'Tamamlayıcı içerik',
+    region: 'Bölge',
+    form: 'Form',
+    search: 'Arama',
+  },
 };

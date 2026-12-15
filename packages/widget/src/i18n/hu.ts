@@ -51,4 +51,15 @@ export const hu: Translation = {
   },
   poweredBy: 'Működteti',
   statementLink: 'Akadálymentességi nyilatkozat',
+  back: 'Vissza',
+  landmarks: {
+    main: 'Fő tartalom',
+    navigation: 'Navigáció',
+    banner: 'Fejléc',
+    contentinfo: 'Lábléc',
+    complementary: 'Kiegészítő tartalom',
+    region: 'Terület',
+    form: 'Űrlap',
+    search: 'Keresés',
+  },
 };

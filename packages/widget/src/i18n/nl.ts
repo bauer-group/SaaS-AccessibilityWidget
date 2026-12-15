@@ -51,4 +51,15 @@ export const nl: Translation = {
   },
   poweredBy: 'Aangedreven door',
   statementLink: 'Toegankelijkheidsverklaring',
+  back: 'Terug',
+  landmarks: {
+    main: 'Hoofdinhoud',
+    navigation: 'Navigatie',
+    banner: 'Paginakop',
+    contentinfo: 'Voettekst',
+    complementary: 'Aanvullende inhoud',
+    region: 'Gebied',
+    form: 'Formulier',
+    search: 'Zoeken',
+  },
 };

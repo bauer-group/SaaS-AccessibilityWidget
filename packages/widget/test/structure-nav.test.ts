@@ -1,64 +1,135 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { structureNavToggle } from '../src/features/structure-nav.js';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { jumpTo, pageStructure } from '../src/features/structure-nav.js';
 
-const LABEL = 'Structure navigation';
-const EMPTY = 'No headings found on this page.';
+/** Entries as compact strings: "h2 Name" or "navigation Name". */
+function outline(): string[] {
+  return pageStructure().map((e) => `${e.role ?? `h${e.level}`} ${e.name}`.trim());
+}
 
-describe('structureNavToggle', () => {
+describe('pageStructure', () => {
   beforeEach(() => document.body.replaceChildren());
-  afterEach(() => vi.useRealTimers());
 
-  it('builds a heading list and reports open', () => {
-    document.body.innerHTML = '<h1>One</h1><h2>Two</h2><p>x</p><h3>Three</h3>';
-    const opened = structureNavToggle(LABEL, EMPTY);
-    expect(opened).toBe(true);
-    const links = document.querySelectorAll('#aw-struct-nav ul a');
-    expect(links.length).toBe(3);
-    expect((links[0] as HTMLAnchorElement).getAttribute('href')).toBe('#aw-h-0');
-    expect(document.querySelector('.aw-struct-nav__empty')).toBeNull();
+  it('lists headings h1–h6 and landmarks in document order', () => {
+    document.body.innerHTML =
+      '<header>Logo</header><nav aria-label="Main menu"><a href="/">Home</a></nav>' +
+      '<main><h1>Title</h1><h4>Deep</h4><h6>Deepest</h6>' +
+      '<aside><h2>Related</h2></aside></main>' +
+      '<search><input></search><footer>© 2026</footer>';
+    expect(outline()).toEqual([
+      'banner',
+      'navigation Main menu',
+      'main',
+      'h1 Title',
+      'h4 Deep',
+      'h6 Deepest',
+      'complementary',
+      'h2 Related',
+      'search',
+      'contentinfo',
+    ]);
   });
 
-  it('a second call closes the overlay and reports closed', () => {
-    document.body.innerHTML = '<h1>One</h1>';
-    expect(structureNavToggle(LABEL, EMPTY)).toBe(true);
-    expect(structureNavToggle(LABEL, EMPTY)).toBe(false);
-    expect(document.getElementById('aw-struct-nav')).toBeNull();
+  it('honours explicit roles and aria-level', () => {
+    document.body.innerHTML =
+      '<div role="banner">B</div><div role="navigation">N</div><div role="main">' +
+      '<div role="heading" aria-level="3">Role heading</div><div role="heading">Default level</div>' +
+      '<h2 role="presentation">Not a heading</h2><nav role="tablist">Not a landmark</nav>' +
+      '<form role="search"><input></form></div><div role="contentinfo">F</div>';
+    expect(outline()).toEqual([
+      'banner',
+      'navigation',
+      'main',
+      'h3 Role heading',
+      'h2 Default level',
+      'search',
+      'contentinfo',
+    ]);
   });
 
-  it('renders the empty-state message instead of an empty list when no headings exist', () => {
-    const opened = structureNavToggle(LABEL, EMPTY);
-    expect(opened).toBe(true);
-    expect(document.querySelector('#aw-struct-nav ul')).toBeNull();
-    const empty = document.querySelector('.aw-struct-nav__empty');
-    expect(empty?.textContent).toBe(EMPTY);
-    // The close control is still present so the user is never trapped.
-    expect(document.querySelector('.aw-struct-nav__close')).not.toBeNull();
+  it('header and footer inside sectioning content are no landmarks', () => {
+    document.body.innerHTML =
+      '<article><header>Article header</header><footer>Article footer</footer></article>' +
+      '<main><header>Main header</header></main><section aria-label="S"><footer>x</footer></section>';
+    expect(outline()).toEqual(['main', 'region S']);
   });
 
-  it('keeps existing heading ids and focuses the first link', () => {
-    vi.useFakeTimers();
-    document.body.innerHTML = '<h2 id="intro">Intro</h2><h3>Details</h3>';
-    structureNavToggle(LABEL, EMPTY);
-    const links = document.querySelectorAll<HTMLAnchorElement>('#aw-struct-nav ul a');
-    expect(links[0]?.getAttribute('href')).toBe('#intro');
-    expect(links[1]?.closest('li')?.dataset.level).toBe('3');
-    vi.advanceTimersByTime(10);
-    expect(document.activeElement).toBe(links[0]);
+  it('lists regions and forms only with a name', () => {
+    document.body.innerHTML =
+      '<section>No name</section><section aria-label="Named">x</section>' +
+      '<span id="lbl">Contact</span><form aria-labelledby="lbl"><input></form><form><input></form>' +
+      '<div role="region" title="Titled">x</div><div role="form">x</div>';
+    expect(outline()).toEqual(['region Named', 'form Contact', 'region Titled']);
   });
 
-  it('closes shortly after a heading link is followed', () => {
-    vi.useFakeTimers();
-    document.body.innerHTML = '<h1>One</h1>';
-    structureNavToggle(LABEL, EMPTY);
-    document.querySelector<HTMLAnchorElement>('#aw-struct-nav a')!.click();
-    expect(document.getElementById('aw-struct-nav')).not.toBeNull();
-    vi.advanceTimersByTime(150);
-    expect(document.getElementById('aw-struct-nav')).toBeNull();
+  it('names: aria-labelledby (several ids), aria-label, text, title', () => {
+    document.body.innerHTML =
+      '<span id="a">First</span><span id="b">Second</span>' +
+      '<nav aria-labelledby="a b missing" aria-label="ignored">x</nav>' +
+      '<nav aria-labelledby="missing" aria-label="Fallback label">x</nav>' +
+      '<h2 aria-label="Label wins">Text</h2><h3>  Spaced\n   text  </h3><nav title="By title">x</nav>';
+    expect(outline()).toEqual([
+      'navigation First Second',
+      'navigation Fallback label',
+      'h2 Label wins',
+      'h3 Spaced text',
+      'navigation By title',
+    ]);
   });
 
-  it('the close button removes the overlay', () => {
-    structureNavToggle(LABEL, EMPTY);
-    document.querySelector<HTMLButtonElement>('.aw-struct-nav__close')!.click();
-    expect(document.getElementById('aw-struct-nav')).toBeNull();
+  it('skips the widget, aria-hidden content, empty headings and invisible elements', () => {
+    document.body.innerHTML =
+      '<h1>Page</h1><h2></h2><div aria-hidden="true"><h2>Hidden</h2><nav>x</nav></div>' +
+      '<div data-aw-panel="1" role="dialog"><h2>Accessibility</h2><h3>Profiles</h3></div>' +
+      '<h2 id="gone">Gone</h2>';
+    const gone = document.getElementById('gone')!;
+    Object.defineProperty(gone, 'checkVisibility', { value: () => false });
+    expect(outline()).toEqual(['h1 Page']);
+  });
+
+  it('reads the page only: no ids and no attributes are written', () => {
+    document.body.innerHTML = '<main><h1>Title</h1><nav>x</nav></main>';
+    const before = document.body.innerHTML;
+    pageStructure();
+    expect(document.body.innerHTML).toBe(before);
+  });
+});
+
+describe('jumpTo', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<h2 id="h">Target</h2><button id="other">Other</button>';
+  });
+
+  function target(): HTMLElement {
+    const el = document.getElementById('h')!;
+    el.scrollIntoView = vi.fn();
+    return el;
+  }
+
+  it('focuses via a temporary tabindex and scrolls it into view', () => {
+    const el = target();
+    const hash = location.hash;
+    jumpTo(el, true);
+    expect(document.activeElement).toBe(el);
+    expect(el.getAttribute('tabindex')).toBe('-1');
+    expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(location.hash).toBe(hash);
+    // Leaving it removes the tabindex again.
+    document.getElementById('other')!.focus();
+    expect(el.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('scrolls without animation when asked to', () => {
+    const el = target();
+    jumpTo(el, false);
+    expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+  });
+
+  it('keeps a tabindex the page set itself', () => {
+    const el = target();
+    el.tabIndex = 0;
+    jumpTo(el, false);
+    expect(document.activeElement).toBe(el);
+    document.getElementById('other')!.focus();
+    expect(el.getAttribute('tabindex')).toBe('0');
   });
 });

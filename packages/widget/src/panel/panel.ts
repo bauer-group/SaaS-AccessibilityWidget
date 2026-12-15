@@ -15,7 +15,7 @@ import {
 } from '../types/index.js';
 import type { ResolvedConfig } from '../config.js';
 import { createFocusTrap } from '../focus-trap.js';
-import { make } from '../util/dom.js';
+import { make, prefersReducedMotion } from '../util/dom.js';
 import { safeUrl } from '../util/url.js';
 import { buildIcon, ICON_CLOSE } from '../util/svg.js';
 import {
@@ -34,7 +34,7 @@ import { t, translations, type PanelProfileId, type Translation } from '../i18n/
 import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
 import { collectReadableText, ttsActive, ttsStart, ttsStop } from '../features/tts.js';
-import { structureNavToggle } from '../features/structure-nav.js';
+import { jumpTo, pageStructure, type StructureEntry } from '../features/structure-nav.js';
 import { createDefaultState, saveState, STEPS } from '../state.js';
 
 /**
@@ -441,9 +441,79 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     ],
   });
 
-  root.append(header, toolbar, profDetails, featSection, posSection, footer);
+  // Structure navigation (PLAT-10): a second view of this dialog, so its
+  // focus trap, Escape handling and name cover the list too.
+  const backBtn = make('button', {
+    class: 'aw-btn aw-back',
+    attrs: { type: 'button', 'data-aw-action': 'back' },
+    children: [
+      buildIcon({ ...ICON_CHEVRON, width: 16, height: 16 }),
+      i18n(make('span'), (T) => T.back),
+    ],
+  });
+  const navList = make('ul', { class: 'aw-nav' });
+  const navView = make('div', {
+    attrs: { hidden: true, role: 'group', 'aria-labelledby': 'aw-nav-h' },
+    children: [
+      backBtn,
+      i18n(
+        make('h3', { class: 'aw-h3', attrs: { id: 'aw-nav-h' } }),
+        (T) => T.features.structureNav,
+      ),
+      navList,
+    ],
+  });
+  const mainView = make('div', {
+    children: [toolbar, profDetails, featSection, posSection, footer],
+  });
+
+  root.append(header, mainView, navView);
   localize();
   sync();
+
+  function tileOf(id: FeatureId): HTMLElement | null {
+    return root.querySelector(`[data-feature="${id}"]`);
+  }
+
+  /** Switch between the settings and the structure navigation view. */
+  function showNav(on: boolean): void {
+    mainView.hidden = on;
+    navView.hidden = !on;
+    if (!on) return tileOf('structureNav')?.focus();
+    const entries = pageStructure();
+    navList.replaceChildren(
+      ...(entries.length
+        ? entries.map(navEntry)
+        : // `en` is the complete reference locale, so its string always exists.
+          [make('li', { text: T.structureNavEmpty ?? translations.en.structureNavEmpty! })]),
+    );
+    (navList.querySelector('button') ?? backBtn).focus();
+  }
+
+  /**
+   * A heading ("H2" and its text) or a landmark (its type and name) as a
+   * button that closes the dialog and moves focus there.
+   */
+  function navEntry({ el, name, level, role }: StructureEntry): HTMLLIElement {
+    const button = make('button', {
+      class: 'aw-btn',
+      attrs: { type: 'button' },
+      children: [
+        make('span', { class: 'aw-feat-badge', text: role ? T.landmarks[role] : `H${level}` }),
+        name ? make('span', { text: name }) : null,
+      ],
+      on: {
+        click: () => {
+          ctx.onClose();
+          jumpTo(el, !prefersReducedMotion() && !state.features.pauseAnimations);
+        },
+      },
+    });
+    const li = make('li', { children: [button] });
+    // Headings indent by level.
+    if (level) li.style.paddingInlineStart = `${level - 1}em`;
+    return li;
+  }
 
   function buildStatementLink(): HTMLAnchorElement | null {
     // Re-checked at the sink so no caller can hand an unvetted scheme to href.
@@ -471,11 +541,13 @@ export function openPanel(ctx: PanelContext): PanelHandle {
    * One feature tile. On/off features are a switch; the multi-level ones a
    * stepper group (decrease, value, increase; aria-disabled at the ends, no
    * wrap-around); contrast a radiogroup of its modes with a roving tabindex
-   * (A11Y-04). All are named by their visible label.
+   * (A11Y-04). All are named by their visible label. Structure
+   * navigation is a plain button that opens its view (PLAT-10).
    */
   function buildFeature(id: FeatureId): HTMLElement {
     const level = levelOf(id);
     const radios = id === 'contrast';
+    const opens = id === 'structureNav';
     const labelId = `aw-lbl-${id}`;
     const valueId = `aw-val-${id}`;
     const descId = `aw-desc-${id}`;
@@ -509,7 +581,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       class: 'aw-feat',
       attrs: {
         type: !level && !radios && 'button',
-        role: level ? 'group' : radios ? 'radiogroup' : 'switch',
+        role: level ? 'group' : radios ? 'radiogroup' : !opens && 'switch',
         'data-feature': id,
         'aria-labelledby': labelId,
         'aria-describedby': hasDescription && descId,
@@ -542,8 +614,13 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           ? make('span', { class: 'aw-step', children: [down, badge, up] })
           : radios
             ? make('span', { class: 'aw-seg', children: options })
-            : badge,
-        radios
+            : opens
+              ? make('span', {
+                  class: 'aw-fwd',
+                  children: [buildIcon({ ...ICON_CHEVRON, width: 16, height: 16 })],
+                })
+              : badge,
+        radios || opens
           ? null
           : make('span', {
               class: 'aw-feat-check',
@@ -562,6 +639,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         }
         return;
       }
+      if (opens) return;
       const on = Boolean(state.features[id]);
       tile.classList.toggle('is-on', on);
       badge.textContent = valueText(id, state, T);
@@ -682,13 +760,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       }
       return;
     }
-    if (id === 'structureNav') {
-      // `en` is the complete reference locale, so its string always exists.
-      const emptyText = T.structureNavEmpty ?? translations.en.structureNavEmpty!;
-      const opened = structureNavToggle(T.aria.dialog, emptyText);
-      commit({ ...state, features: { ...state.features, structureNav: opened } }, label);
-      return;
-    }
+    if (id === 'structureNav') return showNav(true);
     const level = levelOf(id);
     if (level || id === 'contrast') {
       const next: WidgetState = { ...state, features: { ...state.features } };
@@ -728,17 +800,20 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         commit({ ...state, oversized: !state.oversized }, T.aria.oversized);
       else if (action === 'reset') onReset();
       else if (action === 'position') onPosition(el.getAttribute('data-v') as Position | null);
+      else if (action === 'back') showNav(false);
     },
     { signal },
   );
 
   // WCAG 1.4.13: Escape first dismisses an open tooltip, leaving pointer and
   // focus where they are, and closes the panel only when none is open. XL
-  // mode shows the descriptions as text, not as tooltips.
+  // mode shows the descriptions as text, not as tooltips. In the structure
+  // view it returns to the settings.
   document.addEventListener(
     'keydown',
     (e) => {
       if (e.key !== 'Escape') return;
+      if (!navView.hidden) return showNav(false);
       const tip = state.oversized
         ? null
         : root.querySelector('.aw-feat-wrap:not(.is-tip-off):is(:hover,:focus-within)');

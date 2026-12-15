@@ -51,4 +51,15 @@ export const cs: Translation = {
   },
   poweredBy: 'Poháněno',
   statementLink: 'Prohlášení o přístupnosti',
+  back: 'Zpět',
+  landmarks: {
+    main: 'Hlavní obsah',
+    navigation: 'Navigace',
+    banner: 'Záhlaví',
+    contentinfo: 'Zápatí',
+    complementary: 'Doplňující obsah',
+    region: 'Oblast',
+    form: 'Formulář',
+    search: 'Hledání',
+  },
 };

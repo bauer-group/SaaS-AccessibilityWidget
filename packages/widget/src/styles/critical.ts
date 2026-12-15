@@ -19,8 +19,8 @@
  * A malformed value (SEC-07: `red}body{display:none`) never becomes CSS:
  * setProperty() rejects it and the default applies.
  */
-/** Everything the widget appends to <body>: FAB, panel, reading aids, structure nav. */
-const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide,#aw-struct-nav';
+/** Everything the widget appends to <body>: FAB, panel, reading aids. */
+const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
 
 /**
  * Host text containers for the spacing rules. Specificity 0 (`:where`), and

@@ -51,4 +51,15 @@ export const fa: Translation = {
   },
   poweredBy: 'قدرت‌گرفته از',
   statementLink: 'بیانیهٔ دسترس‌پذیری',
+  back: 'بازگشت',
+  landmarks: {
+    main: 'محتوای اصلی',
+    navigation: 'ناوبری',
+    banner: 'سرصفحه',
+    contentinfo: 'پاصفحه',
+    complementary: 'محتوای مکمل',
+    region: 'ناحیه',
+    form: 'فرم',
+    search: 'جستجو',
+  },
 };

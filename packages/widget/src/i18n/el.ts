@@ -51,4 +51,15 @@ export const el: Translation = {
   },
   poweredBy: 'Υποστηρίζεται από',
   statementLink: 'Δήλωση προσβασιμότητας',
+  back: 'Πίσω',
+  landmarks: {
+    main: 'Κύριο περιεχόμενο',
+    navigation: 'Πλοήγηση',
+    banner: 'Κεφαλίδα',
+    contentinfo: 'Υποσέλιδο',
+    complementary: 'Συμπληρωματικό περιεχόμενο',
+    region: 'Περιοχή',
+    form: 'Φόρμα',
+    search: 'Αναζήτηση',
+  },
 };

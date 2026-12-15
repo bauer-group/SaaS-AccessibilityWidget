@@ -4,8 +4,9 @@ import { playwright } from '@vitest/browser-playwright';
 
 /**
  * Browser command `emulateMedia`: Playwright media emulation for the test
- * page (dark mode, forced colours, print), which the Vitest browser API lacks.
- * Each test file runs in its own Playwright page; reset with `null` values.
+ * page (dark mode, forced colours, print, reduced motion), which the Vitest
+ * browser API lacks. Each test file runs in its own Playwright page; reset
+ * with `null` values.
  */
 const emulateMedia: BrowserCommand<
   [
@@ -13,6 +14,7 @@ const emulateMedia: BrowserCommand<
       colorScheme?: 'light' | 'dark' | null;
       forcedColors?: 'active' | 'none' | null;
       media?: 'print' | 'screen' | null;
+      reducedMotion?: 'reduce' | 'no-preference' | null;
     },
   ]
 > = async (ctx, options) => {
