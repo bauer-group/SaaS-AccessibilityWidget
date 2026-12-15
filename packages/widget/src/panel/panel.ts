@@ -163,13 +163,21 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   let locale = ctx.locale;
   let T = t(locale);
   let state = ctx.state;
-  let liveEl: HTMLDivElement | null = null;
   let trap: FocusTrap | null = null;
   let drag: DraggableHandle | null = null;
+  let liveTimer: ReturnType<typeof setTimeout> | undefined;
 
   // Follow a moved FAB to its nearest corner so the panel opens next to its
   // trigger, not at the configured default corner.
   const anchor = resolvePanelAnchor(ctx.config.position);
+
+  // Status messages (WCAG 4.1.3). Created once as the root's first child and
+  // never touched by rerender(): a region rebuilt on every commit takes each
+  // freshly written message with it before a screen reader can pick it up.
+  const liveEl = make('div', {
+    class: 'aw-live',
+    attrs: { 'aria-live': 'polite', 'aria-atomic': 'true' },
+  });
 
   const root = make('div', {
     class: `aw-panel aw-panel--${anchor}`,
@@ -182,6 +190,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       dir: isRtl(locale) ? 'rtl' : 'ltr',
       lang: locale,
     },
+    children: [liveEl],
   });
 
   function applyLocaleAttrs(): void {
@@ -195,7 +204,13 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   applyOversized();
 
   function announce(text: string): void {
-    if (liveEl) liveEl.textContent = text;
+    // Clear now, write on a later task: setting the same text twice in a row
+    // ("Grayscale", "Grayscale") is otherwise no change and stays silent.
+    liveEl.textContent = '';
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => {
+      liveEl.textContent = text;
+    }, 100);
   }
 
   function commit(next: WidgetState, message?: string): void {
@@ -203,8 +218,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     applyState(state);
     saveState(ctx.config.storageKey, state);
     ctx.onStateChange(state);
-    if (message) announce(message);
     rerender();
+    if (message) announce(message);
   }
 
   function rerender(): void {
@@ -216,7 +231,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     // deep in the list. Capture the offset and restore it after the rebuild.
     const scrollTop = root.scrollTop;
 
-    while (root.firstChild) root.removeChild(root.firstChild);
+    // Keep the first child — the persistent live region — and rebuild the rest.
+    while (root.lastChild && root.lastChild !== liveEl) root.removeChild(root.lastChild);
     build();
     attachDrag();
 
@@ -390,11 +406,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       },
     });
 
-    liveEl = make('div', {
-      class: 'aw-live',
-      attrs: { 'aria-live': 'polite', 'aria-atomic': 'true' },
-    });
-
     const footerChildren: HTMLElement[] = [resetBtn];
     if (ctx.statementUrl) {
       // Absolute / protocol-relative URLs point at a different origin;
@@ -444,7 +455,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       );
     }
 
-    footerChildren.push(liveEl);
     const footer = make('footer', { class: 'aw-footer', children: footerChildren });
 
     root.appendChild(header);
@@ -649,8 +659,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     state = { ...state, locale: next };
     saveState(ctx.config.storageKey, state);
     ctx.onStateChange(state);
-    announce(LANGUAGE_NAMES[locale]);
     rerender();
+    announce(LANGUAGE_NAMES[locale]);
   }
 
   return {
@@ -659,6 +669,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       // Closing the panel must silence any in-progress speech — otherwise TTS
       // keeps reading after the only UI to stop it is gone.
       ttsStop();
+      clearTimeout(liveTimer);
       trap?.deactivate();
       drag?.destroy();
       drag = null;

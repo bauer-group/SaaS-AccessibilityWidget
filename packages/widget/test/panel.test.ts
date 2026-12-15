@@ -13,6 +13,7 @@ import { openPanel, type PanelHandle } from '../src/panel/panel.js';
 import { resolveConfig, type ResolvedConfig } from '../src/config.js';
 import { createDefaultState, loadState, saveState } from '../src/state.js';
 import { ttsActive, ttsStart, ttsStop } from '../src/features/tts.js';
+import { t } from '../src/i18n/index.js';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
 
 const STORAGE = 'aw-panel-test';
@@ -145,6 +146,73 @@ describe('feature toggling', () => {
     expect(root.scrollTop).toBe(120);
     expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
     focusSpy.mockRestore();
+  });
+});
+
+describe('status live region (WCAG 4.1.3)', () => {
+  // Regression: commit() wrote the message into the live region and then
+  // rerender() replaced the whole panel subtree — including that region — so
+  // the status text was destroyed before a screen reader could announce it.
+  const T = t('en');
+  const liveRegions = (root: HTMLElement): NodeListOf<HTMLElement> =>
+    root.querySelectorAll<HTMLElement>('.aw-live');
+  const clickFeature = (id: string): void =>
+    document.querySelector<HTMLButtonElement>(`[data-feature="${id}"]`)!.click();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps a single, persistent region that carries the status after a toggle', () => {
+    const { handle } = mount();
+    mounted = handle;
+    const region = liveRegions(handle.root)[0];
+    expect(region?.getAttribute('aria-live')).toBe('polite');
+
+    clickFeature('grayscale');
+    vi.advanceTimersByTime(150);
+
+    const after = liveRegions(handle.root);
+    expect(after.length).toBe(1);
+    expect(after[0]).toBe(region);
+    expect(after[0]?.textContent).toBe(T.features.grayscale);
+  });
+
+  it('re-announces an identical message on a repeated toggle (clear, then set)', () => {
+    const { handle } = mount();
+    mounted = handle;
+    clickFeature('grayscale');
+    vi.advanceTimersByTime(150);
+    const region = liveRegions(handle.root)[0];
+    expect(region?.textContent).toBe(T.features.grayscale);
+
+    clickFeature('grayscale');
+    // Cleared synchronously so the identical follow-up text registers as a change.
+    expect(region?.textContent).toBe('');
+    vi.advanceTimersByTime(150);
+    expect(liveRegions(handle.root).length).toBe(1);
+    expect(region?.textContent).toBe(T.features.grayscale);
+  });
+
+  it('announces the language name after a locale switch', () => {
+    const { handle } = mount(undefined, {}, 'en');
+    mounted = handle;
+    handle.setLocale('de');
+    vi.advanceTimersByTime(150);
+    expect(liveRegions(handle.root).length).toBe(1);
+    expect(liveRegions(handle.root)[0]?.textContent).toBe('Deutsch');
+  });
+
+  it('is removed together with the panel on destroy', () => {
+    const { handle } = mount();
+    clickFeature('grayscale');
+    handle.destroy();
+    vi.advanceTimersByTime(150);
+    expect(document.querySelector('.aw-live')).toBeNull();
   });
 });
 
