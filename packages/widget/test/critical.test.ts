@@ -1,18 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { buildCriticalCss } from '../src/styles/critical.js';
+import { CRITICAL_CSS } from '../src/styles/critical.js';
 
-const OPTS = {
-  primaryColor: '#0058a3',
-  hideOnPrint: true,
-  offsetX: 24,
-  offsetY: 24,
-  zIndex: 2147483000,
-};
-
-describe('buildCriticalCss', () => {
+describe('CRITICAL_CSS', () => {
   // PLAT-02: no rule may apply without an active-feature attribute.
   it('keys every host rule on an active-feature attribute', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     expect(css).not.toContain('data-aw-instant');
     const hostRules = css.split('}').filter((rule) => rule.startsWith('html'));
     expect(hostRules.length).toBeGreaterThan(0);
@@ -20,7 +12,7 @@ describe('buildCriticalCss', () => {
   });
 
   it('scales host text once via zoom on <body>, never via a nested font-size', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     expect(css).toContain('html[data-aw-font-scale] body{zoom:var(--aw-font-scale)}');
     expect(css).not.toContain('font-size');
   });
@@ -28,7 +20,7 @@ describe('buildCriticalCss', () => {
   // The visionImpaired profile (fontSizeLevel 1.4) once exploded the panel
   // layout. The widget's own UI counter-zooms back to 100 %.
   it('keeps the panel, FAB and overlays at 100 % while the host is zoomed', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     const rule = css.split('}').find((r) => r.includes('zoom:calc(1/var(--aw-font-scale))'));
     for (const ui of [
       '.aw-fab',
@@ -42,7 +34,7 @@ describe('buildCriticalCss', () => {
   });
 
   it('applies spacing with zero specificity and outside the widget panel', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     expect(css).toMatch(
       /html\[data-aw-line-height\] :where\(:is\([^)]*\):not\(\[data-aw-panel\] \*\)\)\{line-height:var\(--aw-line-height\)!important\}/,
     );
@@ -51,7 +43,7 @@ describe('buildCriticalCss', () => {
 
   // PLAT-03: colour features no longer overwrite each other's filter.
   it('builds one filter chain on <html> and re-inverts media only when it inverts', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     const filterRules = css.split('}').filter((r) => /\{filter:/.test(r));
     expect(filterRules).toEqual([
       'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))',
@@ -62,7 +54,7 @@ describe('buildCriticalCss', () => {
 
   // FEAT-07: animations run to their end state instead of being removed.
   it('shortens animations and transitions instead of removing them', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     expect(css).not.toContain('animation:none');
     expect(css).toContain(
       'html[data-aw-pause-animations],html[data-aw-pause-animations] *,html[data-aw-pause-animations] ::before,html[data-aw-pause-animations] ::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}',
@@ -71,7 +63,7 @@ describe('buildCriticalCss', () => {
 
   // FEAT-13: the readable font no longer hits every element ("*").
   it('limits the readable font to text elements and spares icons and code', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     const rule = css.split('}').find((r) => r.startsWith('html[data-aw-dyslexia]'))!;
     expect(rule).not.toContain('html[data-aw-dyslexia] *');
     expect(rule).not.toContain('OpenDyslexic');
@@ -94,7 +86,7 @@ describe('buildCriticalCss', () => {
 
   // V2-04: the big cursor keeps the hand on links and the I-beam on fields.
   it('provides a big arrow, hand and I-beam with matching fallbacks', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     const cursors = css.split('}').filter((r) => r.includes('{cursor:url('));
     expect(cursors.map((r) => r.match(/\) [\d ]+,(\w+)!important$/)?.[1])).toEqual([
       'auto',
@@ -106,7 +98,7 @@ describe('buildCriticalCss', () => {
   });
 
   it('adds word and paragraph spacing for the textSpacing preset', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     expect(css).toMatch(
       /html\[data-aw-text-spacing\] :where\([^{]*\{word-spacing:\.16em!important\}/,
     );
@@ -117,7 +109,7 @@ describe('buildCriticalCss', () => {
 
   // A11Y-07: focus stays visible — two-coloured rings, never removed.
   it('lets a focused link keep its focus outline while links are highlighted', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     const rules = css.split('}').filter((r) => r.startsWith('html[data-aw-highlight-links]'));
     expect(rules).toEqual([
       'html[data-aw-highlight-links] a{text-decoration:underline!important;background:#fffde7!important;color:#000!important',
@@ -126,7 +118,7 @@ describe('buildCriticalCss', () => {
   });
 
   it('draws two-coloured focus rings on the FAB and for the focus feature', () => {
-    const css = buildCriticalCss(OPTS);
+    const css = CRITICAL_CSS;
     expect(css).not.toContain('#ff6a00');
     expect(css).toContain(
       '.aw-fab:focus-visible{outline:3px solid #1a1a1a;outline-offset:0;box-shadow:0 0 0 6px #fff}',
@@ -138,11 +130,20 @@ describe('buildCriticalCss', () => {
 
   // PLAT-13: FAB and panel share the configured offset plus the safe area.
   it('positions the FAB from offset + safe-area custom properties the panel shares', () => {
-    const css = buildCriticalCss({ ...OPTS, offsetX: 40, offsetY: 64 });
+    const css = CRITICAL_CSS;
     expect(css).toContain(
-      '.aw-fab,[data-aw-panel]{--aw-t:calc(64px + env(safe-area-inset-top));--aw-r:calc(40px + env(safe-area-inset-right));--aw-b:calc(64px + env(safe-area-inset-bottom));--aw-l:calc(40px + env(safe-area-inset-left))}',
+      '.aw-fab,[data-aw-panel]{--aw-t:calc(var(--aw-oy,20)*1px + env(safe-area-inset-top));--aw-r:calc(var(--aw-ox,20)*1px + env(safe-area-inset-right));--aw-b:calc(var(--aw-oy,20)*1px + env(safe-area-inset-bottom));--aw-l:calc(var(--aw-ox,20)*1px + env(safe-area-inset-left))}',
     );
     expect(css).toContain('.aw-fab--bottom-right{bottom:var(--aw-b);right:var(--aw-r)}');
     expect(css).toContain('.aw-fab--top-left{top:var(--aw-t);left:var(--aw-l)}');
+  });
+
+  // SEC-02 / SEC-07: one static string for every site, so a strict CSP can
+  // allow it by hash; configured values arrive as custom properties.
+  it('is static and takes the configured values from custom properties with defaults', () => {
+    expect(CRITICAL_CSS).not.toMatch(/undefined|NaN|\$\{/);
+    expect(CRITICAL_CSS).toContain('background:var(--aw-primary,#0058a3)');
+    expect(CRITICAL_CSS).toContain('z-index:var(--aw-z,2147483646)');
+    expect(CRITICAL_CSS).toContain('@media print{.aw-fab{display:var(--aw-print,none)!important}}');
   });
 });

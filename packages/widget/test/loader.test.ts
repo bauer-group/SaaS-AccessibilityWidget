@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
+import { CRITICAL_CSS } from '../src/styles/critical.js';
 
 import '../src/core.js';
 
@@ -24,17 +25,21 @@ declare global {
 
 /**
  * Boot a fresh loader instance. `loaderSrc` simulates the `<script src>` the
- * loader was executed from (`document.currentScript`); omitted, currentScript
- * stays null like in a bundled / module context.
+ * loader was executed from (`document.currentScript`), `loaderNonce` its CSP
+ * nonce; both omitted, currentScript stays null like in a bundled / module
+ * context.
  */
 async function bootLoader(
   config?: WidgetConfig,
   initialState?: WidgetState,
   loaderSrc?: string,
+  loaderNonce?: string,
 ): Promise<HTMLButtonElement> {
   document.body.replaceChildren();
   document.head.querySelectorAll('[data-aw-css], script').forEach((n) => n.remove());
   document.getElementById('aw-critical-css')?.remove();
+  document.adoptedStyleSheets = [];
+  document.documentElement.removeAttribute('style');
   document.documentElement.removeAttribute('data-aw-instant');
   for (const a of Array.from(document.documentElement.attributes)) {
     if (a.name.startsWith('data-aw-')) document.documentElement.removeAttribute(a.name);
@@ -43,9 +48,10 @@ async function bootLoader(
   if (initialState) localStorage.setItem('accessibility-widget', JSON.stringify(initialState));
   window.__accessibilityWidgetLoaded = false;
   window.AccessibilityWidgetConfig = config;
-  if (loaderSrc !== undefined) {
+  if (loaderSrc !== undefined || loaderNonce !== undefined) {
     const current = document.createElement('script');
-    current.src = loaderSrc;
+    if (loaderSrc !== undefined) current.src = loaderSrc;
+    if (loaderNonce !== undefined) current.nonce = loaderNonce;
     Object.defineProperty(document, 'currentScript', { configurable: true, get: () => current });
   }
   try {
@@ -79,9 +85,13 @@ describe('FAB rendering', () => {
     expect(fab.classList.contains('aw-fab--top-left')).toBe(true);
   });
 
-  it('injects critical CSS once', async () => {
+  // SEC-02: a constructed stylesheet, which CSP style-src does not restrict.
+  it('injects the static critical CSS once, as an adopted stylesheet', async () => {
     await bootLoader();
-    expect(document.querySelectorAll('#aw-critical-css').length).toBe(1);
+    expect(document.adoptedStyleSheets).toHaveLength(1);
+    const rules = Array.from(document.adoptedStyleSheets[0]!.cssRules, (r) => r.cssText);
+    expect(rules.some((r) => r.startsWith('.aw-fab'))).toBe(true);
+    expect(document.getElementById('aw-critical-css')).toBeNull();
   });
 });
 
@@ -828,5 +838,70 @@ describe('keyboard shortcut (configurable, disableable)', () => {
     const fab = await bootLoader({ draggableFab: true });
     expect(fab.title).toBe('Alt+Shift+K, Shift+←↑→↓');
     expect(fab.getAttribute('aria-keyshortcuts')).toBe('Alt+Shift+K');
+  });
+});
+
+describe('strict CSP (SEC-02, SEC-07)', () => {
+  const htmlVar = (name: string): string =>
+    document.documentElement.style.getPropertyValue('--aw-' + name);
+
+  it('sets configured values as custom properties on <html>', async () => {
+    await bootLoader({
+      primaryColor: 'oklch(0.5 0.2 250)',
+      zIndex: 9999,
+      offset: { x: 40, y: -8 },
+      hideOnPrint: false,
+    });
+    expect(htmlVar('primary')).toBe('oklch(0.5 0.2 250)');
+    expect(htmlVar('z')).toBe('9999');
+    expect(htmlVar('ox')).toBe('40');
+    expect(htmlVar('oy')).toBe('-8');
+    expect(htmlVar('print')).toBe('flex');
+  });
+
+  it('leaves <html> without a style attribute for a default embed', async () => {
+    await bootLoader();
+    expect(document.documentElement.hasAttribute('style')).toBe(false);
+  });
+
+  // SEC-07: the colour used to be interpolated into the stylesheet.
+  it('drops malformed and non-finite values, so the CSS defaults apply', async () => {
+    await bootLoader({
+      primaryColor: 'red}body{display:none',
+      zIndex: Number.NaN,
+      offset: { x: Number.POSITIVE_INFINITY, y: '12' as unknown as number },
+      hideOnPrint: true,
+    });
+    for (const name of ['primary', 'z', 'ox', 'oy', 'print']) expect(htmlVar(name)).toBe('');
+  });
+
+  it('falls back to a <style> with the loader nonce without constructable stylesheets', async () => {
+    // Before Chromium 99 adoptedStyleSheets was a frozen array.
+    Object.defineProperty(document, 'adoptedStyleSheets', {
+      configurable: true,
+      get: () => Object.freeze([]),
+      set: () => {},
+    });
+    try {
+      await bootLoader(undefined, undefined, undefined, 'r4nd0m');
+      const style = document.getElementById('aw-critical-css') as HTMLStyleElement;
+      expect(style.textContent).toBe(CRITICAL_CSS);
+      expect(style.nonce).toBe('r4nd0m');
+    } finally {
+      Reflect.deleteProperty(document, 'adoptedStyleSheets');
+    }
+  });
+
+  it('passes the loader nonce to the core script and the stylesheet link', async () => {
+    const fab = await bootLoader(undefined, undefined, undefined, 'r4nd0m');
+    fab.click();
+    expect(coreScripts()[0]!.nonce).toBe('r4nd0m');
+    expect(cssLink()!.nonce).toBe('r4nd0m');
+  });
+
+  it('adds no nonce when the loader tag has none', async () => {
+    const fab = await bootLoader();
+    fab.click();
+    expect(coreScripts()[0]!.nonce).toBe('');
   });
 });

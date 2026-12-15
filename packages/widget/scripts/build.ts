@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CRITICAL_CSS } from '../src/styles/critical.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -88,11 +89,21 @@ async function sri(file: string): Promise<string> {
 }
 
 /**
+ * CSP hash source of the loader's static critical CSS (SEC-02), for sites
+ * that allow the `<style id="aw-critical-css">` fallback by hash instead of
+ * by nonce: `style-src 'sha256-…'` (docs/csp.md). Browsers hash the
+ * element's text, which is exactly CRITICAL_CSS (UTF-8).
+ */
+const criticalCssHash = (): string =>
+  `sha256-${createHash('sha256').update(CRITICAL_CSS, 'utf8').digest('base64')}`;
+
+/**
  * Emit SRI digests for the three shipped artifacts in two forms:
  *   - integrity.txt  — human-readable (raw + gzip sizes), referenced by docs/plugins.
  *   - integrity.json — machine-readable { version, algorithm, files } that the CDN
  *     deploy reads (`.version` → the immutable + floating path roots) and that
  *     Step-2 plugin sync reads (SRI + version baked into wrapper/plugin defaults).
+ * Both also carry `criticalCssHash`, the CSP hash of the critical CSS.
  */
 async function writeIntegrity(version: string): Promise<void> {
   const files = [LOADER_FILE, CORE_FILE, CSS_FILE];
@@ -102,10 +113,16 @@ async function writeIntegrity(version: string): Promise<void> {
     `Built: ${new Date().toISOString()}`,
     '',
   ];
-  const json: { version: string; algorithm: string; files: Record<string, string> } = {
+  const json: {
+    version: string;
+    algorithm: string;
+    files: Record<string, string>;
+    criticalCssHash: string;
+  } = {
     version,
     algorithm: 'sha384',
     files: {},
+    criticalCssHash: criticalCssHash(),
   };
   for (const f of files) {
     const buf = await readFile(resolve(dist, f));
@@ -116,6 +133,11 @@ async function writeIntegrity(version: string): Promise<void> {
     lines.push('');
     json.files[f] = hash;
   }
+  lines.push(
+    'Critical CSS (loader <style> fallback) — CSP hash source, see docs/csp.md',
+    `  style-src '${json.criticalCssHash}'`,
+    '',
+  );
   await writeFile(resolve(dist, 'integrity.txt'), lines.join('\n'));
   await writeFile(resolve(dist, 'integrity.json'), JSON.stringify(json, null, 2) + '\n');
   console.log(lines.join('\n'));

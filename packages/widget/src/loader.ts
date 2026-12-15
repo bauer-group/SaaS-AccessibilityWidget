@@ -15,7 +15,7 @@
  * events) — never the panel, i18n or state code, to keep the bundle small.
  */
 import type { WidgetConfig, WidgetState, Locale } from './types/index.js';
-import { buildCriticalCss } from './styles/critical.js';
+import { CRITICAL_CSS } from './styles/critical.js';
 import { applyHostEffects } from './features/host-effects.js';
 import {
   dispatchWidgetEvent,
@@ -27,6 +27,19 @@ import {
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;
 
 const userCfg: WidgetConfig = window.AccessibilityWidgetConfig ?? {};
+
+/**
+ * The script element running this loader. Only set during the initial,
+ * synchronous execution of a classic script, so it is read at top level.
+ */
+const me = document.currentScript as HTMLScriptElement | null;
+/**
+ * CSP nonce of the loader tag (SEC-02), passed on to the elements the loader
+ * adds: the core <script>, the stylesheet <link> and the critical-CSS <style>
+ * fallback. `.nonce` still returns it after the browser hid the attribute.
+ * '' (no nonce) for an SVG script or when the loader was bundled without one.
+ */
+const nonce = (me && me.nonce) || '';
 
 /**
  * Directory the default core + CSS are loaded from: the loader's own
@@ -44,7 +57,7 @@ const userCfg: WidgetConfig = window.AccessibilityWidgetConfig ?? {};
  */
 function loaderBase(): string | undefined {
   // `.src` is the resolved absolute URL; undefined for an SVG <script>.
-  const src = (document.currentScript as HTMLScriptElement | null)?.src;
+  const src = me && me.src;
   let dir = src && /^([^?#]*\/)accessibility-widget-loader(\.min)?\.js([?#]|$)/.exec(src)?.[1];
   const alias = '/v' + __AW_VERSION__.split('.')[0] + '/';
   if (dir && dir.startsWith(__AW_CDN_ORIGIN__ + '/') && dir.endsWith(alias)) {
@@ -68,16 +81,9 @@ const cfg = {
   corePath: userCfg.corePath ?? assetUrl('accessibility-widget-core.min.js'),
   cssPath: userCfg.cssPath ?? assetUrl('accessibility-widget.min.css'),
   position: userCfg.position ?? 'bottom-right',
-  offset: {
-    x: Number.isFinite(userCfg.offset?.x) ? (userCfg.offset!.x as number) : 20,
-    y: Number.isFinite(userCfg.offset?.y) ? (userCfg.offset!.y as number) : 20,
-  },
-  zIndex: Number.isFinite(userCfg.zIndex) ? (userCfg.zIndex as number) : 2_147_483_646,
   storageKey: userCfg.storageKey ?? 'accessibility-widget',
   draggableFab: Boolean(userCfg.draggableFab),
   respectReducedMotion: userCfg.respectReducedMotion ?? true,
-  primaryColor: userCfg.primaryColor ?? '#0058a3',
-  hideOnPrint: userCfg.hideOnPrint ?? true,
   debug: Boolean(userCfg.debug),
   locale: userCfg.locale ?? 'auto',
   // A host-supplied integrity always wins; the baked one only covers the
@@ -281,19 +287,39 @@ function seedInitialFeaturesIfEmpty(): void {
   }
 }
 
+/**
+ * Inject the static critical CSS CSP-safely (SEC-02): as a constructed
+ * stylesheet, which style-src does not restrict in Chromium, Firefox or
+ * WebKit; without constructable stylesheets as a <style> carrying the
+ * loader's nonce (or allowed by the published sha256 hash).
+ *
+ * The configured values go to custom properties on <html> via CSSOM, which
+ * CSP allows; only configured ones, so a default embed leaves <html> alone.
+ * setProperty() drops a malformed value (SEC-07) and the CSS default applies.
+ */
 function injectCriticalCSS(): void {
-  if (document.getElementById('aw-critical-css')) return;
-  const css = buildCriticalCss({
-    primaryColor: cfg.primaryColor,
-    hideOnPrint: cfg.hideOnPrint,
-    offsetX: cfg.offset.x,
-    offsetY: cfg.offset.y,
-    zIndex: cfg.zIndex,
-  });
-  const style = document.createElement('style');
-  style.id = 'aw-critical-css';
-  style.textContent = css;
-  (document.head ?? document.documentElement).appendChild(style);
+  const html = document.documentElement;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(CRITICAL_CSS);
+    // Throws where the array is frozen (Chromium < 99): <style> then.
+    document.adoptedStyleSheets.push(sheet);
+  } catch {
+    const style = document.createElement('style');
+    style.id = 'aw-critical-css';
+    style.nonce = nonce;
+    style.textContent = CRITICAL_CSS;
+    (document.head || html).appendChild(style);
+  }
+  const set = (name: string, value: unknown, ok: unknown): unknown =>
+    ok && html.style.setProperty('--aw-' + name, value as string);
+  const { primaryColor, zIndex } = userCfg;
+  const offset = userCfg.offset || {};
+  set('primary', primaryColor, !!primaryColor);
+  set('print', 'flex', userCfg.hideOnPrint === false);
+  set('z', zIndex, Number.isFinite(zIndex));
+  set('ox', offset.x, Number.isFinite(offset.x));
+  set('oy', offset.y, Number.isFinite(offset.y));
 }
 
 function renderFab(): void {
@@ -521,6 +547,7 @@ function loadCore(): Promise<CoreApi> {
     link.rel = 'stylesheet';
     link.href = cfg.cssPath;
     link.setAttribute('data-aw-css', '1');
+    link.nonce = nonce;
     if (cfg.cssIntegrity) {
       link.integrity = cfg.cssIntegrity;
       link.crossOrigin = 'anonymous';
@@ -541,6 +568,7 @@ function loadCore(): Promise<CoreApi> {
       reject(new Error(msg));
     };
     s.src = cfg.corePath;
+    s.nonce = nonce;
     s.async = true;
     s.defer = true;
     if (cfg.coreIntegrity) {
