@@ -74,6 +74,13 @@ export interface Host {
 
 const LOADER_FILE = 'accessibility-widget-loader.min.js';
 let seq = 0;
+/**
+ * Test files run in parallel on one origin and so share one localStorage;
+ * a per-file prefix keeps their storage keys (and the panel's `-pos` key)
+ * apart. A counter alone restarts at 1 in every file, so one file's seeded
+ * state leaked into another file's mount.
+ */
+const FILE_ID = Math.random().toString(36).slice(2, 8);
 
 export function nextFrame(win: Window): Promise<void> {
   return new Promise((resolve) => win.requestAnimationFrame(() => resolve()));
@@ -86,7 +93,7 @@ function sizeFrame(frame: HTMLIFrameElement, vp: Viewport): void {
 /** Mount a host page with the documented loader tag; removed after the test. */
 export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
   seq += 1;
-  const storageKey = opts.config?.storageKey ?? `aw-browser-test-${seq}`;
+  const storageKey = opts.config?.storageKey ?? `aw-browser-test-${FILE_ID}-${seq}`;
   const config: WidgetConfig = { ...opts.config, storageKey };
   if (opts.state) localStorage.setItem(storageKey, JSON.stringify(opts.state));
 

@@ -87,8 +87,10 @@ describe('host page with every feature off (PLAT-02)', () => {
     }
     await api.set('fontSizeLevel', 1.6);
     await api.set('fontSizeLevel', 1);
-    await nextFrame(host.win);
-    expect(snapshot(host)).toEqual(before);
+    // Polled: under load Firefox and WebKit can report the <html> filter of
+    // an earlier attribute state for a frame or two after the attributes
+    // are gone (checked: the attributes were already removed).
+    await expect.poll(() => snapshot(host)).toEqual(before);
     const attrs = Array.from(host.doc.documentElement.attributes).map((a) => a.name);
     expect(attrs.filter((n) => n.startsWith('data-aw-'))).toEqual([]);
   });
