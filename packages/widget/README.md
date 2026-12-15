@@ -66,7 +66,7 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 | `coreIntegrity` | `string \| null` | hash of the loader's build² | SRI hash for the core (`sha384-…`, see `dist/integrity.txt`) |
 | `cssIntegrity`  | `string \| null` | hash of the loader's build² | SRI hash for the CSS                                         |
 
-¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of the loader's release). A loader bundled into an app bundle or inlined cannot see its URL and falls back to `/accessibility-widget/…`. See [docs/usage.md](../../docs/usage.md).
+¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of the loader's release). A loader bundled into an app bundle or inlined cannot see its URL and falls back to `/accessibility-widget/…`. **Upgrading from ≤ 1.5.0:** those loaders always used `/accessibility-widget/…` on the page's origin — if your loader sits in a different folder than core/CSS, set `corePath` / `cssPath`. See [docs/usage.md](../../docs/usage.md).
 
 ² Only for the default URLs from ¹ when the loader runs from the official CDN (immutable version directories); otherwise `null`. Never applied to an explicit `corePath` / `cssPath`.
 
@@ -343,7 +343,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 | `coreIntegrity` | `string \| null` | Hash des Loader-Builds² | SRI-Hash für Core (`sha384-…`, siehe `dist/integrity.txt`) |
 | `cssIntegrity`  | `string \| null` | Hash des Loader-Builds² | SRI-Hash für CSS                                           |
 
-¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis seines Releases). Ein in ein App-Bundle gebündelter oder inline eingebetteter Loader kennt seine URL nicht und fällt auf `/accessibility-widget/…` zurück. Siehe [docs/usage.md](../../docs/usage.md).
+¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis seines Releases). Ein in ein App-Bundle gebündelter oder inline eingebetteter Loader kennt seine URL nicht und fällt auf `/accessibility-widget/…` zurück. **Upgrade von ≤ 1.5.0:** Diese Loader nutzten immer `/accessibility-widget/…` auf dem Origin der Seite — liegt dein Loader in einem anderen Ordner als Core/CSS, `corePath` / `cssPath` setzen. Siehe [docs/usage.md](../../docs/usage.md).
 
 ² Nur für die Standard-URLs aus ¹, wenn der Loader vom offiziellen CDN läuft (unveränderliche Versionsverzeichnisse); sonst `null`. Nie für explizite `corePath` / `cssPath`.
 

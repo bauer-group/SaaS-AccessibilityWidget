@@ -83,7 +83,7 @@ Copy the three bundles of **one build** into **one** statically served folder (e
   ```
 
 - **SRI:** the loader pins core + CSS to the hashes of its own build only when it runs from the official CDN, whose `…/<version>/…` directories never change. Self-hosted files keep fixed names that change on every upgrade (and an optimizer may rewrite them), so a cached older loader must still be able to load a newer core — self-hosted default URLs get no baked hash. To pin your own files anyway, set `coreIntegrity` / `cssIntegrity` (from `dist/integrity.txt`) and serve them with CORS headers if they come from another origin.
-- **Upgrading:** loaders up to 1.4.8 always used `/accessibility-widget/` on the page's origin. If your loader lives in a different directory than core/CSS, set `corePath` / `cssPath`.
+- **Upgrading:** loaders up to and including 1.5.0 always used `/accessibility-widget/` on the page's origin; newer loaders look next to themselves. If your loader lives in a different directory than core/CSS, set `corePath` / `cssPath` before upgrading.
 - If loading fails (network, 404, SRI mismatch), the widget dispatches an `accessibility-widget:error` event and retries on the next click.
 
 > `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path: a bundled loader cannot see its own URL and falls back to `/accessibility-widget/` (or your `corePath` / `cssPath`).
@@ -177,7 +177,7 @@ Kopiere die drei Bundles **eines Builds** in **einen** statisch ausgelieferten O
   ```
 
 - **SRI:** Der Loader pinnt Core + CSS nur dann auf die Hashes seines eigenen Builds, wenn er vom offiziellen CDN läuft, dessen `…/<version>/…`-Verzeichnisse sich nie ändern. Self-gehostete Dateien behalten feste Namen, die sich mit jedem Upgrade ändern (und ein Optimizer kann sie umschreiben) — ein gecachter älterer Loader muss also einen neueren Core laden können, daher bekommen self-gehostete Standard-URLs keinen eingebackenen Hash. Wer die eigenen Dateien trotzdem pinnen will, setzt `coreIntegrity` / `cssIntegrity` (aus `dist/integrity.txt`) und liefert sie bei fremdem Origin mit CORS-Headern aus.
-- **Upgrade:** Loader bis einschließlich 1.4.8 nutzten immer `/accessibility-widget/` auf dem Origin der Seite. Liegt dein Loader in einem anderen Verzeichnis als Core/CSS, `corePath` / `cssPath` setzen.
+- **Upgrade:** Loader bis einschließlich 1.5.0 nutzten immer `/accessibility-widget/` auf dem Origin der Seite; neuere Loader suchen neben sich selbst. Liegt dein Loader in einem anderen Verzeichnis als Core/CSS, vor dem Upgrade `corePath` / `cssPath` setzen.
 - Schlägt das Laden fehl (Netzwerk, 404, SRI-Mismatch), dispatcht das Widget ein `accessibility-widget:error`-Event und versucht es beim nächsten Klick erneut.
 
 > `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deine `corePath` / `cssPath`) zurück.
