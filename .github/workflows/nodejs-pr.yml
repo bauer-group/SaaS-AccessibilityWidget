@@ -7,6 +7,10 @@
 # so the two are mutually exclusive for a pnpm + turbo repo. (npm repos never
 # hit this: npm is preinstalled, so action-setup never runs.) Setting up pnpm
 # WITHOUT a version reads `packageManager` cleanly — no conflict, turbo happy.
+#
+# Gates: lint, format, typecheck, build, tests WITH the coverage thresholds
+# (packages/widget/vitest.config.ts) and the widget size budget. A new push
+# to the same PR cancels the run still in progress for the old head.
 # =============================================================================
 
 name: 🔍 PR Validation
@@ -18,6 +22,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -52,8 +60,8 @@ jobs:
       - name: 🏗️ Build
         run: pnpm build
 
-      - name: 🧪 Test
-        run: pnpm test
+      - name: 🧪 Test (coverage thresholds)
+        run: pnpm test:coverage
 
       - name: 📏 Widget size budget
         run: pnpm --filter @bauer-group/accessibility-widget size

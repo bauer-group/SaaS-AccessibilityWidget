@@ -6,6 +6,8 @@
 # `packageManager` field that Turborepo requires). Release + notifications
 # still use the shared reusables; the npm publish (OIDC, workspace sub-package)
 # and CDN/Pages deploys have no reusable and are custom (as in the Banner repo).
+# The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds and
+# the widget size budget), so nothing is released that a PR would reject.
 #
 # semantic-release config: .github/config/release/semantic-release.json
 # (pkgRoot: packages/widget, npmPublish: false) bumps + commits the widget
@@ -37,6 +39,12 @@ permissions:
   issues: write
   pull-requests: write
   id-token: write
+
+# Releases run strictly one after another and are never cancelled: a
+# half-finished run could leave a tag without its npm package or CDN files.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   test-and-build:
@@ -71,8 +79,11 @@ jobs:
       - name: 🏗️ Build
         run: pnpm build
 
-      - name: 🧪 Test
-        run: pnpm test
+      - name: 🧪 Test (coverage thresholds)
+        run: pnpm test:coverage
+
+      - name: 📏 Widget size budget
+        run: pnpm --filter @bauer-group/accessibility-widget size
 
   release:
     name: 📦 Create Semantic Release
