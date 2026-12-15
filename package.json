@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Monorepo for @bauer-group/accessibility-widget — the BFSG / EN 301 549 / WCAG 2.2 AA Accessibility Widget (lazy-loading, CDN-ready core). Framework, CMS and shop integrations live in a separate repo: bauer-group/SaaS-AccessibilityWidgetIntegrations.",
+  "description": "Monorepo for @bauer-group/accessibility-widget — accessibility settings for website visitors that complement, never replace, a site's own accessibility (lazy-loading, CDN-ready core). Framework, CMS and shop integrations live in a separate repo: bauer-group/SaaS-AccessibilityWidgetIntegrations.",
   "license": "AGPL-3.0-only",
   "author": "BAUER GROUP <info@ge.bauer-group.com>",
   "homepage": "https://github.com/bauer-group/SaaS-AccessibilityWidget",
