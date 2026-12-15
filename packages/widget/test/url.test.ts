@@ -53,6 +53,12 @@ describe('safeUrl', () => {
     expect(safeUrl(input)).toBeNull();
   });
 
+  // ARCH-14: a non-string used to be stringified — {} became the relative
+  // path "[object Object]" and rendered as a link.
+  it.each([{}, ['/a11y'], 42, true])('rejects the non-string %j', (input) => {
+    expect(safeUrl(input)).toBeNull();
+  });
+
   it('rejects input the URL parser cannot resolve', () => {
     expect(safeUrl('http://[::1')).toBeNull();
   });

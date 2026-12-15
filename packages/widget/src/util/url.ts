@@ -30,8 +30,8 @@ const BASE_B = 'http://b.invalid/';
  * host remain allowed.
  */
 export function safeUrl(input: unknown): string | null {
-  if (!input) return null;
-  const url = String(input).trim();
+  // Strings only: String({}) is "[object Object]", a valid relative path.
+  const url = typeof input === 'string' && input.trim();
   if (!url) return null;
   try {
     const resolved = new URL(url, BASE_A);
