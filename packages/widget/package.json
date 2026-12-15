@@ -42,7 +42,6 @@
     "clean": "rimraf dist coverage"
   },
   "devDependencies": {
-    "@types/jsdom": "^21.1.7",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
