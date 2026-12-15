@@ -383,3 +383,43 @@ describe('readable font (FEAT-13)', () => {
     expect(family('pre')).toMatch(/monospace/);
   });
 });
+
+describe('big cursor (V2-04)', () => {
+  it('shows a big arrow, a big hand on links and buttons and a big I-beam on fields', async () => {
+    const host = await mountWidget({
+      head: '<style>.btn{cursor:pointer}</style>',
+      body:
+        '<main><p id="text">Text</p><a id="link" href="#x">Link <span id="inner">inner</span></a>' +
+        '<button id="button" type="button">Button</button><input id="field">' +
+        '<input id="check" type="checkbox"><textarea id="area"></textarea>' +
+        '<div contenteditable="true"><b id="editable">Edit</b></div></main>',
+      state: { features: { bigCursor: true } as WidgetState['features'] },
+    });
+    const cursor = (id: string): string =>
+      host.win.getComputedStyle(host.doc.getElementById(id)!).cursor;
+    const expected: Record<string, string> = {
+      text: 'auto',
+      link: 'pointer',
+      inner: 'pointer',
+      button: 'pointer',
+      check: 'pointer',
+      field: 'text',
+      area: 'text',
+      editable: 'text',
+    };
+    const urls = new Set<string>();
+    for (const [id, fallback] of Object.entries(expected)) {
+      const value = cursor(id);
+      expect(value, id).toMatch(new RegExp(`^url\\(.+\\) \\d+ \\d+, ${fallback}$`));
+      urls.add(/url\("(.+)"\)/.exec(value)![1]!);
+    }
+    // Three distinct cursor images, each a valid 48 px SVG.
+    expect(urls.size).toBe(3);
+    for (const url of urls) {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      expect(img.naturalWidth).toBe(48);
+    }
+  });
+});

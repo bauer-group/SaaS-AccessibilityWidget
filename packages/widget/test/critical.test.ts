@@ -92,6 +92,19 @@ describe('buildCriticalCss', () => {
     }
   });
 
+  // V2-04: the big cursor keeps the hand on links and the I-beam on fields.
+  it('provides a big arrow, hand and I-beam with matching fallbacks', () => {
+    const css = buildCriticalCss(OPTS);
+    const cursors = css.split('}').filter((r) => r.includes('{cursor:url('));
+    expect(cursors.map((r) => r.match(/\) [\d ]+,(\w+)!important$/)?.[1])).toEqual([
+      'auto',
+      'text',
+      'pointer',
+    ]);
+    expect(cursors[1]).toContain(':is(input,textarea,[contenteditable],[contenteditable] *)');
+    expect(cursors[2]).toContain('a[href]');
+  });
+
   it('adds word and paragraph spacing for the textSpacing preset', () => {
     const css = buildCriticalCss(OPTS);
     expect(css).toMatch(

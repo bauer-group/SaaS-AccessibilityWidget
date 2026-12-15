@@ -30,6 +30,10 @@ const READABLE =
   ':where(:is(body,p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a,button,input,select,textarea)' +
   ':not([class*=icon],[class^=fa-],[class*=" fa-"],.material-icons,.material-symbols-outlined,[aria-hidden=true],:empty:not(input,textarea),:is(code,pre,kbd,samp) *))';
 
+/** Declaration block for a 48 px cursor: black shape, white outline, 48×48 grid. */
+const bigCursor = (d: string, hotspot: string, fallback: string): string =>
+  `{cursor:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><path d='${d}' fill='%23000' stroke='%23fff' stroke-width='2'/></svg>") ${hotspot},${fallback}!important}`;
+
 export function buildCriticalCss(opts: CriticalCssOptions): string {
   const { primaryColor, hideOnPrint, offsetX, offsetY, zIndex } = opts;
   return (
@@ -73,8 +77,19 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     // faded-in content invisible). features/motion.ts pauses Web Animations,
     // SVG SMIL and media.
     'html[data-aw-pause-animations],html[data-aw-pause-animations] *,html[data-aw-pause-animations] ::before,html[data-aw-pause-animations] ::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}' +
-    // big cursor (embedded SVG — no extra request)
-    'html[data-aw-big-cursor],html[data-aw-big-cursor] *{cursor:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22 viewBox=%220 0 48 48%22><path d=%22M6 4 L42 24 L26 28 L22 44 Z%22 fill=%22%23000%22 stroke=%22%23fff%22 stroke-width=%222%22/></svg>") 0 0,auto!important}' +
+    // Big cursor (V2-04): a 48 px arrow, plus a 48 px hand on links and
+    // buttons and a 48 px I-beam on text fields, so the cursor still tells
+    // what is clickable or editable. Embedded SVG, no extra request.
+    'html[data-aw-big-cursor],html[data-aw-big-cursor] *' +
+    bigCursor('M6 4l36 20-16 4-4 16z', '6 4', 'auto') +
+    'html[data-aw-big-cursor] :is(input,textarea,[contenteditable],[contenteditable] *)' +
+    bigCursor('M15 6h18v4h-7v28h7v4H15v-4h7V10h-7z', '24 24', 'text') +
+    'html[data-aw-big-cursor] :is(a[href],button,summary,select,[role=button],[type=checkbox],[type=radio],[type=submit],[type=button]),html[data-aw-big-cursor] :is(a[href],button,[role=button]) *' +
+    bigCursor(
+      'M16 7a3 3 0 0 1 6 0v12l12 2c4 1 6 3 6 7v5c0 6-4 10-10 10h-6c-4 0-6-2-8-5l-11-9a3 3 0 0 1 4-4l7 6z',
+      '19 3',
+      'pointer',
+    ) +
     // thick focus
     'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #ff6a00!important;outline-offset:2px!important}' +
     // FAB

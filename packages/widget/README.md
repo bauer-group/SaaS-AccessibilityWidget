@@ -179,7 +179,8 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `dyslexiaFont`                | readable font ⁴                                                  |
 | `highlightLinks`              | underline, outline, yellow background                            |
 | `pauseAnimations`             | animations jump to their end state, media pauses ³               |
-| `bigCursor`, `focusOutline`   | visibility aids                                                  |
+| `bigCursor`                   | 48 px arrow, hand on links and buttons, I-beam on text fields    |
+| `focusOutline`                | thick focus outline                                              |
 | `readingMask`, `readingGuide` | reading aids                                                     |
 | `tts`                         | read-aloud via the browser's Web Speech API, per locale          |
 | `structureNav`                | generated headings navigation                                    |
@@ -458,7 +459,8 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `dyslexiaFont`                | lesefreundliche Schrift ⁴                                          |
 | `highlightLinks`              | Unterstreichen, Rahmen, gelber Hintergrund                         |
 | `pauseAnimations`             | Animationen springen in den Endzustand, Medien pausieren ³         |
-| `bigCursor`, `focusOutline`   | Sichtbarkeitshilfen                                                |
+| `bigCursor`                   | 48-px-Pfeil, Hand auf Links und Buttons, Textcursor in Textfeldern |
+| `focusOutline`                | dicker Fokusrahmen                                                 |
 | `readingMask`, `readingGuide` | Lesehilfen                                                         |
 | `tts`                         | Vorlesen über die Web Speech API des Browsers, pro Locale          |
 | `structureNav`                | Generierte Überschriften-Navigation                                |

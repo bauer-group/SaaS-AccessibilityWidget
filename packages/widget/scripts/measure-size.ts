@@ -27,8 +27,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // text elements, attributes only for active features), +96 B for FEAT-08
   // (textSpacing preset: word + paragraph spacing), +48 B for PLAT-03 (one
   // colour filter chain), +32 B for FEAT-07 (animation duration reset),
-  // +128 B for FEAT-13 (readable font scoped to text, icon/code exclusions).
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 368 },
+  // +128 B for FEAT-13 (readable font scoped to text, icon/code exclusions),
+  // +192 B for V2-04 (big hand and I-beam cursors).
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 560 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   'accessibility-widget.min.css': { gzip: 3 * 1024 },
 };
