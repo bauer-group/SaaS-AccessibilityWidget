@@ -23,7 +23,7 @@ export const ja: Translation = {
     contrast: 'コントラスト',
     grayscale: 'グレースケール',
     invertColors: '色を反転',
-    dyslexiaFont: 'ディスレクシア用フォント',
+    dyslexiaFont: '読みやすいフォント',
     highlightLinks: 'リンクを強調',
     pauseAnimations: 'アニメーションを停止',
     bigCursor: '大きいカーソル',

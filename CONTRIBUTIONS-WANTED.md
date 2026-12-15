@@ -87,7 +87,7 @@ If you work daily with affected users (occupational therapy, support group, reha
 
 **Examples of open questions**:
 
-- **`cognitive`**: Is `dyslexiaFont` (OpenDyslexic) really helpful, or does it create false expectations? Some studies say "no".
+- **`cognitive`**: `dyslexiaFont` is a "readable font" switch (Atkinson Hyperlegible where installed, else Verdana) since 1.6 — dedicated dyslexia fonts such as OpenDyslexic have no proven benefit. Which typeface helps your users most?
 - **`adhd`**: `readingMask` (dimmed rest) — cure or crutch?
 - **Missing a profile?** E.g. `lowVision` (separate from `blind`), `deafblind` (Braille-ready), `tremor` (larger click targets, not just `bigCursor`)
 
@@ -216,7 +216,7 @@ Wenn Sie täglich mit betroffenen Nutzer:innen arbeiten (Ergotherapie, Selbsthil
 
 **Beispiele für offene Fragen**:
 
-- **`cognitive`**: Ist `dyslexiaFont` (OpenDyslexic) wirklich hilfreich, oder schafft es False-Expectations? Manche Studien sagen "nein".
+- **`cognitive`**: `dyslexiaFont` ist seit 1.6 ein Schalter für eine „lesefreundliche Schrift“ (Atkinson Hyperlegible, falls installiert, sonst Verdana) — spezielle Dyslexie-Schriften wie OpenDyslexic haben keinen belegten Nutzen. Welche Schrift hilft Ihren Nutzer:innen am meisten?
 - **`adhd`**: `readingMask` (abgeblendeter Rest) — Heilung oder Krücke?
 - **Fehlt ein Profil?** Z. B. `lowVision` (getrennt von `blind`), `deafblind` (Braille-ready), `tremor` (größere Click-Targets, nicht nur `bigCursor`)
 

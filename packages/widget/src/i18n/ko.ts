@@ -23,7 +23,7 @@ export const ko: Translation = {
     contrast: '명암 대비',
     grayscale: '회색조',
     invertColors: '색 반전',
-    dyslexiaFont: '난독증 글꼴',
+    dyslexiaFont: '읽기 쉬운 글꼴',
     highlightLinks: '링크 강조',
     pauseAnimations: '애니메이션 정지',
     bigCursor: '큰 커서',

@@ -23,7 +23,7 @@ export const hi: Translation = {
     contrast: 'कंट्रास्ट',
     grayscale: 'ग्रेस्केल',
     invertColors: 'रंग उलटें',
-    dyslexiaFont: 'डिस्लेक्सिया फ़ॉन्ट',
+    dyslexiaFont: 'पठनीय फ़ॉन्ट',
     highlightLinks: 'लिंक हाइलाइट करें',
     pauseAnimations: 'एनिमेशन रोकें',
     bigCursor: 'बड़ा कर्सर',

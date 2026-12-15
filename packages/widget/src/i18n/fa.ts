@@ -23,7 +23,7 @@ export const fa: Translation = {
     contrast: 'کنتراست',
     grayscale: 'خاکستری',
     invertColors: 'وارونه‌سازی رنگ',
-    dyslexiaFont: 'قلم نارساخوانی',
+    dyslexiaFont: 'قلم خوانا',
     highlightLinks: 'برجسته‌سازی پیوندها',
     pauseAnimations: 'توقف انیمیشن‌ها',
     bigCursor: 'نشانگر بزرگ',

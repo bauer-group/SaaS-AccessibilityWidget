@@ -23,7 +23,7 @@ export const ar: Translation = {
     contrast: 'التباين',
     grayscale: 'تدرج الرمادي',
     invertColors: 'عكس الألوان',
-    dyslexiaFont: 'خط عسر القراءة',
+    dyslexiaFont: 'خط سهل القراءة',
     highlightLinks: 'تمييز الروابط',
     pauseAnimations: 'إيقاف الحركات',
     bigCursor: 'مؤشر كبير',

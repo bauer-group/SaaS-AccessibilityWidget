@@ -23,7 +23,7 @@ export const ro: Translation = {
     contrast: 'Contrast',
     grayscale: 'Tonuri de gri',
     invertColors: 'Inversează culorile',
-    dyslexiaFont: 'Font pentru dislexie',
+    dyslexiaFont: 'Font lizibil',
     highlightLinks: 'Evidențiază linkurile',
     pauseAnimations: 'Oprește animațiile',
     bigCursor: 'Cursor mare',

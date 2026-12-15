@@ -23,7 +23,7 @@ export const th: Translation = {
     contrast: 'คอนทราสต์',
     grayscale: 'ขาวดำ',
     invertColors: 'สลับสี',
-    dyslexiaFont: 'ฟอนต์ดิสเล็กเซีย',
+    dyslexiaFont: 'ฟอนต์อ่านง่าย',
     highlightLinks: 'เน้นลิงก์',
     pauseAnimations: 'หยุดภาพเคลื่อนไหว',
     bigCursor: 'เคอร์เซอร์ใหญ่',

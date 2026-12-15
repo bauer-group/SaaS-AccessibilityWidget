@@ -23,7 +23,7 @@ export const tr: Translation = {
     contrast: 'Kontrast',
     grayscale: 'Gri tonlama',
     invertColors: 'Renkleri ters çevir',
-    dyslexiaFont: 'Disleksi yazı tipi',
+    dyslexiaFont: 'Okunaklı yazı tipi',
     highlightLinks: 'Bağlantıları vurgula',
     pauseAnimations: 'Animasyonları duraklat',
     bigCursor: 'Büyük imleç',

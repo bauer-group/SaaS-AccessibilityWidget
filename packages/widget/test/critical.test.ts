@@ -69,6 +69,29 @@ describe('buildCriticalCss', () => {
     );
   });
 
+  // FEAT-13: the readable font no longer hits every element ("*").
+  it('limits the readable font to text elements and spares icons and code', () => {
+    const css = buildCriticalCss(OPTS);
+    const rule = css.split('}').find((r) => r.startsWith('html[data-aw-dyslexia]'))!;
+    expect(rule).not.toContain('html[data-aw-dyslexia] *');
+    expect(rule).not.toContain('OpenDyslexic');
+    expect(rule).toContain(
+      'font-family:"Atkinson Hyperlegible",Verdana,Tahoma,sans-serif!important',
+    );
+    for (const skip of [
+      '[class*=icon]',
+      '[class^=fa-]',
+      '[class*=" fa-"]',
+      '.material-icons',
+      '.material-symbols-outlined',
+      '[aria-hidden=true]',
+      ':empty',
+      ':is(code,pre,kbd,samp) *',
+    ]) {
+      expect(rule).toContain(skip);
+    }
+  });
+
   it('adds word and paragraph spacing for the textSpacing preset', () => {
     const css = buildCriticalCss(OPTS);
     expect(css).toMatch(

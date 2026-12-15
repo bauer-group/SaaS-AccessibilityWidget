@@ -353,3 +353,33 @@ describe('pause animations (FEAT-07)', () => {
     expect(audio.paused).toBe(true);
   });
 });
+
+describe('readable font (FEAT-13)', () => {
+  it('switches host text and form fields but spares icon fonts and code', async () => {
+    const host = await mountWidget({
+      head:
+        '<style>body{font-family:Georgia,serif}.fa{font-family:FontAwesome}' +
+        '.material-icons{font-family:"Material Icons"}.glyph{font-family:Glyphs}' +
+        '.star{font-family:Stars}</style>',
+      body:
+        '<main><p id="text">Readable <span id="inline">text</span></p>' +
+        '<input id="field" value="Field"><span id="fa" class="fa fa-home">x</span>' +
+        '<span id="material" class="material-icons">home</span>' +
+        '<span id="glyph" class="glyph"></span>' +
+        '<span id="hidden" class="star" aria-hidden="true">*</span>' +
+        '<pre id="pre"><span id="token">const</span></pre></main>',
+      state: { features: { dyslexiaFont: true } as WidgetState['features'] },
+    });
+    const family = (id: string): string =>
+      host.win.getComputedStyle(host.doc.getElementById(id)!).fontFamily;
+    for (const id of ['text', 'inline', 'field']) {
+      expect(family(id), id).toMatch(/^"?Atkinson Hyperlegible"?, Verdana, Tahoma, sans-serif$/);
+    }
+    expect(family('fa')).toBe('FontAwesome');
+    expect(family('material')).toMatch(/^"?Material Icons"?$/);
+    expect(family('glyph')).toBe('Glyphs');
+    expect(family('hidden')).toBe('Stars');
+    expect(family('token')).toBe(family('pre'));
+    expect(family('pre')).toMatch(/monospace/);
+  });
+});

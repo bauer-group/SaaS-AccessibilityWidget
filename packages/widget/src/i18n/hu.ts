@@ -23,7 +23,7 @@ export const hu: Translation = {
     contrast: 'Kontraszt',
     grayscale: 'Szürkeárnyalat',
     invertColors: 'Színek invertálása',
-    dyslexiaFont: 'Diszlexia betűtípus',
+    dyslexiaFont: 'Olvasható betűtípus',
     highlightLinks: 'Hivatkozások kiemelése',
     pauseAnimations: 'Animációk szüneteltetése',
     bigCursor: 'Nagy kurzor',

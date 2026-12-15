@@ -23,7 +23,7 @@ export const id: Translation = {
     contrast: 'Kontras',
     grayscale: 'Skala abu',
     invertColors: 'Balik warna',
-    dyslexiaFont: 'Huruf disleksia',
+    dyslexiaFont: 'Font mudah dibaca',
     highlightLinks: 'Sorot tautan',
     pauseAnimations: 'Jeda animasi',
     bigCursor: 'Kursor besar',

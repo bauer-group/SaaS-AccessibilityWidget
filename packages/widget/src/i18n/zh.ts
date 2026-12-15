@@ -23,7 +23,7 @@ export const zh: Translation = {
     contrast: '对比度',
     grayscale: '灰度',
     invertColors: '反色',
-    dyslexiaFont: '阅读障碍字体',
+    dyslexiaFont: '易读字体',
     highlightLinks: '突出显示链接',
     pauseAnimations: '暂停动画',
     bigCursor: '大光标',

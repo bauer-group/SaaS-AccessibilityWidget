@@ -23,7 +23,7 @@ export const nl: Translation = {
     contrast: 'Contrast',
     grayscale: 'Grijstinten',
     invertColors: 'Kleuren omkeren',
-    dyslexiaFont: 'Dyslexie-lettertype',
+    dyslexiaFont: 'Leesbaar lettertype',
     highlightLinks: 'Koppelingen markeren',
     pauseAnimations: 'Animaties pauzeren',
     bigCursor: 'Grote cursor',

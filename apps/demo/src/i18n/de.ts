@@ -92,7 +92,7 @@ export const de: Dict = {
     motorLabel: 'Motorik',
     motorHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
     cognitiveLabel: 'Kognition',
-    cognitiveHint: 'Dyslexie-Schrift · Zeilenabstand · Leseführung',
+    cognitiveHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
     seizureLabel: 'Anfallsicher',
     seizureHint: 'Animationen pausiert · Graustufen',
     adhdLabel: 'ADHS',

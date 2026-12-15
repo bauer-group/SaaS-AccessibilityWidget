@@ -23,7 +23,7 @@ export const bn: Translation = {
     contrast: 'কনট্রাস্ট',
     grayscale: 'গ্রেস্কেল',
     invertColors: 'রং উল্টে দিন',
-    dyslexiaFont: 'ডিসলেক্সিয়া ফন্ট',
+    dyslexiaFont: 'সহজপাঠ্য ফন্ট',
     highlightLinks: 'লিঙ্কগুলি চিহ্নিত করুন',
     pauseAnimations: 'অ্যানিমেশন থামান',
     bigCursor: 'বড় কার্সর',

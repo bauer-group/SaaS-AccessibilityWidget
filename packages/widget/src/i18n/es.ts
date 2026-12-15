@@ -23,7 +23,7 @@ export const es: Translation = {
     contrast: 'Contraste',
     grayscale: 'Escala de grises',
     invertColors: 'Invertir colores',
-    dyslexiaFont: 'Fuente para dislexia',
+    dyslexiaFont: 'Fuente legible',
     highlightLinks: 'Resaltar enlaces',
     pauseAnimations: 'Pausar animaciones',
     bigCursor: 'Cursor grande',

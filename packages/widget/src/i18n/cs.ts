@@ -23,7 +23,7 @@ export const cs: Translation = {
     contrast: 'Kontrast',
     grayscale: 'Stupně šedi',
     invertColors: 'Invertovat barvy',
-    dyslexiaFont: 'Písmo pro dyslexii',
+    dyslexiaFont: 'Čitelné písmo',
     highlightLinks: 'Zvýraznit odkazy',
     pauseAnimations: 'Pozastavit animace',
     bigCursor: 'Velký kurzor',

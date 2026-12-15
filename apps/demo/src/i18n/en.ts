@@ -94,7 +94,7 @@ export const en = {
     motorLabel: 'Motor',
     motorHint: 'Big cursor · Animations paused · Thick focus',
     cognitiveLabel: 'Cognitive',
-    cognitiveHint: 'Dyslexia font · Line spacing · Reading guide',
+    cognitiveHint: 'Readable font · Line spacing · Reading guide',
     seizureLabel: 'Seizure-safe',
     seizureHint: 'Animations paused · Grayscale',
     adhdLabel: 'ADHD',

@@ -25,6 +25,11 @@ const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide,#a
 const TEXT =
   ':where(:is(p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a):not([data-aw-panel] *))';
 
+/** Elements that get the readable font: text and form controls, minus icons and code. */
+const READABLE =
+  ':where(:is(body,p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a,button,input,select,textarea)' +
+  ':not([class*=icon],[class^=fa-],[class*=" fa-"],.material-icons,.material-symbols-outlined,[aria-hidden=true],:empty:not(input,textarea),:is(code,pre,kbd,samp) *))';
+
 export function buildCriticalCss(opts: CriticalCssOptions): string {
   const { primaryColor, hideOnPrint, offsetX, offsetY, zIndex } = opts;
   return (
@@ -57,8 +62,10 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     'html[data-aw-grayscale]{--aw-fg:grayscale(1)}' +
     'html[data-aw-filter=invert]{--aw-fi:invert(1) hue-rotate(180deg)}' +
     'html[data-aw-filter=invert] :is(img,video,canvas,image){filter:invert(1) hue-rotate(180deg)}' +
-    // dyslexia
-    'html[data-aw-dyslexia] *{font-family:"OpenDyslexic","Comic Sans MS",sans-serif!important}' +
+    // Readable font (FEAT-13, feature id dyslexiaFont): text elements only,
+    // never icon fonts (icon class patterns, aria-hidden, empty icon hooks)
+    // or code. Installed fonts only — nothing is downloaded.
+    `html[data-aw-dyslexia] ${READABLE}{font-family:"Atkinson Hyperlegible",Verdana,Tahoma,sans-serif!important}` +
     // links
     'html[data-aw-highlight-links] a{text-decoration:underline!important;outline:2px solid #ffeb3b!important;background:#fffde7!important;color:#000!important}' +
     // Pause animations (FEAT-07): run CSS animations and transitions to their

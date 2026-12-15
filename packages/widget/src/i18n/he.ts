@@ -23,7 +23,7 @@ export const he: Translation = {
     contrast: 'ניגודיות',
     grayscale: 'גווני אפור',
     invertColors: 'הפוך צבעים',
-    dyslexiaFont: 'גופן דיסלקציה',
+    dyslexiaFont: 'גופן קריא',
     highlightLinks: 'הדגש קישורים',
     pauseAnimations: 'השהה אנימציות',
     bigCursor: 'סמן גדול',

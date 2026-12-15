@@ -23,7 +23,7 @@ export const ru: Translation = {
     contrast: 'Контрастность',
     grayscale: 'Оттенки серого',
     invertColors: 'Инвертировать цвета',
-    dyslexiaFont: 'Шрифт для дислексии',
+    dyslexiaFont: 'Удобочитаемый шрифт',
     highlightLinks: 'Выделять ссылки',
     pauseAnimations: 'Остановить анимации',
     bigCursor: 'Большой курсор',

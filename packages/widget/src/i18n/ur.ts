@@ -23,7 +23,7 @@ export const ur: Translation = {
     contrast: 'متضادیت',
     grayscale: 'خاکستری',
     invertColors: 'رنگ اُلٹیں',
-    dyslexiaFont: 'ڈسلیکسیا فونٹ',
+    dyslexiaFont: 'پڑھنے میں آسان فونٹ',
     highlightLinks: 'لنکس نمایاں کریں',
     pauseAnimations: 'اینیمیشنز روکیں',
     bigCursor: 'بڑا کرسر',

@@ -23,7 +23,7 @@ export const vi: Translation = {
     contrast: 'Độ tương phản',
     grayscale: 'Tông xám',
     invertColors: 'Đảo màu',
-    dyslexiaFont: 'Phông chữ chứng khó đọc',
+    dyslexiaFont: 'Phông chữ dễ đọc',
     highlightLinks: 'Làm nổi liên kết',
     pauseAnimations: 'Tạm dừng hoạt ảnh',
     bigCursor: 'Con trỏ lớn',

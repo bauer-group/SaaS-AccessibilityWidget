@@ -23,7 +23,7 @@ export const sv: Translation = {
     contrast: 'Kontrast',
     grayscale: 'Gråskala',
     invertColors: 'Invertera färger',
-    dyslexiaFont: 'Dyslexi-typsnitt',
+    dyslexiaFont: 'Lättläst typsnitt',
     highlightLinks: 'Markera länkar',
     pauseAnimations: 'Pausa animationer',
     bigCursor: 'Stor pekare',

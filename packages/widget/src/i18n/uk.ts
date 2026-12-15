@@ -23,7 +23,7 @@ export const uk: Translation = {
     contrast: 'Контрастність',
     grayscale: 'Відтінки сірого',
     invertColors: 'Інвертувати кольори',
-    dyslexiaFont: 'Шрифт для дислексії',
+    dyslexiaFont: 'Зручний для читання шрифт',
     highlightLinks: 'Виділити посилання',
     pauseAnimations: 'Зупинити анімації',
     bigCursor: 'Великий курсор',

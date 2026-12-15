@@ -23,7 +23,7 @@ export const el: Translation = {
     contrast: 'Αντίθεση',
     grayscale: 'Αποχρώσεις του γκρι',
     invertColors: 'Αντιστροφή χρωμάτων',
-    dyslexiaFont: 'Γραμματοσειρά δυσλεξίας',
+    dyslexiaFont: 'Ευανάγνωστη γραμματοσειρά',
     highlightLinks: 'Επισήμανση συνδέσμων',
     pauseAnimations: 'Παύση κινούμενων εικόνων',
     bigCursor: 'Μεγάλος δρομέας',
