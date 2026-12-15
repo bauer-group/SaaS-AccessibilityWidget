@@ -30,7 +30,7 @@
     <title>Accessibility Widget — accessibility settings for your visitors</title>
     <meta
       name="description"
-      content="Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 28 languages, ~6 KB loader, no tracking. Try the live demo."
+      content="Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 29 languages, ~6 KB loader, no tracking. Try the live demo."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0058a3" media="(prefers-color-scheme: light)" />
@@ -44,7 +44,7 @@
     />
     <meta
       property="og:description"
-      content="Accessibility settings that complement, never replace, the accessibility of your website. 28 locales, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page."
+      content="Accessibility settings that complement, never replace, the accessibility of your website. 29 locales, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page."
     />
     <meta property="og:image" content="/logo.svg" />
     <meta name="twitter:card" content="summary" />
@@ -55,7 +55,7 @@
       All fields optional; the full reference + an interactive playground live on
       /configuration.html. The playground can stash an override in sessionStorage
       ("Apply & reload"); we merge it over the base here so it applies site-wide.
-      NOTE: `locale` is the WIDGET language (28 locales) — independent of the
+      NOTE: `locale` is the WIDGET language (29 locales) — independent of the
       page-chrome language toggle (DE/EN) handled by src/i18n.
     -->
     <script>
@@ -174,71 +174,73 @@
         <div class="container">
           <div class="hero__grid">
             <div class="hero__content">
-            <p class="eyebrow" data-i18n="hero.eyebrow">Accessibility settings for your visitors</p>
-            <h1 class="hero__title">
-              <span data-i18n="hero.title">Complements your site’s accessibility —</span>
-              <span class="hero__title-accent" data-i18n="hero.titleAccent"
-                >never replaces it</span
-              >
-            </h1>
-            <p class="hero__lede" data-i18n-html="hero.lede">
-              A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading
-              aids and more: ~6 KB loader, ~28 KB core, <strong>28 languages</strong>, no cookies,
-              no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG
-              still comes from your own accessible code.
-            </p>
+              <p class="eyebrow" data-i18n="hero.eyebrow">
+                Accessibility settings for your visitors
+              </p>
+              <h1 class="hero__title">
+                <span data-i18n="hero.title">Complements your site’s accessibility —</span>
+                <span class="hero__title-accent" data-i18n="hero.titleAccent"
+                  >never replaces it</span
+                >
+              </h1>
+              <p class="hero__lede" data-i18n-html="hero.lede">
+                A lazy-loading widget that lets visitors adjust contrast, text size, spacing,
+                reading aids and more: ~6 KB loader, ~28 KB core, <strong>29 languages</strong>, no
+                cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG
+                or WCAG still comes from your own accessible code.
+              </p>
 
-            <div class="hero__actions">
-              <button type="button" id="open-panel" class="btn btn-primary">
-                <span aria-hidden="true">✦</span>
-                <span data-i18n="hero.openBtn">Open the widget</span>
-              </button>
-              <button
-                type="button"
-                id="reset-panel"
-                class="btn btn-ghost"
-                data-i18n="hero.resetBtn"
-              >
-                Reset settings
-              </button>
+              <div class="hero__actions">
+                <button type="button" id="open-panel" class="btn btn-primary">
+                  <span aria-hidden="true">✦</span>
+                  <span data-i18n="hero.openBtn">Open the widget</span>
+                </button>
+                <button
+                  type="button"
+                  id="reset-panel"
+                  class="btn btn-ghost"
+                  data-i18n="hero.resetBtn"
+                >
+                  Reset settings
+                </button>
+              </div>
+              <p class="hero__hint" data-i18n-html="hero.hint">
+                Or use the keyboard shortcut <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> — or
+                the button in the bottom-right corner.
+              </p>
             </div>
-            <p class="hero__hint" data-i18n-html="hero.hint">
-              Or use the keyboard shortcut <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> — or the
-              button in the bottom-right corner.
-            </p>
-          </div>
-          <aside class="hero__card" aria-label="Quick facts">
-            <dl class="hero__facts">
-              <div>
-                <dt data-i18n="facts.loaderT">Loader</dt>
-                <dd>
-                  <span data-i18n="facts.loaderV">≤ 6 KB</span>
-                  <small data-i18n="facts.loaderU">gzip</small>
-                </dd>
-              </div>
-              <div>
-                <dt data-i18n="facts.coreT">Core</dt>
-                <dd>
-                  <span data-i18n="facts.coreV">≤ 30 KB</span>
-                  <small data-i18n="facts.coreU">gzip</small>
-                </dd>
-              </div>
-              <div>
-                <dt data-i18n="facts.localesT">Locales</dt>
-                <dd>
-                  <span data-i18n="facts.localesV">28</span>
-                  <small data-i18n="facts.localesU">languages</small>
-                </dd>
-              </div>
-              <div>
-                <dt data-i18n="facts.depsT">Dependencies</dt>
-                <dd>
-                  <span data-i18n="facts.depsV">0</span>
-                  <small data-i18n="facts.depsU">zero runtime</small>
-                </dd>
-              </div>
-            </dl>
-          </aside>
+            <aside class="hero__card" aria-label="Quick facts">
+              <dl class="hero__facts">
+                <div>
+                  <dt data-i18n="facts.loaderT">Loader</dt>
+                  <dd>
+                    <span data-i18n="facts.loaderV">≤ 6 KB</span>
+                    <small data-i18n="facts.loaderU">gzip</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt data-i18n="facts.coreT">Core</dt>
+                  <dd>
+                    <span data-i18n="facts.coreV">≤ 30 KB</span>
+                    <small data-i18n="facts.coreU">gzip</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt data-i18n="facts.localesT">Locales</dt>
+                  <dd>
+                    <span data-i18n="facts.localesV">29</span>
+                    <small data-i18n="facts.localesU">languages</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt data-i18n="facts.depsT">Dependencies</dt>
+                  <dd>
+                    <span data-i18n="facts.depsV">0</span>
+                    <small data-i18n="facts.depsU">zero runtime</small>
+                  </dd>
+                </div>
+              </dl>
+            </aside>
           </div>
 
           <!-- Primary CTA: the literal one line that ships the widget — full
@@ -292,11 +294,13 @@
             <article class="feature-card">
               <span class="feature-card__icon" aria-hidden="true">🔒</span>
               <h3 data-i18n="features.privacyT">Zero tracking, zero cookies</h3>
-              <p data-i18n-html="features.privacyB">No analytics, no cookies, no tracking requests.</p>
+              <p data-i18n-html="features.privacyB">
+                No analytics, no cookies, no tracking requests.
+              </p>
             </article>
             <article class="feature-card">
               <span class="feature-card__icon" aria-hidden="true">🌍</span>
-              <h3 data-i18n="features.i18nT">28 languages, RTL-ready</h3>
+              <h3 data-i18n="features.i18nT">29 languages, RTL-ready</h3>
               <p data-i18n-html="features.i18nB">Auto-detects the browser language.</p>
             </article>
             <article class="feature-card">
@@ -356,9 +360,11 @@
                 <summary data-i18n="quickstart.prodTitle">Production: pin a version + SRI</summary>
                 <p data-i18n-html="quickstart.prodBody">
                   Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with
-                  Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with the
-                  current version and loader hash from
-                  <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"
+                  Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with
+                  the current version and loader hash from
+                  <a
+                    href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json"
+                    rel="noopener"
                     ><code>…/v1/integrity.json</code></a
                   >.
                 </p>
@@ -541,11 +547,15 @@
                 The widget sets no cookies and stores only the settings a visitor actively chooses,
                 locally in localStorage. In our assessment that is strictly necessary for the
                 function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally
-                needs no consent banner. Mention it in your privacy policy, including the CDN request
-                (IP address) — or self-host. Never forward widget events such as profile IDs
+                needs no consent banner. Mention it in your privacy policy, including the CDN
+                request (IP address) — or self-host. Never forward widget events such as profile IDs
                 (“blind”, “seizureSafe”) to analytics: they can reveal health data (Art. 9 GDPR).
                 Details and a model text:
-                <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.
+                <a
+                  href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md"
+                  rel="noopener"
+                  >privacy guide</a
+                >.
               </p>
             </details>
             <details class="faq-item">

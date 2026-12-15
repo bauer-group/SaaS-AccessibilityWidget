@@ -10,7 +10,7 @@ export const en = {
   meta: {
     title: 'Accessibility Widget — accessibility settings for your visitors',
     description:
-      'Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 28 languages, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
+      'Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 29 languages, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
   },
 
   nav: {
@@ -35,7 +35,7 @@ export const en = {
     eyebrow: 'Accessibility settings for your visitors',
     title: 'Complements your site’s accessibility —',
     titleAccent: 'never replaces it',
-    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~6 KB loader, ~28 KB core, <strong>28 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
+    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~6 KB loader, ~28 KB core, <strong>29 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
     codeCaption: 'Embed it with one script tag:',
     copy: 'Copy',
     copied: 'Copied ✓',
@@ -52,7 +52,7 @@ export const en = {
     coreV: '≤ 30 KB',
     coreU: 'gzip',
     localesT: 'Locales',
-    localesV: '28',
+    localesV: '29',
     localesU: 'languages',
     depsT: 'Dependencies',
     depsV: '0',
@@ -71,7 +71,7 @@ export const en = {
     privacyT: 'Zero tracking, zero cookies',
     privacyB:
       'No analytics, no cookies, no tracking requests. Preferences live in <code>localStorage</code> on the visitor’s device. With the CDN embed the browser loads the widget files from our CDN — self-host them to avoid that request.',
-    i18nT: '28 languages, RTL-ready',
+    i18nT: '29 languages, RTL-ready',
     i18nB:
       'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu.',
     profilesT: 'Curated profiles',
@@ -109,7 +109,7 @@ export const en = {
     localeKicker: 'Live, no reload',
     localeTitle: 'Switch language',
     localeBody:
-      '28 languages available. The panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in widget state.',
+      '29 languages available. The panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in widget state.',
     localeLabel: 'Widget language',
     resetKicker: 'Back to zero',
     resetTitle: 'Clear preferences',

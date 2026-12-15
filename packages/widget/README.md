@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — a lazy-loading widget that complements, never replaces, the accessibility of your website.
-> Loader ~6 KB gzip · Core ~28 KB gzip (28 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> Loader ~6 KB gzip · Core ~28 KB gzip (29 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
 
 > **Important:** embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
@@ -74,11 +74,11 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 | Field    | Type               | Default  | Purpose                                                                                                  |
 | -------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 28 locales supported (below). |
+| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 29 locales supported (below). |
 
-<details><summary>List of the 28 supported locales</summary>
+<details><summary>List of the 29 supported locales</summary>
 
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`.
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
 RTL: `ar`, `fa`, `ur`, `he`.
 
@@ -280,7 +280,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für deine Besucher:innen** — ein Lazy-Loading-Widget, das die Barrierefreiheit deiner Website ergänzt, nicht ersetzt.
-> Loader ~6 KB gzip · Core ~28 KB gzip (28 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~6 KB gzip · Core ~28 KB gzip (29 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > **Wichtig:** Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
@@ -351,7 +351,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 | Feld     | Typ                | Default  | Zweck                                                                                                        |
 | -------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 28 Locales (siehe oben). |
+| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 29 Locales (siehe oben). |
 
 #### UI / Branding
 

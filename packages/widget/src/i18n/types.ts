@@ -11,7 +11,7 @@ export interface Translation {
    * Optional per-feature descriptions shown as tooltip / aria-describedby.
    * Not all locales must fully translate these; consumers fall back to
    * English when a key is missing. Keeping this decoupled from `features`
-   * avoids forcing 17×28 brand-new translations on every locale.
+   * avoids forcing 17×29 brand-new translations on every locale.
    */
   featureDescriptions?: Partial<Record<FeatureId, string>>;
   values: { off: string; on: string; step: string };

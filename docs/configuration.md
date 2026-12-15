@@ -34,7 +34,7 @@ The widget works **with no configuration**. Optionally, the host controls it thr
 
 | Field                            | Purpose                                                                   |
 | -------------------------------- | ------------------------------------------------------------------------- |
-| `locale`                         | Initial locale (otherwise auto-detected). 28 locales, RTL for ar/fa/ur/he |
+| `locale`                         | Initial locale (otherwise auto-detected). 29 locales, RTL for ar/fa/ur/he |
 | `primaryColor`                   | Accent color (FAB + panel)                                                |
 | `corePath` / `cssPath`           | Core/CSS URLs — for **self-hosting** (see [usage.md](./usage.md))         |
 | `coreIntegrity` / `cssIntegrity` | SRI hashes for core/CSS (`sha384-…`)                                      |
@@ -110,7 +110,7 @@ Das Widget funktioniert **ohne Konfiguration**. Optional steuert die Host-Seite 
 
 | Feld                             | Zweck                                                                        |
 | -------------------------------- | ---------------------------------------------------------------------------- |
-| `locale`                         | Initiale Locale (sonst automatisch erkannt). 28 Locales, RTL für ar/fa/ur/he |
+| `locale`                         | Initiale Locale (sonst automatisch erkannt). 29 Locales, RTL für ar/fa/ur/he |
 | `primaryColor`                   | Akzentfarbe (FAB + Panel)                                                    |
 | `corePath` / `cssPath`           | Core-/CSS-URLs — für **Self-Hosting** (siehe [usage.md](./usage.md))         |
 | `coreIntegrity` / `cssIntegrity` | SRI-Hashes für Core/CSS (`sha384-…`)                                         |

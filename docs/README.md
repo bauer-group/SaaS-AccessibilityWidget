@@ -11,7 +11,7 @@ This documentation is for two audiences:
 - **Integrators** — websites embedding the widget.
 - **Integration authors** — team members building wrappers/plugins in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations).
 
-The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors accessibility settings — a tiny loader plus an on-demand core, 28 locales, zero runtime dependencies, no tracking, and **no** DOM/ARIA overrides of the host page. It **complements, never replaces,** the site's own accessibility: embedding it does not make a site conformant with the BFSG, EN 301 549 or WCAG 2.2 AA.
+The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors accessibility settings — a tiny loader plus an on-demand core, 29 locales, zero runtime dependencies, no tracking, and **no** DOM/ARIA overrides of the host page. It **complements, never replaces,** the site's own accessibility: embedding it does not make a site conformant with the BFSG, EN 301 549 or WCAG 2.2 AA.
 
 ## Contents
 
@@ -57,7 +57,7 @@ Diese Dokumentation richtet sich an zwei Zielgruppen:
 - **Integratoren** — Websites, die das Widget einbinden.
 - **Integrations-Autoren** — Teammitglieder, die Wrapper/Plugins im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) bauen.
 
-Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besucher:innen Barrierefreiheits-Einstellungen — ein winziger Loader plus ein On-Demand-Core, 28 Locales, null Runtime-Dependencies, kein Tracking und **kein** DOM-/ARIA-Override der Host-Seite. Es **ergänzt** die Barrierefreiheit der Website, **ersetzt sie nicht**: Die Einbindung macht eine Website nicht konform mit BFSG, EN 301 549 oder WCAG 2.2 AA.
+Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besucher:innen Barrierefreiheits-Einstellungen — ein winziger Loader plus ein On-Demand-Core, 29 Locales, null Runtime-Dependencies, kein Tracking und **kein** DOM-/ARIA-Override der Host-Seite. Es **ergänzt** die Barrierefreiheit der Website, **ersetzt sie nicht**: Die Einbindung macht eine Website nicht konform mit BFSG, EN 301 549 oder WCAG 2.2 AA.
 
 ### Inhalt
 
