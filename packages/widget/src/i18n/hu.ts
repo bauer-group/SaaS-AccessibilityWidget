@@ -36,7 +36,8 @@ export const hu: Translation = {
   contrastLabels: { off: 'Normál', high: 'Magas', dark: 'Sötét', invert: 'Invertált' },
   aria: {
     dialog: 'Akadálymentességi beállítások',
-    switch: 'Kapcsoló',
+    decrease: 'Csökkentés',
+    increase: 'Növelés',
     dragHandle: 'Panel áthelyezése',
     oversized: 'Kinagyított widget',
     language: 'Nyelv',

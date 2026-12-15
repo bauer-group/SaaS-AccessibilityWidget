@@ -36,7 +36,8 @@ export const id: Translation = {
   contrastLabels: { off: 'Normal', high: 'Tinggi', dark: 'Gelap', invert: 'Balik' },
   aria: {
     dialog: 'Pengaturan aksesibilitas',
-    switch: 'Saklar',
+    decrease: 'Kurangi',
+    increase: 'Tambah',
     dragHandle: 'Pindahkan panel',
     oversized: 'Widget diperbesar',
     language: 'Bahasa',

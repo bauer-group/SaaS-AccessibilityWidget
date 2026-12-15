@@ -176,7 +176,7 @@
 .aw-panel--xl .aw-feat-label {
   font-size: 0.95rem;
 }
-.aw-panel--xl .aw-profile-btn {
+.aw-panel--xl .aw-btn {
   padding: 14px 10px;
   font-size: 1rem;
 }
@@ -198,7 +198,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.aw-profile-btn {
+/* Profile, contrast-mode, stepper and position buttons. */
+.aw-btn {
   background: #f7f9fc;
   color: #0058a3;
   border: 2px solid #d1e0ee;
@@ -212,16 +213,22 @@
     background 0.15s,
     border-color 0.15s;
 }
-.aw-profile-btn:hover,
-.aw-profile-btn:focus-visible {
+.aw-btn:hover,
+.aw-btn:focus-visible {
   background: #e5efff;
   border-color: #0058a3;
 }
-/* An applied profile (aria-pressed, A11Y-13) looks pressed. */
-.aw-profile-btn[aria-pressed='true'] {
+/* An applied profile (aria-pressed, A11Y-13) and the chosen contrast mode
+   (aria-checked, A11Y-04) look pressed. */
+.aw-btn:is([aria-pressed='true'], [aria-checked='true']) {
   background: #0058a3;
   color: #fff;
   border-color: #003c73;
+}
+/* A stepper button at its end: still focusable (aria-disabled), but inert. */
+.aw-btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .aw-feat-grid {
@@ -244,7 +251,6 @@
   border: 2px solid #e0e0e0;
   border-radius: 10px;
   padding: 12px 8px 10px;
-  cursor: pointer;
   font: inherit;
   text-align: center;
   color: #111;
@@ -253,10 +259,38 @@
     border-color 0.15s,
     background 0.15s;
 }
-.aw-feat:hover,
+/* On / off tiles are buttons as a whole; stepper and contrast tiles hold
+   their own buttons. */
+button.aw-feat {
+  cursor: pointer;
+}
+button.aw-feat:hover,
 .aw-feat:focus-visible {
   background: #eaf1f9;
   border-color: #0058a3;
+}
+/* A11Y-04: stepper (decrease, value, increase) and contrast modes. */
+.aw-step,
+.aw-seg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aw-step .aw-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 1rem;
+}
+.aw-wide {
+  grid-column: 1 / -1;
+}
+.aw-seg {
+  width: 100%;
+}
+.aw-seg .aw-btn {
+  flex: 1;
+  padding: 6px 2px;
 }
 .aw-feat.is-on {
   background: #eef5ff;
@@ -716,12 +750,12 @@
   .aw-h3 {
     color: #bbb;
   }
-  .aw-profile-btn {
+  .aw-btn {
     background: #2a2a2a;
     color: #6ea8e6;
     border-color: #3b3b3b;
   }
-  .aw-profile-btn:hover {
+  .aw-btn:hover {
     background: #333;
   }
   .aw-feat {
@@ -729,7 +763,7 @@
     color: #eee;
     border-color: #3b3b3b;
   }
-  .aw-feat:hover {
+  button.aw-feat:hover {
     background: #2c2c2c;
   }
   .aw-feat.is-on {
@@ -846,13 +880,13 @@
     outline-offset: 2px;
     box-shadow: none;
   }
-  .aw-panel :is(.is-on, [aria-pressed='true']) {
+  .aw-panel :is(.is-on, [aria-pressed='true'], [aria-checked='true']) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
   }
-  .aw-panel :is(.is-on, [aria-pressed='true']) * {
+  .aw-panel :is(.is-on, [aria-pressed='true'], [aria-checked='true']) * {
     color: inherit !important;
     background: transparent !important;
   }
@@ -871,7 +905,7 @@
 @media (prefers-reduced-motion: reduce) {
   .aw-panel,
   .aw-feat,
-  .aw-profile-btn,
+  .aw-btn,
   .aw-reset,
   .aw-close {
     transition: none !important;

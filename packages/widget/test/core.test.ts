@@ -321,7 +321,9 @@ describe('API changes while the panel is open', () => {
     api().open({});
     api().set('contrastMode', 'dark');
     api().set('oversized', true);
-    expect(control('[data-feature="contrast"]').getAttribute('aria-valuetext')).toBe('Dark');
+    expect(control('[data-feature="contrast"] [data-v="dark"]').getAttribute('aria-checked')).toBe(
+      'true',
+    );
     expect(control('[data-aw-action="oversized"]').getAttribute('aria-checked')).toBe('true');
 
     control('[data-feature="grayscale"]').click();
@@ -333,7 +335,7 @@ describe('API changes while the panel is open', () => {
   it('applyProfile() shows the profile and survives the next in-panel toggle', () => {
     api().open({});
     api().applyProfile('visionImpaired');
-    expect(control('[data-feature="fontSize"]').getAttribute('aria-valuenow')).not.toBe('0');
+    expect(control('[data-feature="fontSize"] .aw-feat-badge').textContent).toBe('1.4');
 
     control('[data-feature="grayscale"]').click();
     const saved = loadState(STORAGE);

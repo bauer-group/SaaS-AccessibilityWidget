@@ -50,7 +50,7 @@ describe('loader + core in a real browser', () => {
   it('announces a toggled feature in the live region', async () => {
     const host = await mountWidget();
     await host.openPanel();
-    await host.ui.getByRole('switch', { name: 'Toggle for Grayscale' }).click();
+    await host.ui.getByRole('switch', { name: 'Grayscale' }).click();
     await expect.poll(() => host.liveText()).toBe('Grayscale');
     expect(host.doc.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
   });

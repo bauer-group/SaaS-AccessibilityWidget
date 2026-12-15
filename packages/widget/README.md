@@ -193,6 +193,8 @@ The widget provides **user-preference features** — it **never** alters the hos
 
 ⁴ Labelled “Readable font” (the feature id stays `dyslexiaFont`): `"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif` on text elements and form fields. Icon fonts (`icon` / `fa-` class patterns, Material Icons), `aria-hidden` and empty icon elements and code keep their fonts. No web font is downloaded, so Atkinson Hyperlegible applies only where it is installed.
 
+In the panel, on/off features are switches; `fontSize`, `lineHeight` and `letterSpacing` are steppers (decrease / increase buttons around the current value, stopping at the first and last level), and the `contrast` modes are a radio group (arrow keys move between them).
+
 ## Profiles
 
 Presets activate several features at once: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (labelled "Reduce motion" since 1.6), `adhd`.
@@ -476,6 +478,8 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 ³ CSS-Animationen und -Übergänge werden auf 0,001 ms verkürzt, eingeblendete Inhalte erscheinen also trotzdem. Web Animations, SVG-(SMIL-)Animationen und laufende Videos / Audios werden pausiert und beim Ausschalten fortgesetzt. Animierte GIFs laufen weiter.
 
 ⁴ Beschriftet als „Lesefreundliche Schrift“ (die Feature-ID bleibt `dyslexiaFont`): `"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif` auf Textelementen und Formularfeldern. Icon-Fonts (Klassenmuster `icon` / `fa-`, Material Icons), `aria-hidden`- und leere Icon-Elemente sowie Code behalten ihre Schrift. Es wird keine Webfont geladen; Atkinson Hyperlegible greift nur, wo sie installiert ist.
+
+Im Panel sind An/Aus-Features Schalter; `fontSize`, `lineHeight` und `letterSpacing` sind Stepper (Verringern- und Erhöhen-Buttons um den aktuellen Wert, die an der ersten und letzten Stufe anhalten), und die `contrast`-Modi bilden eine Radiogruppe (Pfeiltasten wechseln zwischen ihnen).
 
 ### Profile
 

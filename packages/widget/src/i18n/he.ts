@@ -36,7 +36,8 @@ export const he: Translation = {
   contrastLabels: { off: 'רגיל', high: 'גבוה', dark: 'כהה', invert: 'הפוך' },
   aria: {
     dialog: 'הגדרות נגישות',
-    switch: 'מתג',
+    decrease: 'הקטנה',
+    increase: 'הגדלה',
     dragHandle: 'הזזת הפאנל',
     oversized: 'ווידג׳ט מוגדל',
     language: 'שפה',

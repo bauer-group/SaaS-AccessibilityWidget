@@ -152,16 +152,6 @@ export function hasAnyFeatureOn(state: WidgetState): boolean {
   return Object.values(state.features).some(Boolean);
 }
 
-export function cycleStep<T extends number | string>(
-  current: T,
-  steps: readonly T[],
-): { next: T; wrapped: boolean } {
-  const idx = steps.indexOf(current);
-  const nextIdx = idx < 0 ? 1 : (idx + 1) % steps.length;
-  const next = steps[nextIdx] ?? steps[0]!;
-  return { next, wrapped: nextIdx === 0 };
-}
-
 export function setFeature(state: WidgetState, id: FeatureId, on: boolean): WidgetState {
   return { ...state, features: { ...state.features, [id]: on } };
 }

@@ -37,7 +37,7 @@ export const en: Translation = {
     lineHeight: 'Increases vertical space between lines.',
     letterSpacing: 'Adds space between letters for easier reading.',
     textSpacing: 'Sets line, paragraph, letter and word spacing per WCAG 1.4.12.',
-    contrast: 'Cycles normal, high, dark and inverted contrast modes.',
+    contrast: 'Switches between normal, high, dark and inverted contrast.',
     grayscale: 'Removes colour — useful for light sensitivity.',
     invertColors: 'Inverts all colours page-wide.',
     dyslexiaFont: 'Switches text to a highly legible typeface.',
@@ -54,7 +54,8 @@ export const en: Translation = {
   contrastLabels: { off: 'Normal', high: 'High', dark: 'Dark', invert: 'Inverted' },
   aria: {
     dialog: 'Accessibility settings',
-    switch: 'Toggle for',
+    decrease: 'Decrease',
+    increase: 'Increase',
     dragHandle: 'Move panel',
     oversized: 'Oversized widget',
     language: 'Language',

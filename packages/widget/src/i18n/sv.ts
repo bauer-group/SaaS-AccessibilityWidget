@@ -36,7 +36,8 @@ export const sv: Translation = {
   contrastLabels: { off: 'Normal', high: 'Hög', dark: 'Mörk', invert: 'Inverterad' },
   aria: {
     dialog: 'Tillgänglighetsinställningar',
-    switch: 'Växla',
+    decrease: 'Minska',
+    increase: 'Öka',
     dragHandle: 'Flytta panelen',
     oversized: 'Förstorad widget',
     language: 'Språk',

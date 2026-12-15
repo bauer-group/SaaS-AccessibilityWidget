@@ -36,7 +36,8 @@ export const bn: Translation = {
   contrastLabels: { off: 'সাধারণ', high: 'উচ্চ', dark: 'গাঢ়', invert: 'উল্টানো' },
   aria: {
     dialog: 'অ্যাক্সেসযোগ্যতা সেটিংস',
-    switch: 'টগল',
+    decrease: 'কমান',
+    increase: 'বাড়ান',
     dragHandle: 'প্যানেল সরান',
     oversized: 'বড় উইজেট',
     language: 'ভাষা',

@@ -36,7 +36,8 @@ export const pt: Translation = {
   contrastLabels: { off: 'Normal', high: 'Alto', dark: 'Escuro', invert: 'Invertido' },
   aria: {
     dialog: 'Definições de acessibilidade',
-    switch: 'Alternar',
+    decrease: 'Diminuir',
+    increase: 'Aumentar',
     dragHandle: 'Mover painel',
     oversized: 'Widget ampliado',
     language: 'Idioma',

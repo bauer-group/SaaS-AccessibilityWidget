@@ -1,12 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  createDefaultState,
-  loadState,
-  saveState,
-  cycleStep,
-  STEPS,
-  hasAnyFeatureOn,
-} from '../src/state.js';
+import { createDefaultState, loadState, saveState, hasAnyFeatureOn } from '../src/state.js';
 
 describe('state module', () => {
   beforeEach(() => localStorage.clear());
@@ -40,15 +33,6 @@ describe('state module', () => {
     localStorage.setItem('aw-corrupt', '{not json');
     const loaded = loadState('aw-corrupt');
     expect(loaded).toEqual(createDefaultState());
-  });
-
-  it('cycleStep wraps correctly', () => {
-    const { next, wrapped } = cycleStep(1.6, STEPS.fontSize);
-    expect(next).toBe(1);
-    expect(wrapped).toBe(true);
-    const again = cycleStep(1, STEPS.fontSize);
-    expect(again.next).toBe(1.2);
-    expect(again.wrapped).toBe(false);
   });
 
   it('preserves locale override across load/save — otherwise any feature toggle wipes it', () => {

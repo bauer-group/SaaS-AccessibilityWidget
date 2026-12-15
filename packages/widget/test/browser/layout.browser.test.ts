@@ -174,7 +174,7 @@ describe('panel side and insets', () => {
     const host = await mountWidget({ viewport: vp, config: { locale: 'ar' } });
     const panel = await host.openPanel();
     const p = panel.getBoundingClientRect();
-    for (const id of ['fontSize', 'letterSpacing']) {
+    for (const id of ['textSpacing', 'invertColors']) {
       const tile = panel.querySelector<HTMLElement>(`[data-feature="${id}"]`)!;
       tile.focus();
       const tip = tile.closest('.aw-feat-wrap')!.querySelector('.aw-feat-tooltip')!;

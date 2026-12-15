@@ -5,6 +5,7 @@ import {
   SUPPORTED_LOCALES,
   isLocale,
   isRtl,
+  type ContrastMode,
   type FeatureId,
   type Locale,
   type Position,
@@ -33,57 +34,35 @@ import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
 import { collectReadableText, ttsActive, ttsStart, ttsStop } from '../features/tts.js';
 import { structureNavToggle } from '../features/structure-nav.js';
-import { cycleStep, saveState, STEPS } from '../state.js';
+import { saveState, STEPS } from '../state.js';
 
-interface CycleDescriptor {
-  readonly steps: readonly (number | string)[];
-  readonly index: number;
-  readonly max: number;
-  readonly label: string;
+/**
+ * Multi-level features: the state field of their level and its steps. The
+ * panel shows them as steppers (A11Y-04): a labelled group with decrease and
+ * increase buttons and the visible value, no wrap-around.
+ */
+const LEVELS = {
+  fontSize: ['fontSizeLevel', STEPS.fontSize],
+  lineHeight: ['lineHeightLevel', STEPS.lineHeight],
+  letterSpacing: ['letterSpacingLevel', STEPS.letterSpacing],
+} as const;
+type LevelFeature = keyof typeof LEVELS;
+
+const levelOf = (id: FeatureId): (typeof LEVELS)[LevelFeature] | undefined =>
+  LEVELS[id as LevelFeature];
+
+/** Index of the active step of a multi-level feature: 0 while it is off. */
+function stepIndex(id: LevelFeature, state: WidgetState): number {
+  const [key, steps] = LEVELS[id];
+  return state.features[id] ? Math.max(0, (steps as readonly number[]).indexOf(state[key])) : 0;
 }
 
-function indexIn<T extends number | string>(steps: readonly T[], value: T): number {
-  const i = (steps as readonly unknown[]).indexOf(value);
-  return i < 0 ? 0 : i;
-}
-
-function describeCycle(id: FeatureId, state: WidgetState, T: Translation): CycleDescriptor | null {
-  switch (id) {
-    case 'fontSize':
-      return {
-        steps: STEPS.fontSize,
-        index: state.features.fontSize ? indexIn(STEPS.fontSize, state.fontSizeLevel as never) : 0,
-        max: STEPS.fontSize.length - 1,
-        label: state.features.fontSize ? String(state.fontSizeLevel) : T.values.off,
-      };
-    case 'lineHeight':
-      return {
-        steps: STEPS.lineHeight,
-        index: state.features.lineHeight
-          ? indexIn(STEPS.lineHeight, state.lineHeightLevel as never)
-          : 0,
-        max: STEPS.lineHeight.length - 1,
-        label: state.features.lineHeight ? String(state.lineHeightLevel) : T.values.off,
-      };
-    case 'letterSpacing':
-      return {
-        steps: STEPS.letterSpacing,
-        index: state.features.letterSpacing
-          ? indexIn(STEPS.letterSpacing, state.letterSpacingLevel as never)
-          : 0,
-        max: STEPS.letterSpacing.length - 1,
-        label: state.features.letterSpacing ? String(state.letterSpacingLevel) : T.values.off,
-      };
-    case 'contrast':
-      return {
-        steps: STEPS.contrast,
-        index: indexIn(STEPS.contrast, state.contrastMode),
-        max: STEPS.contrast.length - 1,
-        label: T.contrastLabels[state.contrastMode],
-      };
-    default:
-      return null;
-  }
+/** The value a feature shows: its level, its contrast mode, or On / Off. */
+function valueText(id: FeatureId, state: WidgetState, T: Translation): string {
+  const level = levelOf(id);
+  if (id === 'contrast') return T.contrastLabels[state.contrastMode];
+  if (level && state.features[id]) return String(state[level[0]]);
+  return onOff(state.features[id], T);
 }
 
 function featureDescription(id: FeatureId, T: Translation): string {
@@ -105,7 +84,7 @@ export function settingStatus(
   T: Translation,
 ): string {
   if (id === 'oversized') return `${T.aria.oversized}: ${onOff(state.oversized, T)}`;
-  return `${T.features[id]}: ${describeCycle(id, state, T)?.label ?? onOff(state.features[id], T)}`;
+  return `${T.features[id]}: ${valueText(id, state, T)}`;
 }
 
 interface PanelContext {
@@ -334,7 +313,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           children: PROFILE_IDS.filter((id): id is PanelProfileId => id !== 'blind').map((id) => {
             const button = i18n(
               make('button', {
-                class: 'aw-profile-btn',
+                class: 'aw-btn',
                 attrs: { type: 'button', 'data-profile': id },
               }),
               (T) => T.profiles[id],
@@ -360,9 +339,10 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         make('div', {
           class: 'aw-feat-grid',
           attrs: { role: 'group' },
-          children: FEATURE_IDS.filter((id) => !ctx.config.disabledFeatures.has(id)).map(
-            buildFeature,
-          ),
+          // Contrast last: its modes take a whole row below the tiles.
+          children: [...FEATURE_IDS.filter((id) => id !== 'contrast'), 'contrast' as const]
+            .filter((id) => !ctx.config.disabledFeatures.has(id))
+            .map(buildFeature),
         }),
         (T) => T.features.h,
         'aria-label',
@@ -437,90 +417,129 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     );
   }
 
+  /**
+   * One feature tile. On/off features are a switch; the multi-level ones a
+   * stepper group (decrease, value, increase; aria-disabled at the ends, no
+   * wrap-around); contrast a radiogroup of its modes with a roving tabindex
+   * (A11Y-04). All are named by their visible label.
+   */
   function buildFeature(id: FeatureId): HTMLElement {
-    // Non-null exactly for the multi-stage features, whatever the state.
-    const stages = describeCycle(id, state, T);
-    const hasDescription = featureDescription(id, T) !== '';
+    const level = levelOf(id);
+    const radios = id === 'contrast';
+    const labelId = `aw-lbl-${id}`;
+    const valueId = `aw-val-${id}`;
     const descId = `aw-desc-${id}`;
-    const dots = stages
-      ? Array.from({ length: stages.max + 1 }, () => make('span', { class: 'aw-stage-dot' }))
-      : [];
-    const badge = make('span', { class: 'aw-feat-badge' });
-
-    const button = i18n(
-      make('button', {
-        class: 'aw-feat',
-        attrs: {
-          type: 'button',
-          'data-feature': id,
-          'aria-describedby': hasDescription && descId,
-          // Multi-stage control: slider semantics so screen readers announce
-          // "step 2 of 3"; everything else is an on/off switch.
-          role: stages ? 'slider' : 'switch',
-          'aria-valuemin': stages && '0',
-          'aria-valuemax': stages && String(stages.max),
-        },
-        children: [
-          // Decorative: the description itself is the button's
-          // aria-describedby, so the icon carries no name of its own.
-          hasDescription
-            ? make('span', {
-                class: 'aw-feat-info',
-                attrs: { 'aria-hidden': 'true' },
-                children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
-              })
-            : null,
-          make('span', {
-            class: 'aw-feat-icon',
-            children: [buildIcon({ ...FEATURE_ICONS[id], width: 28, height: 28 })],
-          }),
-          i18n(make('span', { class: 'aw-feat-label' }), (T) => T.features[id]),
-          stages
-            ? make('span', {
-                class: 'aw-stage-dots',
-                attrs: { 'aria-hidden': 'true' },
-                children: dots,
-              })
-            : null,
-          badge,
-          make('span', {
-            class: 'aw-feat-check',
-            attrs: { 'aria-hidden': 'true' },
-            children: [buildIcon({ ...ICON_CHECK, width: 14, height: 14 })],
-          }),
-        ],
-      }),
-      (T) => `${T.aria.switch} ${T.features[id]}`,
-      'aria-label',
-    );
-
-    syncs.push(() => {
-      const on = Boolean(state.features[id]);
-      const cycle = describeCycle(id, state, T);
-      button.classList.toggle('is-on', on);
-      badge.textContent = cycle ? cycle.label : onOff(on, T);
-      if (!cycle) {
-        button.setAttribute('aria-checked', String(on));
-        return;
-      }
-      button.setAttribute('aria-valuenow', String(cycle.index));
-      button.setAttribute('aria-valuetext', cycle.label);
-      dots.forEach((dot, i) =>
-        dot.classList.toggle('is-filled', cycle.index > 0 && i <= cycle.index),
+    const hasDescription = featureDescription(id, T) !== '';
+    const badge = make('span', { class: 'aw-feat-badge', attrs: { id: valueId } });
+    const dots = level ? level[1].map(() => make('span', { class: 'aw-stage-dot' })) : [];
+    const stepButton = (step: number, glyph: string): HTMLButtonElement =>
+      i18n(
+        make('button', {
+          class: 'aw-btn',
+          text: glyph,
+          attrs: { type: 'button', 'data-v': step, 'aria-describedby': valueId },
+        }),
+        (T) => (step < 0 ? T.aria.decrease : T.aria.increase),
+        'aria-label',
       );
-    });
+    const [down, up] = level ? [stepButton(-1, '−'), stepButton(1, '+')] : [];
+    const options = radios
+      ? CONTRAST_MODES.map((mode) =>
+          i18n(
+            make('button', {
+              class: 'aw-btn',
+              attrs: { type: 'button', role: 'radio', 'data-v': mode },
+            }),
+            (T) => T.contrastLabels[mode],
+          ),
+        )
+      : [];
 
-    if (!hasDescription) return button;
-    return make('div', {
-      class: 'aw-feat-wrap',
+    const tile = make(level || radios ? 'div' : 'button', {
+      class: 'aw-feat',
+      attrs: {
+        type: !level && !radios && 'button',
+        role: level ? 'group' : radios ? 'radiogroup' : 'switch',
+        'data-feature': id,
+        'aria-labelledby': labelId,
+        'aria-describedby': hasDescription && descId,
+      },
       children: [
-        button,
+        // Decorative: the description itself is the tile's aria-describedby.
+        hasDescription
+          ? make('span', {
+              class: 'aw-feat-info',
+              attrs: { 'aria-hidden': 'true' },
+              children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
+            })
+          : null,
+        make('span', {
+          class: 'aw-feat-icon',
+          children: [buildIcon({ ...FEATURE_ICONS[id], width: 28, height: 28 })],
+        }),
         i18n(
-          make('span', { class: 'aw-feat-tooltip', attrs: { id: descId, role: 'tooltip' } }),
-          (T) => featureDescription(id, T),
+          make('span', { class: 'aw-feat-label', attrs: { id: labelId } }),
+          (T) => T.features[id],
         ),
+        level
+          ? make('span', {
+              class: 'aw-stage-dots',
+              attrs: { 'aria-hidden': 'true' },
+              children: dots,
+            })
+          : null,
+        level
+          ? make('span', { class: 'aw-step', children: [down, badge, up] })
+          : radios
+            ? make('span', { class: 'aw-seg', children: options })
+            : badge,
+        radios
+          ? null
+          : make('span', {
+              class: 'aw-feat-check',
+              attrs: { 'aria-hidden': 'true' },
+              children: [buildIcon({ ...ICON_CHECK, width: 14, height: 14 })],
+            }),
       ],
     });
+
+    syncs.push(() => {
+      if (radios) {
+        for (const option of options) {
+          const checked = option.getAttribute('data-v') === state.contrastMode;
+          option.setAttribute('aria-checked', String(checked));
+          option.tabIndex = checked ? 0 : -1;
+        }
+        return;
+      }
+      const on = Boolean(state.features[id]);
+      tile.classList.toggle('is-on', on);
+      badge.textContent = valueText(id, state, T);
+      if (!level) {
+        tile.setAttribute('aria-checked', String(on));
+        return;
+      }
+      const i = stepIndex(id as LevelFeature, state);
+      down!.setAttribute('aria-disabled', String(i === 0));
+      up!.setAttribute('aria-disabled', String(i === dots.length - 1));
+      dots.forEach((dot, n) => dot.classList.toggle('is-filled', i > 0 && n <= i));
+    });
+
+    const item = hasDescription
+      ? make('div', {
+          class: 'aw-feat-wrap',
+          children: [
+            tile,
+            i18n(
+              make('span', { class: 'aw-feat-tooltip', attrs: { id: descId, role: 'tooltip' } }),
+              (T) => featureDescription(id, T),
+            ),
+          ],
+        })
+      : tile;
+    // The contrast modes take a whole row of the grid.
+    if (radios) item.classList.add('aw-wide');
+    return item;
   }
 
   function localize(): void {
@@ -589,7 +608,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     commit(fresh, T.resetDone);
   }
 
-  function onFeatureClick(id: FeatureId): void {
+  function onFeatureClick(id: FeatureId, value: string | null): void {
     const label = T.features[id];
     if (id === 'tts') {
       if (ttsActive()) {
@@ -609,68 +628,39 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       commit({ ...state, features: { ...state.features, structureNav: opened } }, label);
       return;
     }
-    if (id === 'fontSize') {
-      const { next, wrapped } = cycleStep(state.fontSizeLevel, STEPS.fontSize);
-      commit(
-        {
-          ...state,
-          fontSizeLevel: next,
-          features: { ...state.features, fontSize: !wrapped },
-        },
-        label,
-      );
-      return;
-    }
-    if (id === 'lineHeight') {
-      const { next, wrapped } = cycleStep(state.lineHeightLevel, STEPS.lineHeight);
-      commit(
-        {
-          ...state,
-          lineHeightLevel: next,
-          features: { ...state.features, lineHeight: !wrapped },
-        },
-        label,
-      );
-      return;
-    }
-    if (id === 'letterSpacing') {
-      const { next, wrapped } = cycleStep(state.letterSpacingLevel, STEPS.letterSpacing);
-      commit(
-        {
-          ...state,
-          letterSpacingLevel: next,
-          features: { ...state.features, letterSpacing: !wrapped },
-        },
-        label,
-      );
-      return;
-    }
-    if (id === 'contrast') {
-      const { next, wrapped } = cycleStep(state.contrastMode, CONTRAST_MODES);
-      commit(
-        {
-          ...state,
-          contrastMode: next,
-          features: { ...state.features, contrast: !wrapped },
-        },
-        label,
-      );
+    const level = levelOf(id);
+    if (level || id === 'contrast') {
+      const next: WidgetState = { ...state, features: { ...state.features } };
+      if (level) {
+        // One step down or up (`value` is -1 or 1), clamped: no wrap-around.
+        const [key, steps] = level;
+        const i = stepIndex(id as LevelFeature, state) + Number(value);
+        if (i < 0 || i >= steps.length) return;
+        next[key] = steps[i]!;
+        next.features[id] = i > 0;
+      } else {
+        next.contrastMode = value as ContrastMode;
+        next.features.contrast = value !== 'off';
+      }
+      commit(next, settingStatus(id, next, T));
       return;
     }
     commit({ ...state, features: { ...state.features, [id]: !state.features[id] } }, label);
   }
 
-  // The one click listener for every control. Clicks on the language select
-  // carry data-aw-action="language" and fall through: it reacts to `change`.
+  // The one click listener for every button (the language select reacts to
+  // `change`, links navigate). A stepper or radio button names its value in
+  // data-v; its tile names the feature. Buttons at a stepper's end are
+  // aria-disabled (focusable, but inert).
   root.addEventListener(
     'click',
     (ev) => {
-      const el = (ev.target as Element).closest('[data-feature],[data-profile],[data-aw-action]');
-      if (!el) return;
-      const feature = el.getAttribute('data-feature');
+      const el = (ev.target as Element).closest('button');
+      if (!el || el.getAttribute('aria-disabled') === 'true') return;
+      const feature = el.closest('[data-feature]')?.getAttribute('data-feature');
       const profile = el.getAttribute('data-profile');
       const action = el.getAttribute('data-aw-action');
-      if (feature) onFeatureClick(feature as FeatureId);
+      if (feature) onFeatureClick(feature as FeatureId, el.getAttribute('data-v'));
       else if (profile) onProfileClick(profile as PanelProfileId);
       else if (action === 'close') ctx.onClose();
       else if (action === 'oversized')
@@ -692,6 +682,31 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         : root.querySelector('.aw-feat-wrap:not(.is-tip-off):is(:hover,:focus-within)');
       if (tip) tip.classList.add('is-tip-off');
       else ctx.onClose();
+    },
+    { signal },
+  );
+  // Radiogroup keys (APG): an arrow moves focus to the next / previous mode
+  // and selects it, wrapping around; left and right follow the reading
+  // direction. Tab leaves the group from the selected mode (roving tabindex).
+  root.addEventListener(
+    'keydown',
+    (e) => {
+      const radio = (e.target as Element).closest<HTMLElement>('[role=radio]');
+      if (!radio || e.ctrlKey || e.altKey || e.metaKey) return;
+      const rtl = root.dir === 'rtl';
+      const k = e.key;
+      const step =
+        k === 'ArrowDown' || k === (rtl ? 'ArrowLeft' : 'ArrowRight')
+          ? 1
+          : k === 'ArrowUp' || k === (rtl ? 'ArrowRight' : 'ArrowLeft')
+            ? -1
+            : 0;
+      if (!step) return;
+      e.preventDefault();
+      const all = Array.from(radio.parentElement!.children) as HTMLElement[];
+      const next = all[(all.indexOf(radio) + step + all.length) % all.length]!;
+      next.focus();
+      next.click();
     },
     { signal },
   );

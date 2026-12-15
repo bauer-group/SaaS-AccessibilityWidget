@@ -36,7 +36,8 @@ export const zh: Translation = {
   contrastLabels: { off: '普通', high: '高', dark: '深色', invert: '反转' },
   aria: {
     dialog: '无障碍设置',
-    switch: '切换开关',
+    decrease: '减小',
+    increase: '增大',
     dragHandle: '移动面板',
     oversized: '加大控件',
     language: '语言',

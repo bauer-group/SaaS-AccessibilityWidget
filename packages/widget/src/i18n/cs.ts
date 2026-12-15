@@ -36,7 +36,8 @@ export const cs: Translation = {
   contrastLabels: { off: 'Normální', high: 'Vysoký', dark: 'Tmavý', invert: 'Invertovaný' },
   aria: {
     dialog: 'Nastavení přístupnosti',
-    switch: 'Přepínač',
+    decrease: 'Snížit',
+    increase: 'Zvýšit',
     dragHandle: 'Přesunout panel',
     oversized: 'Zvětšený widget',
     language: 'Jazyk',

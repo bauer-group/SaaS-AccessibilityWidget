@@ -36,7 +36,8 @@ export const th: Translation = {
   contrastLabels: { off: 'ปกติ', high: 'สูง', dark: 'เข้ม', invert: 'สลับ' },
   aria: {
     dialog: 'การตั้งค่าการเข้าถึง',
-    switch: 'สลับ',
+    decrease: 'ลด',
+    increase: 'เพิ่ม',
     dragHandle: 'ย้ายแผง',
     oversized: 'วิดเจ็ตขนาดใหญ่',
     language: 'ภาษา',

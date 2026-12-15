@@ -36,7 +36,8 @@ export const ur: Translation = {
   contrastLabels: { off: 'عام', high: 'اعلیٰ', dark: 'گہرا', invert: 'اُلٹا' },
   aria: {
     dialog: 'رسائی کی ترتیبات',
-    switch: 'سوئچ',
+    decrease: 'کم کریں',
+    increase: 'بڑھائیں',
     dragHandle: 'پینل منتقل کریں',
     oversized: 'بڑی ویجیٹ',
     language: 'زبان',

@@ -36,7 +36,8 @@ export const tr: Translation = {
   contrastLabels: { off: 'Normal', high: 'Yüksek', dark: 'Koyu', invert: 'Ters' },
   aria: {
     dialog: 'Erişilebilirlik ayarları',
-    switch: 'Anahtar:',
+    decrease: 'Azalt',
+    increase: 'Artır',
     dragHandle: 'Paneli taşı',
     oversized: 'Büyütülmüş widget',
     language: 'Dil',

@@ -54,7 +54,8 @@ export const de: Translation = {
   contrastLabels: { off: 'Normal', high: 'Hoch', dark: 'Dunkel', invert: 'Invertiert' },
   aria: {
     dialog: 'Einstellungen zur Barrierefreiheit',
-    switch: 'Umschalter für',
+    decrease: 'Verringern',
+    increase: 'Erhöhen',
     dragHandle: 'Panel verschieben',
     oversized: 'Vergrößerte Darstellung',
     language: 'Sprache',

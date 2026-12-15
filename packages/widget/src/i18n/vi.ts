@@ -36,7 +36,8 @@ export const vi: Translation = {
   contrastLabels: { off: 'Thường', high: 'Cao', dark: 'Tối', invert: 'Đảo' },
   aria: {
     dialog: 'Cài đặt trợ năng',
-    switch: 'Chuyển đổi',
+    decrease: 'Giảm',
+    increase: 'Tăng',
     dragHandle: 'Di chuyển bảng',
     oversized: 'Tiện ích phóng to',
     language: 'Ngôn ngữ',

@@ -36,7 +36,8 @@ export const el: Translation = {
   contrastLabels: { off: 'Κανονική', high: 'Υψηλή', dark: 'Σκοτεινή', invert: 'Ανεστραμμένη' },
   aria: {
     dialog: 'Ρυθμίσεις προσβασιμότητας',
-    switch: 'Εναλλαγή',
+    decrease: 'Μείωση',
+    increase: 'Αύξηση',
     dragHandle: 'Μετακίνηση πάνελ',
     oversized: 'Μεγεθυμένο widget',
     language: 'Γλώσσα',

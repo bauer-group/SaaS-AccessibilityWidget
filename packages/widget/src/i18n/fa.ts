@@ -36,7 +36,8 @@ export const fa: Translation = {
   contrastLabels: { off: 'عادی', high: 'بالا', dark: 'تیره', invert: 'وارونه' },
   aria: {
     dialog: 'تنظیمات دسترس‌پذیری',
-    switch: 'تغییر وضعیت',
+    decrease: 'کاهش',
+    increase: 'افزایش',
     dragHandle: 'انتقال پنل',
     oversized: 'ابزارک بزرگ‌شده',
     language: 'زبان',

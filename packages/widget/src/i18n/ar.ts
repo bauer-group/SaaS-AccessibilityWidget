@@ -36,7 +36,8 @@ export const ar: Translation = {
   contrastLabels: { off: 'عادي', high: 'مرتفع', dark: 'داكن', invert: 'مقلوب' },
   aria: {
     dialog: 'إعدادات إمكانية الوصول',
-    switch: 'مفتاح:',
+    decrease: 'تقليل',
+    increase: 'زيادة',
     dragHandle: 'تحريك اللوحة',
     oversized: 'أداة مكبّرة',
     language: 'اللغة',

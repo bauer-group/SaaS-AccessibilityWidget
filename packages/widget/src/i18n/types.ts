@@ -21,7 +21,9 @@ export interface Translation {
   contrastLabels: Record<ContrastMode, string>;
   aria: {
     dialog: string;
-    switch: string;
+    /** Stepper buttons of the multi-level features (A11Y-04). */
+    decrease: string;
+    increase: string;
     dragHandle: string;
     oversized: string;
     language: string;

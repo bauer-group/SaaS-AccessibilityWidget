@@ -136,19 +136,14 @@ describe('feature toggling', () => {
     expect(onStateChange).toHaveBeenCalled();
   });
 
-  it('cycle feature (fontSize) exposes role=slider and steps through aria-valuenow', () => {
-    const { handle } = mount();
-    mounted = handle;
-    const btn = document.querySelector<HTMLButtonElement>('[data-feature="fontSize"]')!;
-    expect(btn.getAttribute('role')).toBe('slider');
-    expect(btn.getAttribute('aria-valuenow')).toBe('0');
-    expect(btn.querySelectorAll('.aw-stage-dot.is-filled').length).toBe(0);
-
-    btn.click(); // → step 1
-    expect(btn.getAttribute('aria-valuenow')).toBe('1');
-    expect(btn.getAttribute('aria-valuetext')).toBe('1.2');
-    expect(btn.querySelectorAll('.aw-stage-dot.is-filled').length).toBe(2);
-    expect(btn.querySelector('.aw-feat-badge')?.textContent).toBe('1.2');
+  it('names a switch by its visible label only', () => {
+    mounted = mount().handle;
+    const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    expect(btn.getAttribute('role')).toBe('switch');
+    expect(btn.hasAttribute('aria-label')).toBe(false);
+    const label = document.getElementById(btn.getAttribute('aria-labelledby')!);
+    expect(label?.textContent).toBe('Grayscale');
+    expect(btn.contains(label)).toBe(true);
   });
 
   it('the focused control keeps focus as the same DOM node after a toggle', () => {
@@ -183,7 +178,8 @@ describe('feature toggling', () => {
     const before = Array.from(handle.root.querySelectorAll('*'));
     const click = (sel: string): void => document.querySelector<HTMLElement>(sel)!.click();
     click('[data-feature="grayscale"]');
-    click('[data-feature="contrast"]');
+    click('[data-feature="contrast"] [data-v="dark"]');
+    click('[data-feature="fontSize"] [data-v="1"]');
     click('[data-profile="motor"]');
     click('[data-aw-action="oversized"]');
     click('[data-aw-action="reset"]');
@@ -202,6 +198,196 @@ describe('feature toggling', () => {
     expect(handle.root.querySelector<HTMLDetailsElement>('details.aw-collapsible')?.open).toBe(
       false,
     );
+  });
+});
+
+// A11Y-04: multi-level features are steppers, not sliders that ignored
+// arrow keys and wrapped from the top step back to "off".
+describe('stepper (font size, line height, letter spacing)', () => {
+  const T = t('en');
+  const tile = (): HTMLElement => document.querySelector<HTMLElement>('[data-feature="fontSize"]')!;
+  const down = (): HTMLButtonElement => tile().querySelector<HTMLButtonElement>('[data-v="-1"]')!;
+  const up = (): HTMLButtonElement => tile().querySelector<HTMLButtonElement>('[data-v="1"]')!;
+  const value = (): string | null | undefined =>
+    tile().querySelector('.aw-feat-badge')?.textContent;
+
+  it('is a labelled group of decrease, value and increase', () => {
+    mounted = mount().handle;
+    expect(tile().tagName).toBe('DIV');
+    expect(tile().getAttribute('role')).toBe('group');
+    expect(document.getElementById(tile().getAttribute('aria-labelledby')!)?.textContent).toBe(
+      T.features.fontSize,
+    );
+    expect(down().getAttribute('aria-label')).toBe(T.aria.decrease);
+    expect(up().getAttribute('aria-label')).toBe(T.aria.increase);
+    // Both buttons are described by the visible value, which is no live region.
+    const valueEl = document.getElementById(up().getAttribute('aria-describedby')!)!;
+    expect(valueEl.textContent).toBe(T.values.off);
+    expect(down().getAttribute('aria-describedby')).toBe(valueEl.id);
+    expect(valueEl.closest('[aria-live]')).toBeNull();
+    expect(document.querySelectorAll('[role="slider"]').length).toBe(0);
+  });
+
+  it('steps up to the top level and stops there, no wrap-around', () => {
+    mounted = mount().handle;
+    expect(down().getAttribute('aria-disabled')).toBe('true');
+    expect(up().getAttribute('aria-disabled')).toBe('false');
+    up().click();
+    expect(value()).toBe('1.2');
+    expect(tile().classList.contains('is-on')).toBe(true);
+    expect(tile().querySelectorAll('.aw-stage-dot.is-filled').length).toBe(2);
+    expect(loadState(STORAGE)).toMatchObject({ fontSizeLevel: 1.2, features: { fontSize: true } });
+    up().click();
+    up().click();
+    expect(value()).toBe('1.6');
+    expect(up().getAttribute('aria-disabled')).toBe('true');
+    up().click();
+    expect(value()).toBe('1.6');
+    expect(loadState(STORAGE).fontSizeLevel).toBe(1.6);
+  });
+
+  it('steps down to off and keeps the buttons focusable at the ends', () => {
+    const seed = { ...createDefaultState(), fontSizeLevel: 1.2 };
+    seed.features = { ...seed.features, fontSize: true };
+    mounted = mount(seed).handle;
+    const button = down();
+    button.focus();
+    button.click();
+    expect(value()).toBe(T.values.off);
+    expect(tile().classList.contains('is-on')).toBe(false);
+    expect(loadState(STORAGE)).toMatchObject({ fontSizeLevel: 1, features: { fontSize: false } });
+    // aria-disabled, not disabled: focus stays on the button at the end.
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.disabled).toBe(false);
+    expect(document.activeElement).toBe(button);
+    button.click();
+    expect(loadState(STORAGE).fontSizeLevel).toBe(1);
+  });
+
+  it('announces the feature with its new value', () => {
+    vi.useFakeTimers();
+    try {
+      mounted = mount().handle;
+      document
+        .querySelector<HTMLButtonElement>('[data-feature="lineHeight"] [data-v="1"]')!
+        .click();
+      vi.advanceTimersByTime(150);
+      expect(document.querySelector('.aw-live')?.textContent).toBe(`${T.features.lineHeight}: 1.8`);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ignores a click on the tile outside its buttons', () => {
+    const { handle, onStateChange } = mount();
+    mounted = handle;
+    tile().querySelector<HTMLElement>('.aw-feat-label')!.click();
+    tile().click();
+    expect(onStateChange).not.toHaveBeenCalled();
+  });
+});
+
+// A11Y-04: contrast modes are mutually exclusive, so they are a radiogroup
+// with the APG keyboard model (roving tabindex, arrows select and wrap).
+describe('contrast radiogroup', () => {
+  const T = t('en');
+  const radios = (): HTMLButtonElement[] =>
+    Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-feature="contrast"] [role="radio"]'),
+    );
+  const checked = (): string[] =>
+    radios()
+      .filter((r) => r.getAttribute('aria-checked') === 'true')
+      .map((r) => r.getAttribute('data-v')!);
+  const key = (target: Element, k: string, init: KeyboardEventInit = {}): void => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...init }));
+  };
+
+  it('is a labelled radiogroup of the four modes, one checked and tabbable', () => {
+    mounted = mount().handle;
+    const group = document.querySelector('[data-feature="contrast"]')!;
+    expect(group.getAttribute('role')).toBe('radiogroup');
+    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe(
+      T.features.contrast,
+    );
+    expect(radios().map((r) => r.textContent)).toEqual([
+      T.contrastLabels.off,
+      T.contrastLabels.high,
+      T.contrastLabels.dark,
+      T.contrastLabels.invert,
+    ]);
+    expect(checked()).toEqual(['off']);
+    expect(radios().map((r) => r.tabIndex)).toEqual([0, -1, -1, -1]);
+  });
+
+  it('a click selects exactly one mode', () => {
+    mounted = mount().handle;
+    radios()[2]!.click();
+    expect(checked()).toEqual(['dark']);
+    expect(radios().map((r) => r.tabIndex)).toEqual([-1, -1, 0, -1]);
+    expect(loadState(STORAGE)).toMatchObject({
+      contrastMode: 'dark',
+      features: { contrast: true },
+    });
+    radios()[0]!.click();
+    expect(loadState(STORAGE)).toMatchObject({
+      contrastMode: 'off',
+      features: { contrast: false },
+    });
+  });
+
+  it('arrow keys move focus and selection, wrapping at both ends', () => {
+    mounted = mount().handle;
+    const [off, high, , invert] = radios();
+    off!.focus();
+    key(off!, 'ArrowRight');
+    expect(document.activeElement).toBe(high);
+    expect(checked()).toEqual(['high']);
+    key(high!, 'ArrowUp');
+    key(off!, 'ArrowLeft');
+    expect(document.activeElement).toBe(invert);
+    expect(checked()).toEqual(['invert']);
+    key(invert!, 'ArrowDown');
+    expect(document.activeElement).toBe(off);
+    expect(checked()).toEqual(['off']);
+  });
+
+  it('mirrors left and right in a right-to-left panel', () => {
+    const { handle } = mount(undefined, {}, 'en');
+    mounted = handle;
+    handle.setLocale('ar');
+    const [off, high, , invert] = radios();
+    off!.focus();
+    key(off!, 'ArrowLeft');
+    expect(checked()).toEqual(['high']);
+    key(high!, 'ArrowRight');
+    key(off!, 'ArrowRight');
+    expect(checked()).toEqual(['invert']);
+    expect(document.activeElement).toBe(invert);
+  });
+
+  it('leaves modified arrows (panel move) and other keys alone', () => {
+    mounted = mount().handle;
+    const [off] = radios();
+    off!.focus();
+    key(off!, 'ArrowRight', { ctrlKey: true, shiftKey: true });
+    key(off!, 'Home');
+    expect(checked()).toEqual(['off']);
+    expect(document.activeElement).toBe(off);
+  });
+
+  it('announces the chosen mode', () => {
+    vi.useFakeTimers();
+    try {
+      mounted = mount().handle;
+      radios()[1]!.click();
+      vi.advanceTimersByTime(150);
+      expect(document.querySelector('.aw-live')?.textContent).toBe(
+        `${T.features.contrast}: ${T.contrastLabels.high}`,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -284,8 +470,15 @@ describe('locale switching', () => {
     expect(title?.textContent).toBe('Barrierefreiheit');
     expect(document.querySelector('[data-aw-panel]')?.getAttribute('lang')).toBe('de');
     const de = t('de');
-    expect(grayscale.getAttribute('aria-label')).toBe(`${de.aria.switch} ${de.features.grayscale}`);
-    expect(grayscale.querySelector('.aw-feat-label')?.textContent).toBe(de.features.grayscale);
+    expect(document.getElementById(grayscale.getAttribute('aria-labelledby')!)?.textContent).toBe(
+      de.features.grayscale,
+    );
+    expect(
+      document.querySelector('[data-feature="fontSize"] [data-v="1"]')?.getAttribute('aria-label'),
+    ).toBe(de.aria.increase);
+    expect(document.querySelector('[data-feature="contrast"] [data-v="dark"]')?.textContent).toBe(
+      de.contrastLabels.dark,
+    );
     expect(grayscale.querySelector('.aw-feat-badge')?.textContent).toBe(de.values.off);
     expect(document.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('de');
   });
@@ -363,9 +556,10 @@ describe('reset button', () => {
     mounted = mount(seed).handle;
 
     const grayscale = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
-    const contrast = document.querySelector<HTMLButtonElement>('[data-feature="contrast"]')!;
+    const checkedMode = (): string | null | undefined =>
+      document.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute('data-v');
     expect(grayscale.getAttribute('aria-checked')).toBe('true');
-    expect(contrast.getAttribute('aria-valuetext')).toBe('High');
+    expect(checkedMode()).toBe('high');
 
     document.querySelector<HTMLButtonElement>('[data-aw-action="reset"]')?.click();
     const stored = loadState(STORAGE);
@@ -375,7 +569,7 @@ describe('reset button', () => {
     expect(stored.fontSizeLevel).toBe(1);
     expect(grayscale.getAttribute('aria-checked')).toBe('false');
     expect(grayscale.classList.contains('is-on')).toBe(false);
-    expect(contrast.getAttribute('aria-valuetext')).toBe('Normal');
+    expect(checkedMode()).toBe('off');
   });
 });
 
@@ -419,7 +613,7 @@ describe('tooltip dismissal', () => {
     const { handle } = mount();
     mounted = handle;
     const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
-    const other = document.querySelector<HTMLButtonElement>('[data-feature="contrast"]')!;
+    const other = document.querySelector<HTMLButtonElement>('[data-feature="invertColors"]')!;
     tile.focus();
     escape();
     other.focus();
@@ -487,7 +681,7 @@ describe('profile pressed state', () => {
     // A changed level counts too.
     click('[data-profile="cognitive"]');
     expect(pressed()).toContain('cognitive');
-    click('[data-feature="lineHeight"]');
+    click('[data-feature="lineHeight"] [data-v="1"]');
     expect(pressed()).not.toContain('cognitive');
 
     const api = { ...createDefaultState() };

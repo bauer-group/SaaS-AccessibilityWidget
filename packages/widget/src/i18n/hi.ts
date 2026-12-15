@@ -36,7 +36,8 @@ export const hi: Translation = {
   contrastLabels: { off: 'सामान्य', high: 'उच्च', dark: 'गहरा', invert: 'उलटा' },
   aria: {
     dialog: 'सुगम्यता सेटिंग्स',
-    switch: 'स्विच',
+    decrease: 'घटाएँ',
+    increase: 'बढ़ाएँ',
     dragHandle: 'पैनल ले जाएँ',
     oversized: 'बड़ा विजेट',
     language: 'भाषा',

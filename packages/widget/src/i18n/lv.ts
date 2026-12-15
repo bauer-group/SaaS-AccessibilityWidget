@@ -54,7 +54,8 @@ export const lv: Translation = {
   contrastLabels: { off: 'Normāls', high: 'Augsts', dark: 'Tumšs', invert: 'Invertēts' },
   aria: {
     dialog: 'Pieejamības iestatījumi',
-    switch: 'Pārslēgt:',
+    decrease: 'Samazināt',
+    increase: 'Palielināt',
     dragHandle: 'Pārvietot paneli',
     oversized: 'Paplašināts logrīks',
     language: 'Valoda',

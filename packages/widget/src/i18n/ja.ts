@@ -36,7 +36,8 @@ export const ja: Translation = {
   contrastLabels: { off: '通常', high: '高', dark: 'ダーク', invert: '反転' },
   aria: {
     dialog: 'アクセシビリティ設定',
-    switch: '切替',
+    decrease: '減らす',
+    increase: '増やす',
     dragHandle: 'パネルを移動',
     oversized: '拡大ウィジェット',
     language: '言語',

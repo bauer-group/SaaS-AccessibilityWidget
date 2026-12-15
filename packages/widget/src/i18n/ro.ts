@@ -36,7 +36,8 @@ export const ro: Translation = {
   contrastLabels: { off: 'Normal', high: 'Ridicat', dark: 'Întunecat', invert: 'Inversat' },
   aria: {
     dialog: 'Setări de accesibilitate',
-    switch: 'Comutator',
+    decrease: 'Micșorează',
+    increase: 'Mărește',
     dragHandle: 'Mutați panoul',
     oversized: 'Widget mărit',
     language: 'Limbă',

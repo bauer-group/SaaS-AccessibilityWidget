@@ -36,7 +36,8 @@ export const nl: Translation = {
   contrastLabels: { off: 'Normaal', high: 'Hoog', dark: 'Donker', invert: 'Omgekeerd' },
   aria: {
     dialog: 'Toegankelijkheidsinstellingen',
-    switch: 'Schakelaar',
+    decrease: 'Verlagen',
+    increase: 'Verhogen',
     dragHandle: 'Paneel verplaatsen',
     oversized: 'Vergrote widget',
     language: 'Taal',

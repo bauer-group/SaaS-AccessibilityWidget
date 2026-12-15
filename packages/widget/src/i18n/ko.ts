@@ -36,7 +36,8 @@ export const ko: Translation = {
   contrastLabels: { off: '보통', high: '높음', dark: '어둡게', invert: '반전' },
   aria: {
     dialog: '접근성 설정',
-    switch: '토글',
+    decrease: '줄이기',
+    increase: '늘리기',
     dragHandle: '패널 이동',
     oversized: '확대된 위젯',
     language: '언어',

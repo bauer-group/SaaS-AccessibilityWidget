@@ -36,7 +36,8 @@ export const ru: Translation = {
   contrastLabels: { off: 'Обычный', high: 'Высокий', dark: 'Тёмный', invert: 'Инверсия' },
   aria: {
     dialog: 'Настройки доступности',
-    switch: 'Переключатель',
+    decrease: 'Уменьшить',
+    increase: 'Увеличить',
     dragHandle: 'Переместить панель',
     oversized: 'Увеличенный виджет',
     language: 'Язык',

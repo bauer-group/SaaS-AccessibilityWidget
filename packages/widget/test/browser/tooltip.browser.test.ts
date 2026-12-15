@@ -3,8 +3,9 @@ import { userEvent } from 'vitest/browser';
 import { mountWidget, type Host } from './helpers.js';
 
 // A11Y-06 (WCAG 1.4.13): feature tooltips are hoverable, dismissable with
-// Escape, and plain text in XL mode.
-async function openWithTile(host: Host, id = 'fontSize') {
+// Escape, and plain text in XL mode. The default tile is an on/off switch in
+// the first column, so the tile itself takes focus.
+async function openWithTile(host: Host, id = 'textSpacing') {
   const panel = await host.openPanel();
   const tile = panel.querySelector<HTMLElement>(`[data-feature="${id}"]`)!;
   const tip = tile.closest('.aw-feat-wrap')!.querySelector<HTMLElement>('.aw-feat-tooltip')!;

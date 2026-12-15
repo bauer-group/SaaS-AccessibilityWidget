@@ -97,7 +97,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
   it('outlines a tooltip so it stands out from the tiles', async () => {
     const { host, panel } = await open();
     const tile = panel.querySelector<HTMLElement>('[data-feature="contrast"]')!;
-    tile.focus();
+    tile.querySelector<HTMLElement>('[aria-checked="true"]')!.focus();
     const tip = style(host, tile.closest('.aw-feat-wrap')!.querySelector('.aw-feat-tooltip')!);
     expect(tip.display).toBe('block');
     expect(tip.borderTopStyle).toBe('solid');

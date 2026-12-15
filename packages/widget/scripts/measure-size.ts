@@ -47,8 +47,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // A11Y-07 (forced-colours styles: panel edge, focus ring, on / pressed
   // states, stage dots, tooltip border), +80 B for PLAT-13 (panel insets
   // from the FAB's custom properties, safe-area sheet padding, logical
-  // tooltip anchors).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 400 },
+  // tooltip anchors). +80 B for A11Y-04 (stepper buttons with inert ends,
+  // the contrast modes as one radiogroup row, the checked mode in forced
+  // colours).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 480 },
 };
 
 let failed = false;
