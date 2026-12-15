@@ -48,7 +48,8 @@ publisher:
 
 - **Repository:** `bauer-group/SaaS-AccessibilityWidget`
 - **Workflow filename:** `nodejs-release.yml`
-- **Environment:** _(leave empty)_
+- **Environment:** _(leave empty, or `npm-publish` to bind publishing to the job's
+  GitHub environment)_
 
 ## 3. Ongoing releases (automatic, no token)
 
@@ -56,14 +57,17 @@ Every semantic-release version bump runs the `publish-npm` job in
 [`.github/workflows/nodejs-release.yml`](../.github/workflows/nodejs-release.yml):
 
 ```yaml
+environment: npm-publish
 permissions:
-  id-token: write # OIDC trusted publishing + provenance
+  contents: read
+  id-token: write # OIDC trusted publishing — the only job holding it
 ...
-run: npm publish --provenance --access public # no NODE_AUTH_TOKEN — OIDC
+run: npm publish --access public # no NODE_AUTH_TOKEN — OIDC
 ```
 
-The job is `continue-on-error`, so an npm hiccup never blocks the CDN deploy
-(`deploy-cdn.yml` keys off this workflow's success). To cut a release manually:
+The job is **not** `continue-on-error`: a failed publish turns the release run
+red, so a tag without its npm package cannot go unnoticed. To cut a release
+manually:
 **Actions → 🚀 Release & NPM Publish → Run workflow** (`force-release: true`).
 
 ## Stumbling blocks
@@ -134,7 +138,8 @@ Publisher hinzufügen:
 
 - **Repository:** `bauer-group/SaaS-AccessibilityWidget`
 - **Workflow filename:** `nodejs-release.yml`
-- **Environment:** _(leer lassen)_
+- **Environment:** _(leer lassen, oder `npm-publish`, um das Publishing an das
+  GitHub-Environment des Jobs zu binden)_
 
 ### 3. Laufende Releases (automatisch, ohne Token)
 
@@ -142,15 +147,17 @@ Jeder semantic-release-Versionssprung führt den `publish-npm`-Job in
 [`.github/workflows/nodejs-release.yml`](../.github/workflows/nodejs-release.yml) aus:
 
 ```yaml
+environment: npm-publish
 permissions:
-  id-token: write # OIDC trusted publishing + provenance
+  contents: read
+  id-token: write # OIDC trusted publishing — the only job holding it
 ...
-run: npm publish --provenance --access public # no NODE_AUTH_TOKEN — OIDC
+run: npm publish --access public # no NODE_AUTH_TOKEN — OIDC
 ```
 
-Der Job ist `continue-on-error`, sodass ein npm-Aussetzer das CDN-Deploy nie
-blockiert (`deploy-cdn.yml` hängt am Erfolg dieses Workflows). Um ein Release
-manuell auszulösen: **Actions → 🚀 Release & NPM Publish → Run workflow**
+Der Job ist **nicht** `continue-on-error`: ein fehlgeschlagenes Publish färbt
+den Release-Lauf rot, ein Tag ohne npm-Paket bleibt also nicht unbemerkt. Um ein
+Release manuell auszulösen: **Actions → 🚀 Release & NPM Publish → Run workflow**
 (`force-release: true`).
 
 ### Stolpersteine

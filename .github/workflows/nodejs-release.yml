@@ -34,11 +34,10 @@ on:
         type: boolean
         default: false
 
+# Least privilege: every job starts read-only; write scopes are granted per
+# job below, and the OIDC token (id-token) only to the npm publish job.
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-  id-token: write
+  contents: read
 
 # Releases run strictly one after another and are never cancelled: a
 # half-finished run could leave a tag without its npm package or CDN files.
@@ -89,6 +88,12 @@ jobs:
     name: 📦 Create Semantic Release
     needs: [test-and-build]
     if: needs.test-and-build.result == 'success'
+    # Exactly what the reusable declares: tag + changelog commit + GitHub
+    # Release (contents), success comments on released issues and PRs.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     uses: bauer-group/automation-templates/.github/workflows/modules-semantic-release.yml@main
     with:
       target-branch: 'main'
@@ -101,14 +106,15 @@ jobs:
     name: 📤 Publish core to npm (OIDC)
     needs: release
     if: needs.release.outputs.release-created == 'true'
-    # OIDC Trusted Publishing — tokenless. continue-on-error so an npm hiccup
-    # never blocks the CDN deploy (which keys off this workflow's success).
-    continue-on-error: true
+    # OIDC Trusted Publishing — tokenless. No continue-on-error: a failed
+    # publish must turn the run red instead of hiding a tag without a package.
+    # The environment scopes the publish (protection rules, audit trail).
+    environment: npm-publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      id-token: write # OIDC trusted publishing + provenance
+      id-token: write # OIDC trusted publishing — the only job holding it
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
@@ -135,7 +141,8 @@ jobs:
 
       - name: 📤 Publish @bauer-group/accessibility-widget
         # OIDC (id-token: write) authenticates — no NODE_AUTH_TOKEN. Requires a
-        # Trusted Publisher on npmjs (repo + this workflow file: nodejs-release.yml).
+        # Trusted Publisher on npmjs (repo + this workflow file: nodejs-release.yml;
+        # its optional environment field must be empty or `npm-publish`).
         # No --provenance: npm provenance requires a PUBLIC source repo, and this
         # repo is private. Re-add --provenance if the repo is ever made public.
         run: npm publish --access public
