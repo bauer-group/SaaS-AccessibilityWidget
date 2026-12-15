@@ -51,6 +51,7 @@ export const cs: Translation = {
   },
   poweredBy: 'Poháněno',
   statementLink: 'Prohlášení o přístupnosti',
+  speech: { pause: 'Pozastavit', speed: 'Rychlost' },
   back: 'Zpět',
   landmarks: {
     main: 'Hlavní obsah',

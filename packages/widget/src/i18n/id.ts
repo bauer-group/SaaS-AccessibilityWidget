@@ -51,6 +51,7 @@ export const id: Translation = {
   },
   poweredBy: 'Didukung oleh',
   statementLink: 'Pernyataan aksesibilitas',
+  speech: { pause: 'Jeda', speed: 'Kecepatan' },
   back: 'Kembali',
   landmarks: {
     main: 'Konten utama',

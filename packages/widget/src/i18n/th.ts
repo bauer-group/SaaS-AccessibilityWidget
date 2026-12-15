@@ -51,6 +51,7 @@ export const th: Translation = {
   },
   poweredBy: 'ขับเคลื่อนโดย',
   statementLink: 'คำประกาศการเข้าถึง',
+  speech: { pause: 'หยุดชั่วคราว', speed: 'ความเร็ว' },
   back: 'กลับ',
   landmarks: {
     main: 'เนื้อหาหลัก',

@@ -51,6 +51,7 @@ export const el: Translation = {
   },
   poweredBy: 'Υποστηρίζεται από',
   statementLink: 'Δήλωση προσβασιμότητας',
+  speech: { pause: 'Παύση', speed: 'Ταχύτητα' },
   back: 'Πίσω',
   landmarks: {
     main: 'Κύριο περιεχόμενο',

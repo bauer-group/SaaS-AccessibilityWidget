@@ -51,6 +51,7 @@ export const sv: Translation = {
   },
   poweredBy: 'Driven av',
   statementLink: 'Tillgänglighetsredogörelse',
+  speech: { pause: 'Paus', speed: 'Hastighet' },
   back: 'Tillbaka',
   landmarks: {
     main: 'Huvudinnehåll',

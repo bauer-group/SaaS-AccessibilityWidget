@@ -51,6 +51,7 @@ export const zh: Translation = {
   },
   poweredBy: '技术支持',
   statementLink: '无障碍声明',
+  speech: { pause: '暂停', speed: '语速' },
   back: '返回',
   landmarks: {
     main: '主要内容',

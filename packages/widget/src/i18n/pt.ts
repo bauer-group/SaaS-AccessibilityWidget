@@ -51,6 +51,7 @@ export const pt: Translation = {
   },
   poweredBy: 'Desenvolvido por',
   statementLink: 'Declaração de acessibilidade',
+  speech: { pause: 'Pausa', speed: 'Velocidade' },
   back: 'Voltar',
   landmarks: {
     main: 'Conteúdo principal',

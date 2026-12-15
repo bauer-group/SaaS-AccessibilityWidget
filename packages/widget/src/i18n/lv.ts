@@ -69,6 +69,7 @@ export const lv: Translation = {
   },
   poweredBy: 'Nodrošina',
   statementLink: 'Pieejamības paziņojums',
+  speech: { pause: 'Pauze', speed: 'Ātrums' },
   back: 'Atpakaļ',
   landmarks: {
     main: 'Galvenais saturs',

@@ -51,6 +51,7 @@ export const hu: Translation = {
   },
   poweredBy: 'Működteti',
   statementLink: 'Akadálymentességi nyilatkozat',
+  speech: { pause: 'Szünet', speed: 'Sebesség' },
   back: 'Vissza',
   landmarks: {
     main: 'Fő tartalom',

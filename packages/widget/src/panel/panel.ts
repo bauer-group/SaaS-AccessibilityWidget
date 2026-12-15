@@ -33,7 +33,17 @@ import { makeDraggable } from './drag.js';
 import { t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
 import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
-import { readableText, ttsActive, ttsStart, ttsStop, ttsSupported } from '../features/tts.js';
+import {
+  readableText,
+  TTS_RATES,
+  ttsActive,
+  ttsPause,
+  ttsPaused,
+  ttsRate,
+  ttsStart,
+  ttsStop,
+  ttsSupported,
+} from '../features/tts.js';
 import { jumpTo, pageStructure, type StructureEntry } from '../features/structure-nav.js';
 import { createDefaultState, saveState, STEPS } from '../state.js';
 
@@ -78,6 +88,15 @@ function featureDescription(id: FeatureId, T: Translation): string {
 
 function onOff(on: boolean | undefined, T: Translation): string {
   return on ? T.values.on : T.values.off;
+}
+
+/** Check the radio whose `data-v` is `value`; only it takes Tab focus (roving tabindex). */
+function check(radios: HTMLElement[], value: unknown): void {
+  for (const radio of radios) {
+    const on = radio.getAttribute('data-v') === String(value);
+    radio.setAttribute('aria-checked', String(on));
+    radio.tabIndex = on ? 0 : -1;
+  }
 }
 
 /**
@@ -357,6 +376,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         (T) => T.features.h,
         'aria-label',
       ),
+      shown.includes('tts') ? buildSpeechControls() : null,
     ],
   });
 
@@ -475,6 +495,46 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   function tileOf(id: FeatureId): HTMLElement | null {
     return root.querySelector(`[data-feature="${id}"]`);
+  }
+
+  /**
+   * Pause toggle and speed radiogroup of read aloud (PLAT-09), shown while
+   * it reads. The speed is a stored setting; pausing is not.
+   */
+  function buildSpeechControls(): HTMLElement {
+    const pause = i18n(
+      make('button', { class: 'aw-btn', attrs: { type: 'button', 'data-aw-action': 'pause' } }),
+      (T) => T.speech.pause,
+    );
+    const rates = TTS_RATES.map((rate) =>
+      i18n(
+        make('button', {
+          class: 'aw-btn',
+          attrs: { type: 'button', role: 'radio', 'data-aw-action': 'rate', 'data-v': rate },
+        }),
+        () => `${rate.toLocaleString(locale)}×`,
+      ),
+    );
+    const row = make('div', {
+      class: 'aw-tts',
+      children: [
+        pause,
+        i18n(
+          make('span', { class: 'aw-seg', attrs: { role: 'radiogroup' }, children: rates }),
+          (T) => T.speech.speed,
+          'aria-label',
+        ),
+      ],
+    });
+    syncs.push(() => {
+      const reading = ttsActive();
+      // The row hides when reading ends: keep focus in the panel.
+      if (!reading && row.contains(document.activeElement)) tileOf('tts')?.focus();
+      row.hidden = !reading;
+      pause.setAttribute('aria-pressed', String(ttsPaused()));
+      check(rates, state.ttsRate ?? 1);
+    });
+    return row;
   }
 
   /** Switch between the settings and the structure navigation view. */
@@ -633,14 +693,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     });
 
     syncs.push(() => {
-      if (radios) {
-        for (const option of options) {
-          const checked = option.getAttribute('data-v') === state.contrastMode;
-          option.setAttribute('aria-checked', String(checked));
-          option.tabIndex = checked ? 0 : -1;
-        }
-        return;
-      }
+      if (radios) return check(options, state.contrastMode);
       if (opens) return;
       // Read aloud is on while it reads, whatever an API call stored.
       const on = id === 'tts' ? ttsActive() : Boolean(state.features[id]);
@@ -759,7 +812,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         commit(next, settingStatus(id, next, T));
       };
       const [text, lang] = readableText(locale);
-      if (ttsStart(text, lang, 1, () => reading(false))) reading(true);
+      if (ttsStart(text, lang, state.ttsRate ?? 1, () => reading(false))) reading(true);
       return;
     }
     if (id === 'structureNav') return showNav(true);
@@ -806,6 +859,14 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       else if (action === 'reset') onReset();
       else if (action === 'position') onPosition(el.getAttribute('data-v') as Position | null);
       else if (action === 'back') showNav(false);
+      else if (action === 'pause') {
+        ttsPause(!ttsPaused());
+        sync();
+      } else if (action === 'rate') {
+        const rate = Number(el.getAttribute('data-v'));
+        ttsRate(rate);
+        commit({ ...state, ttsRate: rate }, `${T.speech.speed}: ${el.textContent}`);
+      }
     },
     { signal },
   );

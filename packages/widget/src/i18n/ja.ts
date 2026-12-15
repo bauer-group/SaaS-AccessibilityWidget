@@ -51,6 +51,7 @@ export const ja: Translation = {
   },
   poweredBy: '提供',
   statementLink: 'アクセシビリティ声明',
+  speech: { pause: '一時停止', speed: '速度' },
   back: '戻る',
   landmarks: {
     main: 'メインコンテンツ',

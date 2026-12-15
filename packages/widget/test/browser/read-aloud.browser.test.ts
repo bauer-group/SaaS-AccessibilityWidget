@@ -113,8 +113,35 @@ describe('read aloud: the switch and its controls (PLAT-09)', () => {
     const tile = await start(host);
     expect(host.doc.activeElement).toBe(tile);
     expect(tile.getAttribute('aria-checked')).toBe('true');
+    const row = host.panel()!.querySelector<HTMLElement>('.aw-tts')!;
+    expect(host.win.getComputedStyle(row).display).toBe('flex');
     playAll(speech);
     expect(tile.getAttribute('aria-checked')).toBe('false');
+    expect(host.win.getComputedStyle(row).display).toBe('none');
     await expect.poll(() => host.liveText()).toBe('Read aloud (TTS): Off');
+  });
+
+  it('pauses with the keyboard and changes speed with the arrow keys', async () => {
+    const host = await mountWidget({ body: '<main><p>One. Two.</p></main>' });
+    const speech = stubSpeech(host);
+    await start(host);
+    // After the tiles and the contrast row, in DOM order.
+    const contrast = host.panel()!.querySelector<HTMLElement>('[role=radio][aria-checked=true]')!;
+    contrast.focus();
+    await userEvent.keyboard('{Tab}');
+    const pause = host.doc.activeElement as HTMLElement;
+    expect(pause.getAttribute('data-aw-action')).toBe('pause');
+    await userEvent.keyboard('{Enter}');
+    expect(pause.getAttribute('aria-pressed')).toBe('true');
+    expect(speech.cancels).toBeGreaterThan(0);
+    await userEvent.keyboard('{Enter}');
+    expect(pause.getAttribute('aria-pressed')).toBe('false');
+    // Tab enters the radiogroup at the checked speed (1×).
+    await userEvent.keyboard('{Tab}');
+    expect(host.doc.activeElement?.textContent).toBe('1×');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(host.doc.activeElement?.textContent).toBe('1.25×');
+    expect(host.doc.activeElement?.getAttribute('aria-checked')).toBe('true');
+    expect(speech.spoken[speech.spoken.length - 1]).toMatchObject({ text: 'One.', rate: 1.25 });
   });
 });

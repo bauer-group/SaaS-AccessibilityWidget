@@ -51,6 +51,7 @@ export const uk: Translation = {
   },
   poweredBy: 'Працює на',
   statementLink: 'Декларація доступності',
+  speech: { pause: 'Пауза', speed: 'Швидкість' },
   back: 'Назад',
   landmarks: {
     main: 'Основний вміст',

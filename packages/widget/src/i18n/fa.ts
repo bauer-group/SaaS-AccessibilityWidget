@@ -51,6 +51,7 @@ export const fa: Translation = {
   },
   poweredBy: 'قدرت‌گرفته از',
   statementLink: 'بیانیهٔ دسترس‌پذیری',
+  speech: { pause: 'مکث', speed: 'سرعت' },
   back: 'بازگشت',
   landmarks: {
     main: 'محتوای اصلی',

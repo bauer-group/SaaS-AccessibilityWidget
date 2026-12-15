@@ -72,6 +72,8 @@ export interface WidgetState {
    * `setLocale()` runtime API.
    */
   locale?: string;
+  /** Read-aloud speed chosen in the panel (PLAT-09): 0.75, 1, 1.25 or 1.5. Absent: 1. */
+  ttsRate?: number;
   /**
    * Per active profile, the settings its activation changed with their
    * previous values, so pressing the profile again restores exactly those

@@ -3,17 +3,21 @@
  * else the page's main content, in the language of that content (its
  * closest `lang`), not in the panel's language. The text is split into
  * sentences that are spoken one utterance at a time: engines cut long
- * single utterances off.
+ * single utterances off, and a pause or a new speed takes effect at once.
  *
  * Privacy: a local voice for the language is always preferred; network
  * voices, which send the text to the browser or OS vendor, are used only
  * when no local voice exists for it (docs/privacy.md).
  */
 
+/** Selectable speeds, `SpeechSynthesisUtterance.rate` values. */
+export const TTS_RATES = [0.75, 1, 1.25, 1.5] as const;
+
 let queue: string[] = [];
 let index = 0;
 let lang = '';
 let rate = 1;
+let paused = false;
 let current: SpeechSynthesisUtterance | null = null;
 let done: (() => void) | null = null;
 
@@ -28,9 +32,13 @@ export function ttsSupported(): boolean {
   return true;
 }
 
-/** Whether it reads. */
+/** Reading, playing or paused. */
 export function ttsActive(): boolean {
   return done !== null;
+}
+
+export function ttsPaused(): boolean {
+  return paused;
 }
 
 /**
@@ -98,7 +106,7 @@ function speak(): void {
   u.rate = rate;
   const voice = voiceFor(lang);
   if (voice) u.voice = voice;
-  // Events of an utterance cut off by a stop are stale.
+  // Events of an utterance cut off by pause, speed or stop are stale.
   u.onend = () => {
     if (u !== current) return;
     index++;
@@ -138,10 +146,27 @@ export function ttsStart(
   return true;
 }
 
+/** Pause (cut off the current sentence) or resume (from its start). */
+export function ttsPause(on: boolean): void {
+  if (!done || on === paused) return;
+  paused = on;
+  if (on) cut();
+  else speak();
+}
+
+/** Speed for the next sentence; the current one starts over at it. */
+export function ttsRate(speed: number): void {
+  rate = speed;
+  if (!done || paused) return;
+  cut();
+  speak();
+}
+
 export function ttsStop(): void {
   const onDone = done;
   done = null;
   queue = [];
+  paused = false;
   if (ttsSupported()) cut();
   onDone?.();
 }

@@ -51,6 +51,7 @@ export const ru: Translation = {
   },
   poweredBy: 'Работает на',
   statementLink: 'Декларация о доступности',
+  speech: { pause: 'Пауза', speed: 'Скорость' },
   back: 'Назад',
   landmarks: {
     main: 'Основное содержимое',

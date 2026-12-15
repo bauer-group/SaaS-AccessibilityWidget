@@ -51,6 +51,7 @@ export const vi: Translation = {
   },
   poweredBy: 'Cung cấp bởi',
   statementLink: 'Tuyên bố trợ năng',
+  speech: { pause: 'Tạm dừng', speed: 'Tốc độ' },
   back: 'Quay lại',
   landmarks: {
     main: 'Nội dung chính',

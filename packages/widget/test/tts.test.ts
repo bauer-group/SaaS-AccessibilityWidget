@@ -3,6 +3,9 @@ import {
   readableText,
   sentences,
   ttsActive,
+  ttsPause,
+  ttsPaused,
+  ttsRate,
   ttsStart,
   ttsStop,
   ttsSupported,
@@ -142,6 +145,58 @@ describe('tts', () => {
     expect(first).toHaveBeenCalledTimes(1);
     expect(ttsActive()).toBe(true);
     expect(speech.last().text).toBe('Two.');
+  });
+
+  it('pause cuts the sentence off; resume speaks it again from its start', () => {
+    ttsStart('One. Two.', 'en', 1, done);
+    speech.finish();
+    const cut = speech.last();
+    speech.cancel.mockClear();
+    ttsPause(true);
+    expect(ttsPaused()).toBe(true);
+    expect(ttsActive()).toBe(true);
+    expect(speech.cancel).toHaveBeenCalledTimes(1);
+    // The cut-off utterance's late end event must not advance the queue.
+    cut.onend?.();
+    expect(speech.spoken).toHaveLength(2);
+    ttsPause(true);
+    expect(speech.cancel).toHaveBeenCalledTimes(1);
+    ttsPause(false);
+    expect(ttsPaused()).toBe(false);
+    expect(speech.texts()).toEqual(['One.', 'Two.', 'Two.']);
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('speed restarts the current sentence at the new rate', () => {
+    ttsStart('One. Two.', 'en', 1, done);
+    ttsRate(1.5);
+    expect(speech.texts()).toEqual(['One.', 'One.']);
+    expect(speech.last().rate).toBe(1.5);
+    speech.finish();
+    expect(speech.last()).toMatchObject({ text: 'Two.', rate: 1.5 });
+  });
+
+  it('speed while paused applies on resume, without speaking', () => {
+    ttsStart('One.', 'en', 1, done);
+    ttsPause(true);
+    ttsRate(0.75);
+    expect(speech.spoken).toHaveLength(1);
+    ttsPause(false);
+    expect(speech.last()).toMatchObject({ text: 'One.', rate: 0.75 });
+  });
+
+  it('pause and speed do nothing while not reading', () => {
+    ttsPause(true);
+    ttsRate(1.25);
+    expect(ttsPaused()).toBe(false);
+    expect(speech.speak).not.toHaveBeenCalled();
+  });
+
+  it('stop resets pause', () => {
+    ttsStart('One.', 'en', 1, done);
+    ttsPause(true);
+    ttsStop();
+    expect(ttsPaused()).toBe(false);
   });
 
   it('refuses blank text', () => {

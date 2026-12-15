@@ -51,6 +51,7 @@ export const hi: Translation = {
   },
   poweredBy: 'द्वारा संचालित',
   statementLink: 'सुगम्यता वक्तव्य',
+  speech: { pause: 'रोकें', speed: 'गति' },
   back: 'वापस',
   landmarks: {
     main: 'मुख्य सामग्री',

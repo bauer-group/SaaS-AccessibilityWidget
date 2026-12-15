@@ -1036,6 +1036,11 @@ describe('read aloud (PLAT-09)', () => {
   let speech: SpeechStub;
   const tile = (): HTMLButtonElement =>
     document.querySelector<HTMLButtonElement>('[data-feature="tts"]')!;
+  const row = (): HTMLElement => document.querySelector<HTMLElement>('.aw-tts')!;
+  const rate = (v: string): HTMLButtonElement =>
+    row().querySelector<HTMLButtonElement>(`[data-v="${v}"]`)!;
+  const pause = (): HTMLButtonElement =>
+    row().querySelector<HTMLButtonElement>('[data-aw-action="pause"]')!;
   const live = (): string => document.querySelector('.aw-live')!.textContent!;
 
   beforeEach(() => {
@@ -1059,14 +1064,17 @@ describe('read aloud (PLAT-09)', () => {
     vi.unstubAllGlobals();
     mounted = mount().handle;
     expect(tile()).toBeNull();
+    expect(document.querySelector('.aw-tts')).toBeNull();
   });
 
   it('reads the main content in the page language, not the panel language', () => {
     const { handle, onStateChange } = mount();
     mounted = handle;
+    expect(row().hidden).toBe(true);
     tile().click();
     expect(speech.last()).toMatchObject({ text: 'Titel', lang: 'de', rate: 1 });
     expect(tile().getAttribute('aria-checked')).toBe('true');
+    expect(row().hidden).toBe(false);
     expect(loadState(STORAGE).features.tts).toBe(true);
     expect(onStateChange).toHaveBeenCalled();
     vi.advanceTimersByTime(150);
@@ -1082,6 +1090,7 @@ describe('read aloud (PLAT-09)', () => {
     speech.finish();
     expect(tile().getAttribute('aria-checked')).toBe('false');
     expect(tile().querySelector('.aw-feat-badge')!.textContent).toBe(T.values.off);
+    expect(row().hidden).toBe(true);
     expect(loadState(STORAGE).features.tts).toBe(false);
     vi.advanceTimersByTime(150);
     expect(live()).toBe(`${T.features.tts}: ${T.values.off}`);
@@ -1108,6 +1117,61 @@ describe('read aloud (PLAT-09)', () => {
     stored.features.tts = true;
     mounted = mount(stored).handle;
     expect(tile().getAttribute('aria-checked')).toBe('false');
+    expect(row().hidden).toBe(true);
+  });
+
+  it('pause is a toggle button that cuts off and resumes the sentence', () => {
+    mounted = mount().handle;
+    tile().click();
+    pause().click();
+    expect(pause().getAttribute('aria-pressed')).toBe('true');
+    expect(speech.cancel).toHaveBeenCalled();
+    expect(tile().getAttribute('aria-checked')).toBe('true');
+    pause().click();
+    expect(pause().getAttribute('aria-pressed')).toBe('false');
+    expect(speech.texts()).toEqual(['Titel', 'Titel']);
+  });
+
+  it('speed is a radiogroup; the choice applies at once and persists', () => {
+    mounted = mount().handle;
+    tile().click();
+    const group = row().querySelector('[role="radiogroup"]')!;
+    expect(group.getAttribute('aria-label')).toBe(T.speech.speed);
+    expect(Array.from(group.children, (b) => b.textContent)).toEqual([
+      '0.75×',
+      '1×',
+      '1.25×',
+      '1.5×',
+    ]);
+    expect(rate('1').getAttribute('aria-checked')).toBe('true');
+    rate('1.25').click();
+    expect(rate('1.25').getAttribute('aria-checked')).toBe('true');
+    expect(rate('1.25').tabIndex).toBe(0);
+    expect(rate('1').tabIndex).toBe(-1);
+    expect(speech.last()).toMatchObject({ text: 'Titel', rate: 1.25 });
+    expect(loadState(STORAGE).ttsRate).toBe(1.25);
+    vi.advanceTimersByTime(150);
+    expect(live()).toBe(`${T.speech.speed}: 1.25×`);
+  });
+
+  it('starts at the stored speed', () => {
+    mounted = mount({ ...createDefaultState(), ttsRate: 0.75 }).handle;
+    tile().click();
+    expect(speech.last().rate).toBe(0.75);
+    expect(rate('0.75').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('formats the speeds for the panel language', () => {
+    mounted = mount(undefined, {}, 'de').handle;
+    expect(rate('0.75').textContent).toBe('0,75×');
+  });
+
+  it('keeps focus in the panel when reading ends inside the controls', () => {
+    mounted = mount().handle;
+    tile().click();
+    rate('1.5').focus();
+    speech.last().onerror?.();
+    expect(document.activeElement).toBe(tile());
   });
 
   it('an API change that switches it off (reset) stops reading', () => {

@@ -51,6 +51,7 @@ export const tr: Translation = {
   },
   poweredBy: 'Geliştiren',
   statementLink: 'Erişilebilirlik beyanı',
+  speech: { pause: 'Duraklat', speed: 'Hız' },
   back: 'Geri',
   landmarks: {
     main: 'Ana içerik',

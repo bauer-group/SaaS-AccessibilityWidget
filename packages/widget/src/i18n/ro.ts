@@ -51,6 +51,7 @@ export const ro: Translation = {
   },
   poweredBy: 'Oferit de',
   statementLink: 'Declarație de accesibilitate',
+  speech: { pause: 'Pauză', speed: 'Viteză' },
   back: 'Înapoi',
   landmarks: {
     main: 'Conținut principal',

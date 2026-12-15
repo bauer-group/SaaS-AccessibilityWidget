@@ -146,6 +146,15 @@ describe('state module', () => {
       expect('fabCorner' in loadState('aw-poison')).toBe(false);
     });
 
+    it('keeps a known read-aloud speed and drops any other value (PLAT-09)', () => {
+      localStorage.setItem('aw-ok', JSON.stringify({ ttsRate: 1.25 }));
+      expect(loadState('aw-ok').ttsRate).toBe(1.25);
+      for (const ttsRate of [10, '1.25', null]) {
+        localStorage.setItem('aw-poison', JSON.stringify({ ttsRate }));
+        expect('ttsRate' in loadState('aw-poison')).toBe(false);
+      }
+    });
+
     it('omits profileUndo when none was stored', () => {
       localStorage.setItem('aw-ok', JSON.stringify({ profileUndo: null }));
       expect('profileUndo' in loadState('aw-ok')).toBe(false);

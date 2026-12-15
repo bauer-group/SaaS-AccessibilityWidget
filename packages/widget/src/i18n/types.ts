@@ -43,6 +43,11 @@ export interface Translation {
    */
   poweredBy: string;
   statementLink: string;
+  /**
+   * Read-aloud controls, shown while reading (PLAT-09): the pause toggle
+   * and the name of the speed radiogroup (0.75× … 1.5×).
+   */
+  speech: { pause: string; speed: string };
   /** Back from the structure navigation view to the settings (PLAT-10). */
   back: string;
   /** Landmark types listed by the structure navigation view (PLAT-10). */

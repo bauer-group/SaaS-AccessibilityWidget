@@ -20,10 +20,10 @@
 
 Everything lives in the visitor's `localStorage` on their own device. Nothing is transmitted.
 
-| Key                                                    | Contents                                                                                                                                                                                     |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accessibility-widget` (configurable via `storageKey`) | JSON with the chosen settings: features on/off, font-size / line-height / letter-spacing level, contrast mode, enlarged controls, FAB position (only after dragging), chosen widget language |
-| `accessibility-widget-pos` (`<storageKey>-pos`)        | Panel position (x/y) — only after the visitor dragged the panel                                                                                                                              |
+| Key                                                    | Contents                                                                                                                                                                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessibility-widget` (configurable via `storageKey`) | JSON with the chosen settings: features on/off, font-size / line-height / letter-spacing level, contrast mode, enlarged controls, FAB position (only after dragging), chosen widget language, read-aloud speed |
+| `accessibility-widget-pos` (`<storageKey>-pos`)        | Panel position (x/y) — only after the visitor dragged the panel                                                                                                                                                |
 
 - No expiry: the entries persist until the visitor resets the widget (panel reset or `AccessibilityWidget.reset()`) or clears the site data in the browser.
 - The name of an applied profile is **not** stored, only the resulting features.
@@ -85,10 +85,10 @@ A German model text (_Mustertext_) for the host's privacy policy is in the [Germ
 
 Alles liegt im `localStorage` auf dem eigenen Gerät der Besucher:innen. Nichts wird übertragen.
 
-| Schlüssel                                                 | Inhalt                                                                                                                                                                                                                  |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accessibility-widget` (konfigurierbar über `storageKey`) | JSON mit den gewählten Einstellungen: Features an/aus, Stufe für Schriftgröße / Zeilenabstand / Zeichenabstand, Kontrastmodus, vergrößerte Bedienelemente, FAB-Position (nur nach Verschieben), gewählte Widget-Sprache |
-| `accessibility-widget-pos` (`<storageKey>-pos`)           | Panel-Position (x/y) — nur nachdem das Panel verschoben wurde                                                                                                                                                           |
+| Schlüssel                                                 | Inhalt                                                                                                                                                                                                                                |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessibility-widget` (konfigurierbar über `storageKey`) | JSON mit den gewählten Einstellungen: Features an/aus, Stufe für Schriftgröße / Zeilenabstand / Zeichenabstand, Kontrastmodus, vergrößerte Bedienelemente, FAB-Position (nur nach Verschieben), gewählte Widget-Sprache, Vorlesetempo |
+| `accessibility-widget-pos` (`<storageKey>-pos`)           | Panel-Position (x/y) — nur nachdem das Panel verschoben wurde                                                                                                                                                                         |
 
 - Kein Ablaufdatum: Die Einträge bleiben, bis das Widget zurückgesetzt wird (Reset im Panel oder `AccessibilityWidget.reset()`) oder die Websitedaten im Browser gelöscht werden.
 - Der Name eines angewendeten Profils wird **nicht** gespeichert, nur die daraus resultierenden Features.

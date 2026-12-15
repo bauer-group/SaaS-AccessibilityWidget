@@ -69,6 +69,7 @@ export const de: Translation = {
   },
   poweredBy: 'Bereitgestellt von',
   statementLink: 'Barrierefreiheitserklärung',
+  speech: { pause: 'Pause', speed: 'Tempo' },
   back: 'Zurück',
   landmarks: {
     main: 'Hauptinhalt',

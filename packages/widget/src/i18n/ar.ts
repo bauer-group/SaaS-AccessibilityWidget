@@ -51,6 +51,7 @@ export const ar: Translation = {
   },
   poweredBy: 'بدعم من',
   statementLink: 'بيان إمكانية الوصول',
+  speech: { pause: 'إيقاف مؤقت', speed: 'السرعة' },
   back: 'رجوع',
   landmarks: {
     main: 'المحتوى الرئيسي',

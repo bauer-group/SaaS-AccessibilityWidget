@@ -51,6 +51,7 @@ export const he: Translation = {
   },
   poweredBy: 'מופעל על ידי',
   statementLink: 'הצהרת נגישות',
+  speech: { pause: 'השהיה', speed: 'מהירות' },
   back: 'חזרה',
   landmarks: {
     main: 'תוכן ראשי',

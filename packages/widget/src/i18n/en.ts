@@ -69,6 +69,7 @@ export const en: Translation = {
   },
   poweredBy: 'Powered by',
   statementLink: 'Accessibility statement',
+  speech: { pause: 'Pause', speed: 'Speed' },
   back: 'Back',
   landmarks: {
     main: 'Main content',

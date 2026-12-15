@@ -11,8 +11,9 @@
 .aw-panel * {
   box-sizing: border-box;
 }
-/* The structure view and the settings it replaces (PLAT-10) hide via the
-   hidden attribute, whatever display a class gives them. */
+/* The structure view, the settings it replaces and the read-aloud row
+   (PLAT-09, PLAT-10) hide via the hidden attribute, whatever display a
+   class gives them. */
 .aw-panel [hidden] {
   display: none !important;
 }
@@ -647,6 +648,12 @@ button.aw-feat:hover,
   z-index: 2147483644;
 }
 
+/* PLAT-09: pause and speed while reading. */
+.aw-tts {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
 /* innerText skips what is invisible: aria-hidden content and the widget's
    own UI while the text to read is taken (features/tts.ts). */
 html[data-aw-reading] :is([aria-hidden='true'], [data-aw-panel], [data-aw-panel] *),

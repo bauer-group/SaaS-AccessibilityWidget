@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountWidget, runAxe } from './helpers.js';
+import { mountWidget, runAxe, stubSpeech } from './helpers.js';
 
 /** Rule ids only, so a failure lists exactly which rules broke. */
 const ids = (r: { violations: { id: string }[] }): string[] => r.violations.map((v) => v.id);
@@ -19,6 +19,16 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
   it('the open panel has no WCAG 2.2 AA / EN 301 549 violations', async () => {
     const host = await mountWidget();
     const panel = await host.openPanel();
+    expect(ids(await runAxe(host, panel))).toEqual([]);
+  });
+
+  it('the read-aloud controls have no violations (PLAT-09)', async () => {
+    const host = await mountWidget();
+    // The controls show only while reading.
+    stubSpeech(host);
+    const panel = await host.openPanel();
+    panel.querySelector<HTMLElement>('[data-feature="tts"]')!.click();
+    expect(panel.querySelector<HTMLElement>('.aw-tts')!.hidden).toBe(false);
     expect(ids(await runAxe(host, panel))).toEqual([]);
   });
 

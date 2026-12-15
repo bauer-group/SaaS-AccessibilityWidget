@@ -51,6 +51,7 @@ export const nl: Translation = {
   },
   poweredBy: 'Aangedreven door',
   statementLink: 'Toegankelijkheidsverklaring',
+  speech: { pause: 'Pauze', speed: 'Snelheid' },
   back: 'Terug',
   landmarks: {
     main: 'Hoofdinhoud',

@@ -51,6 +51,7 @@ export const bn: Translation = {
   },
   poweredBy: 'দ্বারা চালিত',
   statementLink: 'অ্যাক্সেসযোগ্যতা বিবৃতি',
+  speech: { pause: 'বিরতি', speed: 'গতি' },
   back: 'ফিরে যান',
   landmarks: {
     main: 'মূল বিষয়বস্তু',

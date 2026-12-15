@@ -51,6 +51,7 @@ export const ur: Translation = {
   },
   poweredBy: 'پاورڈ بائی',
   statementLink: 'رسائی بیان',
+  speech: { pause: 'توقف', speed: 'رفتار' },
   back: 'واپس',
   landmarks: {
     main: 'مرکزی مواد',

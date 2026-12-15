@@ -11,6 +11,7 @@ import {
 } from './types/index.js';
 import { warnIfDebug } from './util/debug.js';
 import { migrateLetterSpacing } from './features/host-effects.js';
+import { TTS_RATES } from './features/tts.js';
 
 export const STEPS = {
   fontSize: [1, 1.2, 1.4, 1.6] as const,
@@ -125,6 +126,9 @@ export function loadState(storageKey: string): WidgetState {
     }
     if ((POSITIONS as readonly unknown[]).includes(parsed.fabCorner)) {
       next.fabCorner = parsed.fabCorner;
+    }
+    if ((TTS_RATES as readonly unknown[]).includes(parsed.ttsRate)) {
+      next.ttsRate = parsed.ttsRate;
     }
     const undo = sanitizeProfileUndo(parsed.profileUndo);
     if (undo) next.profileUndo = undo;
