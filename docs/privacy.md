@@ -27,14 +27,15 @@ Everything lives in the visitor's `localStorage` on their own device. Nothing is
 
 - No expiry: the entries persist until the visitor resets the widget (panel reset or `AccessibilityWidget.reset()`) or clears the site data in the browser.
 - The name of an applied profile is **not** stored, only the resulting features.
-- **`initialFeatures`:** if you configure it, the loader writes these defaults to `localStorage` on the **first** visit, before the visitor has changed anything. Leave it unset if you want storage to happen only after a visitor's own choice.
+- **`initialFeatures`** apply without anything being stored: the entry is written only when the visitor changes a setting.
+- Read aloud and structure navigation are not stored: they are off again after a reload.
 
 ## What is transmitted
 
-| Embedding                                    | Requests to third parties                                                                                                                                                                                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CDN** (`widgets.professional-hosting.com`) | The browser fetches the loader on page load and core + CSS when the panel opens. Each request necessarily transmits the IP address plus technical data such as time, requested file and user agent. The CDN sets no cookies. |
-| **Self-hosted** (npm / own `dist/`)          | None — the files come from your own origin.                                                                                                                                                                                  |
+| Embedding                                    | Requests to third parties                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CDN** (`widgets.professional-hosting.com`) | The browser fetches the loader on page load and core + CSS when the panel opens (right after page load for a visitor with saved settings or with reading mask, reading guide or pause animations on). Each request necessarily transmits the IP address plus technical data such as time, requested file and user agent. The CDN sets no cookies. |
+| **Self-hosted** (npm / own `dist/`)          | None — the files come from your own origin.                                                                                                                                                                                                                                                                                                       |
 
 Apart from loading its own files, the widget makes **no** network requests (no beacons, no telemetry, no error reporting).
 
@@ -55,7 +56,7 @@ The runtime API (`AccessibilityWidget.on(…)`, `accessibility-widget:*` events,
 
 ## Consent
 
-The widget sets no cookies. Storing the settings a visitor actively chooses serves the function the visitor explicitly requested; in our assessment this falls under § 25(2) no. 2 TDDDG and needs no consent banner. Exceptions to check yourself: `initialFeatures` (see above) and anything your own page does with widget events.
+The widget sets no cookies. Storing the settings a visitor actively chooses serves the function the visitor explicitly requested; in our assessment this falls under § 25(2) no. 2 TDDDG and needs no consent banner. What remains to check yourself is anything your own page does with widget events.
 
 ## Model text for your privacy policy
 
@@ -92,14 +93,15 @@ Alles liegt im `localStorage` auf dem eigenen Gerät der Besucher:innen. Nichts 
 
 - Kein Ablaufdatum: Die Einträge bleiben, bis das Widget zurückgesetzt wird (Reset im Panel oder `AccessibilityWidget.reset()`) oder die Websitedaten im Browser gelöscht werden.
 - Der Name eines angewendeten Profils wird **nicht** gespeichert, nur die daraus resultierenden Features.
-- **`initialFeatures`:** Wenn du es konfigurierst, schreibt der Loader diese Voreinstellungen beim **ersten** Besuch in den `localStorage` — bevor die Besucher:innen selbst etwas geändert haben. Lass es weg, wenn erst eine eigene Auswahl der Besucher:innen etwas speichern soll.
+- **`initialFeatures`** wirken, ohne dass etwas gespeichert wird: Der Eintrag entsteht erst, wenn Besucher:innen eine Einstellung ändern.
+- Vorlesen und Strukturnavigation werden nicht gespeichert: Nach einem Neuladen sind sie wieder aus.
 
 ### Was übertragen wird
 
-| Einbindung                                   | Requests an Dritte                                                                                                                                                                                                                                   |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CDN** (`widgets.professional-hosting.com`) | Der Browser lädt den Loader beim Seitenaufruf und Core + CSS beim Öffnen des Panels. Jeder Request überträgt technisch zwingend die IP-Adresse sowie technische Daten wie Zeitpunkt, angeforderte Datei und User-Agent. Das CDN setzt keine Cookies. |
-| **Self-Hosted** (npm / eigenes `dist/`)      | Keine — die Dateien kommen vom eigenen Origin.                                                                                                                                                                                                       |
+| Einbindung                                   | Requests an Dritte                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CDN** (`widgets.professional-hosting.com`) | Der Browser lädt den Loader beim Seitenaufruf und Core + CSS beim Öffnen des Panels (schon direkt nach dem Laden der Seite, wenn Einstellungen gespeichert oder Lesemaske, Leseführung oder „Animationen pausieren“ an sind). Jeder Request überträgt technisch zwingend die IP-Adresse sowie technische Daten wie Zeitpunkt, angeforderte Datei und User-Agent. Das CDN setzt keine Cookies. |
+| **Self-Hosted** (npm / eigenes `dist/`)      | Keine — die Dateien kommen vom eigenen Origin.                                                                                                                                                                                                                                                                                                                                                |
 
 Abgesehen vom Laden seiner eigenen Dateien stellt das Widget **keine** Netzwerk-Requests (keine Beacons, keine Telemetrie, kein Error-Reporting).
 
@@ -120,7 +122,7 @@ Die Runtime-API (`AccessibilityWidget.on(…)`, `accessibility-widget:*`-Events,
 
 ### Einwilligung
 
-Das Widget setzt keine Cookies. Das Speichern der Einstellungen, die Besucher:innen aktiv wählen, dient der von ihnen ausdrücklich gewünschten Funktion; nach unserer Einschätzung fällt das unter § 25 Abs. 2 Nr. 2 TDDDG und braucht kein Consent-Banner. Selbst zu prüfen sind die Ausnahmen: `initialFeatures` (siehe oben) und alles, was deine eigene Seite mit Widget-Events macht.
+Das Widget setzt keine Cookies. Das Speichern der Einstellungen, die Besucher:innen aktiv wählen, dient der von ihnen ausdrücklich gewünschten Funktion; nach unserer Einschätzung fällt das unter § 25 Abs. 2 Nr. 2 TDDDG und braucht kein Consent-Banner. Selbst zu prüfen ist, was deine eigene Seite mit Widget-Events macht.
 
 ### Mustertext für Ihre Datenschutzerklärung
 

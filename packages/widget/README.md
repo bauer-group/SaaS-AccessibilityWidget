@@ -102,9 +102,9 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 ### First-visit experience
 
-| Field             | Type                                  | Default | Purpose                                                                                                                            |
-| ----------------- | ------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features enabled on the **first** visit (no persisted state). Seeded once into localStorage — after that, the persisted state wins |
+| Field             | Type                                  | Default | Purpose                                                                                                                                            |
+| ----------------- | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features enabled while nothing is stored. Applied without storing anything; the first change stores them along with it, then the stored state wins |
 
 ### Feature-gating
 
@@ -388,9 +388,9 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### First-Visit-Experience
 
-| Feld              | Typ                                   | Default | Zweck                                                                                                                                                       |
-| ----------------- | ------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features, die bei **erstem** Besuch ohne persistierten State an sind. Wird vom Widget einmalig in den localStorage geseed — danach gewinnt das Persistierte |
+| Feld              | Typ                                   | Default | Zweck                                                                                                                                               |
+| ----------------- | ------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features, die an sind, solange nichts gespeichert ist. Wirken ohne Speichern; die erste Änderung speichert sie mit, danach gewinnt das Gespeicherte |
 
 #### Feature-Gating
 
