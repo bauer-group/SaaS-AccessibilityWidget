@@ -1,3 +1,21 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+
+# pnpm settings (pnpm 10 reads them here; .npmrc is only for registry/auth).
+# The first four equal the pnpm 10 defaults - kept explicit so a changed
+# default in a future pnpm major cannot silently alter resolution.
+autoInstallPeers: true
+strictPeerDependencies: false
+saveExact: false
+resolutionMode: highest
+
+# Only these dependencies may run install scripts (esbuild's postinstall
+# verifies its platform binary); every other build script stays blocked.
+onlyBuiltDependencies:
+  - esbuild
+
+# Supply-chain cooldown: never resolve a version published less than
+# 24 h (1440 min) ago. Dependabot's cooldown must stay at least as long,
+# see .github/dependabot.yml.
+minimumReleaseAge: 1440
