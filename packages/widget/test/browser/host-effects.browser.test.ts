@@ -423,3 +423,34 @@ describe('big cursor (V2-04)', () => {
     }
   });
 });
+
+describe('reading aids under text zoom (PLAT-02)', () => {
+  it('keeps the reading guide on the pointer and at its own size', async () => {
+    const body =
+      '<main><p id="upper" style="margin-top:120px">Upper</p>' +
+      '<p id="lower" style="margin-top:200px">Lower</p></main>';
+    const plain = await mountWidget({ body });
+    await plain.win.AccessibilityWidget!.set('readingGuide', true);
+    const host = await mountWidget({ body, state: SCALED });
+    await host.win.AccessibilityWidget!.set('readingGuide', true);
+    const guide = host.doc.querySelector<HTMLElement>('.aw-reading-guide')!;
+    await expect
+      .poll(() => host.win.getComputedStyle(guide).position, { timeout: 10_000 })
+      .toBe('fixed');
+    const ref = plain.doc.querySelector('.aw-reading-guide')!.getBoundingClientRect();
+
+    for (const id of ['upper', 'lower']) {
+      const target = host.doc.getElementById(id)!.getBoundingClientRect();
+      const y = target.top + target.height / 2;
+      await host.locate(host.doc.getElementById(id)!).hover();
+      await expect
+        .poll(() => {
+          const r = guide.getBoundingClientRect();
+          return Math.abs(r.top + r.height / 2 - y);
+        })
+        .toBeLessThanOrEqual(3);
+      expect(guide.getBoundingClientRect().height).toBeCloseTo(ref.height, 0);
+      expect(guide.getBoundingClientRect().width).toBeCloseTo(ref.width, 0);
+    }
+  });
+});
