@@ -664,13 +664,28 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     { signal },
   );
 
+  // WCAG 1.4.13: Escape first dismisses an open tooltip, leaving pointer and
+  // focus where they are, and closes the panel only when none is open. XL
+  // mode shows the descriptions as text, not as tooltips.
   document.addEventListener(
     'keydown',
     (e) => {
-      if (e.key === 'Escape') ctx.onClose();
+      if (e.key !== 'Escape') return;
+      const tip = state.oversized
+        ? null
+        : root.querySelector('.aw-feat-wrap:not(.is-tip-off):is(:hover,:focus-within)');
+      if (tip) tip.classList.add('is-tip-off');
+      else ctx.onClose();
     },
     { signal },
   );
+  // A dismissed tooltip shows again once pointer or focus enter its tile anew.
+  const rearm = (e: MouseEvent | FocusEvent): void => {
+    const wrap = (e.target as Element).closest('.aw-feat-wrap');
+    if (wrap && !wrap.contains(e.relatedTarget as Node | null)) wrap.classList.remove('is-tip-off');
+  };
+  root.addEventListener('pointerover', rearm, { signal });
+  root.addEventListener('focusin', rearm, { signal });
 
   document.body.appendChild(root);
   const trap = createFocusTrap(root);

@@ -161,9 +161,6 @@
   width: 520px;
   font-size: 1.08rem;
 }
-.aw-panel--xl .aw-feat-grid {
-  grid-auto-rows: 160px;
-}
 .aw-panel--xl .aw-feat {
   padding: 14px 10px 12px;
 }
@@ -398,6 +395,24 @@
 .aw-feat-wrap:focus-within > .aw-feat-tooltip {
   display: block;
 }
+/* WCAG 1.4.13 (A11Y-06). Hoverable: a tooltip shown by hover takes the
+   pointer, and ::before bridges the gap to its tile, so the pointer can move
+   onto it. Shown by focus alone it lets clicks through to the tiles below.
+   Dismissable: Escape hides it (panel.ts) until pointer or focus enter the
+   tile anew. */
+.aw-feat-tooltip::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 8px;
+}
+.aw-feat-wrap:hover > .aw-feat-tooltip {
+  pointer-events: auto;
+}
+.aw-feat-wrap.is-tip-off > .aw-feat-tooltip {
+  display: none;
+}
 /* 3-column grid: left-column tiles anchor their tooltip to the card's
    left edge, right-column tiles to the right edge. Middle column keeps
    the default centered position. Without these rules, edge tooltips slid
@@ -424,6 +439,30 @@
     right: 0;
     transform: none;
   }
+}
+/* A11Y-06: in XL mode the descriptions are permanent text below the tiles,
+   nothing to hover, focus or dismiss. Rows grow with the text. */
+.aw-panel--xl .aw-feat-grid {
+  grid-auto-rows: auto;
+}
+.aw-panel--xl .aw-feat-grid .aw-feat {
+  height: 160px;
+}
+.aw-panel--xl .aw-feat-wrap > .aw-feat-tooltip {
+  position: static;
+  display: block;
+  width: auto;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 0 4px;
+  transform: none;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  font-size: 0.85rem;
+}
+.aw-panel--xl .aw-feat-tooltip::before {
+  display: none;
 }
 
 .aw-summary {

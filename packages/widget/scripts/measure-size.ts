@@ -37,8 +37,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 608 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
-  // viewport-capped panel, full-screen sheet below 520 px).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 48 },
+  // viewport-capped panel, full-screen sheet below 520 px), +112 B for
+  // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 160 },
 };
 
 let failed = false;

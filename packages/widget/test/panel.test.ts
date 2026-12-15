@@ -369,6 +369,61 @@ describe('close button', () => {
   });
 });
 
+// A11Y-06 (WCAG 1.4.13): Escape dismisses an open tooltip before the panel.
+describe('tooltip dismissal', () => {
+  const escape = (): boolean =>
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  const wrapOf = (id: string): HTMLElement =>
+    document.querySelector<HTMLElement>(`[data-feature="${id}"]`)!.closest('.aw-feat-wrap')!;
+
+  it('the first Escape hides the focused tile tooltip, the second closes', () => {
+    const { handle, onClose } = mount();
+    mounted = handle;
+    const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    tile.focus();
+    escape();
+    expect(wrapOf('grayscale').classList.contains('is-tip-off')).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(tile);
+    escape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the tooltip again once focus enters the tile anew', () => {
+    const { handle } = mount();
+    mounted = handle;
+    const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const other = document.querySelector<HTMLButtonElement>('[data-feature="contrast"]')!;
+    tile.focus();
+    escape();
+    other.focus();
+    expect(wrapOf('grayscale').classList.contains('is-tip-off')).toBe(true);
+    tile.focus();
+    expect(wrapOf('grayscale').classList.contains('is-tip-off')).toBe(false);
+  });
+
+  it('keeps a dismissed tooltip hidden while the pointer moves within its tile', () => {
+    const { handle } = mount();
+    mounted = handle;
+    const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const tip = wrapOf('grayscale').querySelector('.aw-feat-tooltip')!;
+    tile.focus();
+    escape();
+    tip.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: tile }));
+    expect(wrapOf('grayscale').classList.contains('is-tip-off')).toBe(true);
+    tile.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: null }));
+    expect(wrapOf('grayscale').classList.contains('is-tip-off')).toBe(false);
+  });
+
+  it('closes at once in XL mode, where descriptions are text', () => {
+    const { handle, onClose } = mount({ ...createDefaultState(), oversized: true });
+    mounted = handle;
+    document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.focus();
+    escape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('oversized toggle', () => {
   it('applies the aw-panel--xl class and persists', () => {
     const { handle } = mount();
