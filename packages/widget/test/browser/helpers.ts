@@ -1,0 +1,176 @@
+/**
+ * Shared helpers for the real-browser project (vitest.config.ts → "browser").
+ *
+ * Every mount is a fresh host page in its own same-origin <iframe>: the built
+ * loader (dist/, served unmodified at the server root) runs exactly as on a
+ * customer site, so each test starts with a new window, no loaded core and
+ * no leftover widget DOM. `host.ui` drives the page with real Playwright
+ * input (clicks, hover, keys); `host.win` / `host.doc` are for assertions.
+ */
+import { expect, onTestFinished } from 'vitest';
+import { page, type FrameLocator, type Locator } from 'vitest/browser';
+import type { AxeResults } from 'axe-core';
+import axeSource from 'axe-core/axe.min.js?raw';
+import type { WidgetConfig, WidgetState } from '../../src/types/index.js';
+
+export interface Viewport {
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Viewport matrix for layout tests: 320 CSS px reflow width (WCAG 1.4.10),
+ * a phone, a tablet, a short laptop and the common 1366×768 desktop.
+ */
+export const VIEWPORTS: readonly Viewport[] = [
+  { width: 320, height: 256 },
+  { width: 375, height: 667 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 505 },
+  { width: 1366, height: 768 },
+];
+
+export const DEFAULT_VIEWPORT: Viewport = { width: 1280, height: 800 };
+
+/** WCAG 2.0–2.2 A/AA plus the EN 301 549 rule set (axe-core tag names). */
+export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'EN-301-549'];
+
+export type HostWindow = Window & typeof globalThis & { axe?: typeof import('axe-core') };
+
+export interface MountOptions {
+  /** Becomes `window.AccessibilityWidgetConfig` before the loader runs. */
+  config?: WidgetConfig;
+  /** Persisted widget state, written before the loader runs (returning visitor). */
+  state?: Partial<WidgetState>;
+  /** Extra markup for <head> (e.g. a host stylesheet). */
+  head?: string;
+  /** Host page content placed before the loader tag. */
+  body?: string;
+  /** <html lang>. */
+  lang?: string;
+  viewport?: Viewport;
+}
+
+export interface Host {
+  frame: HTMLIFrameElement;
+  win: HostWindow;
+  doc: Document;
+  /** Real user input inside the host page (Playwright frame locator). */
+  ui: FrameLocator;
+  /** localStorage key of this mount (unique, so mounts never share state). */
+  storageKey: string;
+  fab: HTMLButtonElement;
+  panel(): HTMLElement | null;
+  /** Text currently in the panel's status live region. */
+  liveText(): string;
+  /** Locator for any element of the host page, for real clicks / hover. */
+  locate(el: Element): Locator;
+  /** Click the FAB and wait until the panel is open and widget.css applies. */
+  openPanel(): Promise<HTMLElement>;
+  setViewport(vp: Viewport): Promise<void>;
+}
+
+const LOADER_FILE = 'accessibility-widget-loader.min.js';
+let seq = 0;
+
+export function nextFrame(win: Window): Promise<void> {
+  return new Promise((resolve) => win.requestAnimationFrame(() => resolve()));
+}
+
+function sizeFrame(frame: HTMLIFrameElement, vp: Viewport): void {
+  frame.style.cssText = `position:fixed;top:0;left:0;border:0;width:${vp.width}px;height:${vp.height}px`;
+}
+
+/** Mount a host page with the documented loader tag; removed after the test. */
+export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
+  seq += 1;
+  const storageKey = opts.config?.storageKey ?? `aw-browser-test-${seq}`;
+  const config: WidgetConfig = { ...opts.config, storageKey };
+  if (opts.state) localStorage.setItem(storageKey, JSON.stringify(opts.state));
+
+  const frame = document.createElement('iframe');
+  frame.title = 'Host page';
+  sizeFrame(frame, opts.viewport ?? DEFAULT_VIEWPORT);
+  const loaderUrl = new URL(`/${LOADER_FILE}`, location.origin).href;
+  frame.srcdoc =
+    `<!doctype html><html lang="${opts.lang ?? 'en'}"><head><meta charset="utf-8">` +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    `<title>Host page</title>${opts.head ?? ''}` +
+    `<script>window.AccessibilityWidgetConfig=${JSON.stringify(config)}</script></head>` +
+    `<body>${opts.body ?? '<main><h1>Host page</h1><p>Host content.</p></main>'}` +
+    `<script src="${loaderUrl}" defer></script></body></html>`;
+  const loaded = new Promise<void>((resolve) =>
+    frame.addEventListener('load', () => resolve(), { once: true }),
+  );
+  document.body.appendChild(frame);
+  onTestFinished(() => {
+    frame.remove();
+    localStorage.removeItem(storageKey);
+  });
+  await loaded;
+
+  const win = frame.contentWindow as HostWindow;
+  const doc = frame.contentDocument!;
+  const fab = doc.querySelector<HTMLButtonElement>('[data-aw-fab]');
+  if (!fab) throw new Error(`loader rendered no FAB — is dist/${LOADER_FILE} built?`);
+  const ui = page.frameLocator(page.elementLocator(frame));
+
+  const host: Host = {
+    frame,
+    win,
+    doc,
+    ui,
+    storageKey,
+    fab,
+    panel: () => doc.getElementById('aw-panel'),
+    liveText: () => doc.querySelector('.aw-live')?.textContent ?? '',
+    locate(el) {
+      let id = el.getAttribute('data-testid');
+      if (!id) {
+        seq += 1;
+        id = `aw-target-${seq}`;
+        el.setAttribute('data-testid', id);
+      }
+      return ui.getByTestId(id);
+    },
+    async openPanel() {
+      await host.locate(fab).click();
+      await expect.poll(() => host.panel(), { timeout: 10_000 }).not.toBeNull();
+      const panel = host.panel()!;
+      // widget.css loads in parallel with the core; wait until it applies.
+      await expect
+        .poll(() => win.getComputedStyle(panel).position, { timeout: 10_000 })
+        .toBe('fixed');
+      return panel;
+    },
+    async setViewport(vp) {
+      sizeFrame(frame, vp);
+      await nextFrame(win);
+    },
+  };
+  return host;
+}
+
+/**
+ * Run axe-core inside the host page on `context`, restricted to AXE_TAGS.
+ * axe is injected into the host window because it audits its own document.
+ */
+export async function runAxe(host: Host, context: Element): Promise<AxeResults> {
+  if (!host.win.axe) {
+    const script = host.doc.createElement('script');
+    script.textContent = axeSource;
+    host.doc.head.appendChild(script);
+  }
+  return host.win.axe!.run(context, {
+    runOnly: { type: 'tag', values: AXE_TAGS },
+    resultTypes: ['violations'],
+  });
+}
+
+/** Whether `rect` lies completely inside the host viewport. */
+export function insideViewport(host: Host, rect: DOMRect): boolean {
+  const { clientWidth, clientHeight } = host.doc.documentElement;
+  return (
+    rect.left >= 0 && rect.top >= 0 && rect.right <= clientWidth && rect.bottom <= clientHeight
+  );
+}

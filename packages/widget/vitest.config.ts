@@ -1,5 +1,20 @@
 import { defineConfig } from 'vitest/config';
+import { playwright } from '@vitest/browser-playwright';
 
+/**
+ * Two projects (Vitest `test.projects`; both inherit `define` from here):
+ *
+ *   unit     jsdom, test/*.test.ts — fast logic tests. The only project the
+ *            coverage gate measures (`pnpm test` / `pnpm test:coverage`).
+ *   browser  real Chromium, Firefox and WebKit via Playwright,
+ *            test/browser/*.browser.test.ts — layout, focus, CSS effects and
+ *            platform APIs jsdom does not implement. The tests mount the BUILT
+ *            loader + core (dist/ is this project's publicDir, served
+ *            unmodified at the server root), so `test:browser` builds first.
+ *
+ * Coverage is a root-only option in Vitest and is always run with
+ * `--project unit` (v8 coverage would not work across all three engines).
+ */
 export default defineConfig({
   // Mirror the build's esbuild `define` so the build-time constants resolve in
   // tests. The SRI values are harmless placeholders, not real digests.
@@ -10,14 +25,44 @@ export default defineConfig({
     __AW_CSS_SRI__: JSON.stringify('sha384-test-css'),
   },
   test: {
-    environment: 'jsdom',
-    environmentOptions: {
-      jsdom: {
-        url: 'http://localhost/',
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          environment: 'jsdom',
+          environmentOptions: {
+            jsdom: {
+              url: 'http://localhost/',
+            },
+          },
+          setupFiles: ['./test/setup.ts'],
+          include: ['test/**/*.test.ts'],
+          exclude: ['test/browser/**'],
+        },
       },
-    },
-    setupFiles: ['./test/setup.ts'],
-    include: ['test/**/*.test.ts'],
+      {
+        publicDir: 'dist',
+        test: {
+          name: 'browser',
+          include: ['test/browser/**/*.browser.test.ts'],
+          // Real engines are slower than jsdom: loading the core over HTTP
+          // plus the 100 ms live-region delay.
+          testTimeout: 30_000,
+          browser: {
+            enabled: true,
+            // A fixed browser locale: navigator.language otherwise follows the
+            // OS (WebKit on a German Windows opens the panel in German), and
+            // the core picks its language from navigator.language alone (PLAT-09).
+            provider: playwright({ contextOptions: { locale: 'en-US' } }),
+            headless: true,
+            // Large enough to hold the biggest viewport of the matrix in
+            // test/browser/helpers.ts.
+            viewport: { width: 1366, height: 1024 },
+            instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
+          },
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'json-summary'],

@@ -46,6 +46,8 @@ playwright-report
 test-results
 .playwright
 .playwright-mcp/
+# vitest browser mode (failure screenshots, attachments)
+.vitest/
 
 # generated reports
 scanner-reports

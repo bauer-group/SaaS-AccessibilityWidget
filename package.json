@@ -25,6 +25,7 @@
     "test": "turbo run test --filter=./packages/* --filter=./apps/* && pnpm test:scripts",
     "test:coverage": "turbo run test:coverage --filter=./packages/* --filter=./apps/* && pnpm test:scripts",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "test:browser": "pnpm --filter @bauer-group/accessibility-widget test:browser",
     "typecheck": "turbo run typecheck --filter=./packages/* --filter=./apps/*",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
