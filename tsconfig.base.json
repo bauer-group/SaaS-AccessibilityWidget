@@ -20,6 +20,6 @@
     "sourceMap": true,
     "removeComments": false,
     "useDefineForClassFields": true,
-    "verbatimModuleSyntax": false
+    "verbatimModuleSyntax": true
   }
 }

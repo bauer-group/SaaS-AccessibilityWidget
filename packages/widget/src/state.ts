@@ -7,7 +7,6 @@ import {
   type WidgetState,
   type FeatureId,
   type ContrastMode,
-  type ProfileSnapshot,
 } from './types/index.js';
 import { warnIfDebug } from './util/debug.js';
 import { migrateLetterSpacing } from './features/host-effects.js';
@@ -83,7 +82,7 @@ function sanitizeProfileUndo(raw: unknown): WidgetState['profileUndo'] {
       if ((FEATURE_IDS as readonly string[]).includes(key)) snap[key] = Boolean(value);
       else if (steps?.includes(value)) snap[key] = value;
     }
-    out[id] = snap as ProfileSnapshot;
+    out[id] = snap;
   }
   return out;
 }

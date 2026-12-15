@@ -3,6 +3,14 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
+/** Files that run in Node: build / deploy scripts, tests and tool configs. */
+const NODE_FILES = [
+  '**/scripts/**/*.{ts,mjs,js}',
+  '**/test/**/*.ts',
+  '**/*.test.{ts,tsx,mjs}',
+  '**/*.config.{ts,js,mjs}',
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -19,9 +27,24 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // Type-aware rules for the shipped widget source (ARCH-14): floating
+  // promises, unsafe `any` flows, misused promises and the like. Before the
+  // project's own rule settings below, which keep their severity.
   {
+    files: ['packages/widget/src/**/*.ts'],
+    extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
+    // Browser code by default: Node globals (process, Buffer, __dirname)
+    // only where Node runs the file (ARCH-14).
+    languageOptions: {
+      globals: globals.browser,
     },
     rules: {
       '@typescript-eslint/no-unused-vars': [
@@ -30,6 +53,12 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-explicit-any': 'warn',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
+    files: NODE_FILES,
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
     },
   },
   {

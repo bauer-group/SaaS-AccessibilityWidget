@@ -231,7 +231,7 @@ function uiLocale(): Locale {
   // the language the panel will render in.
   const stateLocale = readState()?.locale;
   if (typeof stateLocale === 'string' && isSupportedLocale(stateLocale)) return stateLocale;
-  if (cfg.locale !== 'auto') return cfg.locale as Locale;
+  if (cfg.locale !== 'auto') return cfg.locale;
   // The core's rule too (PLAT-09).
   return detectLocale(isSupportedLocale);
 }

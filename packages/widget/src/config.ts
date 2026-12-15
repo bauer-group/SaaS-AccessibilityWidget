@@ -209,7 +209,8 @@ function finiteOr(value: unknown, fallback: number, label: string, debug: boolea
   if (value === undefined || value === null) return fallback;
   const n = Number(value);
   if (!Number.isFinite(n)) {
-    if (debug) warnIfDebug(`${label} "${String(value)}" is not a finite number; using ${fallback}`);
+    // The raw value goes to the console as is: any object stays inspectable.
+    if (debug) warnIfDebug(`${label} is not a finite number; using ${fallback}`, value);
     return fallback;
   }
   return n;

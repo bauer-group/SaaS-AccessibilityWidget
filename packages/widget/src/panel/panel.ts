@@ -149,7 +149,7 @@ export interface PanelHandle {
 export function cornerForPoint(cx: number, cy: number, vw: number, vh: number): Position {
   const vertical = cy < vh / 2 ? 'top' : 'bottom';
   const horizontal = cx < vw / 2 ? 'left' : 'right';
-  return `${vertical}-${horizontal}` as Position;
+  return `${vertical}-${horizontal}`;
 }
 
 /**
