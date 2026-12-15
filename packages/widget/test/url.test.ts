@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { safeUrl } from '../src/util/url.js';
 
 describe('safeUrl', () => {
@@ -45,5 +45,24 @@ describe('safeUrl', () => {
 
   it('rejects input the URL parser cannot resolve', () => {
     expect(safeUrl('http://[::1')).toBeNull();
+  });
+
+  describe('on pages whose base URL is not http(s)', () => {
+    afterEach(() => document.querySelectorAll('base').forEach((b) => b.remove()));
+
+    it.each(['file:///C:/site/index.html', 'app://bundle/index.html', 'capacitor://localhost/'])(
+      'keeps relative links under base %s, still rejects javascript:',
+      (href) => {
+        const base = document.createElement('base');
+        base.href = href;
+        document.head.appendChild(base);
+        expect(document.baseURI).toBe(href);
+        expect(safeUrl('/barrierefreiheit')).toBe('/barrierefreiheit');
+        expect(safeUrl('barrierefreiheit.html')).toBe('barrierefreiheit.html');
+        expect(safeUrl('#a11y')).toBe('#a11y');
+        expect(safeUrl('java\tscript:alert(1)')).toBeNull();
+        expect(safeUrl('file:///etc/passwd')).toBeNull();
+      },
+    );
   });
 });
