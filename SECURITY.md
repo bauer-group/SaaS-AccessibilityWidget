@@ -23,7 +23,7 @@ Response within 5 business days. Public disclosure after fix deployment + 7 days
 
 ## Principles
 
-- Widget: no external network requests, no tracking, only `localStorage`.
+- Widget: no network requests beyond loading its own files (CDN or self-hosted), no tracking, only `localStorage` — see [docs/privacy.md](./docs/privacy.md).
 - API: bearer token (ENV-based in v1, DB-backed from v1.1), rate limiting, strict CORS.
 - Scanner: Playwright sandboxed, no user-data persistence without opt-in.
 - No secrets in commits — `.env` gitignored, `.env.example` documents all variables.
@@ -55,7 +55,7 @@ Antwort innerhalb 5 Werktagen. Public Disclosure nach Fix-Deployment + 7 Tage.
 
 ### Grundsätze
 
-- Widget: keine externen Netzanfragen, kein Tracking, nur `localStorage`.
+- Widget: keine Netzanfragen außer zum Laden der eigenen Dateien (CDN oder Self-Hosted), kein Tracking, nur `localStorage` — siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
 - API: Bearer-Token (ENV-basiert in v1, DB-gestützt ab v1.1), Rate-Limiting, CORS strikt.
 - Scanner: Playwright sandboxed, keine User-Data-Persistenz ohne Opt-in.
 - Keine Secrets in Commits — `.env` gitignored, `.env.example` dokumentiert alle Variablen.

@@ -42,7 +42,9 @@ export function dispatchWidgetEvent<K extends WidgetEventName>(
  *
  * @example
  * ```ts
- * const off = onWidgetEvent('stateChange', (e) => analytics.track('a11y', e.state));
+ * // React locally only — never forward widget state to analytics (Art. 9 GDPR,
+ * // see docs/privacy.md).
+ * const off = onWidgetEvent('open', () => document.body.classList.add('a11y-open'));
  * // later
  * off();
  * ```

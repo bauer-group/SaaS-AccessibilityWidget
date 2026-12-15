@@ -58,10 +58,13 @@ await AccessibilityWidget.applyProfile('visionImpaired'); // one of 6 profile pr
 await AccessibilityWidget.setLocale('ja'); // change language at runtime
 AccessibilityWidget.setPosition({ x: 40, y: 200 }); // position the FAB
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
-  analytics.track('a11y_profile', profile);
+  console.debug('a11y profile', profile); // react locally only
 });
 AccessibilityWidget.version; // the built version string
 ```
+
+> [!WARNING]
+> Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [privacy.md](./privacy.md).
 
 Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (core/CSS failed to load; the next click retries) (also dispatched as `document` CustomEvents named `accessibility-widget:*`). The full API with examples is in the [package README](../packages/widget/README.md#runtime-api).
 
@@ -131,10 +134,13 @@ await AccessibilityWidget.applyProfile('visionImpaired'); // eines von 6 Profil-
 await AccessibilityWidget.setLocale('ja'); // Sprache zur Laufzeit wechseln
 AccessibilityWidget.setPosition({ x: 40, y: 200 }); // FAB positionieren
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
-  analytics.track('a11y_profile', profile);
+  console.debug('a11y profile', profile); // nur lokal reagieren
 });
 AccessibilityWidget.version; // der gebaute Versions-String
 ```
+
+> [!WARNING]
+> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [privacy.md](./privacy.md#-deutsch).
 
 Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (Core/CSS konnte nicht geladen werden; der nächste Klick versucht es erneut) (zusätzlich als `document`-CustomEvents mit dem Namen `accessibility-widget:*` dispatcht). Die vollständige API mit Beispielen steht im [Package-README](../packages/widget/README.md#runtime-api).
 

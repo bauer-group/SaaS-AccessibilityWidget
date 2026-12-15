@@ -1,0 +1,162 @@
+# Privacy & data protection
+
+<a id="english"></a>
+
+> What the widget stores, what is transmitted, and what to put into your privacy policy.
+
+**🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
+
+> This page describes the widget's technical behaviour. It is not legal advice — check the result against your overall setup with your data protection officer.
+
+## Summary
+
+- **No cookies, no tracking, no analytics, no fingerprinting.** The widget sends no data anywhere.
+- **Settings stay on the device:** the visitor's choices are stored only in the browser's `localStorage`.
+- **CDN embed:** the visitor's browser loads the widget files from `widgets.professional-hosting.com` (served via Cloudflare). Like every web request, this transmits the visitor's IP address. **Self-hosting** the files avoids this request.
+- **Read-aloud (TTS):** uses the browser's speech synthesis. Depending on browser and voice, the text read aloud can be sent to the browser or OS vendor.
+- **Never forward widget events or state to analytics** — see [Analytics and events](#analytics-and-events).
+
+## What is stored
+
+Everything lives in the visitor's `localStorage` on their own device. Nothing is transmitted.
+
+| Key                                                    | Contents                                                                                                                                                                                     |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessibility-widget` (configurable via `storageKey`) | JSON with the chosen settings: features on/off, font-size / line-height / letter-spacing level, contrast mode, enlarged controls, FAB position (only after dragging), chosen widget language |
+| `accessibility-widget-pos` (`<storageKey>-pos`)        | Panel position (x/y) — only after the visitor dragged the panel                                                                                                                              |
+
+- No expiry: the entries persist until the visitor resets the widget (panel reset or `AccessibilityWidget.reset()`) or clears the site data in the browser.
+- The name of an applied profile is **not** stored, only the resulting features.
+- **`initialFeatures`:** if you configure it, the loader writes these defaults to `localStorage` on the **first** visit, before the visitor has changed anything. Leave it unset if you want storage to happen only after a visitor's own choice.
+
+## What is transmitted
+
+| Embedding                                    | Requests to third parties                                                                                                                                                                                                    |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CDN** (`widgets.professional-hosting.com`) | The browser fetches the loader on page load and core + CSS when the panel opens. Each request necessarily transmits the IP address plus technical data such as time, requested file and user agent. The CDN sets no cookies. |
+| **Self-hosted** (npm / own `dist/`)          | None — the files come from your own origin.                                                                                                                                                                                  |
+
+Apart from loading its own files, the widget makes **no** network requests (no beacons, no telemetry, no error reporting).
+
+## Text-to-speech (Web Speech API)
+
+The read-aloud feature uses the browser's built-in [Web Speech API](https://developer.mozilla.org/docs/Web/API/SpeechSynthesis) with the browser's default voice for the selected language. The widget does not choose a specific voice.
+
+- **Local voices** synthesise the text on the device.
+- **Network / cloud voices** (offered by some browsers, e.g. some voices in Chrome) send the text to the browser or OS vendor for synthesis. The widget cannot control this.
+- Visitors who want to avoid this can install and select local voices in their operating system. As the host, mention it in your privacy policy, or turn the feature off with `disabledFeatures: ['tts']`.
+
+## Analytics and events
+
+The runtime API (`AccessibilityWidget.on(…)`, `accessibility-widget:*` events, `getState()`) exists so your page can **react locally** — e.g. move a chat bubble while the panel is open.
+
+> [!WARNING]
+> **Do not send profile IDs, feature state or other widget events to analytics.** Profile IDs such as `blind`, `visionImpaired` or `seizureSafe` — and even feature combinations — allow inferences about a visitor's health or disability. Such data is special-category data under Art. 9 GDPR, which the CJEU interprets broadly (judgment of 4 October 2024, C-21/23, _Lindenapotheke_). Do not process it without an explicit legal basis under Art. 9(2) GDPR.
+
+## Consent
+
+The widget sets no cookies. Storing the settings a visitor actively chooses serves the function the visitor explicitly requested; in our assessment this falls under § 25(2) no. 2 TDDDG and needs no consent banner. Exceptions to check yourself: `initialFeatures` (see above) and anything your own page does with widget events.
+
+## Model text for your privacy policy
+
+A German model text (_Mustertext_) for the host's privacy policy is in the [German section](#mustertext-für-ihre-datenschutzerklärung).
+
+---
+
+<a id="-deutsch"></a>
+
+## 🇩🇪 Deutsch
+
+> Was das Widget speichert, was übertragen wird und was in deine Datenschutzerklärung gehört.
+
+[🇬🇧 English](#english) · **🇩🇪 Deutsch**
+
+> Diese Seite beschreibt das technische Verhalten des Widgets. Sie ist keine Rechtsberatung — gleiche das Ergebnis mit deinem Gesamt-Setup und deiner bzw. deinem Datenschutzbeauftragten ab.
+
+### Zusammenfassung
+
+- **Keine Cookies, kein Tracking, keine Analytics, kein Fingerprinting.** Das Widget sendet keine Daten.
+- **Einstellungen bleiben auf dem Gerät:** Die Auswahl der Besucher:innen liegt ausschließlich im `localStorage` des Browsers.
+- **Einbindung über das CDN:** Der Browser der Besucher:innen lädt die Widget-Dateien von `widgets.professional-hosting.com` (ausgeliefert über Cloudflare). Wie bei jedem Web-Request wird dabei die IP-Adresse übertragen. **Self-Hosting** der Dateien vermeidet diesen Request.
+- **Vorlesefunktion (TTS):** nutzt die Sprachausgabe des Browsers. Je nach Browser und Stimme kann der vorgelesene Text an den Browser- bzw. Betriebssystem-Anbieter übertragen werden.
+- **Widget-Events oder -Zustand nie an Analytics weitergeben** — siehe [Analytics und Events](#analytics-und-events).
+
+### Was gespeichert wird
+
+Alles liegt im `localStorage` auf dem eigenen Gerät der Besucher:innen. Nichts wird übertragen.
+
+| Schlüssel                                                 | Inhalt                                                                                                                                                                                                                  |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessibility-widget` (konfigurierbar über `storageKey`) | JSON mit den gewählten Einstellungen: Features an/aus, Stufe für Schriftgröße / Zeilenabstand / Zeichenabstand, Kontrastmodus, vergrößerte Bedienelemente, FAB-Position (nur nach Verschieben), gewählte Widget-Sprache |
+| `accessibility-widget-pos` (`<storageKey>-pos`)           | Panel-Position (x/y) — nur nachdem das Panel verschoben wurde                                                                                                                                                           |
+
+- Kein Ablaufdatum: Die Einträge bleiben, bis das Widget zurückgesetzt wird (Reset im Panel oder `AccessibilityWidget.reset()`) oder die Websitedaten im Browser gelöscht werden.
+- Der Name eines angewendeten Profils wird **nicht** gespeichert, nur die daraus resultierenden Features.
+- **`initialFeatures`:** Wenn du es konfigurierst, schreibt der Loader diese Voreinstellungen beim **ersten** Besuch in den `localStorage` — bevor die Besucher:innen selbst etwas geändert haben. Lass es weg, wenn erst eine eigene Auswahl der Besucher:innen etwas speichern soll.
+
+### Was übertragen wird
+
+| Einbindung                                   | Requests an Dritte                                                                                                                                                                                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CDN** (`widgets.professional-hosting.com`) | Der Browser lädt den Loader beim Seitenaufruf und Core + CSS beim Öffnen des Panels. Jeder Request überträgt technisch zwingend die IP-Adresse sowie technische Daten wie Zeitpunkt, angeforderte Datei und User-Agent. Das CDN setzt keine Cookies. |
+| **Self-Hosted** (npm / eigenes `dist/`)      | Keine — die Dateien kommen vom eigenen Origin.                                                                                                                                                                                                       |
+
+Abgesehen vom Laden seiner eigenen Dateien stellt das Widget **keine** Netzwerk-Requests (keine Beacons, keine Telemetrie, kein Error-Reporting).
+
+### Vorlesefunktion (Web Speech API)
+
+Die Vorlesefunktion nutzt die eingebaute [Web Speech API](https://developer.mozilla.org/de/docs/Web/API/SpeechSynthesis) des Browsers mit dessen Standardstimme für die gewählte Sprache. Das Widget wählt keine bestimmte Stimme aus.
+
+- **Lokale Stimmen** erzeugen die Sprachausgabe auf dem Gerät.
+- **Netzwerk-/Cloud-Stimmen** (bieten manche Browser an, z. B. einige Stimmen in Chrome) senden den Text zur Sprachsynthese an den Browser- bzw. Betriebssystem-Anbieter. Darauf hat das Widget keinen Einfluss.
+- Wer das vermeiden möchte, kann im Betriebssystem lokale Stimmen installieren und auswählen. Als Betreiber:in erwähnst du das in der Datenschutzerklärung oder schaltest die Funktion mit `disabledFeatures: ['tts']` ab.
+
+### Analytics und Events
+
+Die Runtime-API (`AccessibilityWidget.on(…)`, `accessibility-widget:*`-Events, `getState()`) ist dafür da, dass deine Seite **lokal reagieren** kann — z. B. eine Chat-Bubble verschieben, solange das Panel offen ist.
+
+> [!WARNING]
+> **Profil-IDs, Feature-Zustände oder andere Widget-Events nicht an Analytics senden.** Profil-IDs wie `blind`, `visionImpaired` oder `seizureSafe` — und schon Kombinationen von Features — lassen Rückschlüsse auf Gesundheit bzw. Behinderung der Besucher:innen zu. Das sind besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, die der EuGH weit auslegt (Urteil vom 4. Oktober 2024, C-21/23, _Lindenapotheke_). Ohne ausdrückliche Rechtsgrundlage nach Art. 9 Abs. 2 DSGVO dürfen sie nicht verarbeitet werden.
+
+### Einwilligung
+
+Das Widget setzt keine Cookies. Das Speichern der Einstellungen, die Besucher:innen aktiv wählen, dient der von ihnen ausdrücklich gewünschten Funktion; nach unserer Einschätzung fällt das unter § 25 Abs. 2 Nr. 2 TDDDG und braucht kein Consent-Banner. Selbst zu prüfen sind die Ausnahmen: `initialFeatures` (siehe oben) und alles, was deine eigene Seite mit Widget-Events macht.
+
+### Mustertext für Ihre Datenschutzerklärung
+
+Ohne Gewähr — an das eigene Setup anpassen. Den CDN-Absatz nur bei Einbindung über das CDN übernehmen, den Vorlese-Absatz nur, wenn die Vorlesefunktion aktiv ist. Platzhalter stehen in `[eckigen Klammern]`.
+
+```text
+Barrierefreiheits-Einstellungen
+
+Auf unserer Website bieten wir ein Widget an, mit dem Sie die Darstellung
+an Ihre Bedürfnisse anpassen können (z. B. Schriftgröße, Kontrast,
+Zeilenabstand, Lesehilfen, Vorlesefunktion). Das Widget setzt keine
+Cookies und führt kein Tracking durch.
+
+Speicherung auf Ihrem Endgerät: Die von Ihnen gewählten Einstellungen
+werden ausschließlich lokal im Speicher Ihres Browsers (localStorage,
+Schlüssel „[accessibility-widget]") abgelegt, damit sie beim nächsten
+Besuch wieder angewendet werden. Diese Daten werden weder an uns noch an
+Dritte übermittelt. Die Speicherung ist unbedingt erforderlich, um die
+von Ihnen ausdrücklich gewünschte Funktion bereitzustellen (§ 25 Abs. 2
+Nr. 2 TDDDG). Sie können die Einstellungen jederzeit über „Zurücksetzen"
+im Widget oder durch Löschen der Websitedaten in Ihrem Browser entfernen.
+
+Auslieferung der Widget-Dateien: Die Programmdateien des Widgets werden
+von widgets.professional-hosting.com geladen und über das
+Content-Delivery-Network von Cloudflare ausgeliefert. Dabei überträgt Ihr
+Browser technisch bedingt Ihre IP-Adresse sowie Angaben wie Datum und
+Uhrzeit, die angeforderte Datei und den Browsertyp. Rechtsgrundlage ist
+unser berechtigtes Interesse an einer schnellen und zuverlässigen
+Auslieferung der Website (Art. 6 Abs. 1 lit. f DSGVO). [Angaben zu
+Empfängern und ggf. Drittlandübermittlung ergänzen.]
+
+Vorlesefunktion: Die Vorlesefunktion nutzt die Sprachausgabe Ihres
+Browsers bzw. Betriebssystems (Web Speech API). Je nach Browser und
+Stimme kann der vorzulesende Text zur Sprachsynthese an den Anbieter
+Ihres Browsers oder Betriebssystems übertragen werden (Online- bzw.
+Cloud-Stimmen). Auf diese Verarbeitung haben wir keinen Einfluss. Lokale
+Stimmen verarbeiten den Text auf Ihrem Gerät; Sie können sie in den
+Einstellungen Ihres Betriebssystems auswählen.
+```

@@ -30,17 +30,17 @@ It is an **addition** to an accessible website, not a substitute for one: the si
 
 ## At a glance
 
-|                          |                                                                          |
-| ------------------------ | ------------------------------------------------------------------------ |
-| **Role**                 | User settings that complement the site's accessibility — no auto-fix     |
-| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                               |
-| **Bundle sizes**         | Loader ~6 KB · Core ~28 KB · CSS ~3 KB (gzip)                            |
-| **Locales**              | 28 — all languages with ≥ 8 M speakers + RTL support (ar, fa, ur, he)    |
-| **Runtime dependencies** | 0                                                                        |
-| **Tracking**             | none — no cookies, no network requests beyond core/CSS fetch             |
-| **Persistence**          | localStorage only, single key (configurable)                             |
-| **Framework wrappers**   | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separate repo][int] |
-| **CMS/Shop plugins**     | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [same repo][int] |
+|                          |                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| **Role**                 | User settings that complement the site's accessibility — no auto-fix                       |
+| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                                                 |
+| **Bundle sizes**         | Loader ~6 KB · Core ~28 KB · CSS ~3 KB (gzip)                                              |
+| **Locales**              | 28 — all languages with ≥ 8 M speakers + RTL support (ar, fa, ur, he)                      |
+| **Runtime dependencies** | 0                                                                                          |
+| **Tracking**             | none — no cookies, no requests beyond loading its own files ([privacy](./docs/privacy.md)) |
+| **Persistence**          | localStorage only, single key (configurable)                                               |
+| **Framework wrappers**   | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separate repo][int]                   |
+| **CMS/Shop plugins**     | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [same repo][int]                   |
 
 [int]: https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations
 
@@ -74,6 +74,7 @@ In-depth guides live in [`docs/`](./docs/):
 - [**Usage**](./docs/usage.md) — CDN (preferred) and npm / self-hosted
 - [**Versioning**](./docs/versioning.md) — the immutable/floating CDN path scheme + SRI
 - [**Configuration**](./docs/configuration.md) — `window.AccessibilityWidgetConfig` + the runtime API
+- [**Privacy**](./docs/privacy.md) — what is stored and transmitted, plus a model text for your privacy policy
 - [**Authoring integrations**](./docs/authoring-integrations.md) — the contract for building a wrapper / plugin
 
 ## Repository layout
@@ -119,8 +120,11 @@ window.AccessibilityWidgetConfig = {
 await AccessibilityWidget.applyProfile('visionImpaired');
 await AccessibilityWidget.setLocale('ja');
 AccessibilityWidget.setPosition({ x: 40, y: 200 });
-AccessibilityWidget.on('profileApplied', ({ profile }) => analytics.track('a11y', profile));
+AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // keep it local
 ```
+
+> [!WARNING]
+> Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [docs/privacy.md](./docs/privacy.md).
 
 Full reference: [`packages/widget/README.md`](./packages/widget/README.md).
 
@@ -189,17 +193,17 @@ Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Web
 
 ### Auf einen Blick
 
-|                          |                                                                                     |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix |
-| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                            |
-| **Bundle-Größen**        | Loader ~6 KB · Core ~28 KB · CSS ~3 KB (gzip)                                       |
-| **Locales**              | 28 — alle Sprachen mit ≥ 8 Mio. Sprechern + RTL-Support (ar, fa, ur, he)            |
-| **Runtime-Dependencies** | 0                                                                                   |
-| **Tracking**             | keines — kein Cookie, keine Netzwerk-Requests außer dem Core-/CSS-Fetch             |
-| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                                    |
-| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]           |
-| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int]        |
+|                          |                                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix                                  |
+| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                                                             |
+| **Bundle-Größen**        | Loader ~6 KB · Core ~28 KB · CSS ~3 KB (gzip)                                                                        |
+| **Locales**              | 28 — alle Sprachen mit ≥ 8 Mio. Sprechern + RTL-Support (ar, fa, ur, he)                                             |
+| **Runtime-Dependencies** | 0                                                                                                                    |
+| **Tracking**             | keines — kein Cookie, keine Requests außer zum Laden der eigenen Dateien ([Datenschutz](./docs/privacy.md#-deutsch)) |
+| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                                                                     |
+| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]                                            |
+| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int]                                         |
 
 ### 1-Zeilen-Integration
 
@@ -231,6 +235,7 @@ Ausführliche Guides liegen in [`docs/`](./docs/):
 - [**Usage**](./docs/usage.md) — CDN (bevorzugt) und npm / Self-Hosted
 - [**Versioning**](./docs/versioning.md) — das Schema unveränderlicher/gleitender CDN-Pfade + SRI
 - [**Configuration**](./docs/configuration.md) — `window.AccessibilityWidgetConfig` + die Runtime-API
+- [**Privacy**](./docs/privacy.md#-deutsch) — was gespeichert und übertragen wird, plus Mustertext für die Datenschutzerklärung
 - [**Authoring integrations**](./docs/authoring-integrations.md) — der Vertrag zum Bau eines Wrappers / Plugins
 
 ### Repository-Aufbau
@@ -276,8 +281,11 @@ window.AccessibilityWidgetConfig = {
 await AccessibilityWidget.applyProfile('visionImpaired');
 await AccessibilityWidget.setLocale('ja');
 AccessibilityWidget.setPosition({ x: 40, y: 200 });
-AccessibilityWidget.on('profileApplied', ({ profile }) => analytics.track('a11y', profile));
+AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // lokal halten
 ```
+
+> [!WARNING]
+> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
 
 Vollständige Referenz: [`packages/widget/README.md`](./packages/widget/README.md).
 

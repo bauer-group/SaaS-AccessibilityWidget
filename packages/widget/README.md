@@ -214,7 +214,7 @@ await window.AccessibilityWidget.setLocale('fr');
 window.AccessibilityWidget.setPosition({ x: 40, y: 200 });
 window.AccessibilityWidget.setPosition(null); // back to the config anchor
 
-// Subscribe to events (e.g. privacy-friendly analytics)
+// Subscribe to events (react locally — see the privacy note below)
 const off = window.AccessibilityWidget.on('stateChange', ({ state }) => {
   console.log(
     'active:',
@@ -224,10 +224,12 @@ const off = window.AccessibilityWidget.on('stateChange', ({ state }) => {
 off(); // unsubscribe later
 
 // Or natively, without the helper
-document.addEventListener('accessibility-widget:profileApplied', (e) => {
-  analytics.track('a11y_profile', e.detail.profile);
+document.addEventListener('accessibility-widget:open', () => {
+  document.body.classList.add('a11y-panel-open'); // e.g. move a chat bubble aside
 });
 ```
+
+> **Privacy:** do not send widget events or state to analytics. Profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23) that needs an explicit legal basis. Details: [docs/privacy.md](../../docs/privacy.md).
 
 ### Events
 
@@ -478,7 +480,7 @@ await window.AccessibilityWidget.setLocale('fr');
 window.AccessibilityWidget.setPosition({ x: 40, y: 200 });
 window.AccessibilityWidget.setPosition(null); // zurück zum Config-Anker
 
-// Events abonnieren (z. B. Analytics, privacy-friendly)
+// Events abonnieren (lokal reagieren — siehe Datenschutz-Hinweis unten)
 const off = window.AccessibilityWidget.on('stateChange', ({ state }) => {
   console.log(
     'active:',
@@ -488,10 +490,12 @@ const off = window.AccessibilityWidget.on('stateChange', ({ state }) => {
 off(); // später unsubscriben
 
 // Alternativ nativ, ohne Helper
-document.addEventListener('accessibility-widget:profileApplied', (e) => {
-  analytics.track('a11y_profile', e.detail.profile);
+document.addEventListener('accessibility-widget:open', () => {
+  document.body.classList.add('a11y-panel-open'); // z. B. Chat-Bubble zur Seite schieben
 });
 ```
+
+> **Datenschutz:** Widget-Events oder -Zustand nicht an Analytics senden. Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23), die eine ausdrückliche Rechtsgrundlage erfordern. Details: [docs/privacy.md](../../docs/privacy.md#-deutsch).
 
 #### Events
 
