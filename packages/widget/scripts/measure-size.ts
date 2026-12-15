@@ -28,10 +28,15 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // (textSpacing preset: word + paragraph spacing), +48 B for PLAT-03 (one
   // colour filter chain), +32 B for FEAT-07 (animation duration reset),
   // +128 B for FEAT-13 (readable font scoped to text, icon/code exclusions),
-  // +192 B for V2-04 (big hand and I-beam cursors).
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 560 },
+  // +192 B for V2-04 (big hand and I-beam cursors). +16 B because the core
+  // and CSS SRI digests baked into the loader change with every core or CSS
+  // build: incompressible base64 that moves the gzip size by a few bytes
+  // (A11Y-01 changed both files and the unchanged loader grew 5 B).
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 576 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
-  'accessibility-widget.min.css': { gzip: 3 * 1024 },
+  // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
+  // viewport-capped panel, full-screen sheet below 520 px).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 48 },
 };
 
 let failed = false;

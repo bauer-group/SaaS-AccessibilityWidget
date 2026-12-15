@@ -1,7 +1,25 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { loadPanelPosition, savePanelPosition, makeDraggable } from '../src/panel/drag.js';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import {
+  loadPanelPosition,
+  savePanelPosition,
+  makeDraggable,
+  SHEET_QUERY,
+  type DraggableHandle,
+  type DraggableOptions,
+} from '../src/panel/drag.js';
 
 const KEY = 'aw-test';
+
+// Every handle listens on window; destroy them so no test sees another's.
+const live: DraggableHandle[] = [];
+function draggable(opts: DraggableOptions): DraggableHandle {
+  const handle = makeDraggable(opts);
+  live.push(handle);
+  return handle;
+}
+afterEach(() => {
+  for (const handle of live.splice(0)) handle.destroy();
+});
 
 function dispatchPointer(
   target: Element,
@@ -94,7 +112,7 @@ describe('makeDraggable', () => {
     // Initialising with no stored position must NOT set inline coords — the
     // panel keeps whatever its `.aw-panel--bottom-right` class dictates.
     const { root, handle } = installRoot();
-    makeDraggable({ root, handle, storageKey: KEY });
+    draggable({ root, handle, storageKey: KEY });
     expect(root.style.left).toBe('');
     expect(root.style.top).toBe('');
     expect(root.hasAttribute('data-aw-moved')).toBe(false);
@@ -103,7 +121,7 @@ describe('makeDraggable', () => {
   it('restores a persisted position synchronously on construction', () => {
     savePanelPosition(KEY, { x: 42, y: 64 });
     const { root, handle } = installRoot();
-    makeDraggable({ root, handle, storageKey: KEY });
+    draggable({ root, handle, storageKey: KEY });
     expect(root.style.left).toBe('42px');
     expect(root.style.top).toBe('64px');
     expect(root.getAttribute('data-aw-moved')).toBe('1');
@@ -112,7 +130,7 @@ describe('makeDraggable', () => {
   it('pointerdown + pointermove + pointerup translates root and persists', () => {
     const { root, handle } = installRoot();
     const onChange = vi.fn();
-    makeDraggable({ root, handle, storageKey: KEY, onChange });
+    draggable({ root, handle, storageKey: KEY, onChange });
 
     dispatchPointer(handle, 'pointerdown', { pointerId: 1, clientX: 150, clientY: 150, button: 0 });
     dispatchPointer(handle, 'pointermove', { pointerId: 1, clientX: 220, clientY: 180 });
@@ -129,7 +147,7 @@ describe('makeDraggable', () => {
     const { root, handle } = installRoot();
     const closeBtn = document.createElement('button');
     handle.appendChild(closeBtn);
-    makeDraggable({ root, handle, storageKey: KEY });
+    draggable({ root, handle, storageKey: KEY });
 
     dispatchPointer(closeBtn, 'pointerdown', {
       pointerId: 1,
@@ -151,7 +169,7 @@ describe('makeDraggable', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1000, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
 
-    makeDraggable({ root, handle, storageKey: KEY });
+    draggable({ root, handle, storageKey: KEY });
     dispatchPointer(handle, 'pointerdown', { pointerId: 1, clientX: 150, clientY: 150, button: 0 });
     // Drag wildly beyond the right/bottom edges.
     dispatchPointer(handle, 'pointermove', { pointerId: 1, clientX: 9999, clientY: 9999 });
@@ -168,7 +186,7 @@ describe('makeDraggable', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1000, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
 
-    makeDraggable({ root, handle, storageKey: KEY });
+    draggable({ root, handle, storageKey: KEY });
     root.dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'ArrowRight',
@@ -183,7 +201,7 @@ describe('makeDraggable', () => {
 
   it('plain Arrow (no modifiers) is ignored — pattern matches Ctrl+Shift only', () => {
     const { root, handle } = installRoot();
-    makeDraggable({ root, handle, storageKey: KEY });
+    draggable({ root, handle, storageKey: KEY });
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(root.style.left).toBe('');
     expect(loadPanelPosition(KEY)).toBeNull();
@@ -193,7 +211,7 @@ describe('makeDraggable', () => {
     const { root, handle } = installRoot();
     Object.defineProperty(window, 'innerWidth', { value: 1000, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
-    const drag = makeDraggable({ root, handle, storageKey: KEY });
+    const drag = draggable({ root, handle, storageKey: KEY });
     // Move once to create persisted state.
     dispatchPointer(handle, 'pointerdown', { pointerId: 1, clientX: 150, clientY: 150, button: 0 });
     dispatchPointer(handle, 'pointermove', { pointerId: 1, clientX: 160, clientY: 160 });
@@ -209,7 +227,7 @@ describe('makeDraggable', () => {
   it('destroy() detaches pointer listeners — subsequent events are no-ops', () => {
     const { root, handle } = installRoot();
     const onChange = vi.fn();
-    const drag = makeDraggable({ root, handle, storageKey: KEY, onChange });
+    const drag = draggable({ root, handle, storageKey: KEY, onChange });
     drag.destroy();
 
     dispatchPointer(handle, 'pointerdown', { pointerId: 1, clientX: 150, clientY: 150, button: 0 });
@@ -220,5 +238,73 @@ describe('makeDraggable', () => {
     // No drag means no inline position got written — CSS stays in control.
     expect(root.style.left).toBe('');
     expect(root.hasAttribute('data-aw-moved')).toBe(false);
+  });
+});
+
+// A11Y-01: a saved position must never push the panel out of the viewport.
+describe('viewport clamp of the saved position', () => {
+  const viewport = (w: number, h: number): void => {
+    Object.defineProperty(window, 'innerWidth', { value: w, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: h, configurable: true });
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    viewport(1000, 800);
+  });
+
+  afterEach(() => {
+    viewport(1024, 768);
+    vi.unstubAllGlobals();
+  });
+
+  it('shows a saved position outside the viewport clamped, and keeps the saved value', () => {
+    savePanelPosition(KEY, { x: 1500, y: 1200 });
+    const { root, handle } = installRoot(420, 300);
+    draggable({ root, handle, storageKey: KEY });
+    // 1000 - 420 - 8 = 572; 800 - 300 - 8 = 492.
+    expect(root.style.left).toBe('572px');
+    expect(root.style.top).toBe('492px');
+    expect(loadPanelPosition(KEY)).toEqual({ x: 1500, y: 1200 });
+  });
+
+  it('re-clamps on resize (once per frame) and returns once there is room again', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    savePanelPosition(KEY, { x: 500, y: 400 });
+    const { root, handle } = installRoot(420, 300);
+    const drag = draggable({ root, handle, storageKey: KEY });
+    expect(root.style.left).toBe('500px');
+
+    viewport(800, 600);
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    expect(frames).toHaveLength(1);
+    frames.shift()!(0);
+    // 800 - 420 - 8 = 372; 600 - 300 - 8 = 292.
+    expect([root.style.left, root.style.top]).toEqual(['372px', '292px']);
+
+    viewport(1600, 1200);
+    window.dispatchEvent(new Event('resize'));
+    frames.shift()!(0);
+    expect([root.style.left, root.style.top]).toEqual(['500px', '400px']);
+
+    drag.destroy();
+    window.dispatchEvent(new Event('resize'));
+    expect(frames).toHaveLength(0);
+  });
+
+  it('does not drag or move the full-screen sheet', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === SHEET_QUERY }));
+    const { root, handle } = installRoot();
+    draggable({ root, handle, storageKey: KEY });
+    dispatchPointer(handle, 'pointerdown', { pointerId: 1, clientX: 150, clientY: 150, button: 0 });
+    dispatchPointer(handle, 'pointermove', { pointerId: 1, clientX: 220, clientY: 180 });
+    dispatchPointer(handle, 'pointerup', { pointerId: 1, clientX: 220, clientY: 180 });
+    root.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true, shiftKey: true }),
+    );
+    expect(root.style.left).toBe('');
+    expect(loadPanelPosition(KEY)).toBeNull();
   });
 });

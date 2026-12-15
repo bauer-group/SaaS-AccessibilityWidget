@@ -4,12 +4,25 @@
  * AGPL-3.0-only or commercial (info@ge.bauer-group.com) — see LICENSE / LICENSING.md
  */
 
+/* A11Y-01: every widget box includes its padding and border in its size, so
+   a panel capped to the viewport stays inside it — whatever box-sizing the
+   host page sets globally. */
+.aw-panel,
+.aw-panel *,
+#aw-struct-nav,
+#aw-struct-nav * {
+  box-sizing: border-box;
+}
+
 .aw-panel {
   position: fixed;
   z-index: 2147483647;
   width: 420px;
-  max-width: 95vw;
-  max-height: 85vh;
+  /* WCAG 1.4.10: never wider or taller than the viewport; the panel scrolls
+     inside. 100px = the 80px bottom anchor (FAB + gap) + a 20px top margin. */
+  max-width: calc(100% - 40px);
+  max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 100px);
   overflow-y: auto;
   /* `overflow-y: auto` silently forces `overflow-x: auto` — which would
      expose a horizontal scrollbar the moment any tooltip peeks over the
@@ -102,6 +115,7 @@
 
 .aw-toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
   align-items: stretch;
@@ -556,6 +570,7 @@
   right: 20px;
   z-index: 2147483647;
   width: 320px;
+  max-width: calc(100% - 40px);
   max-height: 70vh;
   overflow-y: auto;
   background: #fff;
@@ -611,17 +626,24 @@
   outline: 2px solid #0058a3;
 }
 
-@media (max-width: 520px) {
+/* A11Y-01: on a narrow or short viewport (phone, landscape phone, 400 %
+   zoom) there is no room for a floating dialog: the panel becomes a
+   full-screen sheet and cannot be dragged. !important beats the inline
+   position of a dragged panel. panel/drag.ts checks the same query. */
+@media (max-width: 520px), (max-height: 520px) {
   .aw-panel {
-    width: calc(100vw - 40px);
-    bottom: 80px;
-    left: 20px;
-    right: 20px;
+    inset: 0 !important;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
   }
-  .aw-panel--top-right,
-  .aw-panel--top-left {
-    top: 20px;
-    bottom: auto;
+  .aw-header {
+    cursor: auto;
+    touch-action: auto;
+  }
+  .aw-drag-grip {
+    display: none;
   }
 }
 

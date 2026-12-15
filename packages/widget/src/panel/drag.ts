@@ -6,6 +6,11 @@
  *
  * Keyboard users get an equivalent shortcut (Ctrl+Shift+Arrow) — a draggable
  * accessibility widget with no keyboard path would be self-defeating.
+ *
+ * The saved position is a preference, not a guarantee (A11Y-01): it is
+ * clamped into the viewport on open and whenever the viewport or the panel
+ * changes size, without overwriting it, so a panel moved on a large screen
+ * is never cut off on a small one and returns once there is room again.
  */
 
 import { warnIfDebug } from '../util/debug.js';
@@ -20,6 +25,14 @@ export interface PanelPosition {
 const KEYBOARD_STEP = 20;
 const EDGE_MARGIN = 8;
 
+/**
+ * Viewports on which widget.css shows the panel as a full-screen sheet.
+ * Keep in sync with the media query there; the sheet is never dragged.
+ */
+export const SHEET_QUERY = '(max-width: 520px), (max-height: 520px)';
+
+const isSheet = (): boolean => typeof matchMedia === 'function' && matchMedia(SHEET_QUERY).matches;
+
 export interface DraggableOptions {
   root: HTMLElement;
   handle: HTMLElement;
@@ -29,7 +42,7 @@ export interface DraggableOptions {
 }
 
 export interface DraggableHandle {
-  /** Re-apply the saved position. */
+  /** Re-apply the saved position, clamped into the viewport. */
   restore(): void;
   /** Remove listeners. */
   destroy(): void;
@@ -66,13 +79,30 @@ function positionKey(storageKey: string): string {
 export function makeDraggable(opts: DraggableOptions): DraggableHandle {
   const { root, handle, storageKey, onChange } = opts;
 
+  // The preferred position: saved by the user, shown clamped by fit().
   let current: PanelPosition | null = loadPanelPosition(storageKey);
-  applyPosition(root, current);
+  let frame = 0;
+
+  function fit(): void {
+    frame = 0;
+    applyPosition(root, current && clampToViewport(current, root));
+  }
+  fit();
 
   // One controller owns every listener this handle registers, so destroy() is
   // a single abort() instead of a remove-per-listener checklist that can drift.
   const ac = new AbortController();
   const { signal } = ac;
+
+  // Re-fit at most once per frame when the viewport (resize also fires on
+  // rotation) or the panel changes size: its stylesheet arriving after the
+  // core, the XL switch, a collapsed section, a longer translation.
+  const schedule = (): void => {
+    frame ||= requestAnimationFrame(fit);
+  };
+  window.addEventListener('resize', schedule, { signal });
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+  observer?.observe(root);
 
   // --- Pointer drag --------------------------------------------------------
   let dragging = false;
@@ -83,8 +113,8 @@ export function makeDraggable(opts: DraggableOptions): DraggableHandle {
   let pointerId = -1;
 
   function onPointerDown(ev: PointerEvent): void {
-    // Only primary button / primary touch.
-    if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    // Only primary button / primary touch, and never the full-screen sheet.
+    if ((ev.button !== 0 && ev.pointerType === 'mouse') || isSheet()) return;
     // Don't steal clicks from interactive controls within the handle.
     const target = ev.target as Element | null;
     if (
@@ -134,7 +164,7 @@ export function makeDraggable(opts: DraggableOptions): DraggableHandle {
 
   // --- Keyboard fallback ---------------------------------------------------
   function onKey(ev: KeyboardEvent): void {
-    if (!ev.ctrlKey || !ev.shiftKey) return;
+    if (!ev.ctrlKey || !ev.shiftKey || isSheet()) return;
     const rect = root.getBoundingClientRect();
     let { left, top } = rect;
     let moved = false;
@@ -167,14 +197,18 @@ export function makeDraggable(opts: DraggableOptions): DraggableHandle {
   root.addEventListener('keydown', onKey, { signal });
 
   return {
-    restore: () => applyPosition(root, current),
+    restore: fit,
     reset: () => {
       current = null;
       savePanelPosition(storageKey, null);
       clearPosition(root);
       onChange?.(null);
     },
-    destroy: () => ac.abort(),
+    destroy: () => {
+      ac.abort();
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    },
   };
 }
 
