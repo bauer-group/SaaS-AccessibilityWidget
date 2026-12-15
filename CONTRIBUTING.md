@@ -74,15 +74,15 @@ The root scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) run a
 The widget has **hard size targets**:
 
 - Loader: ~5.7 KB gzip
-- Core: ~26 KB gzip (28 locales embedded — `accessibility-widget-core.min.js`)
+- Core: ~26 KB gzip (29 locales embedded — `accessibility-widget-core.min.js`)
 - CSS: ~3 KB gzip
 
 Every build prints the sizes at the end (`scripts/measure-size.ts`). If you make a feature PR that exceeds the budget, a discussion is due **before** any code is merged.
 
-## i18n (28 locales)
+## i18n (29 locales)
 
-Currently supported (28 locales, all languages with ≥ 8 million speakers & reliably renderable typefaces):
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`.
+Currently supported (29 locales: all languages with ≥ 8 million speakers & reliably renderable typefaces, plus community-contributed exceptions — currently: Latvian):
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
 RTL locales: `ar`, `fa`, `ur`, `he` (the panel flips automatically via `isRtl()`).
 
@@ -202,15 +202,15 @@ Die Root-Scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) laufe
 Das Widget hat **harte Größen-Ziele**:
 
 - Loader: ~5,7 KB gzip
-- Core: ~26 KB gzip (28 Locales eingebettet — `accessibility-widget-core.min.js`)
+- Core: ~26 KB gzip (29 Locales eingebettet — `accessibility-widget-core.min.js`)
 - CSS: ~3 KB gzip
 
 Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`). Wenn Sie einen Feature-PR machen, der das Budget überschreitet, ist eine Diskussion fällig, **bevor** Code gemergt wird.
 
-### i18n (28 Locales)
+### i18n (29 Locales)
 
-Aktuell unterstützt (28 Locales, alle Sprachen mit ≥ 8 Mio Sprechern & zuverlässig renderbarer Schrift):
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`.
+Aktuell unterstützt (29 Locales: alle Sprachen mit ≥ 8 Mio Sprechern & zuverlässig renderbarer Schrift, plus von der Community beigesteuerte Ausnahmen — aktuell: Lettisch):
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
 RTL-Locales: `ar`, `fa`, `ur`, `he` (Panel dreht automatisch via `isRtl()`).
 

@@ -10,7 +10,7 @@ export const en = {
   meta: {
     title: 'Accessibility Widget — one line of code · BFSG · WCAG 2.2 AA',
     description:
-      'A lazy-loading accessibility widget for BFSG / EN 301 549 / WCAG 2.2 AA. One line of code, 28 languages, ~6 KB loader, zero tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
+      'A lazy-loading accessibility widget for BFSG / EN 301 549 / WCAG 2.2 AA. One line of code, 29 languages, ~6 KB loader, zero tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
   },
 
   nav: {
@@ -35,7 +35,7 @@ export const en = {
     eyebrow: 'BFSG · EN 301 549 · WCAG 2.2 AA',
     title: 'Digital accessibility —',
     titleAccent: 'in one line of code',
-    lede: 'A lazy-loading accessibility widget: ~6 KB loader, ~28 KB core, <strong>28 languages</strong>, no cookies, no tracking, and no DOM/ARIA override of your page.',
+    lede: 'A lazy-loading accessibility widget: ~6 KB loader, ~28 KB core, <strong>29 languages</strong>, no cookies, no tracking, and no DOM/ARIA override of your page.',
     codeCaption: 'Add this one line — that is it:',
     copy: 'Copy',
     copied: 'Copied ✓',
@@ -52,7 +52,7 @@ export const en = {
     coreV: '≤ 30 KB',
     coreU: 'gzip',
     localesT: 'Locales',
-    localesV: '28',
+    localesV: '29',
     localesU: 'languages',
     depsT: 'Dependencies',
     depsV: '0',
@@ -71,7 +71,7 @@ export const en = {
     privacyT: 'Zero tracking, zero cookies',
     privacyB:
       'No analytics, no third-party calls, no cookies. All preferences live in <code>localStorage</code> on the visitor’s device.',
-    i18nT: '28 languages, RTL-ready',
+    i18nT: '29 languages, RTL-ready',
     i18nB:
       'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu.',
     profilesT: 'Curated profiles',
@@ -109,7 +109,7 @@ export const en = {
     localeKicker: 'Live, no reload',
     localeTitle: 'Switch language',
     localeBody:
-      '28 languages available. The panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in widget state.',
+      '29 languages available. The panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in widget state.',
     localeLabel: 'Widget language',
     resetKicker: 'Back to zero',
     resetTitle: 'Clear preferences',

@@ -8,7 +8,7 @@ export const de: Dict = {
   meta: {
     title: 'Accessibility Widget — eine Zeile Code · BFSG · WCAG 2.2 AA',
     description:
-      'Ein lazy-loading Accessibility-Widget für BFSG / EN 301 549 / WCAG 2.2 AA. Eine Zeile Code, 28 Sprachen, ~6 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
+      'Ein lazy-loading Accessibility-Widget für BFSG / EN 301 549 / WCAG 2.2 AA. Eine Zeile Code, 29 Sprachen, ~6 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
   },
 
   nav: {
@@ -33,7 +33,7 @@ export const de: Dict = {
     eyebrow: 'BFSG · EN 301 549 · WCAG 2.2 AA',
     title: 'Digitale Barrierefreiheit —',
     titleAccent: 'in einer Zeile Code',
-    lede: 'Ein lazy-loading Accessibility-Widget: ~6 KB Loader, ~28 KB Core, <strong>28 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite.',
+    lede: 'Ein lazy-loading Accessibility-Widget: ~6 KB Loader, ~28 KB Core, <strong>29 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite.',
     codeCaption: 'Diese eine Zeile einbauen — das war’s:',
     copy: 'Kopieren',
     copied: 'Kopiert ✓',
@@ -50,7 +50,7 @@ export const de: Dict = {
     coreV: '≤ 30 KB',
     coreU: 'gzip',
     localesT: 'Sprachen',
-    localesV: '28',
+    localesV: '29',
     localesU: 'Locales',
     depsT: 'Dependencies',
     depsV: '0',
@@ -69,7 +69,7 @@ export const de: Dict = {
     privacyT: 'Kein Tracking, keine Cookies',
     privacyB:
       'Keine Analytics, keine Drittanbieter-Calls, keine Cookies. Alle Präferenzen liegen im <code>localStorage</code> auf dem Gerät der Besucher:innen.',
-    i18nT: '28 Sprachen, RTL-fähig',
+    i18nT: '29 Sprachen, RTL-fähig',
     i18nB:
       'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu.',
     profilesT: 'Kuratierte Profile',
@@ -107,7 +107,7 @@ export const de: Dict = {
     localeKicker: 'Live, ohne Reload',
     localeTitle: 'Sprache wechseln',
     localeBody:
-      '28 Sprachen verfügbar. Das Panel rerendert live via <code>AccessibilityWidget.setLocale()</code>, persistiert im Widget-State.',
+      '29 Sprachen verfügbar. Das Panel rerendert live via <code>AccessibilityWidget.setLocale()</code>, persistiert im Widget-State.',
     localeLabel: 'Widget-Sprache',
     resetKicker: 'Alles zurück',
     resetTitle: 'Präferenzen löschen',

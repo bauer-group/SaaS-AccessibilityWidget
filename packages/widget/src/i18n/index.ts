@@ -31,6 +31,7 @@ import { el } from './el.js';
 import { hu } from './hu.js';
 import { ro } from './ro.js';
 import { uk } from './uk.js';
+// Community-contributed exception to the ≥ 8M rule
 import { lv } from './lv.js';
 
 export const translations: Record<Locale, Translation> = {

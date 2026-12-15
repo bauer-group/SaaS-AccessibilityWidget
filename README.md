@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **BFSG · EN 301 549 · WCAG 2.2 AA** — lazy-loading, CDN-ready, zero-tracking Accessibility-Widget.
-> Loader ~5.7 KB gzip, Core ~26 KB gzip (28 locales embedded). No cookies, no DOM/ARIA overrides of the host page.
+> Loader ~5.7 KB gzip, Core ~26 KB gzip (29 locales embedded). No cookies, no DOM/ARIA overrides of the host page.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
@@ -12,7 +12,7 @@ Built by [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only or commercial (
 [![npm version](https://img.shields.io/npm/v/@bauer-group/accessibility-widget?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bauer-group/accessibility-widget)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only%20or%20commercial-0058a3)](./LICENSING.md)
 ![loader size](https://img.shields.io/badge/loader-~5.7%20KB%20gzip-success)
-![locales](https://img.shields.io/badge/locales-28-success)
+![locales](https://img.shields.io/badge/locales-29-success)
 ![runtime deps](https://img.shields.io/badge/runtime%20deps-0-success)
 
 📖 **[Documentation](./docs/)** &nbsp;·&nbsp; 🧩 **[Integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations)** (React, Vue, … · WordPress, Shopify, …)
@@ -25,16 +25,16 @@ It gives **end users** a lightweight preferences panel — font size, contrast, 
 
 ## At a glance
 
-|                          |                                                                          |
-| ------------------------ | ------------------------------------------------------------------------ |
-| **Compliance targets**   | BFSG (§ 14 BAnfrE), EN 301 549 § 9.1–9.4, WCAG 2.2 AA                    |
-| **Bundle sizes**         | Loader ~5.7 KB · Core ~26 KB · CSS ~3 KB (gzip)                          |
-| **Locales**              | 28 — all languages with ≥ 8 M speakers + RTL support (ar, fa, ur, he)    |
-| **Runtime dependencies** | 0                                                                        |
-| **Tracking**             | none — no cookies, no network requests beyond core/CSS fetch             |
-| **Persistence**          | localStorage only, single key (configurable)                             |
-| **Framework wrappers**   | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separate repo][int] |
-| **CMS/Shop plugins**     | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [same repo][int] |
+|                          |                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Compliance targets**   | BFSG (§ 14 BAnfrE), EN 301 549 § 9.1–9.4, WCAG 2.2 AA                                                                             |
+| **Bundle sizes**         | Loader ~5.7 KB · Core ~26 KB · CSS ~3 KB (gzip)                                                                                   |
+| **Locales**              | 29 — all languages with ≥ 8 M speakers, plus community-contributed exceptions (currently: Latvian) + RTL support (ar, fa, ur, he) |
+| **Runtime dependencies** | 0                                                                                                                                 |
+| **Tracking**             | none — no cookies, no network requests beyond core/CSS fetch                                                                      |
+| **Persistence**          | localStorage only, single key (configurable)                                                                                      |
+| **Framework wrappers**   | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separate repo][int]                                                          |
+| **CMS/Shop plugins**     | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [same repo][int]                                                          |
 
 [int]: https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations
 
@@ -156,7 +156,7 @@ Details: [LICENSING.md](./LICENSING.md). Contributions require a signed [CLA](./
 ## 🇩🇪 Deutsch
 
 > **BFSG · EN 301 549 · WCAG 2.2 AA** — lazy-loading, CDN-ready, tracking-freies Accessibility-Widget.
-> Loader ~5,7 KB gzip, Core ~26 KB gzip (28 Locales eingebettet). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~5,7 KB gzip, Core ~26 KB gzip (29 Locales eingebettet). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
@@ -165,7 +165,7 @@ Entwickelt von [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only oder komm
 [![npm version](https://img.shields.io/npm/v/@bauer-group/accessibility-widget?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bauer-group/accessibility-widget)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only%20or%20commercial-0058a3)](./LICENSING.md)
 ![loader size](https://img.shields.io/badge/loader-~5.7%20KB%20gzip-success)
-![locales](https://img.shields.io/badge/locales-28-success)
+![locales](https://img.shields.io/badge/locales-29-success)
 ![runtime deps](https://img.shields.io/badge/runtime%20deps-0-success)
 
 📖 **[Dokumentation](./docs/)** &nbsp;·&nbsp; 🧩 **[Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations)** (React, Vue, … · WordPress, Shopify, …)
@@ -178,16 +178,16 @@ Es gibt **End-Usern** ein leichtgewichtiges Präferenz-Panel — Schriftgröße,
 
 ### Auf einen Blick
 
-|                          |                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| **Compliance-Ziele**     | BFSG (§ 14 BAnfrE), EN 301 549 § 9.1–9.4, WCAG 2.2 AA                        |
-| **Bundle-Größen**        | Loader ~5,7 KB · Core ~26 KB · CSS ~3 KB (gzip)                              |
-| **Locales**              | 28 — alle Sprachen mit ≥ 8 Mio. Sprechern + RTL-Support (ar, fa, ur, he)     |
-| **Runtime-Dependencies** | 0                                                                            |
-| **Tracking**             | keines — kein Cookie, keine Netzwerk-Requests außer dem Core-/CSS-Fetch      |
-| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                             |
-| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]    |
-| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int] |
+|                          |                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Compliance-Ziele**     | BFSG (§ 14 BAnfrE), EN 301 549 § 9.1–9.4, WCAG 2.2 AA                                                                                        |
+| **Bundle-Größen**        | Loader ~5,7 KB · Core ~26 KB · CSS ~3 KB (gzip)                                                                                              |
+| **Locales**              | 29 — alle Sprachen mit ≥ 8 Mio. Sprechern, plus von der Community beigesteuerte Ausnahmen (aktuell: Lettisch) + RTL-Support (ar, fa, ur, he) |
+| **Runtime-Dependencies** | 0                                                                                                                                            |
+| **Tracking**             | keines — kein Cookie, keine Netzwerk-Requests außer dem Core-/CSS-Fetch                                                                      |
+| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                                                                                             |
+| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]                                                                    |
+| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int]                                                                 |
 
 ### 1-Zeilen-Integration
 
