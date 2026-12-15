@@ -422,6 +422,21 @@ describe('accessibility statement link (statementUrl)', () => {
     const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
     expect(link?.hasAttribute('target')).toBe(false);
   });
+
+  it('renders a mailto: link in the same tab', () => {
+    mounted = mountWithStatement('mailto:a11y@example.com');
+    const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
+    expect(link?.getAttribute('href')).toBe('mailto:a11y@example.com');
+    expect(link?.hasAttribute('target')).toBe(false);
+  });
+
+  it.each(['java\tscript:alert(1)', ' javascript:alert(1)', 'JAVASCRIPT:alert(1)'])(
+    'renders no link for the unsafe scheme %j',
+    (url) => {
+      mounted = mountWithStatement(url);
+      expect(document.querySelector('.aw-statement-link')).toBeNull();
+    },
+  );
 });
 
 describe('TTS lifecycle on panel destroy', () => {

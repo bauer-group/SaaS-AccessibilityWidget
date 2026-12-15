@@ -25,6 +25,7 @@ import {
 } from './state.js';
 import { openPanel, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
+import { safeUrl } from './util/url.js';
 
 export interface CoreOpenOptions {
   trigger?: HTMLElement;
@@ -74,9 +75,10 @@ function open(opts: CoreOpenOptions = {}): void {
     config,
     locale,
     state,
-    // opts.statementUrl wins over config.statementUrl — covers the
-    // "open the widget with a one-off statement link" edge case.
-    statementUrl: opts.statementUrl ?? config.statementUrl ?? undefined,
+    // A valid opts.statementUrl wins over config.statementUrl — covers the
+    // "open the widget with a one-off statement link" edge case. It gets the
+    // same scheme allowlist as the config value; a rejected one falls back.
+    statementUrl: safeUrl(opts.statementUrl) ?? config.statementUrl ?? undefined,
     onClose: close,
     onStateChange: (next) => {
       dispatchWidgetEvent('stateChange', { state: next });

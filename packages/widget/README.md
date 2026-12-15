@@ -110,9 +110,9 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 ### Legal / compliance
 
-| Field          | Type     | Default | Purpose                                                                                                                                                                      |
-| -------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statementUrl` | `string` | —       | URL to the accessibility statement (panel footer link). Recommended for BFSG § 14 / EN 301 549 § 12.1.1. Only `http(s)` + relative URLs; `javascript:` / `data:` are blocked |
+| Field          | Type     | Default | Purpose                                                                                                                                                                                                                                                   |
+| -------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statementUrl` | `string` | —       | URL to the accessibility statement (panel footer link). Recommended for BFSG § 14 / EN 301 549 § 12.1.1. Only `http(s)`, `mailto:` and relative URLs; every other scheme (`javascript:`, `data:`, …) is dropped. Also applies to `open({ statementUrl })` |
 
 ### Behavior
 

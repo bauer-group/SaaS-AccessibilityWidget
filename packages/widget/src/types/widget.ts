@@ -174,6 +174,8 @@ export interface WidgetConfig {
    *
    * Absolute URLs (`http://`, `https://`, protocol-relative `//…`) open in a
    * new tab with `rel="noopener noreferrer"`; relative paths stay same-tab.
+   * Only `http(s)`, `mailto:` and relative URLs are accepted — any other
+   * scheme (`javascript:`, `data:`, …) is dropped and no link is rendered.
    */
   statementUrl?: string;
 

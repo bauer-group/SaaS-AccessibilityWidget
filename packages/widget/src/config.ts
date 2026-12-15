@@ -8,6 +8,7 @@ import {
 import type { Locale } from './types/locale.js';
 import { normalizeLocale, isLocale } from './types/index.js';
 import { warnIfDebug } from './util/debug.js';
+import { safeUrl } from './util/url.js';
 
 /**
  * Fully-resolved config with no optional fields — every loader / panel /
@@ -190,16 +191,13 @@ function resolveStatementUrl(
   requested: WidgetConfig['statementUrl'],
   debug: boolean,
 ): string | null {
-  if (!requested) return null;
-  const trimmed = String(requested).trim();
-  if (!trimmed) return null;
-  // A best-effort sanity check: block javascript: / data: schemes to avoid
-  // footguns when the host interpolates user input.
-  if (/^\s*(?:javascript|data):/i.test(trimmed)) {
-    if (debug) warnIfDebug(`config.statementUrl "${trimmed}" uses a blocked scheme; ignoring`);
-    return null;
-  }
-  return trimmed;
+  // Allowlist (http/https/mailto + relative) instead of a scheme blocklist:
+  // the host may interpolate user input, and the value ends up in an href.
+  const safe = safeUrl(requested);
+  const raw = String(requested ?? '').trim();
+  if (!safe && raw && debug)
+    warnIfDebug(`config.statementUrl "${raw}" is not an http(s), mailto or relative URL; ignoring`);
+  return safe;
 }
 
 function finiteOr(value: unknown, fallback: number, label: string, debug: boolean): number {

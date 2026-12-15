@@ -159,6 +159,22 @@ describe('resolveConfig — statementUrl', () => {
   it('treats empty / whitespace as not set', () => {
     expect(resolveConfig({ statementUrl: '   ' }, 'de').statementUrl).toBeNull();
   });
+
+  it('accepts mailto: links', () => {
+    expect(resolveConfig({ statementUrl: 'mailto:a11y@example.com' }, 'de').statementUrl).toBe(
+      'mailto:a11y@example.com',
+    );
+  });
+
+  it.each([
+    'java\tscript:alert(1)',
+    'java\nscript:alert(1)',
+    '\n javascript:alert(1)',
+    'JaVaScRiPt:alert(1)',
+    'vbscript:msgbox(1)',
+  ])('blocks the scheme-filter bypass %j', (statementUrl) => {
+    expect(resolveConfig({ statementUrl }, 'de').statementUrl).toBeNull();
+  });
 });
 
 describe('resolveConfig — disclaimer / hidePoweredBy', () => {

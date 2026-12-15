@@ -188,6 +188,28 @@ describe('core.open / close', () => {
     expect(handler.mock.calls[0]?.[0]?.trigger).toBe(trigger);
   });
 
+  it('a valid open({ statementUrl }) overrides config.statementUrl', () => {
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
+    api().open({ statementUrl: 'https://example.com/a11y' });
+    expect(
+      document.querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href'),
+    ).toBe('https://example.com/a11y');
+  });
+
+  it('validates open({ statementUrl }) and falls back to config.statementUrl', () => {
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
+    api().open({ statementUrl: 'java\tscript:alert(1)' });
+    expect(
+      document.querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href'),
+    ).toBe('/statement');
+  });
+
+  it('renders no statement link for an unsafe open({ statementUrl }) without config', () => {
+    api().open({ statementUrl: '\njavascript:alert(1)' });
+    expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
+    expect(document.querySelector('.aw-statement-link')).toBeNull();
+  });
+
   it('setLocale() while the panel is open re-renders in the new language', () => {
     api().open({ locale: 'en' });
     const titleBefore = document.querySelector<HTMLElement>('#aw-panel-title')?.textContent;

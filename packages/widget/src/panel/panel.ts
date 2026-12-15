@@ -12,6 +12,7 @@ import {
 } from '../types/index.js';
 import { createFocusTrap, type FocusTrap } from '../focus-trap.js';
 import { make } from '../util/dom.js';
+import { safeUrl } from '../util/url.js';
 import { buildIcon, ICON_CLOSE } from '../util/svg.js';
 import {
   FEATURE_ICONS,
@@ -407,13 +408,15 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     });
 
     const footerChildren: HTMLElement[] = [resetBtn];
-    if (ctx.statementUrl) {
+    // Re-checked at the sink so no caller can hand an unvetted scheme to href.
+    const statementUrl = safeUrl(ctx.statementUrl);
+    if (statementUrl) {
       // Absolute / protocol-relative URLs point at a different origin;
       // open those in a new tab so the user doesn't lose their panel state
       // when reading the statement. rel=noopener+noreferrer is the standard
       // hardening against reverse-tabnabbing + referrer leakage on _blank.
-      const isExternal = /^(?:https?:)?\/\//i.test(ctx.statementUrl);
-      const attrs: Record<string, string> = { href: ctx.statementUrl };
+      const isExternal = /^(?:https?:)?\/\//i.test(statementUrl);
+      const attrs: Record<string, string> = { href: statementUrl };
       if (isExternal) {
         attrs.target = '_blank';
         attrs.rel = 'noopener noreferrer';
