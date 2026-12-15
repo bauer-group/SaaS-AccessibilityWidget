@@ -22,7 +22,7 @@ All commands run from the repo root. Both Vitest projects live in [`packages/wid
 
 - Logic tests: config resolution, state, loader, core API, panel rendering, events, i18n, feature modules.
 - [`test/setup.ts`](packages/widget/test/setup.ts) installs a spec-compliant in-memory `localStorage` before every test and polyfills `PointerEvent` and `CSS.escape`, which jsdom lacks.
-- Platform APIs jsdom lacks or cannot drive for real (Web Speech, animation frames) are stubbed per test, e.g. in `tts.test.ts` and `reading-aids.test.ts`; the reading aids also run for real in the browser project.
+- Platform APIs jsdom lacks or cannot drive for real (Web Speech, animation frames, Web Animations, media playback) are stubbed per test, e.g. in `tts.test.ts`, `reading-aids.test.ts` and `motion.test.ts`; the reading aids and the pause-animations feature also run for real in the browser project.
 - **Coverage gate:** `pnpm test:coverage` fails below the thresholds in `vitest.config.ts`. Only `src/i18n/**`, `src/styles/**`, `src/globals.d.ts` and `src/index.ts` are excluded (data, CSS strings, types, re-exports). Thresholds follow the rule written next to them; raise them as coverage grows, never lower them to get a change through.
 
 ## Browser project (Chromium, Firefox, WebKit)
@@ -43,7 +43,7 @@ All commands run from the repo root. Both Vitest projects live in [`packages/wid
 
 The browser locale is pinned to `en-US`, so results do not depend on the machine's language.
 
-**Known defects** are pinned with `it.fails` and a comment naming the audit item, e.g. PLAT-02 (host typography changes with no feature active) and A11Y-01 (panel leaves small viewports). Such a test turns red as soon as the defect is fixed — then switch it back to `it`.
+**Known defects** are pinned with `it.fails` and a comment naming the audit item, e.g. A11Y-01 (panel leaves small viewports). Such a test turns red as soon as the defect is fixed — then switch it back to `it`.
 
 Failure screenshots land in `packages/widget/.vitest/` (git-ignored).
 
@@ -114,7 +114,7 @@ Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/wid
 
 - Logik-Tests: Config-Auflösung, State, Loader, Core-API, Panel-Rendering, Events, i18n, Feature-Module.
 - [`test/setup.ts`](packages/widget/test/setup.ts) installiert vor jedem Test ein spezifikationstreues In-Memory-`localStorage` und ergänzt `PointerEvent` und `CSS.escape`, die jsdom fehlen.
-- Plattform-APIs, die jsdom fehlen oder die es nicht echt ausführt (Web Speech, Animation Frames), werden pro Test gestubbt, z. B. in `tts.test.ts` und `reading-aids.test.ts`; die Lesehilfen laufen zusätzlich echt im Browser-Projekt.
+- Plattform-APIs, die jsdom fehlen oder die es nicht echt ausführt (Web Speech, Animation Frames, Web Animations, Medienwiedergabe), werden pro Test gestubbt, z. B. in `tts.test.ts`, `reading-aids.test.ts` und `motion.test.ts`; die Lesehilfen und „Animationen pausieren“ laufen zusätzlich echt im Browser-Projekt.
 - **Coverage-Gate:** `pnpm test:coverage` schlägt unterhalb der Schwellen in `vitest.config.ts` fehl. Ausgenommen sind nur `src/i18n/**`, `src/styles/**`, `src/globals.d.ts` und `src/index.ts` (Daten, CSS-Strings, Typen, Re-Exports). Die Schwellen folgen der Regel, die daneben steht; mit wachsender Coverage anheben, nie senken, um eine Änderung durchzubringen.
 
 ### Browser-Projekt (Chromium, Firefox, WebKit)
@@ -135,7 +135,7 @@ Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/wid
 
 Die Browser-Locale ist auf `en-US` festgelegt, damit Ergebnisse nicht von der Systemsprache abhängen.
 
-**Bekannte Fehler** sind mit `it.fails` und einem Kommentar mit der Audit-ID markiert, z. B. PLAT-02 (Host-Typografie ändert sich ohne aktives Feature) und A11Y-01 (Panel verlässt kleine Viewports). Ein solcher Test wird rot, sobald der Fehler behoben ist — dann zurück auf `it` stellen.
+**Bekannte Fehler** sind mit `it.fails` und einem Kommentar mit der Audit-ID markiert, z. B. A11Y-01 (Panel verlässt kleine Viewports). Ein solcher Test wird rot, sobald der Fehler behoben ist — dann zurück auf `it` stellen.
 
 Fehler-Screenshots landen in `packages/widget/.vitest/` (git-ignoriert).
 
