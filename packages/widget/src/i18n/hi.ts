@@ -19,6 +19,7 @@ export const hi: Translation = {
     fontSize: 'फ़ॉन्ट आकार',
     lineHeight: 'पंक्ति ऊँचाई',
     letterSpacing: 'अक्षर अंतर',
+    textSpacing: 'पाठ अंतराल',
     contrast: 'कंट्रास्ट',
     grayscale: 'ग्रेस्केल',
     invertColors: 'रंग उलटें',

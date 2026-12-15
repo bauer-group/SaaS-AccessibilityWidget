@@ -19,6 +19,7 @@ export const pl: Translation = {
     fontSize: 'Rozmiar czcionki',
     lineHeight: 'Wysokość linii',
     letterSpacing: 'Odstępy między literami',
+    textSpacing: 'Odstępy w tekście',
     contrast: 'Kontrast',
     grayscale: 'Skala szarości',
     invertColors: 'Odwróć kolory',

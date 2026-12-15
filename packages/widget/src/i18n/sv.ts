@@ -19,6 +19,7 @@ export const sv: Translation = {
     fontSize: 'Teckenstorlek',
     lineHeight: 'Radavstånd',
     letterSpacing: 'Bokstavsavstånd',
+    textSpacing: 'Textavstånd',
     contrast: 'Kontrast',
     grayscale: 'Gråskala',
     invertColors: 'Invertera färger',

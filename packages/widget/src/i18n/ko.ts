@@ -19,6 +19,7 @@ export const ko: Translation = {
     fontSize: '글자 크기',
     lineHeight: '행 높이',
     letterSpacing: '자간',
+    textSpacing: '텍스트 간격',
     contrast: '명암 대비',
     grayscale: '회색조',
     invertColors: '색 반전',

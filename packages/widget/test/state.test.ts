@@ -92,6 +92,20 @@ describe('state module', () => {
       expect(loadState('aw-poison').fontSizeLevel).toBe(1);
     });
 
+    // FEAT-08: the top letter-spacing step moved from 0.1 em to the WCAG
+    // 1.4.12 value 0.12 em; stored 0.1 migrates to it transparently.
+    it('migrates a stored letter spacing of 0.1 to 0.12 and keeps 0.12', () => {
+      localStorage.setItem('aw-ls', JSON.stringify({ letterSpacingLevel: 0.1 }));
+      expect(loadState('aw-ls').letterSpacingLevel).toBe(0.12);
+      localStorage.setItem('aw-ls', JSON.stringify({ letterSpacingLevel: 0.12 }));
+      expect(loadState('aw-ls').letterSpacingLevel).toBe(0.12);
+    });
+
+    it('defaults the new textSpacing feature to off for states stored before it', () => {
+      localStorage.setItem('aw-old', JSON.stringify({ features: { grayscale: true } }));
+      expect(loadState('aw-old').features.textSpacing).toBe(false);
+    });
+
     it('keeps a valid non-default step value', () => {
       localStorage.setItem('aw-ok', JSON.stringify({ lineHeightLevel: 1.8 }));
       expect(loadState('aw-ok').lineHeightLevel).toBe(1.8);

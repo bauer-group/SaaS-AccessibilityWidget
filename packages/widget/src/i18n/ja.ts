@@ -19,6 +19,7 @@ export const ja: Translation = {
     fontSize: '文字サイズ',
     lineHeight: '行間',
     letterSpacing: '字間',
+    textSpacing: 'テキスト間隔',
     contrast: 'コントラスト',
     grayscale: 'グレースケール',
     invertColors: '色を反転',

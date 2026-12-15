@@ -19,6 +19,7 @@ export const id: Translation = {
     fontSize: 'Ukuran huruf',
     lineHeight: 'Tinggi baris',
     letterSpacing: 'Jarak huruf',
+    textSpacing: 'Jarak teks',
     contrast: 'Kontras',
     grayscale: 'Skala abu',
     invertColors: 'Balik warna',

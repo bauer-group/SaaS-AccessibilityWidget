@@ -19,6 +19,7 @@ export const ru: Translation = {
     fontSize: 'Размер шрифта',
     lineHeight: 'Межстрочный интервал',
     letterSpacing: 'Межбуквенный интервал',
+    textSpacing: 'Интервалы текста',
     contrast: 'Контрастность',
     grayscale: 'Оттенки серого',
     invertColors: 'Инвертировать цвета',

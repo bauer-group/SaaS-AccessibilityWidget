@@ -19,6 +19,7 @@ export const th: Translation = {
     fontSize: 'ขนาดตัวอักษร',
     lineHeight: 'ความสูงบรรทัด',
     letterSpacing: 'ระยะห่างตัวอักษร',
+    textSpacing: 'ระยะห่างข้อความ',
     contrast: 'คอนทราสต์',
     grayscale: 'ขาวดำ',
     invertColors: 'สลับสี',

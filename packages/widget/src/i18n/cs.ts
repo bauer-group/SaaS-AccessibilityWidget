@@ -19,6 +19,7 @@ export const cs: Translation = {
     fontSize: 'Velikost písma',
     lineHeight: 'Řádkování',
     letterSpacing: 'Mezery mezi písmeny',
+    textSpacing: 'Mezery v textu',
     contrast: 'Kontrast',
     grayscale: 'Stupně šedi',
     invertColors: 'Invertovat barvy',

@@ -19,6 +19,7 @@ export const it: Translation = {
     fontSize: 'Dimensione testo',
     lineHeight: 'Altezza riga',
     letterSpacing: 'Spaziatura lettere',
+    textSpacing: 'Spaziatura testo',
     contrast: 'Contrasto',
     grayscale: 'Scala di grigi',
     invertColors: 'Inverti colori',

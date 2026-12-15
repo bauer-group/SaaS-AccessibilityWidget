@@ -7,11 +7,13 @@ import {
   type ContrastMode,
 } from './types/index.js';
 import { warnIfDebug } from './util/debug.js';
+import { migrateLetterSpacing } from './features/host-effects.js';
 
 export const STEPS = {
   fontSize: [1, 1.2, 1.4, 1.6] as const,
   lineHeight: [1.5, 1.8, 2.0] as const,
-  letterSpacing: [0, 0.05, 0.1] as const,
+  // Top step 0.12 em = WCAG 1.4.12 (was 0.1 em before 1.6; see migrateLetterSpacing).
+  letterSpacing: [0, 0.05, 0.12] as const,
   contrast: ['off', 'high', 'dark', 'invert'] as const satisfies readonly ContrastMode[],
 };
 
@@ -69,7 +71,7 @@ export function loadState(storageKey: string): WidgetState {
       fontSizeLevel: coerceStep(parsed.fontSizeLevel, STEPS.fontSize, fresh.fontSizeLevel),
       lineHeightLevel: coerceStep(parsed.lineHeightLevel, STEPS.lineHeight, fresh.lineHeightLevel),
       letterSpacingLevel: coerceStep(
-        parsed.letterSpacingLevel,
+        migrateLetterSpacing(parsed.letterSpacingLevel),
         STEPS.letterSpacing,
         fresh.letterSpacingLevel,
       ),

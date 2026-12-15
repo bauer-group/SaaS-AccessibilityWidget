@@ -5,6 +5,12 @@ export type StoredState = Partial<Omit<WidgetState, 'features'>> & {
   features?: Partial<Record<FeatureId, unknown>>;
 };
 
+/**
+ * The top letter-spacing step was 0.1 em before 1.6 and is 0.12 em (WCAG
+ * 1.4.12) since; a stored or scripted 0.1 means that top step.
+ */
+export const migrateLetterSpacing = (v: unknown): unknown => (v === 0.1 ? 0.12 : v);
+
 /** A stored level inside [min, max], else 0. localStorage is same-origin writable. */
 const level = (v: unknown, min: number, max: number): number =>
   typeof v === 'number' && v >= min && v <= max ? v : 0;
@@ -22,8 +28,15 @@ export function applyHostEffects(s: StoredState | null | undefined): void {
   const html = document.documentElement;
   const f = (s && s.features) || {};
   const font = f.fontSize ? level(s!.fontSizeLevel, 1, 2) : 0;
-  const lineHeight = f.lineHeight ? level(s!.lineHeightLevel, 1, 3) : 0;
-  const letterSpacing = f.letterSpacing ? level(s!.letterSpacingLevel, 0, 0.5) : 0;
+  // The textSpacing preset guarantees the WCAG 1.4.12 values (line height
+  // 1.5, letter 0.12 em; word and paragraph spacing in CSS); a larger
+  // individual level wins.
+  const ts = !!f.textSpacing;
+  const lineHeight = Math.max(f.lineHeight ? level(s!.lineHeightLevel, 1, 3) : 0, ts ? 1.5 : 0);
+  const letterSpacing = Math.max(
+    f.letterSpacing ? level(migrateLetterSpacing(s!.letterSpacingLevel), 0, 0.5) : 0,
+    ts ? 0.12 : 0,
+  );
   const mode = s && s.contrastMode;
   const contrast =
     !!f.contrast && (mode === 'high' || mode === 'dark' || mode === 'invert') && mode;
@@ -35,6 +48,7 @@ export function applyHostEffects(s: StoredState | null | undefined): void {
     ['font-scale', font > 1 && String(font)],
     ['line-height', lineHeight > 0 && String(lineHeight)],
     ['letter-spacing', letterSpacing > 0 && letterSpacing + 'em'],
+    ['text-spacing', on('textSpacing')],
     ['contrast', contrast],
     ['grayscale', on('grayscale')],
     ['invert', on('invertColors')],

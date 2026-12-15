@@ -19,6 +19,7 @@ export const fa: Translation = {
     fontSize: 'اندازهٔ قلم',
     lineHeight: 'فاصلهٔ خطوط',
     letterSpacing: 'فاصلهٔ حروف',
+    textSpacing: 'فاصله‌گذاری متن',
     contrast: 'کنتراست',
     grayscale: 'خاکستری',
     invertColors: 'وارونه‌سازی رنگ',

@@ -19,6 +19,7 @@ export const vi: Translation = {
     fontSize: 'Cỡ chữ',
     lineHeight: 'Khoảng cách dòng',
     letterSpacing: 'Khoảng cách chữ',
+    textSpacing: 'Khoảng cách văn bản',
     contrast: 'Độ tương phản',
     grayscale: 'Tông xám',
     invertColors: 'Đảo màu',

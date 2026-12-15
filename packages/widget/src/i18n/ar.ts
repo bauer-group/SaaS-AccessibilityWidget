@@ -19,6 +19,7 @@ export const ar: Translation = {
     fontSize: 'حجم الخط',
     lineHeight: 'ارتفاع السطر',
     letterSpacing: 'تباعد الأحرف',
+    textSpacing: 'تباعد النص',
     contrast: 'التباين',
     grayscale: 'تدرج الرمادي',
     invertColors: 'عكس الألوان',

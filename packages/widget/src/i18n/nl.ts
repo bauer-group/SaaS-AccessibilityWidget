@@ -19,6 +19,7 @@ export const nl: Translation = {
     fontSize: 'Lettergrootte',
     lineHeight: 'Regelafstand',
     letterSpacing: 'Letterafstand',
+    textSpacing: 'Tekstafstanden',
     contrast: 'Contrast',
     grayscale: 'Grijstinten',
     invertColors: 'Kleuren omkeren',

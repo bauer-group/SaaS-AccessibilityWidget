@@ -19,6 +19,7 @@ export const ro: Translation = {
     fontSize: 'Dimensiune font',
     lineHeight: 'Înălțime rând',
     letterSpacing: 'Spațiere caractere',
+    textSpacing: 'Spațiere text',
     contrast: 'Contrast',
     grayscale: 'Tonuri de gri',
     invertColors: 'Inversează culorile',

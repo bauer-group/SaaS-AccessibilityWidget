@@ -26,6 +26,7 @@ import {
 import { openPanel, settingStatus, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
 import { safeUrl } from './util/url.js';
+import { migrateLetterSpacing } from './features/host-effects.js';
 
 export interface CoreOpenOptions {
   trigger?: HTMLElement;
@@ -126,7 +127,11 @@ function set(id: string, value: unknown): void {
     state.features.lineHeight = state.lineHeightLevel !== STEPS.lineHeight[0];
   } else if (id === 'letterSpacingLevel') {
     control = 'letterSpacing';
-    state.letterSpacingLevel = coerceStep(value, STEPS.letterSpacing, state.letterSpacingLevel);
+    state.letterSpacingLevel = coerceStep(
+      migrateLetterSpacing(value),
+      STEPS.letterSpacing,
+      state.letterSpacingLevel,
+    );
     state.features.letterSpacing = state.letterSpacingLevel !== STEPS.letterSpacing[0];
   } else if (id === 'oversized') {
     control = 'oversized';

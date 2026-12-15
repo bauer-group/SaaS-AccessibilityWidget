@@ -29,6 +29,11 @@ export const FEATURE_ICONS: Record<FeatureId, SvgIconOptions> = {
     stroke: true,
     paths: [{ d: 'M18 8l4 4-4 4M2 12h20M6 8l-4 4 4 4' }],
   },
+  // Lucide "pilcrow" (¶): paragraph / text spacing.
+  textSpacing: {
+    stroke: true,
+    paths: [{ d: 'M13 4v16M17 4v16M19 4H9.5a4.5 4.5 0 0 0 0 9H13' }],
+  },
   contrast: {
     stroke: true,
     paths: [

@@ -19,6 +19,7 @@ export const hu: Translation = {
     fontSize: 'Betűméret',
     lineHeight: 'Sormagasság',
     letterSpacing: 'Betűköz',
+    textSpacing: 'Szövegtérközök',
     contrast: 'Kontraszt',
     grayscale: 'Szürkeárnyalat',
     invertColors: 'Színek invertálása',

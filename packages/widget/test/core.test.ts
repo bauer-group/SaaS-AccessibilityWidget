@@ -165,6 +165,12 @@ describe('core.set', () => {
     expect(html.hasAttribute('data-aw-line-height')).toBe(false);
   });
 
+  it('accepts the pre-1.6 letter spacing 0.1 as the 0.12 em top step', () => {
+    api().set('letterSpacingLevel', 0.1);
+    expect(loadState(STORAGE).letterSpacingLevel).toBe(0.12);
+    expect(document.documentElement.getAttribute('data-aw-letter-spacing')).toBe('0.12em');
+  });
+
   it('ignores unknown ids and never persists arbitrary or prototype keys', () => {
     api().set('garbage', 'x');
     api().set('__proto__', { polluted: true });

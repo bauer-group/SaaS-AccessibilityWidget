@@ -40,6 +40,10 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     // and em spacing resolve per element, so nothing compounds.
     `html[data-aw-line-height] ${TEXT}{line-height:var(--aw-line-height)!important}` +
     `html[data-aw-letter-spacing] ${TEXT}{letter-spacing:var(--aw-letter-spacing)!important}` +
+    // textSpacing preset (WCAG 1.4.12): word spacing 0.16 em, paragraph
+    // spacing 2 em; its line height + letter spacing come via the rules above.
+    `html[data-aw-text-spacing] ${TEXT}{word-spacing:.16em!important}` +
+    'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}' +
     // contrast modes (filter-only — no DOM mutation)
     'html[data-aw-contrast="high"]{filter:contrast(1.35)}' +
     'html[data-aw-contrast="dark"]{filter:invert(1) hue-rotate(180deg)}' +

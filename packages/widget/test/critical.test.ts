@@ -48,4 +48,14 @@ describe('buildCriticalCss', () => {
     );
     expect(css).toContain('{letter-spacing:var(--aw-letter-spacing)!important}');
   });
+
+  it('adds word and paragraph spacing for the textSpacing preset', () => {
+    const css = buildCriticalCss(OPTS);
+    expect(css).toMatch(
+      /html\[data-aw-text-spacing\] :where\([^{]*\{word-spacing:\.16em!important\}/,
+    );
+    expect(css).toContain(
+      'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}',
+    );
+  });
 });

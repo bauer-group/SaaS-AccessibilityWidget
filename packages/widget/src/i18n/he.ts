@@ -19,6 +19,7 @@ export const he: Translation = {
     fontSize: 'גודל גופן',
     lineHeight: 'גובה שורה',
     letterSpacing: 'מרווח אותיות',
+    textSpacing: 'מרווחי טקסט',
     contrast: 'ניגודיות',
     grayscale: 'גווני אפור',
     invertColors: 'הפוך צבעים',

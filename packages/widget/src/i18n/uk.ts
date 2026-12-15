@@ -19,6 +19,7 @@ export const uk: Translation = {
     fontSize: 'Розмір шрифту',
     lineHeight: 'Міжрядковий інтервал',
     letterSpacing: 'Міжбуквений інтервал',
+    textSpacing: 'Інтервали тексту',
     contrast: 'Контрастність',
     grayscale: 'Відтінки сірого',
     invertColors: 'Інвертувати кольори',

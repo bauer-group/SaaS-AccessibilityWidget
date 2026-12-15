@@ -19,6 +19,7 @@ export const tr: Translation = {
     fontSize: 'Yazı boyutu',
     lineHeight: 'Satır yüksekliği',
     letterSpacing: 'Harf aralığı',
+    textSpacing: 'Metin aralıkları',
     contrast: 'Kontrast',
     grayscale: 'Gri tonlama',
     invertColors: 'Renkleri ters çevir',

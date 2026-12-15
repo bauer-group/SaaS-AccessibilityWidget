@@ -19,6 +19,7 @@ export const bn: Translation = {
     fontSize: 'হরফের আকার',
     lineHeight: 'পঙক্তির উচ্চতা',
     letterSpacing: 'অক্ষরের ব্যবধান',
+    textSpacing: 'লেখার ব্যবধান',
     contrast: 'কনট্রাস্ট',
     grayscale: 'গ্রেস্কেল',
     invertColors: 'রং উল্টে দিন',

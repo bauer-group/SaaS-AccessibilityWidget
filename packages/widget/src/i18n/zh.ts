@@ -19,6 +19,7 @@ export const zh: Translation = {
     fontSize: '字号',
     lineHeight: '行距',
     letterSpacing: '字距',
+    textSpacing: '文本间距',
     contrast: '对比度',
     grayscale: '灰度',
     invertColors: '反色',

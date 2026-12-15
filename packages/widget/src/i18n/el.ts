@@ -19,6 +19,7 @@ export const el: Translation = {
     fontSize: 'Μέγεθος γραμματοσειράς',
     lineHeight: 'Απόσταση γραμμών',
     letterSpacing: 'Απόσταση χαρακτήρων',
+    textSpacing: 'Αποστάσεις κειμένου',
     contrast: 'Αντίθεση',
     grayscale: 'Αποχρώσεις του γκρι',
     invertColors: 'Αντιστροφή χρωμάτων',

@@ -73,6 +73,26 @@ describe('applyState', () => {
     expect(html.style.getPropertyValue('--aw-font-scale')).toBe('');
   });
 
+  // FEAT-08: the WCAG 1.4.12 preset sets at least its four values.
+  it('applies the textSpacing preset with the WCAG 1.4.12 minimums', () => {
+    applyState(stateWith({}, ['textSpacing']));
+    expect(awAttrs()).toEqual({
+      'data-aw-line-height': '1.5',
+      'data-aw-letter-spacing': '0.12em',
+      'data-aw-text-spacing': '1',
+    });
+    // A larger individual level wins over the preset minimum.
+    applyState(
+      stateWith({ lineHeightLevel: 2, letterSpacingLevel: 0.05 }, [
+        'textSpacing',
+        'lineHeight',
+        'letterSpacing',
+      ]),
+    );
+    expect(html.getAttribute('data-aw-line-height')).toBe('2');
+    expect(html.getAttribute('data-aw-letter-spacing')).toBe('0.12em');
+  });
+
   it('treats the base text size as inactive', () => {
     applyState(stateWith({ fontSizeLevel: 1 }, ['fontSize']));
     expect(html.hasAttribute('data-aw-font-scale')).toBe(false);
@@ -114,6 +134,11 @@ describe('applyHostEffects with untrusted persisted input', () => {
     applyHostEffects(42 as never);
     applyHostEffects({ fontSizeLevel: 1.4 });
     expect(awAttrs()).toEqual({});
+  });
+
+  it('reads a pre-1.6 letter spacing of 0.1 as 0.12 em before the core migrates it', () => {
+    applyHostEffects({ features: { letterSpacing: true }, letterSpacingLevel: 0.1 });
+    expect(html.getAttribute('data-aw-letter-spacing')).toBe('0.12em');
   });
 
   it('drops out-of-range levels and unknown contrast modes', () => {

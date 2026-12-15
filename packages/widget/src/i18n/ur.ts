@@ -19,6 +19,7 @@ export const ur: Translation = {
     fontSize: 'فونٹ کا سائز',
     lineHeight: 'سطر کا فاصلہ',
     letterSpacing: 'حروف کا فاصلہ',
+    textSpacing: 'متن کا فاصلہ',
     contrast: 'متضادیت',
     grayscale: 'خاکستری',
     invertColors: 'رنگ اُلٹیں',
