@@ -61,8 +61,11 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     'html[data-aw-dyslexia] *{font-family:"OpenDyslexic","Comic Sans MS",sans-serif!important}' +
     // links
     'html[data-aw-highlight-links] a{text-decoration:underline!important;outline:2px solid #ffeb3b!important;background:#fffde7!important;color:#000!important}' +
-    // motion
-    'html[data-aw-pause-animations] *,html[data-aw-pause-animations] *::before,html[data-aw-pause-animations] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}' +
+    // Pause animations (FEAT-07): run CSS animations and transitions to their
+    // end state at once instead of removing them (animation:none could leave
+    // faded-in content invisible). features/motion.ts pauses Web Animations,
+    // SVG SMIL and media.
+    'html[data-aw-pause-animations],html[data-aw-pause-animations] *,html[data-aw-pause-animations] ::before,html[data-aw-pause-animations] ::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}' +
     // big cursor (embedded SVG — no extra request)
     'html[data-aw-big-cursor],html[data-aw-big-cursor] *{cursor:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22 viewBox=%220 0 48 48%22><path d=%22M6 4 L42 24 L26 28 L22 44 Z%22 fill=%22%23000%22 stroke=%22%23fff%22 stroke-width=%222%22/></svg>") 0 0,auto!important}' +
     // thick focus

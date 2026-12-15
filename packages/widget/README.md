@@ -168,24 +168,26 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 The widget provides **user-preference features** — it **never** alters the host page's ARIA/semantics. Everything runs via `data-aw-*` attributes on `<html>`, set only while their feature is active — with every feature off, no widget rule touches the host page.
 
-| Feature                                     | Effect                                                                                                 |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` via CSS `zoom` on `<body>` ¹                                                     |
-| `lineHeight`                                | `1.5 → 1.8 → 2.0`, unitless on text elements                                                           |
-| `letterSpacing`                             | `0 → 0.05 → 0.12em` (stored `0.1` migrates to `0.12`)                                                  |
-| `textSpacing`                               | WCAG 1.4.12 preset: line height 1.5, paragraph spacing 2em, letter spacing 0.12em, word spacing 0.16em |
-| `contrast`                                  | off / high / dark / inverted ²                                                                         |
-| `grayscale`, `invertColors`, `dyslexiaFont` | filters / font overrides                                                                               |
-| `highlightLinks`                            | underline, outline, yellow background                                                                  |
-| `pauseAnimations`                           | `animation: none !important`                                                                           |
-| `bigCursor`, `focusOutline`                 | visibility aids                                                                                        |
-| `readingMask`, `readingGuide`               | reading aids                                                                                           |
-| `tts`                                       | read-aloud via the browser's Web Speech API, per locale                                                |
-| `structureNav`                              | generated headings navigation                                                                          |
+| Feature                                     | Effect                                                           |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` via CSS `zoom` on `<body>` ¹               |
+| `lineHeight`                                | `1.5 → 1.8 → 2.0`, unitless on text elements                     |
+| `letterSpacing`                             | `0 → 0.05 → 0.12em` (stored `0.1` migrates to `0.12`)            |
+| `textSpacing`                               | WCAG 1.4.12: line 1.5, paragraph 2em, letter 0.12em, word 0.16em |
+| `contrast`                                  | off / high / dark / inverted ²                                   |
+| `grayscale`, `invertColors`, `dyslexiaFont` | filters / font overrides                                         |
+| `highlightLinks`                            | underline, outline, yellow background                            |
+| `pauseAnimations`                           | animations jump to their end state, media pauses ³               |
+| `bigCursor`, `focusOutline`                 | visibility aids                                                  |
+| `readingMask`, `readingGuide`               | reading aids                                                     |
+| `tts`                                       | read-aloud via the browser's Web Speech API, per locale          |
+| `structureNav`                              | generated headings navigation                                    |
 
 ¹ Scales the page once, like browser zoom: nested markup never compounds and host classes keep their proportions. The widget's own UI stays at 100 %. Content sized in viewport units (`100vw`, `100vh`) grows with the text and can overflow the viewport.
 
 ² `contrast`, `grayscale` and `invertColors` form one CSS filter chain on `<html>`, so they combine instead of replacing each other. High contrast darkens every tone except white (`brightness(.834) contrast(1.5)`): dark text on light backgrounds, light-grey text included, always gains contrast; dark grey on black can lose some. Dark, inverted and `invertColors` invert the page and re-invert images, videos and canvases; CSS background images stay inverted.
+
+³ CSS animations and transitions are shortened to 0.001 ms, so faded-in content still appears. Web Animations, SVG (SMIL) animations and playing video / audio are paused and resumed when the feature is switched off. Animated GIFs keep playing.
 
 ## Profiles
 
@@ -442,24 +444,26 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 Das Widget stellt **User-Preference-Features** bereit — es verändert **niemals** ARIA/Semantik der Host-Seite. Alles läuft über `data-aw-*`-Attribute auf `<html>`, die nur gesetzt sind, solange ihr Feature aktiv ist — sind alle Features aus, wirkt keine Widget-Regel auf die Host-Seite.
 
-| Feature                                     | Wirkung                                                                                                   |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` per CSS-`zoom` auf `<body>` ¹                                                       |
-| `lineHeight`                                | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen                                                         |
-| `letterSpacing`                             | `0 → 0.05 → 0.12em` (gespeichertes `0.1` wird zu `0.12`)                                                  |
-| `textSpacing`                               | Vorgabe nach WCAG 1.4.12: Zeilenhöhe 1,5, Absatzabstand 2em, Buchstabenabstand 0,12em, Wortabstand 0,16em |
-| `contrast`                                  | off / hoch / dunkel / invertiert ²                                                                        |
-| `grayscale`, `invertColors`, `dyslexiaFont` | Filter / Font-Overrides                                                                                   |
-| `highlightLinks`                            | Unterstreichen, Rahmen, gelber Hintergrund                                                                |
-| `pauseAnimations`                           | `animation: none !important`                                                                              |
-| `bigCursor`, `focusOutline`                 | Sichtbarkeitshilfen                                                                                       |
-| `readingMask`, `readingGuide`               | Lesehilfen                                                                                                |
-| `tts`                                       | Vorlesen über die Web Speech API des Browsers, pro Locale                                                 |
-| `structureNav`                              | Generierte Überschriften-Navigation                                                                       |
+| Feature                                     | Wirkung                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` per CSS-`zoom` auf `<body>` ¹                |
+| `lineHeight`                                | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen                  |
+| `letterSpacing`                             | `0 → 0.05 → 0.12em` (gespeichertes `0.1` wird zu `0.12`)           |
+| `textSpacing`                               | WCAG 1.4.12: Zeile 1,5, Absatz 2em, Buchstaben 0,12em, Wort 0,16em |
+| `contrast`                                  | off / hoch / dunkel / invertiert ²                                 |
+| `grayscale`, `invertColors`, `dyslexiaFont` | Filter / Font-Overrides                                            |
+| `highlightLinks`                            | Unterstreichen, Rahmen, gelber Hintergrund                         |
+| `pauseAnimations`                           | Animationen springen in den Endzustand, Medien pausieren ³         |
+| `bigCursor`, `focusOutline`                 | Sichtbarkeitshilfen                                                |
+| `readingMask`, `readingGuide`               | Lesehilfen                                                         |
+| `tts`                                       | Vorlesen über die Web Speech API des Browsers, pro Locale          |
+| `structureNav`                              | Generierte Überschriften-Navigation                                |
 
 ¹ Skaliert die Seite einmal wie der Browser-Zoom: verschachteltes Markup multipliziert nichts auf, Host-Klassen behalten ihre Proportionen. Die Widget-Oberfläche bleibt bei 100 %. In Viewport-Einheiten bemessene Inhalte (`100vw`, `100vh`) wachsen mit dem Text und können über den Viewport hinausragen.
 
 ² `contrast`, `grayscale` und `invertColors` bilden eine gemeinsame CSS-Filterkette auf `<html>` und ergänzen sich, statt sich zu ersetzen. Hoher Kontrast dunkelt jeden Ton außer Weiß ab (`brightness(.834) contrast(1.5)`): Dunkle Schrift auf hellem Grund, auch hellgraue, gewinnt immer Kontrast; Dunkelgrau auf Schwarz kann etwas verlieren. Dunkel, invertiert und `invertColors` invertieren die Seite und invertieren Bilder, Videos und Canvas zurück; CSS-Hintergrundbilder bleiben invertiert.
+
+³ CSS-Animationen und -Übergänge werden auf 0,001 ms verkürzt, eingeblendete Inhalte erscheinen also trotzdem. Web Animations, SVG-(SMIL-)Animationen und laufende Videos / Audios werden pausiert und beim Ausschalten fortgesetzt. Animierte GIFs laufen weiter.
 
 ### Profile
 

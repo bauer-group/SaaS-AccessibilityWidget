@@ -60,6 +60,15 @@ describe('buildCriticalCss', () => {
     expect(css).not.toContain('contrast(1.35)');
   });
 
+  // FEAT-07: animations run to their end state instead of being removed.
+  it('shortens animations and transitions instead of removing them', () => {
+    const css = buildCriticalCss(OPTS);
+    expect(css).not.toContain('animation:none');
+    expect(css).toContain(
+      'html[data-aw-pause-animations],html[data-aw-pause-animations] *,html[data-aw-pause-animations] ::before,html[data-aw-pause-animations] ::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}',
+    );
+  });
+
   it('adds word and paragraph spacing for the textSpacing preset', () => {
     const css = buildCriticalCss(OPTS);
     expect(css).toMatch(

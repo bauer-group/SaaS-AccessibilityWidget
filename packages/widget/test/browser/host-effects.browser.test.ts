@@ -264,3 +264,92 @@ describe('colour filters (PLAT-03)', () => {
     expect(r - b, `rgb(${r},${g},${b})`).toBeGreaterThan(80);
   });
 });
+
+/** One second of 8-bit mono silence as a WAV object URL in the host window. */
+function silentWav(win: Window & typeof globalThis): string {
+  const n = 8000;
+  const view = new DataView(new ArrayBuffer(44 + n));
+  const ascii = (at: number, s: string): void =>
+    [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  ascii(0, 'RIFF');
+  view.setUint32(4, 36 + n, true);
+  ascii(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, n, true); // 8 kHz
+  view.setUint32(28, n, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  ascii(36, 'data');
+  view.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) view.setUint8(44 + i, 128);
+  return win.URL.createObjectURL(new win.Blob([view.buffer], { type: 'audio/wav' }));
+}
+
+describe('pause animations (FEAT-07)', () => {
+  it('runs CSS animations to their end state and pauses script, SMIL and media', async () => {
+    const host = await mountWidget({
+      head:
+        '<style>html{scroll-behavior:smooth}' +
+        '@keyframes aw-fade{to{opacity:1}}#fade{opacity:0;animation:aw-fade 60s forwards}' +
+        '@keyframes aw-spin{to{rotate:360deg}}#spin{animation:aw-spin 2s linear infinite}</style>',
+      body:
+        '<p id="fade">Fades in</p><p id="spin">Spins</p><p id="waapi">Script</p>' +
+        '<svg id="smil" width="20" height="20"><circle cx="10" cy="10" r="5">' +
+        '<animate attributeName="r" values="5;9;5" dur="1s" repeatCount="indefinite"/>' +
+        '</circle></svg><audio id="audio" loop muted></audio>' +
+        '<button id="play" type="button">Play</button>',
+    });
+    const { doc, win } = host;
+    const fade = doc.getElementById('fade')!;
+    const spin = doc.getElementById('spin')!;
+    const smil = doc.getElementById('smil') as unknown as SVGSVGElement;
+    const audio = doc.getElementById('audio') as HTMLAudioElement;
+    const script = doc.getElementById('waapi')!.animate([{ opacity: 1 }, { opacity: 0.5 }], {
+      duration: 10_000,
+      iterations: Infinity,
+    });
+    audio.src = silentWav(win);
+    // Started by a real click (autoplay policy). Playwright's WebKit build
+    // for Windows has no media backend (play() rejects with
+    // NotSupportedError); media is then checked in the other engines.
+    let started: Promise<boolean> = Promise.resolve(false);
+    const play = doc.getElementById('play')!;
+    play.addEventListener('click', () => {
+      started = audio.play().then(
+        () => true,
+        (e: Error) => e.name !== 'NotSupportedError' && Promise.reject(e),
+      );
+    });
+    await host.locate(play).click();
+    const playing = await started;
+    expect(Number(win.getComputedStyle(fade).opacity)).toBeLessThan(0.1);
+
+    const api = win.AccessibilityWidget!;
+    await api.set('pauseAnimations', true);
+    // The fade-in completes (animation:none used to leave it invisible) and
+    // the infinite spin ends after one very short iteration.
+    await expect.poll(() => Number(win.getComputedStyle(fade).opacity)).toBe(1);
+    await expect.poll(() => spin.getAnimations().length).toBe(0);
+    expect(win.getComputedStyle(doc.documentElement).scrollBehavior).toBe('auto');
+    expect(script.playState).toBe('paused');
+    expect(smil.animationsPaused()).toBe(true);
+    if (playing) expect(audio.paused).toBe(true);
+
+    await api.set('pauseAnimations', false);
+    expect(script.playState).toBe('running');
+    expect(smil.animationsPaused()).toBe(false);
+    if (playing) await expect.poll(() => audio.paused).toBe(false);
+  });
+
+  it('leaves media alone that was not playing', async () => {
+    const host = await mountWidget({ body: '<audio id="audio" muted></audio>' });
+    const audio = host.doc.getElementById('audio') as HTMLAudioElement;
+    audio.src = silentWav(host.win);
+    const api = host.win.AccessibilityWidget!;
+    await api.set('pauseAnimations', true);
+    await api.set('pauseAnimations', false);
+    expect(audio.paused).toBe(true);
+  });
+});
