@@ -10,12 +10,14 @@
 
 The core is versioned **automatically**: every merge to `main` runs through [semantic-release](https://semantic-release.gitbook.io/), which derives the next [SemVer](https://semver.org/) version from the [Conventional Commits](https://www.conventionalcommits.org/) since the last release:
 
-| Commit type                                           | Bump           | Example       |
-| ----------------------------------------------------- | -------------- | ------------- |
-| `fix:` / `perf:`                                      | **patch**      | 1.0.5 → 1.0.6 |
-| `feat:`                                               | **minor**      | 1.0.5 → 1.1.0 |
-| `feat!:` / `BREAKING CHANGE:`                         | **major**      | 1.0.5 → 2.0.0 |
-| `docs:` / `chore:` / `refactor:` / `test:` / `style:` | — (no release) |               |
+| Commit type                                                | Bump           | Example       |
+| ---------------------------------------------------------- | -------------- | ------------- |
+| `fix:` / `perf:` / `refactor:` / `revert:`                 | **patch**      | 1.0.5 → 1.0.6 |
+| `feat:`                                                    | **minor**      | 1.0.5 → 1.1.0 |
+| `feat!:` / `BREAKING CHANGE:`                              | **major**      | 1.0.5 → 2.0.0 |
+| `docs:` / `chore:` / `test:` / `style:` / `build:` / `ci:` | — (no release) |               |
+
+The scopes `demo`, `ci` and `deps` never release the widget, whatever the type (e.g. `fix(demo):`, `fix(deps):`) — only a breaking change still does. Rules: [semantic-release.json](../.github/config/release/semantic-release.json).
 
 The same version is published to **npm** and deployed to the **CDN** — the npm version and the CDN path always carry the identical version number.
 
@@ -81,12 +83,14 @@ https://widgets.professional-hosting.com/accessibility-widget/1.x.y/integrity.js
 
 Der Core wird **automatisch** versioniert: Jeder Merge nach `main` läuft durch [semantic-release](https://semantic-release.gitbook.io/), das die nächste [SemVer](https://semver.org/)-Version aus den [Conventional Commits](https://www.conventionalcommits.org/) seit dem letzten Release ableitet:
 
-| Commit-Typ                                            | Bump             | Beispiel      |
-| ----------------------------------------------------- | ---------------- | ------------- |
-| `fix:` / `perf:`                                      | **Patch**        | 1.0.5 → 1.0.6 |
-| `feat:`                                               | **Minor**        | 1.0.5 → 1.1.0 |
-| `feat!:` / `BREAKING CHANGE:`                         | **Major**        | 1.0.5 → 2.0.0 |
-| `docs:` / `chore:` / `refactor:` / `test:` / `style:` | — (kein Release) |               |
+| Commit-Typ                                                 | Bump             | Beispiel      |
+| ---------------------------------------------------------- | ---------------- | ------------- |
+| `fix:` / `perf:` / `refactor:` / `revert:`                 | **Patch**        | 1.0.5 → 1.0.6 |
+| `feat:`                                                    | **Minor**        | 1.0.5 → 1.1.0 |
+| `feat!:` / `BREAKING CHANGE:`                              | **Major**        | 1.0.5 → 2.0.0 |
+| `docs:` / `chore:` / `test:` / `style:` / `build:` / `ci:` | — (kein Release) |               |
+
+Die Scopes `demo`, `ci` und `deps` lösen nie ein Widget-Release aus, egal welcher Typ (z. B. `fix(demo):`, `fix(deps):`) — nur ein Breaking Change tut es weiterhin. Regeln: [semantic-release.json](../.github/config/release/semantic-release.json).
 
 Dieselbe Version wird auf **npm** veröffentlicht und auf das **CDN** deployt — die npm-Version und der CDN-Pfad tragen stets dieselbe Versionsnummer.
 
