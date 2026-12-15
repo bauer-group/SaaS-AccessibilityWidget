@@ -819,6 +819,52 @@
   }
 }
 
+/* A11Y-07: forced colours (Windows contrast themes). The browser swaps all
+   colours for the theme's and drops shadows, so the panel edge, the focus
+   halo, the stage dots and the blue on / pressed fills would vanish. System
+   colours bring them back. The focus ring uses CanvasText, the theme's own
+   high-contrast pair with Canvas, set off from the control so it also shows
+   around a filled one. On / pressed controls are filled with Highlight
+   and opt out of forcing: Chromium would paint a Canvas backplate behind
+   their HighlightText. Everything inside them follows (!important beats the
+   per-state colours of label, badge, check and dots). */
+@media (forced-colors: active) {
+  .aw-panel,
+  #aw-struct-nav {
+    border: 2px solid CanvasText;
+  }
+  .aw-panel:not(.aw-panel--xl) .aw-feat-tooltip {
+    border: 1px solid CanvasText;
+  }
+  .aw-panel :focus-visible,
+  #aw-struct-nav :focus-visible,
+  .aw-tool:focus-within {
+    outline-color: CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .aw-panel :is(.is-on, [aria-pressed='true']) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .aw-panel :is(.is-on, [aria-pressed='true']) * {
+    color: inherit !important;
+    background: transparent !important;
+  }
+  .aw-panel .aw-stage-dot {
+    background: ButtonText !important;
+    opacity: 0.4;
+  }
+  .aw-panel .is-on .aw-stage-dot {
+    background: HighlightText !important;
+  }
+  .aw-stage-dot.is-filled {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aw-panel,
   .aw-feat,

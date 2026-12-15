@@ -39,8 +39,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),
-  // +16 B for A11Y-13 (pressed style of an applied profile).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 176 },
+  // +16 B for A11Y-13 (pressed style of an applied profile), +144 B for
+  // A11Y-07 (forced-colours styles: panel edge, focus ring, on / pressed
+  // states, stage dots, tooltip border).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 320 },
 };
 
 let failed = false;

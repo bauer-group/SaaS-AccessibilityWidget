@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { server, userEvent } from 'vitest/browser';
+import type { WidgetState } from '../../src/types/index.js';
+import { contrast, emulateMedia, mountWidget, type Host } from './helpers.js';
+
+/** The theme's value of a system colour, read through a probe element. */
+function system(host: Host, keyword: string): string {
+  const probe = host.doc.createElement('span');
+  probe.style.color = keyword;
+  host.doc.body.appendChild(probe);
+  const value = host.win.getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
+const style = (host: Host, el: Element): CSSStyleDeclaration => host.win.getComputedStyle(el);
+
+// A11Y-07: Windows contrast themes force every colour to the theme's and drop
+// shadows. WebKit only flips the media query (Safari has no forced-colours
+// mode), so the rendering is checked in the engines that implement it.
+describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
+  async function open(): Promise<{ host: Host; panel: HTMLElement }> {
+    await emulateMedia({ forcedColors: 'active' });
+    const host = await mountWidget({
+      state: {
+        // grayscale + fontSize on; the motor profile applied.
+        features: {
+          grayscale: true,
+          fontSize: true,
+          bigCursor: true,
+          focusOutline: true,
+          pauseAnimations: true,
+        } as WidgetState['features'],
+        fontSizeLevel: 1.2,
+      },
+    });
+    expect(host.win.matchMedia('(forced-colors: active)').matches).toBe(true);
+    return { host, panel: await host.openPanel() };
+  }
+
+  it('keeps the panel edge and focus rings visible', async () => {
+    const { host, panel } = await open();
+    const canvas = style(host, panel).backgroundColor;
+    expect(style(host, panel).borderTopStyle).toBe('solid');
+    expect(contrast(style(host, panel).borderTopColor, canvas)).toBeGreaterThanOrEqual(3);
+
+    for (let i = 0; i < 6; i++) {
+      await userEvent.keyboard('{Tab}');
+      const el = host.doc.activeElement!;
+      const ring = style(host, el.closest('.aw-tool') ?? el);
+      expect(ring.outlineStyle, el.className).toBe('solid');
+      expect(parseFloat(ring.outlineWidth)).toBeGreaterThanOrEqual(3);
+      expect(contrast(ring.outlineColor, canvas), el.className).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('shows on and pressed states in Highlight, with their content readable', async () => {
+    const { host, panel } = await open();
+    const highlight = system(host, 'Highlight');
+    const highlightText = system(host, 'HighlightText');
+
+    const on = panel.querySelector('[data-feature="grayscale"]')!;
+    const off = panel.querySelector('[data-feature="invertColors"]')!;
+    const motor = panel.querySelector('[data-profile="motor"]')!;
+    expect(on.classList.contains('is-on')).toBe(true);
+    expect(motor.getAttribute('aria-pressed')).toBe('true');
+    for (const el of [on, motor]) {
+      expect(style(host, el).backgroundColor).toBe(highlight);
+      expect(style(host, el).color).toBe(highlightText);
+    }
+    expect(style(host, off).backgroundColor).not.toBe(highlight);
+
+    // Label, badge and icon inside an on tile follow HighlightText.
+    for (const part of ['.aw-feat-label', '.aw-feat-badge', '.aw-feat-icon svg']) {
+      const cs = style(host, on.querySelector(part)!);
+      expect(cs.color, part).toBe(highlightText);
+      expect(cs.backgroundColor, part).toMatch(/rgba\(.*, 0\)$/);
+    }
+    // Icons of an off tile keep contrast with the tile.
+    const icon = style(host, off.querySelector('.aw-feat-icon svg')!).color;
+    expect(contrast(icon, style(host, off).backgroundColor)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps the stage dots visible', async () => {
+    const { host, panel } = await open();
+    const fontSize = panel.querySelector('[data-feature="fontSize"]')!;
+    const filled = style(host, fontSize.querySelector('.aw-stage-dot.is-filled')!);
+    expect(filled.backgroundColor).toBe(system(host, 'HighlightText'));
+    expect(filled.opacity).toBe('1');
+
+    const lineHeight = panel.querySelector('[data-feature="lineHeight"]')!;
+    const empty = style(host, lineHeight.querySelector('.aw-stage-dot')!);
+    expect(empty.backgroundColor).toBe(system(host, 'ButtonText'));
+    expect(Number(empty.opacity)).toBeLessThan(1);
+  });
+
+  it('outlines a tooltip so it stands out from the tiles', async () => {
+    const { host, panel } = await open();
+    const tile = panel.querySelector<HTMLElement>('[data-feature="contrast"]')!;
+    tile.focus();
+    const tip = style(host, tile.closest('.aw-feat-wrap')!.querySelector('.aw-feat-tooltip')!);
+    expect(tip.display).toBe('block');
+    expect(tip.borderTopStyle).toBe('solid');
+    expect(contrast(tip.borderTopColor, tip.backgroundColor)).toBeGreaterThanOrEqual(3);
+  });
+});
