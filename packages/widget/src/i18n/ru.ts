@@ -42,6 +42,13 @@ export const ru: Translation = {
     oversized: 'Увеличенный виджет',
     language: 'Язык',
   },
+  position: {
+    'top-left': 'Слева вверху',
+    'top-right': 'Справа вверху',
+    'bottom-left': 'Слева внизу',
+    'bottom-right': 'Справа внизу',
+    reset: 'Сбросить положение',
+  },
   poweredBy: 'Работает на',
   statementLink: 'Декларация о доступности',
 };

@@ -42,6 +42,13 @@ export const id: Translation = {
     oversized: 'Widget diperbesar',
     language: 'Bahasa',
   },
+  position: {
+    'top-left': 'Kiri atas',
+    'top-right': 'Kanan atas',
+    'bottom-left': 'Kiri bawah',
+    'bottom-right': 'Kanan bawah',
+    reset: 'Atur ulang posisi',
+  },
   poweredBy: 'Didukung oleh',
   statementLink: 'Pernyataan aksesibilitas',
 };

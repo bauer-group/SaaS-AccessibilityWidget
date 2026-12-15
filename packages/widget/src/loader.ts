@@ -302,7 +302,12 @@ function renderFab(): void {
 
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = `aw-fab aw-fab--${cfg.position}`;
+  // A corner chosen in the panel's position control (A11Y-11) wins over the
+  // configured one; validated, it ends up in a class name.
+  const corner = readState()?.fabCorner;
+  btn.className = `aw-fab aw-fab--${
+    corner && /^(top|bottom)-(left|right)$/.test(corner) ? corner : cfg.position
+  }`;
   btn.setAttribute('aria-label', label);
   btn.setAttribute('aria-haspopup', 'dialog');
   btn.setAttribute('aria-controls', 'aw-panel');
@@ -562,6 +567,8 @@ const publicApi = {
   reset(): void {
     try {
       localStorage.removeItem(cfg.storageKey);
+      // The dragged panel position too (A11Y-11).
+      localStorage.removeItem(cfg.storageKey + '-pos');
     } catch (err) {
       if (cfg.debug) console.warn('[aw] loader.reset clear failed', err);
     }
@@ -578,14 +585,16 @@ const publicApi = {
   },
   /**
    * Programmatically move the FAB to viewport-pixel coords (from top-left)
-   * or reset to the config-anchor via `null`. Works independently of
-   * `draggableFab` — the host is always allowed to set the position.
+   * or reset to the config-anchor via `null` (which also drops a corner the
+   * visitor chose in the panel). Works independently of `draggableFab` —
+   * the host is always allowed to set the position.
    */
   setPosition(pos: { x: number; y: number } | null): void {
     const btn = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
     if (!btn) return;
     if (pos === null) {
       btn.removeAttribute('data-aw-fab-pos');
+      btn.className = 'aw-fab aw-fab--' + cfg.position;
       btn.style.removeProperty('--aw-fab-x');
       btn.style.removeProperty('--aw-fab-y');
       try {
@@ -593,6 +602,7 @@ const publicApi = {
         if (raw) {
           const parsed = JSON.parse(raw) as Record<string, unknown>;
           delete parsed.fabPosition;
+          delete parsed.fabCorner;
           localStorage.setItem(cfg.storageKey, JSON.stringify(parsed));
         }
       } catch (err) {

@@ -42,6 +42,13 @@ export const fa: Translation = {
     oversized: 'ابزارک بزرگ‌شده',
     language: 'زبان',
   },
+  position: {
+    'top-left': 'بالا چپ',
+    'top-right': 'بالا راست',
+    'bottom-left': 'پایین چپ',
+    'bottom-right': 'پایین راست',
+    reset: 'بازنشانی موقعیت',
+  },
   poweredBy: 'قدرت‌گرفته از',
   statementLink: 'بیانیهٔ دسترس‌پذیری',
 };

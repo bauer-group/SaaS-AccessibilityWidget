@@ -42,6 +42,13 @@ export const it: Translation = {
     oversized: 'Widget ingrandito',
     language: 'Lingua',
   },
+  position: {
+    'top-left': 'In alto a sinistra',
+    'top-right': 'In alto a destra',
+    'bottom-left': 'In basso a sinistra',
+    'bottom-right': 'In basso a destra',
+    reset: 'Ripristina posizione',
+  },
   poweredBy: 'Realizzato da',
   statementLink: 'Dichiarazione di accessibilità',
 };

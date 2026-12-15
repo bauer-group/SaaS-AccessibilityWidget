@@ -42,6 +42,13 @@ export const fr: Translation = {
     oversized: 'Widget agrandi',
     language: 'Langue',
   },
+  position: {
+    'top-left': 'En haut à gauche',
+    'top-right': 'En haut à droite',
+    'bottom-left': 'En bas à gauche',
+    'bottom-right': 'En bas à droite',
+    reset: 'Réinitialiser la position',
+  },
   poweredBy: 'Propulsé par',
   statementLink: 'Déclaration d’accessibilité',
 };

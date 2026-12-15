@@ -1,6 +1,7 @@
 import {
   DEFAULT_STATE,
   FEATURE_IDS,
+  POSITIONS,
   PROFILE_IDS,
   isLocale,
   type WidgetState,
@@ -121,6 +122,9 @@ export function loadState(storageKey: string): WidgetState {
       typeof parsed.fabPosition.y === 'number'
     ) {
       next.fabPosition = { x: parsed.fabPosition.x, y: parsed.fabPosition.y };
+    }
+    if ((POSITIONS as readonly unknown[]).includes(parsed.fabCorner)) {
+      next.fabCorner = parsed.fabCorner;
     }
     const undo = sanitizeProfileUndo(parsed.profileUndo);
     if (undo) next.profileUndo = undo;

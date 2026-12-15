@@ -42,6 +42,13 @@ export const hu: Translation = {
     oversized: 'Kinagyított widget',
     language: 'Nyelv',
   },
+  position: {
+    'top-left': 'Bal felül',
+    'top-right': 'Jobb felül',
+    'bottom-left': 'Bal alul',
+    'bottom-right': 'Jobb alul',
+    reset: 'Elhelyezés visszaállítása',
+  },
   poweredBy: 'Működteti',
   statementLink: 'Akadálymentességi nyilatkozat',
 };

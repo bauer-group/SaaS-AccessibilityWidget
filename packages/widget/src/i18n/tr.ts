@@ -42,6 +42,13 @@ export const tr: Translation = {
     oversized: 'Büyütülmüş widget',
     language: 'Dil',
   },
+  position: {
+    'top-left': 'Sol üst',
+    'top-right': 'Sağ üst',
+    'bottom-left': 'Sol alt',
+    'bottom-right': 'Sağ alt',
+    reset: 'Konumu sıfırla',
+  },
   poweredBy: 'Geliştiren',
   statementLink: 'Erişilebilirlik beyanı',
 };

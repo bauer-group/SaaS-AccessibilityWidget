@@ -206,17 +206,17 @@ In the panel a profile is a toggle: pressed (`aria-pressed`) while all its setti
 
 ## Runtime API
 
-| Method              | Signature             | Purpose                                                            |
-| ------------------- | --------------------- | ------------------------------------------------------------------ |
-| `open(opts?)`       | `Promise<void>`       | Open the panel (loads the core on demand)                          |
-| `close()`           | `void`                | Close the panel                                                    |
-| `reset()`           | `void`                | Clear all preferences + reload the page                            |
-| `set(id, value)`    | `Promise<void>`       | Toggle a single feature                                            |
-| `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (see above)                                 |
-| `setLocale(locale)` | `Promise<boolean>`    | Switch language at runtime (persistent, panel re-renders live)     |
-| `setPosition(pos)`  | `void`                | Set the FAB to `{ x, y }` or back to the config anchor with `null` |
-| `getState()`        | `WidgetState \| null` | Read the persisted state synchronously                             |
-| `on(event, cb)`     | `() => void`          | Subscribe to an event, returns an unsubscribe function             |
+| Method              | Signature             | Purpose                                                                                                      |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `open(opts?)`       | `Promise<void>`       | Open the panel (loads the core on demand)                                                                    |
+| `close()`           | `void`                | Close the panel                                                                                              |
+| `reset()`           | `void`                | Clear all preferences + reload the page                                                                      |
+| `set(id, value)`    | `Promise<void>`       | Toggle a single feature                                                                                      |
+| `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (see above)                                                                           |
+| `setLocale(locale)` | `Promise<boolean>`    | Switch language at runtime (persistent, panel re-renders live)                                               |
+| `setPosition(pos)`  | `void`                | Set the FAB to `{ x, y }` or back to the config anchor with `null` (also drops a corner chosen in the panel) |
+| `getState()`        | `WidgetState \| null` | Read the persisted state synchronously                                                                       |
+| `on(event, cb)`     | `() => void`          | Subscribe to an event, returns an unsubscribe function                                                       |
 
 ### Examples
 
@@ -492,17 +492,17 @@ Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle
 
 ### Runtime-API
 
-| Method              | Signatur              | Zweck                                                            |
-| ------------------- | --------------------- | ---------------------------------------------------------------- |
-| `open(opts?)`       | `Promise<void>`       | Panel öffnen (lädt Core bei Bedarf)                              |
-| `close()`           | `void`                | Panel schließen                                                  |
-| `reset()`           | `void`                | Alle Präferenzen löschen + Page-Reload                           |
-| `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln                                        |
-| `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (siehe oben)                              |
-| `setLocale(locale)` | `Promise<boolean>`    | Sprache zur Laufzeit wechseln (persistent, Panel rerendert live) |
-| `setPosition(pos)`  | `void`                | FAB an `{ x, y }` setzen oder mit `null` auf Config-Anker zurück |
-| `getState()`        | `WidgetState \| null` | Persistenten State synchron lesen                                |
-| `on(event, cb)`     | `() => void`          | Event abonnieren, gibt Unsubscribe zurück                        |
+| Method              | Signatur              | Zweck                                                                                                        |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `open(opts?)`       | `Promise<void>`       | Panel öffnen (lädt Core bei Bedarf)                                                                          |
+| `close()`           | `void`                | Panel schließen                                                                                              |
+| `reset()`           | `void`                | Alle Präferenzen löschen + Page-Reload                                                                       |
+| `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln                                                                                    |
+| `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (siehe oben)                                                                          |
+| `setLocale(locale)` | `Promise<boolean>`    | Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)                                             |
+| `setPosition(pos)`  | `void`                | FAB an `{ x, y }` setzen oder mit `null` auf Config-Anker zurück (verwirft auch eine im Panel gewählte Ecke) |
+| `getState()`        | `WidgetState \| null` | Persistenten State synchron lesen                                                                            |
+| `on(event, cb)`     | `() => void`          | Event abonnieren, gibt Unsubscribe zurück                                                                    |
 
 #### Beispiele
 

@@ -60,6 +60,12 @@ export interface WidgetState {
    */
   fabPosition?: { x: number; y: number } | null;
   /**
+   * FAB corner chosen in the panel's position control (A11Y-11), in place
+   * of the configured `position`. A dragged `fabPosition` still wins.
+   * Absent: the configured corner.
+   */
+  fabCorner?: Position;
+  /**
    * User-chosen locale override. When set, wins over `config.locale`
    * on the next panel open and gets applied on reload by the loader.
    * Populated by the in-panel language dropdown and the public

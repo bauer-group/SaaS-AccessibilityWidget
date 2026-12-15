@@ -42,6 +42,13 @@ export const nl: Translation = {
     oversized: 'Vergrote widget',
     language: 'Taal',
   },
+  position: {
+    'top-left': 'Linksboven',
+    'top-right': 'Rechtsboven',
+    'bottom-left': 'Linksonder',
+    'bottom-right': 'Rechtsonder',
+    reset: 'Positie herstellen',
+  },
   poweredBy: 'Aangedreven door',
   statementLink: 'Toegankelijkheidsverklaring',
 };

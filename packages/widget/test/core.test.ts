@@ -150,6 +150,17 @@ describe('core.applyProfile', () => {
   });
 });
 
+describe('core.reset', () => {
+  // A11Y-11: the dragged panel position is a setting like any other.
+  it('also forgets the dragged panel position', () => {
+    localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 10, y: 20 }));
+    saveState(STORAGE, { ...loadState(STORAGE), fabCorner: 'top-left' });
+    api().reset();
+    expect(localStorage.getItem(`${STORAGE}-pos`)).toBeNull();
+    expect(loadState(STORAGE).fabCorner).toBeUndefined();
+  });
+});
+
 describe('core.set', () => {
   it('flips a feature flag and applies it to <html>', () => {
     api().set('grayscale', true);

@@ -37,8 +37,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +64 B for PLAT-13 (FAB insets from offset + safe area, as custom
   // properties shared with the panel). +192 B for ARCH-05 and A11Y-11 (the
   // shortcut matched by KeyboardEvent.code with an AltGr guard, exposed as
-  // aria-keyshortcuts and tooltip on the FAB).
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 864 },
+  // aria-keyshortcuts and tooltip on the FAB). +80 B for A11Y-11 (the FAB
+  // corner chosen in the panel applied before first paint, dropped by
+  // setPosition(null); reset() also forgets the dragged panel position).
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 944 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
@@ -49,8 +51,8 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // from the FAB's custom properties, safe-area sheet padding, logical
   // tooltip anchors). +80 B for A11Y-04 (stepper buttons with inert ends,
   // the contrast modes as one radiogroup row, the checked mode in forced
-  // colours).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 480 },
+  // colours). +2 B for A11Y-11 (move-keys hint, hidden on the sheet).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 482 },
 };
 
 let failed = false;

@@ -543,6 +543,130 @@ describe('drag handle', () => {
   });
 });
 
+// A11Y-11 (WCAG 2.5.7): a single-pointer alternative to dragging FAB and
+// panel, with discoverable move keys and a reset that forgets drag positions.
+describe('position control', () => {
+  const T = t('en');
+  const corner = (c: string): HTMLButtonElement =>
+    document.querySelector<HTMLButtonElement>(`[data-aw-action="position"][data-v="${c}"]`)!;
+  const resetPosition = (): HTMLButtonElement =>
+    document.querySelector<HTMLButtonElement>('[data-aw-action="position"]:not([data-v])')!;
+  const pressedCorners = (): string[] =>
+    Array.from(document.querySelectorAll('[data-aw-action="position"][aria-pressed="true"]'), (b) =>
+      b.getAttribute('data-v')!,
+    );
+  function installFab(): HTMLButtonElement {
+    const fab = document.createElement('button');
+    fab.className = 'aw-fab aw-fab--bottom-right';
+    fab.setAttribute('data-aw-fab', '1');
+    fab.setAttribute('data-aw-fab-pos', 'custom');
+    fab.style.setProperty('--aw-fab-x', '300px');
+    fab.style.setProperty('--aw-fab-y', '200px');
+    document.body.appendChild(fab);
+    return fab;
+  }
+
+  it('is a group of four corners and a reset, labelled and described', () => {
+    mounted = mount().handle;
+    const group = corner('top-left').parentElement!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe(
+      T.aria.dragHandle,
+    );
+    expect(document.getElementById(group.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Ctrl+Shift+←↑→↓',
+    );
+    expect(Array.from(group.querySelectorAll('button'), (b) => b.textContent)).toEqual([
+      T.position['top-left'],
+      T.position['top-right'],
+      T.position['bottom-left'],
+      T.position['bottom-right'],
+      T.position.reset,
+    ]);
+    // The configured corner is the pressed one.
+    expect(pressedCorners()).toEqual(['bottom-right']);
+    // The drag handle names its keyboard path too.
+    expect(mounted.root.querySelector('.aw-header')?.getAttribute('title')).toBe(
+      `${T.aria.dragHandle} (Ctrl+Shift+←↑→↓)`,
+    );
+  });
+
+  it('moves FAB and panel to a corner and persists it', () => {
+    vi.useFakeTimers();
+    try {
+      const fab = installFab();
+      saveState(STORAGE, { ...createDefaultState(), fabPosition: { x: 300, y: 200 } });
+      mounted = mount(loadState(STORAGE)).handle;
+      expect(pressedCorners()).toEqual([]);
+      corner('top-left').click();
+      expect(fab.className).toBe('aw-fab aw-fab--top-left');
+      expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
+      expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
+      expect(mounted.root.classList.contains('aw-panel--top-left')).toBe(true);
+      expect(mounted.root.classList.contains('aw-panel--bottom-right')).toBe(false);
+      const stored = loadState(STORAGE);
+      expect(stored.fabCorner).toBe('top-left');
+      expect(stored.fabPosition).toBeUndefined();
+      expect(pressedCorners()).toEqual(['top-left']);
+      vi.advanceTimersByTime(150);
+      expect(document.querySelector('.aw-live')?.textContent).toBe(
+        `${T.aria.dragHandle}: ${T.position['top-left']}`,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('forgets the dragged panel position', () => {
+    localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 40, y: 50 }));
+    mounted = mount().handle;
+    expect(mounted.root.getAttribute('data-aw-moved')).toBe('1');
+    corner('bottom-left').click();
+    expect(mounted.root.hasAttribute('data-aw-moved')).toBe(false);
+    expect(mounted.root.style.left).toBe('');
+    expect(localStorage.getItem(`${STORAGE}-pos`)).toBeNull();
+  });
+
+  it('reset position returns to the configured corner', () => {
+    const fab = installFab();
+    mounted = mount(undefined, { position: 'top-right' }).handle;
+    corner('bottom-left').click();
+    localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 40, y: 50 }));
+    resetPosition().click();
+    expect(fab.className).toBe('aw-fab aw-fab--top-right');
+    expect(mounted.root.classList.contains('aw-panel--top-right')).toBe(true);
+    expect('fabCorner' in loadState(STORAGE)).toBe(false);
+    expect(localStorage.getItem(`${STORAGE}-pos`)).toBeNull();
+    expect(pressedCorners()).toEqual(['top-right']);
+  });
+
+  it('opens next to a chosen corner', () => {
+    mounted = mount({ ...createDefaultState(), fabCorner: 'top-left' }).handle;
+    expect(mounted.root.classList.contains('aw-panel--top-left')).toBe(true);
+    expect(pressedCorners()).toEqual(['top-left']);
+  });
+
+  it('follows an API reset that drops the chosen corner', () => {
+    const fab = installFab();
+    mounted = mount().handle;
+    corner('top-right').click();
+    mounted.update(createDefaultState(), () => '');
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+    expect(mounted.root.classList.contains('aw-panel--bottom-right')).toBe(true);
+  });
+
+  it('reset all settings also forgets corner and panel position', () => {
+    const fab = installFab();
+    mounted = mount().handle;
+    corner('top-left').click();
+    localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 40, y: 50 }));
+    document.querySelector<HTMLButtonElement>('[data-aw-action="reset"]')!.click();
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+    expect('fabCorner' in loadState(STORAGE)).toBe(false);
+    expect(localStorage.getItem(`${STORAGE}-pos`)).toBeNull();
+  });
+});
+
 describe('reset button', () => {
   it('clears all features + cycle levels + locale and announces', () => {
     const seed: WidgetState = {

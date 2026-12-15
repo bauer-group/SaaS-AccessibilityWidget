@@ -42,6 +42,13 @@ export const pl: Translation = {
     oversized: 'Powiększony widget',
     language: 'Język',
   },
+  position: {
+    'top-left': 'Lewy górny róg',
+    'top-right': 'Prawy górny róg',
+    'bottom-left': 'Lewy dolny róg',
+    'bottom-right': 'Prawy dolny róg',
+    reset: 'Przywróć położenie',
+  },
   poweredBy: 'Dostarczone przez',
   statementLink: 'Oświadczenie o dostępności',
 };

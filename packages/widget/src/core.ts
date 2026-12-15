@@ -28,6 +28,7 @@ import { openPanel, settingStatus, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
 import { safeUrl } from './util/url.js';
 import { migrateLetterSpacing } from './features/host-effects.js';
+import { savePanelPosition } from './panel/drag.js';
 
 export interface CoreOpenOptions {
   trigger?: HTMLElement;
@@ -198,6 +199,8 @@ function setLocale(next: string): boolean {
 function reset(): void {
   const cfg = resolveConfig(readUserConfig(), navigator.language);
   clearState(cfg.storageKey);
+  // The dragged panel position is a setting too (A11Y-11).
+  savePanelPosition(cfg.storageKey, null);
   const fresh = loadState(cfg.storageKey);
   applyState(fresh);
   panel?.update(fresh, (T) => T.resetDone);

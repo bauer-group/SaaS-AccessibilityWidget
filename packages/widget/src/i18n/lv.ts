@@ -60,6 +60,13 @@ export const lv: Translation = {
     oversized: 'Paplašināts logrīks',
     language: 'Valoda',
   },
+  position: {
+    'top-left': 'Augšā pa kreisi',
+    'top-right': 'Augšā pa labi',
+    'bottom-left': 'Apakšā pa kreisi',
+    'bottom-right': 'Apakšā pa labi',
+    reset: 'Atiestatīt novietojumu',
+  },
   poweredBy: 'Nodrošina',
   statementLink: 'Pieejamības paziņojums',
   structureNavEmpty: 'Šajā lapā nav atrasti virsraksti.',

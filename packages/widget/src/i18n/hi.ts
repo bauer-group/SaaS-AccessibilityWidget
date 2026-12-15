@@ -42,6 +42,13 @@ export const hi: Translation = {
     oversized: 'बड़ा विजेट',
     language: 'भाषा',
   },
+  position: {
+    'top-left': 'ऊपर बाएँ',
+    'top-right': 'ऊपर दाएँ',
+    'bottom-left': 'नीचे बाएँ',
+    'bottom-right': 'नीचे दाएँ',
+    reset: 'स्थिति रीसेट करें',
+  },
   poweredBy: 'द्वारा संचालित',
   statementLink: 'सुगम्यता वक्तव्य',
 };

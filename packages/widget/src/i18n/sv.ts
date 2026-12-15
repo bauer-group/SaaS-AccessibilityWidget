@@ -42,6 +42,13 @@ export const sv: Translation = {
     oversized: 'Förstorad widget',
     language: 'Språk',
   },
+  position: {
+    'top-left': 'Uppe till vänster',
+    'top-right': 'Uppe till höger',
+    'bottom-left': 'Nere till vänster',
+    'bottom-right': 'Nere till höger',
+    reset: 'Återställ position',
+  },
   poweredBy: 'Driven av',
   statementLink: 'Tillgänglighetsredogörelse',
 };

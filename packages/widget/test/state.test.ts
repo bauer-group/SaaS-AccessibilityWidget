@@ -138,6 +138,14 @@ describe('state module', () => {
       });
     });
 
+    // A11Y-11: the corner ends up in a class name of the FAB and the panel.
+    it('keeps a valid fabCorner and drops any other value', () => {
+      localStorage.setItem('aw-ok', JSON.stringify({ fabCorner: 'top-left' }));
+      expect(loadState('aw-ok').fabCorner).toBe('top-left');
+      localStorage.setItem('aw-poison', JSON.stringify({ fabCorner: 'top-left x" onclick' }));
+      expect('fabCorner' in loadState('aw-poison')).toBe(false);
+    });
+
     it('omits profileUndo when none was stored', () => {
       localStorage.setItem('aw-ok', JSON.stringify({ profileUndo: null }));
       expect('profileUndo' in loadState('aw-ok')).toBe(false);

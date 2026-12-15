@@ -42,6 +42,13 @@ export const uk: Translation = {
     oversized: 'Збільшений віджет',
     language: 'Мова',
   },
+  position: {
+    'top-left': 'Ліворуч угорі',
+    'top-right': 'Праворуч угорі',
+    'bottom-left': 'Ліворуч унизу',
+    'bottom-right': 'Праворуч унизу',
+    reset: 'Скинути розташування',
+  },
   poweredBy: 'Працює на',
   statementLink: 'Декларація доступності',
 };

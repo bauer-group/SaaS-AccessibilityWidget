@@ -42,6 +42,13 @@ export const th: Translation = {
     oversized: 'วิดเจ็ตขนาดใหญ่',
     language: 'ภาษา',
   },
+  position: {
+    'top-left': 'บนซ้าย',
+    'top-right': 'บนขวา',
+    'bottom-left': 'ล่างซ้าย',
+    'bottom-right': 'ล่างขวา',
+    reset: 'รีเซ็ตตำแหน่ง',
+  },
   poweredBy: 'ขับเคลื่อนโดย',
   statementLink: 'คำประกาศการเข้าถึง',
 };

@@ -1,6 +1,7 @@
 import {
   CONTRAST_MODES,
   FEATURE_IDS,
+  POSITIONS,
   PROFILE_IDS,
   SUPPORTED_LOCALES,
   isLocale,
@@ -34,7 +35,7 @@ import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
 import { collectReadableText, ttsActive, ttsStart, ttsStop } from '../features/tts.js';
 import { structureNavToggle } from '../features/structure-nav.js';
-import { saveState, STEPS } from '../state.js';
+import { createDefaultState, saveState, STEPS } from '../state.js';
 
 /**
  * Multi-level features: the state field of their level and its steps. The
@@ -64,6 +65,12 @@ function valueText(id: FeatureId, state: WidgetState, T: Translation): string {
   if (level && state.features[id]) return String(state[level[0]]);
   return onOff(state.features[id], T);
 }
+
+/** FAB corners in reading order of the position control's 2×2 grid. */
+const CORNERS = [...POSITIONS].reverse();
+
+/** The keyboard path of the drag handle (panel/drag.ts). */
+const MOVE_KEYS = 'Ctrl+Shift+←↑→↓';
 
 function featureDescription(id: FeatureId, T: Translation): string {
   return T.featureDescriptions?.[id] ?? translations.en.featureDescriptions?.[id] ?? '';
@@ -181,7 +188,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   // Follow a moved FAB to its nearest corner so the panel opens next to its
   // trigger, not at the configured default corner.
-  const anchor = resolvePanelAnchor(ctx.config.position);
+  const anchor = resolvePanelAnchor(state.fabCorner ?? ctx.config.position);
 
   // Status messages (WCAG 4.1.3). The root's first child, visually hidden.
   const liveEl = make('div', {
@@ -228,7 +235,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         closeBtn,
       ],
     }),
-    (T) => T.aria.dragHandle,
+    // The drag shortcut as tooltip of the drag handle (A11Y-11).
+    (T) => `${T.aria.dragHandle} (${MOVE_KEYS})`,
     'title',
   );
 
@@ -350,6 +358,48 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     ],
   });
 
+  // Position (A11Y-11, WCAG 2.5.7) --------------------------------
+  // Single-pointer alternative to dragging FAB and panel: four corner
+  // buttons laid out like the corners, and a reset that also forgets the
+  // dragged panel position. The hint names the panel's move keys.
+  const posSection = make('div', {
+    class: 'aw-section',
+    children: [
+      i18n(make('h3', { class: 'aw-h3', attrs: { id: 'aw-pos-h' } }), (T) => T.aria.dragHandle),
+      make('div', {
+        class: 'aw-profile-grid',
+        attrs: { role: 'group', 'aria-labelledby': 'aw-pos-h', 'aria-describedby': 'aw-pos-hint' },
+        children: [
+          ...CORNERS.map((corner) => {
+            const button = i18n(
+              make('button', {
+                class: 'aw-btn',
+                attrs: { type: 'button', 'data-aw-action': 'position', 'data-v': corner },
+              }),
+              (T) => T.position[corner],
+            );
+            // Pressed: the FAB sits in this corner (not dragged elsewhere).
+            syncs.push(() =>
+              button.setAttribute(
+                'aria-pressed',
+                String(!state.fabPosition && (state.fabCorner ?? ctx.config.position) === corner),
+              ),
+            );
+            return button;
+          }),
+          i18n(
+            make('button', {
+              class: 'aw-btn aw-wide',
+              attrs: { type: 'button', 'data-aw-action': 'position' },
+            }),
+            (T) => T.position.reset,
+          ),
+        ],
+      }),
+      make('p', { class: 'aw-hint', attrs: { id: 'aw-pos-hint' }, text: MOVE_KEYS }),
+    ],
+  });
+
   // Footer ---------------------------------------------------------
   const footer = make('div', {
     class: 'aw-footer',
@@ -391,7 +441,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     ],
   });
 
-  root.append(header, toolbar, profDetails, featSection, footer);
+  root.append(header, toolbar, profDetails, featSection, posSection, footer);
   localize();
   sync();
 
@@ -586,26 +636,37 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     }
   }
 
-  function onReset(): void {
-    // Also clear any drag-dropped FAB position so it returns to its
-    // config-defined anchor on next paint (user reset-intent spans
-    // feature toggles AND visual overrides).
+  /**
+   * Put the FAB in `corner` (null: the configured one) and the panel next
+   * to it, forgetting where FAB and panel were dragged to (A11Y-11).
+   */
+  function place(corner: Position | null): void {
+    const c = corner ?? ctx.config.position;
+    drag.reset();
+    root.className = root.className.replace(/aw-panel--(top|bottom)-\w+/, `aw-panel--${c}`);
     const fab = document.querySelector<HTMLElement>('[data-aw-fab]');
-    if (fab) {
-      fab.removeAttribute('data-aw-fab-pos');
-      fab.style.removeProperty('--aw-fab-x');
-      fab.style.removeProperty('--aw-fab-y');
-    }
-    const fresh: WidgetState = {
-      features: Object.fromEntries(FEATURE_IDS.map((id) => [id, false])) as WidgetState['features'],
-      fontSizeLevel: 1,
-      lineHeightLevel: 1.5,
-      letterSpacingLevel: 0,
-      contrastMode: 'off',
-      fabPosition: null,
-    };
+    if (!fab) return;
+    fab.removeAttribute('data-aw-fab-pos');
+    fab.style.removeProperty('--aw-fab-x');
+    fab.style.removeProperty('--aw-fab-y');
+    fab.className = fab.className.replace(/aw-fab--\S+/, `aw-fab--${c}`);
+  }
+
+  /** A corner button, or the reset (no corner). */
+  function onPosition(corner: Position | null): void {
+    place(corner);
+    const next: WidgetState = { ...state, fabPosition: null };
+    if (corner) next.fabCorner = corner;
+    else delete next.fabCorner;
+    commit(next, `${T.aria.dragHandle}: ${T.position[corner ?? ctx.config.position]}`);
+  }
+
+  function onReset(): void {
+    // User reset intent spans feature toggles AND positions: FAB and
+    // panel return to the configured corner, dragged positions included.
+    place(null);
     ttsStop();
-    commit(fresh, T.resetDone);
+    commit(createDefaultState(), T.resetDone);
   }
 
   function onFeatureClick(id: FeatureId, value: string | null): void {
@@ -666,6 +727,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       else if (action === 'oversized')
         commit({ ...state, oversized: !state.oversized }, T.aria.oversized);
       else if (action === 'reset') onReset();
+      else if (action === 'position') onPosition(el.getAttribute('data-v') as Position | null);
     },
     { signal },
   );
@@ -751,6 +813,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       root.remove();
     },
     update: (next, message) => {
+      // An API reset drops the chosen corner: follow it.
+      if (next.fabCorner !== state.fabCorner) place(next.fabCorner ?? null);
       state = next;
       sync();
       announce(message(T));

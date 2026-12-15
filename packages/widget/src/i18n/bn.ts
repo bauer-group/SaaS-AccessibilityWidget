@@ -42,6 +42,13 @@ export const bn: Translation = {
     oversized: 'বড় উইজেট',
     language: 'ভাষা',
   },
+  position: {
+    'top-left': 'উপরে বাঁয়ে',
+    'top-right': 'উপরে ডানে',
+    'bottom-left': 'নিচে বাঁয়ে',
+    'bottom-right': 'নিচে ডানে',
+    reset: 'অবস্থান রিসেট করুন',
+  },
   poweredBy: 'দ্বারা চালিত',
   statementLink: 'অ্যাক্সেসযোগ্যতা বিবৃতি',
 };

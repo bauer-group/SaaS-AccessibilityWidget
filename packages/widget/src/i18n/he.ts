@@ -42,6 +42,13 @@ export const he: Translation = {
     oversized: 'ווידג׳ט מוגדל',
     language: 'שפה',
   },
+  position: {
+    'top-left': 'למעלה משמאל',
+    'top-right': 'למעלה מימין',
+    'bottom-left': 'למטה משמאל',
+    'bottom-right': 'למטה מימין',
+    reset: 'איפוס מיקום',
+  },
   poweredBy: 'מופעל על ידי',
   statementLink: 'הצהרת נגישות',
 };

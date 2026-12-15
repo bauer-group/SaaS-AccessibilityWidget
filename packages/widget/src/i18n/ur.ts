@@ -42,6 +42,13 @@ export const ur: Translation = {
     oversized: 'بڑی ویجیٹ',
     language: 'زبان',
   },
+  position: {
+    'top-left': 'اوپر بائیں',
+    'top-right': 'اوپر دائیں',
+    'bottom-left': 'نیچے بائیں',
+    'bottom-right': 'نیچے دائیں',
+    reset: 'مقام ری سیٹ کریں',
+  },
   poweredBy: 'پاورڈ بائی',
   statementLink: 'رسائی بیان',
 };

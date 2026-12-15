@@ -42,6 +42,13 @@ export const ko: Translation = {
     oversized: '확대된 위젯',
     language: '언어',
   },
+  position: {
+    'top-left': '왼쪽 위',
+    'top-right': '오른쪽 위',
+    'bottom-left': '왼쪽 아래',
+    'bottom-right': '오른쪽 아래',
+    reset: '위치 초기화',
+  },
   poweredBy: '제공',
   statementLink: '접근성 선언문',
 };

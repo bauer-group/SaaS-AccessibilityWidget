@@ -42,6 +42,13 @@ export const vi: Translation = {
     oversized: 'Tiện ích phóng to',
     language: 'Ngôn ngữ',
   },
+  position: {
+    'top-left': 'Trên bên trái',
+    'top-right': 'Trên bên phải',
+    'bottom-left': 'Dưới bên trái',
+    'bottom-right': 'Dưới bên phải',
+    reset: 'Đặt lại vị trí',
+  },
   poweredBy: 'Cung cấp bởi',
   statementLink: 'Tuyên bố trợ năng',
 };

@@ -42,6 +42,13 @@ export const ja: Translation = {
     oversized: '拡大ウィジェット',
     language: '言語',
   },
+  position: {
+    'top-left': '左上',
+    'top-right': '右上',
+    'bottom-left': '左下',
+    'bottom-right': '右下',
+    reset: '位置をリセット',
+  },
   poweredBy: '提供',
   statementLink: 'アクセシビリティ声明',
 };

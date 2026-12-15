@@ -60,6 +60,13 @@ export const de: Translation = {
     oversized: 'Vergrößerte Darstellung',
     language: 'Sprache',
   },
+  position: {
+    'top-left': 'Oben links',
+    'top-right': 'Oben rechts',
+    'bottom-left': 'Unten links',
+    'bottom-right': 'Unten rechts',
+    reset: 'Position zurücksetzen',
+  },
   poweredBy: 'Bereitgestellt von',
   statementLink: 'Barrierefreiheitserklärung',
   structureNavEmpty: 'Auf dieser Seite wurden keine Überschriften gefunden.',

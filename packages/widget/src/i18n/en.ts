@@ -60,6 +60,13 @@ export const en: Translation = {
     oversized: 'Oversized widget',
     language: 'Language',
   },
+  position: {
+    'top-left': 'Top left',
+    'top-right': 'Top right',
+    'bottom-left': 'Bottom left',
+    'bottom-right': 'Bottom right',
+    reset: 'Reset position',
+  },
   poweredBy: 'Powered by',
   statementLink: 'Accessibility statement',
   structureNavEmpty: 'No headings found on this page.',

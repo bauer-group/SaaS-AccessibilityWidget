@@ -42,6 +42,13 @@ export const cs: Translation = {
     oversized: 'Zvětšený widget',
     language: 'Jazyk',
   },
+  position: {
+    'top-left': 'Vlevo nahoře',
+    'top-right': 'Vpravo nahoře',
+    'bottom-left': 'Vlevo dole',
+    'bottom-right': 'Vpravo dole',
+    reset: 'Obnovit umístění',
+  },
   poweredBy: 'Poháněno',
   statementLink: 'Prohlášení o přístupnosti',
 };

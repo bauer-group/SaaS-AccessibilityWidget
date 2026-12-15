@@ -1,4 +1,4 @@
-import type { FeatureId, ProfileId, ContrastMode } from '../types/index.js';
+import type { FeatureId, ProfileId, ContrastMode, Position } from '../types/index.js';
 
 /** Profiles the panel offers: all but the deprecated `blind` (FEAT-04). */
 export type PanelProfileId = Exclude<ProfileId, 'blind'>;
@@ -28,6 +28,12 @@ export interface Translation {
     oversized: string;
     language: string;
   };
+  /**
+   * Position control (A11Y-11), a single-pointer alternative to dragging:
+   * one label per FAB corner and the reset button. Its heading is
+   * `aria.dragHandle`.
+   */
+  position: { reset: string } & Record<Position, string>;
   /**
    * Connector phrase for the "Powered by BAUER GROUP Accessibility-Widget"
    * footer line. Localised per language; the brand name is never translated.

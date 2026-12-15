@@ -42,6 +42,13 @@ export const el: Translation = {
     oversized: 'Μεγεθυμένο widget',
     language: 'Γλώσσα',
   },
+  position: {
+    'top-left': 'Πάνω αριστερά',
+    'top-right': 'Πάνω δεξιά',
+    'bottom-left': 'Κάτω αριστερά',
+    'bottom-right': 'Κάτω δεξιά',
+    reset: 'Επαναφορά θέσης',
+  },
   poweredBy: 'Υποστηρίζεται από',
   statementLink: 'Δήλωση προσβασιμότητας',
 };

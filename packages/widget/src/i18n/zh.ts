@@ -42,6 +42,13 @@ export const zh: Translation = {
     oversized: '加大控件',
     language: '语言',
   },
+  position: {
+    'top-left': '左上',
+    'top-right': '右上',
+    'bottom-left': '左下',
+    'bottom-right': '右下',
+    reset: '重置位置',
+  },
   poweredBy: '技术支持',
   statementLink: '无障碍声明',
 };

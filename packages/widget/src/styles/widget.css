@@ -574,7 +574,9 @@ button.aw-feat:hover,
   text-decoration: underline;
   font-size: 0.85rem;
 }
-.aw-disclaimer {
+/* .aw-hint: the panel's move keys below the position control (A11Y-11). */
+.aw-disclaimer,
+.aw-hint {
   font-size: 0.75rem;
   color: #666;
   margin: 12px 0 0;
@@ -734,7 +736,9 @@ button.aw-feat:hover,
     cursor: auto;
     touch-action: auto;
   }
-  .aw-drag-grip {
+  /* The sheet does not move, so it has no move keys either. */
+  .aw-drag-grip,
+  .aw-hint {
     display: none;
   }
 }
@@ -831,7 +835,8 @@ button.aw-feat:hover,
     color: #ff7676;
     border-color: #ff7676;
   }
-  .aw-disclaimer {
+  .aw-disclaimer,
+  .aw-hint {
     color: #aaa;
   }
   .aw-poweredby {

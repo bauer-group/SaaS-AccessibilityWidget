@@ -42,6 +42,13 @@ export const ar: Translation = {
     oversized: 'أداة مكبّرة',
     language: 'اللغة',
   },
+  position: {
+    'top-left': 'أعلى اليسار',
+    'top-right': 'أعلى اليمين',
+    'bottom-left': 'أسفل اليسار',
+    'bottom-right': 'أسفل اليمين',
+    reset: 'إعادة تعيين الموضع',
+  },
   poweredBy: 'بدعم من',
   statementLink: 'بيان إمكانية الوصول',
 };

@@ -42,6 +42,13 @@ export const ro: Translation = {
     oversized: 'Widget mărit',
     language: 'Limbă',
   },
+  position: {
+    'top-left': 'Stânga sus',
+    'top-right': 'Dreapta sus',
+    'bottom-left': 'Stânga jos',
+    'bottom-right': 'Dreapta jos',
+    reset: 'Resetează poziția',
+  },
   poweredBy: 'Oferit de',
   statementLink: 'Declarație de accesibilitate',
 };

@@ -602,6 +602,42 @@ describe('FAB drag (config.draggableFab)', () => {
     expect(stored.fabPosition).toBeUndefined();
   });
 
+  // A11Y-11: the corner chosen in the panel's position control.
+  it('renders the FAB in the corner chosen in the panel', async () => {
+    const fab = await bootLoader({ position: 'bottom-right' }, {
+      fabCorner: 'top-left',
+    } as WidgetState);
+    expect(fab.className).toBe('aw-fab aw-fab--top-left');
+  });
+
+  it('ignores an invalid stored corner', async () => {
+    const fab = await bootLoader({ position: 'bottom-left' }, {
+      fabCorner: 'top-left evil',
+    } as unknown as WidgetState);
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-left');
+  });
+
+  it('setPosition(null) also drops a chosen corner', async () => {
+    const fab = await bootLoader({}, { fabCorner: 'top-left' } as WidgetState);
+    window.AccessibilityWidget!.setPosition(null);
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+    expect(JSON.parse(localStorage.getItem('accessibility-widget')!).fabCorner).toBeUndefined();
+  });
+
+  it('reset() also forgets the dragged panel position', async () => {
+    await bootLoader();
+    localStorage.setItem('accessibility-widget-pos', JSON.stringify({ x: 1, y: 2 }));
+    const reload = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ reload } as unknown as Location);
+    try {
+      window.AccessibilityWidget!.reset();
+    } finally {
+      vi.restoreAllMocks();
+    }
+    expect(reload).toHaveBeenCalled();
+    expect(localStorage.getItem('accessibility-widget-pos')).toBeNull();
+  });
+
   it('setPosition() with non-finite coords is a no-op (silently rejected)', async () => {
     const fab = await bootLoader({ draggableFab: true });
     window.AccessibilityWidget!.setPosition({ x: NaN, y: 50 });
