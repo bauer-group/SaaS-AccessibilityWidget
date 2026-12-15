@@ -28,6 +28,7 @@ import { openPanel, settingStatus, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
 import { safeUrl } from './util/url.js';
 import { migrateLetterSpacing } from './features/host-effects.js';
+import { ttsActive } from './features/tts.js';
 import { savePanelPosition } from './panel/drag.js';
 
 export interface CoreOpenOptions {
@@ -49,6 +50,17 @@ let warnedBlind = false;
 function readUserConfig(): WidgetConfig {
   if (typeof window === 'undefined') return {};
   return window.AccessibilityWidgetConfig ?? {};
+}
+
+/**
+ * The state in force: the stored preferences, and whether read aloud is
+ * reading right now — a session toggle that is never stored (ARCH-06), so
+ * an API change while it reads does not switch it off.
+ */
+function current(cfg: ResolvedConfig): WidgetState {
+  const state = loadState(cfg.storageKey);
+  state.features.tts = ttsActive();
+  return state;
 }
 
 function resolveActiveLocale(
@@ -105,7 +117,7 @@ function set(id: string, value: unknown): void {
     if (cfg.debug) console.warn(`[aw] core.set: feature "${id}" is disabled by config; ignoring`);
     return;
   }
-  const state = loadState(cfg.storageKey);
+  const state = current(cfg);
   // The panel control the setting belongs to, for the open panel's status line.
   let control: FeatureId | 'oversized';
   // Whitelist what `set()` may write: a known feature toggle, or one of the
@@ -163,7 +175,7 @@ function applyProfileById(id: string): boolean {
   const profile = id as ProfileId;
   // The preset skips features the host has disabled; applying an applied
   // profile changes nothing (the API applies, only the panel toggles).
-  const next = applyProfile(loadState(cfg.storageKey), profile, cfg.disabledFeatures);
+  const next = applyProfile(current(cfg), profile, cfg.disabledFeatures);
   saveState(cfg.storageKey, next);
   applyState(next);
   // "blind" has no panel label any more: name the settings it switched on.
@@ -186,7 +198,7 @@ function setLocale(next: string): boolean {
       console.warn(`[aw] core.setLocale: "${next}" is not a supported locale; ignoring`);
     return false;
   }
-  const state = loadState(cfg.storageKey);
+  const state = current(cfg);
   if (state.locale === next) return true;
   const updated: WidgetState = { ...state, locale: next };
   saveState(cfg.storageKey, updated);
@@ -209,8 +221,7 @@ function reset(): void {
 }
 
 function getState(): WidgetState {
-  const cfg = resolveConfig(readUserConfig(), navigator.language);
-  return loadState(cfg.storageKey);
+  return current(resolveConfig(readUserConfig(), navigator.language));
 }
 
 const api = {

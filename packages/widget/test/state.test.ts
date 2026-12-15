@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createDefaultState, loadState, saveState, hasAnyFeatureOn } from '../src/state.js';
+import type { WidgetState } from '../src/types/index.js';
 
 describe('state module', () => {
   beforeEach(() => localStorage.clear());
@@ -63,6 +64,31 @@ describe('state module', () => {
     expect(loaded.fabPosition).toEqual({ x: 120, y: 340 });
     saveState('aw-fab', loaded);
     expect(loadState('aw-fab').fabPosition).toEqual({ x: 120, y: 340 });
+  });
+
+  // ARCH-06: read aloud and structure navigation are session-only toggles.
+  describe('session-only toggles', () => {
+    it('stores read aloud and structure navigation off, without changing the state', () => {
+      const s = createDefaultState();
+      s.features.tts = true;
+      s.features.structureNav = true;
+      s.features.grayscale = true;
+      saveState('aw-session', s);
+      const stored = JSON.parse(localStorage.getItem('aw-session')!) as WidgetState;
+      expect(stored.features).toMatchObject({ tts: false, structureNav: false, grayscale: true });
+      expect(s.features.tts && s.features.structureNav).toBe(true);
+    });
+
+    it('drops the flags a 1.5 widget stored, so they do not come back after a reload', () => {
+      localStorage.setItem(
+        'aw-15',
+        JSON.stringify({ features: { tts: true, structureNav: true, readingMask: true } }),
+      );
+      const loaded = loadState('aw-15');
+      expect(loaded.features).toMatchObject({ tts: false, structureNav: false, readingMask: true });
+      saveState('aw-15', loaded);
+      expect(localStorage.getItem('aw-15')).toContain('"tts":false');
+    });
   });
 
   describe('untrusted-payload validation', () => {

@@ -53,8 +53,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +288 B for PLAT-09 (read aloud in the page language, rendered text only,
   // a sentence queue, local voices first, a switch that follows the speech).
   // +768 B for PLAT-09 pause and speed ("Pause" and "Speed" in 29 locales
-  // ~0.55 KB, the controls and the stored speed ~0.2 KB).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4208 },
+  // ~0.55 KB, the controls and the stored speed ~0.2 KB). +36 B for ARCH-06
+  // (read aloud and structure navigation kept out of storage, the API adding
+  // whether read aloud is reading).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4244 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

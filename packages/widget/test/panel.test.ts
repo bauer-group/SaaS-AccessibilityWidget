@@ -1075,8 +1075,11 @@ describe('read aloud (PLAT-09)', () => {
     expect(speech.last()).toMatchObject({ text: 'Titel', lang: 'de', rate: 1 });
     expect(tile().getAttribute('aria-checked')).toBe('true');
     expect(row().hidden).toBe(false);
-    expect(loadState(STORAGE).features.tts).toBe(true);
-    expect(onStateChange).toHaveBeenCalled();
+    // On for the page (stateChange), never stored (ARCH-06).
+    expect(onStateChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ features: expect.objectContaining({ tts: true }) }),
+    );
+    expect(loadState(STORAGE).features.tts).toBe(false);
     vi.advanceTimersByTime(150);
     expect(live()).toBe(`${T.features.tts}: ${T.values.on}`);
   });
@@ -1178,7 +1181,9 @@ describe('read aloud (PLAT-09)', () => {
     const { handle } = mount();
     mounted = handle;
     tile().click();
+    // The core hands over the stored state plus `tts: ttsActive()`.
     const reading = loadState(STORAGE);
+    reading.features.tts = true;
     handle.update({ ...reading, features: { ...reading.features, grayscale: true } }, () => 'x');
     expect(tile().getAttribute('aria-checked')).toBe('true');
     handle.update(createDefaultState(), (T) => T.resetDone);

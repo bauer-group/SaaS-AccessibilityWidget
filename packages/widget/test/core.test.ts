@@ -12,6 +12,8 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { onWidgetEvent } from '../src/util/events.js';
 import { loadState, saveState } from '../src/state.js';
 import { t } from '../src/i18n/index.js';
+import { ttsActive, ttsStop } from '../src/features/tts.js';
+import { stubSpeech } from './speech-stub.js';
 
 import '../src/core.js';
 
@@ -400,6 +402,30 @@ describe('API changes while the panel is open', () => {
     );
     api().reset();
     expectStatus(en.resetDone);
+  });
+
+  // ARCH-06: read aloud is a session toggle; the core adds it to the stored state.
+  it('keeps reading through API changes; set("tts", false) and reset() stop it', () => {
+    stubSpeech();
+    document.body.innerHTML = '<main><p>One. Two.</p></main>';
+    try {
+      api().open({ locale: 'en' });
+      const tile = control('[data-feature="tts"]');
+      tile.click();
+      api().set('grayscale', true);
+      api().applyProfile('motor');
+      expect(tile.getAttribute('aria-checked')).toBe('true');
+      expect(api().getState().features.tts).toBe(true);
+      expect(loadState(STORAGE).features.tts).toBe(false);
+      api().set('tts', false);
+      expect(tile.getAttribute('aria-checked')).toBe('false');
+      tile.click();
+      api().reset();
+      expect(ttsActive()).toBe(false);
+    } finally {
+      ttsStop();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('announces in the language the panel shows', () => {

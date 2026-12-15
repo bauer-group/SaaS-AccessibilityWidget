@@ -34,6 +34,20 @@ export function coerceContrastMode(value: unknown, fallback: ContrastMode): Cont
 }
 
 /**
+ * Session-only toggles (ARCH-06): read aloud is on while it reads, and
+ * structure navigation is a view of the open panel. Neither is a stored
+ * preference, so neither comes back after a reload.
+ */
+const SESSION_FEATURES: readonly string[] = ['tts', 'structureNav'];
+
+/**
+ * JSON replacer and reviver that turn the session-only toggles off: saveState
+ * stores them off, and loadState drops an `on` stored by 1.5 or earlier.
+ */
+const sessionOff = (key: string, value: unknown): unknown =>
+  SESSION_FEATURES.includes(key) ? false : value;
+
+/**
  * Rebuild the feature map from `fresh` (the canonical key set) and overlay only
  * known feature ids, coercing each to a boolean. Unknown keys from a poisoned
  * or stale localStorage payload are dropped rather than persisted forward.
@@ -92,7 +106,7 @@ export function loadState(storageKey: string): WidgetState {
   try {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return createDefaultState();
-    const parsed = JSON.parse(raw) as Partial<WidgetState>;
+    const parsed = JSON.parse(raw, sessionOff) as Partial<WidgetState>;
     const fresh = createDefaultState();
     // Re-validate every persisted field against its known domain. localStorage
     // is same-origin-writable, so treat its contents as untrusted: clamp step
@@ -141,7 +155,7 @@ export function loadState(storageKey: string): WidgetState {
 
 export function saveState(storageKey: string, state: WidgetState): void {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.setItem(storageKey, JSON.stringify(state, sessionOff));
   } catch (err) {
     // Quota exceeded / storage disabled (Safari Private Mode, Intelligent Tracking Prevention, …).
     warnIfDebug(`saveState("${storageKey}") failed — preferences will not persist`, err);
