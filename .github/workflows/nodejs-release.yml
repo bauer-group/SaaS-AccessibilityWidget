@@ -15,6 +15,10 @@
 # package.json and cuts the vX.Y.Z tag; the publish-npm job below publishes
 # TOKENLESS via OIDC Trusted Publishing (docs/npm-publishing.md). The first
 # publish was a one-time local bootstrap (`pnpm publish:bootstrap`).
+# The config's releaseRules REPLACE the house action's defaults, so they restate
+# them (breaking/feat/fix/perf/revert/refactor) and append the no-release scopes
+# demo, ci and deps LAST (a `release: false` rule only wins as the last match).
+# Side effect: the action ignores `force-release` while repo rules exist.
 #
 # Only after a NEW release (release-created == 'true'), in parallel:
 #   * publish-npm     npm via OIDC in the npm-publish environment; a failure
@@ -41,7 +45,9 @@ on:
   workflow_dispatch:
     inputs:
       force-release:
-        description: 'force create release'
+        # Ignored by the house semantic-release action while
+        # semantic-release.json defines releaseRules (see header).
+        description: 'force create release (currently ignored, see workflow header)'
         type: boolean
         default: false
 
