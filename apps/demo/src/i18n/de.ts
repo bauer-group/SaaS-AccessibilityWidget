@@ -6,9 +6,9 @@ import type { Dict } from './index';
  */
 export const de: Dict = {
   meta: {
-    title: 'Accessibility Widget — eine Zeile Code · BFSG · WCAG 2.2 AA',
+    title: 'Accessibility Widget — Barrierefreiheits-Einstellungen für deine Besucher:innen',
     description:
-      'Ein lazy-loading Accessibility-Widget für BFSG / EN 301 549 / WCAG 2.2 AA. Eine Zeile Code, 28 Sprachen, ~6 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
+      'Barrierefreiheits-Einstellungen für deine Besucher:innen: ein lazy-loading Widget, das die Barrierefreiheit deiner Website ergänzt — nicht ersetzt. 28 Sprachen, ~6 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
   },
 
   nav: {
@@ -30,11 +30,11 @@ export const de: Dict = {
   },
 
   hero: {
-    eyebrow: 'BFSG · EN 301 549 · WCAG 2.2 AA',
-    title: 'Digitale Barrierefreiheit —',
-    titleAccent: 'in einer Zeile Code',
-    lede: 'Ein lazy-loading Accessibility-Widget: ~6 KB Loader, ~28 KB Core, <strong>28 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite.',
-    codeCaption: 'Diese eine Zeile einbauen — das war’s:',
+    eyebrow: 'Barrierefreiheits-Einstellungen für deine Besucher:innen',
+    title: 'Ergänzt die Barrierefreiheit deiner Website —',
+    titleAccent: 'ersetzt sie nicht',
+    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~6 KB Loader, ~28 KB Core, <strong>28 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
+    codeCaption: 'Einbinden mit einem Script-Tag:',
     copy: 'Kopieren',
     copied: 'Kopiert ✓',
     openBtn: 'Widget öffnen',
@@ -68,7 +68,7 @@ export const de: Dict = {
       'Das Widget schreibt dein Markup oder ARIA nie um. Es legt Nutzer-Präferenzen darüber — und kann so nie eine bereits barrierefreie Seite kaputtmachen.',
     privacyT: 'Kein Tracking, keine Cookies',
     privacyB:
-      'Keine Analytics, keine Drittanbieter-Calls, keine Cookies. Alle Präferenzen liegen im <code>localStorage</code> auf dem Gerät der Besucher:innen.',
+      'Keine Analytics, keine Cookies, keine Tracking-Requests. Präferenzen liegen im <code>localStorage</code> auf dem Gerät der Besucher:innen. Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von unserem CDN — per Self-Hosting entfällt dieser Request.',
     i18nT: '28 Sprachen, RTL-fähig',
     i18nB:
       'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu.',
@@ -121,7 +121,7 @@ export const de: Dict = {
     lead: 'Dieser Text reagiert auf alle Widget-Einstellungen. Aktiviere Schriftgröße, Kontrast oder Lesehilfen und beobachte die Veränderung hier.',
     legalTitle: 'Rechtlicher Hintergrund',
     legalBody1:
-      'Seit dem 28. Juni 2025 verpflichtet das <a href="https://www.gesetze-im-internet.de/bfsg/" rel="noopener">Barrierefreiheitsstärkungsgesetz (BFSG)</a> fast alle B2C-Anbieter zu digitaler Barrierefreiheit. Grundlage ist die EU-Richtlinie (EU) 2019/882 (European Accessibility Act, EAA), technisch umgesetzt über EN 301 549 — die wiederum auf <a href="https://www.w3.org/TR/WCAG22/" rel="noopener">WCAG 2.2 AA</a> verweist.',
+      'Seit dem 28. Juni 2025 verlangt das <a href="https://www.gesetze-im-internet.de/bfsg/" rel="noopener">Barrierefreiheitsstärkungsgesetz (BFSG)</a> Barrierefreiheit für bestimmte Produkte und Dienstleistungen für Verbraucher:innen — u. a. im elektronischen Geschäftsverkehr; Kleinstunternehmen, die Dienstleistungen erbringen, sind ausgenommen. Es setzt die Richtlinie (EU) 2019/882 (European Accessibility Act, EAA) um. Technischer Maßstab ist die EN 301 549, deren Web-Anforderungen auf den <a href="https://www.w3.org/TR/WCAG22/" rel="noopener">WCAG</a> aufbauen (WCAG 2.2 AA seit V4.1.1).',
     legalBody2:
       'Ein Widget ersetzt keinen sauberen Code. Aber eine gut implementierte Präferenz-Ebene (Kontrast, Schriftgröße, Fokusrahmen, TTS) ist ein echter Gewinn für Nutzer:innen — und ein sichtbares Bekenntnis des Betreibers.',
     animTitle: 'Animations-Test',
@@ -138,7 +138,7 @@ export const de: Dict = {
       'Der <code>v1</code>-Alias liefert immer das neueste Release im Major. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen.',
     prodTitle: 'Produktion: Version pinnen + SRI',
     prodBody:
-      'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Per-Release-Hashes liegen unter <code>…/&lt;version&gt;/integrity.json</code>.',
+      'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Ersetze <code>1.x.y</code> und <code>sha384-…</code> durch die aktuelle Version und den Loader-Hash aus <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"><code>…/v1/integrity.json</code></a>.',
     npmKicker: 'Bundler',
     npmTitle: 'npm',
     npmBody:
@@ -205,12 +205,12 @@ export const de: Dict = {
 
   compliance: {
     heading: 'Compliance',
-    lead: 'Das Widget orientiert sich an drei überlappenden Regelwerken:',
+    lead: 'Die Regeln, die deine Website selbst erfüllen muss. Das Widget ergänzt diese Arbeit — Konformität liefert es nicht:',
     bfsgBody:
-      'Barrierefreiheitsstärkungsgesetz — nationale Umsetzung der EAA. Gilt in Deutschland ab 28.06.2025 für fast alle B2C-Anbieter.',
+      'Barrierefreiheitsstärkungsgesetz — deutsche Umsetzung des EAA. Gilt seit dem 28.06.2025 für bestimmte Produkte und Dienstleistungen für Verbraucher:innen, z. B. im elektronischen Geschäftsverkehr; Kleinstunternehmen, die Dienstleistungen erbringen, sind ausgenommen.',
     bfsgLink: 'Gesetzestext →',
     enBody:
-      'Europäische Norm für digitale Barrierefreiheit. Referenziert WCAG und fügt ICT-spezifische Anforderungen hinzu.',
+      'Europäische Norm für die Barrierefreiheit von IKT. Ihre Web-Anforderungen folgen den WCAG; V4.1.1 (veröffentlicht am 02.09.2026) richtet sie an WCAG 2.2 AA aus.',
     enLink: 'ETSI-Dokument →',
     wcagBody:
       'Web Content Accessibility Guidelines des W3C. De-facto globaler Standard für barrierefreies Web-Design.',
@@ -226,9 +226,9 @@ export const de: Dict = {
     q3: 'Wie groß ist es wirklich?',
     a3: 'Der Loader ist ≤ 6 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ≤ 30 KB große Core wird erst bei Bedarf nachgeladen, sobald jemand das Panel öffnet. Beide Budgets werden beim Build automatisch erzwungen und können nicht unbemerkt anwachsen.',
     q4: 'Gibt es Tracking oder Cookies?',
-    a4: 'Keinerlei. Kein Tracking, keine Analytics, keine Drittanbieter-Requests, keine Cookies, kein Fingerprinting. Jede Präferenz wird lokal im Browser der Besucher:innen via localStorage gespeichert und verlässt das Gerät nie.',
+    a4: 'Kein Tracking, keine Analytics, keine Cookies, kein Fingerprinting — und das Widget selbst sendet nichts: Präferenzen liegen ausschließlich im localStorage auf dem Gerät der Besucher:innen. Eine Einschränkung: Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von widgets.professional-hosting.com (ausgeliefert über Cloudflare); dabei wird — wie bei jedem Web-Request — die IP-Adresse übertragen. Self-Hosting der Dateien vermeidet das.',
     q5: 'Ist es DSGVO-konform? Brauche ich ein Consent-Banner?',
-    a5: 'Ja, und ein Banner ist nicht erforderlich. Da das Widget keine personenbezogenen Daten verarbeitet und keine Cookies setzt, entstehen keine Einwilligungspflichten nach DSGVO. Präferenzen bleiben auf dem Gerät der Besucher:innen und werden weder an uns noch an Dritte übertragen.',
+    a5: 'Das Widget setzt keine Cookies und speichert nur die Einstellungen, die Besucher:innen aktiv wählen, lokal im localStorage. Nach unserer Einschätzung ist das für die gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG); für das Widget selbst ist daher in der Regel kein Consent-Banner nötig. Erwähne es in deiner Datenschutzerklärung, einschließlich des CDN-Requests (IP-Adresse) — oder hoste selbst. Widget-Events wie Profil-IDs („blind“, „seizureSafe“) nie an Analytics weitergeben: Sie können Gesundheitsdaten offenlegen (Art. 9 DSGVO). Details und Mustertext: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md#-deutsch" rel="noopener">Datenschutz-Leitfaden</a>.',
     q6: 'Was kostet es und wie ist es lizenziert?',
     a6: 'Die Nutzung ist kostenlos: Jede:r darf das Widget gratis auf jeder Website einbinden. Es ist dual-lizenziert. Solange du es nur einbindest oder Änderungen am Code selbst wieder offenlegst, gilt die AGPL-3.0-only (Copyleft — Anpassungen müssen unter derselben Lizenz veröffentlicht werden). Erst wenn du das Widget oder geänderten Code in ein eigenes Closed-Source- bzw. proprietäres Produkt einbauen willst, ohne den Quellcode offenzulegen, brauchst du eine kommerzielle Lizenz. Für kommerzielle Konditionen und Support die BAUER GROUP kontaktieren.',
   },

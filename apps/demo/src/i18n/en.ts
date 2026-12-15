@@ -8,9 +8,9 @@
  */
 export const en = {
   meta: {
-    title: 'Accessibility Widget — one line of code · BFSG · WCAG 2.2 AA',
+    title: 'Accessibility Widget — accessibility settings for your visitors',
     description:
-      'A lazy-loading accessibility widget for BFSG / EN 301 549 / WCAG 2.2 AA. One line of code, 28 languages, ~6 KB loader, zero tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
+      'Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 28 languages, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
   },
 
   nav: {
@@ -32,11 +32,11 @@ export const en = {
   },
 
   hero: {
-    eyebrow: 'BFSG · EN 301 549 · WCAG 2.2 AA',
-    title: 'Digital accessibility —',
-    titleAccent: 'in one line of code',
-    lede: 'A lazy-loading accessibility widget: ~6 KB loader, ~28 KB core, <strong>28 languages</strong>, no cookies, no tracking, and no DOM/ARIA override of your page.',
-    codeCaption: 'Add this one line — that is it:',
+    eyebrow: 'Accessibility settings for your visitors',
+    title: 'Complements your site’s accessibility —',
+    titleAccent: 'never replaces it',
+    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~6 KB loader, ~28 KB core, <strong>28 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
+    codeCaption: 'Embed it with one script tag:',
     copy: 'Copy',
     copied: 'Copied ✓',
     openBtn: 'Open the widget',
@@ -70,7 +70,7 @@ export const en = {
       'The widget never rewrites your markup or ARIA. It layers user preferences on top — so it can never break a page that is already accessible.',
     privacyT: 'Zero tracking, zero cookies',
     privacyB:
-      'No analytics, no third-party calls, no cookies. All preferences live in <code>localStorage</code> on the visitor’s device.',
+      'No analytics, no cookies, no tracking requests. Preferences live in <code>localStorage</code> on the visitor’s device. With the CDN embed the browser loads the widget files from our CDN — self-host them to avoid that request.',
     i18nT: '28 languages, RTL-ready',
     i18nB:
       'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu.',
@@ -123,7 +123,7 @@ export const en = {
     lead: 'This text reacts to every widget setting. Toggle font size, contrast or reading aids and watch it change here.',
     legalTitle: 'Legal background',
     legalBody1:
-      'Since 28 June 2025, the German <a href="https://www.gesetze-im-internet.de/bfsg/" rel="noopener">Accessibility Strengthening Act (BFSG)</a> requires nearly all B2C providers to make their digital offerings accessible. It implements EU Directive (EU) 2019/882 (European Accessibility Act, EAA) technically via EN 301 549 — which in turn references <a href="https://www.w3.org/TR/WCAG22/" rel="noopener">WCAG 2.2 AA</a>.',
+      'Since 28 June 2025, the German <a href="https://www.gesetze-im-internet.de/bfsg/" rel="noopener">Accessibility Strengthening Act (BFSG)</a> has required accessibility for certain products and consumer services — including e-commerce; micro-enterprises providing services are exempt. It implements Directive (EU) 2019/882 (European Accessibility Act, EAA). The technical benchmark is EN 301 549, whose web requirements build on <a href="https://www.w3.org/TR/WCAG22/" rel="noopener">WCAG</a> (WCAG 2.2 AA since V4.1.1).',
     legalBody2:
       'A widget never replaces clean code. But a well-built preference layer (contrast, font size, focus ring, TTS) is a real win for users — and a visible commitment from the operator.',
     animTitle: 'Animation test',
@@ -140,7 +140,7 @@ export const en = {
       'The <code>v1</code> alias always serves the latest release in that major. Auto-detects language, renders the FAB bottom-right, persists preferences.',
     prodTitle: 'Production: pin a version + SRI',
     prodBody:
-      'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Per-release hashes live at <code>…/&lt;version&gt;/integrity.json</code>.',
+      'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with the current version and loader hash from <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"><code>…/v1/integrity.json</code></a>.',
     npmKicker: 'Bundlers',
     npmTitle: 'npm',
     npmBody:
@@ -207,12 +207,12 @@ export const en = {
 
   compliance: {
     heading: 'Compliance',
-    lead: 'The widget is aligned with three overlapping frameworks:',
+    lead: 'The rules your website itself has to meet. The widget complements that work — it does not deliver conformance:',
     bfsgBody:
-      'Accessibility Strengthening Act — the national implementation of the EAA. Applies in Germany from 28 June 2025 to nearly all B2C providers.',
+      'Accessibility Strengthening Act — Germany’s implementation of the EAA. Since 28 June 2025 it covers certain products and consumer services, e.g. e-commerce; micro-enterprises providing services are exempt.',
     bfsgLink: 'Legal text →',
     enBody:
-      'The European standard for digital accessibility. References WCAG and adds ICT-specific requirements.',
+      'European standard for ICT accessibility. Its web requirements follow WCAG; V4.1.1 (published 2 September 2026) aligns them with WCAG 2.2 AA.',
     enLink: 'ETSI document →',
     wcagBody:
       'Web Content Accessibility Guidelines by the W3C. The de-facto global standard for accessible web design.',
@@ -228,9 +228,9 @@ export const en = {
     q3: 'How big is it really?',
     a3: 'The loader is ≤ 6 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ≤ 30 KB core is fetched on demand, only once a visitor actually opens the panel. Both budgets are enforced automatically at build time, so they cannot regress unnoticed.',
     q4: 'Is there any tracking or cookies?',
-    a4: 'None whatsoever. No analytics, no third-party requests, no cookies, no fingerprinting. Every preference is stored locally in the visitor’s browser via localStorage and never leaves their device.',
+    a4: 'No tracking, no analytics, no cookies, no fingerprinting — and the widget itself sends nothing anywhere: preferences are stored only in localStorage on the visitor’s device. One caveat: with the CDN embed, the visitor’s browser loads the widget files from widgets.professional-hosting.com (served via Cloudflare), which — like any web request — transmits the IP address. Self-hosting the files avoids that.',
     q5: 'Is it GDPR-compliant? Do I need a consent banner?',
-    a5: 'Yes, and no banner is required. Because the widget processes no personal data and sets no cookies, it raises no GDPR/DSGVO consent obligations. Preferences stay on the visitor’s device and are never transmitted to us or any third party.',
+    a5: 'The widget sets no cookies and stores only the settings a visitor actively chooses, locally in localStorage. In our assessment that is strictly necessary for the function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally needs no consent banner. Mention it in your privacy policy, including the CDN request (IP address) — or self-host. Never forward widget events such as profile IDs (“blind”, “seizureSafe”) to analytics: they can reveal health data (Art. 9 GDPR). Details and a model text: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.',
     q6: 'What does it cost and how is it licensed?',
     a6: 'It is free to use: anyone may embed the widget on any website at no cost. It is dual-licensed. As long as you just embed it — or publish any changes you make to the code — the AGPL-3.0-only applies (copyleft: modifications must be released under the same license). Only if you want to build the widget or modified code into your own closed-source or proprietary product without disclosing the source do you need a commercial license. Contact BAUER GROUP for commercial terms and support.',
   },

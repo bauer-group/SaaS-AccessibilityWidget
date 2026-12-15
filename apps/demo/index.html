@@ -27,10 +27,10 @@
       })();
     </script>
 
-    <title>Accessibility Widget — one line of code · BFSG · WCAG 2.2 AA</title>
+    <title>Accessibility Widget — accessibility settings for your visitors</title>
     <meta
       name="description"
-      content="A lazy-loading accessibility widget for BFSG / EN 301 549 / WCAG 2.2 AA. One line of code, 28 languages, ~6 KB loader, zero tracking. Try the live demo."
+      content="Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 28 languages, ~6 KB loader, no tracking. Try the live demo."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0058a3" media="(prefers-color-scheme: light)" />
@@ -38,10 +38,13 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="mask-icon" href="/favicon.svg" color="#0058a3" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Accessibility Widget — BFSG · EN 301 549 · WCAG 2.2 AA" />
+    <meta
+      property="og:title"
+      content="Accessibility Widget — accessibility settings for your visitors"
+    />
     <meta
       property="og:description"
-      content="A lazy-loading, CDN-ready accessibility widget. One line of code, 28 locales, ~6 KB loader, zero tracking, no DOM/ARIA overrides of the host page."
+      content="Accessibility settings that complement, never replace, the accessibility of your website. 28 locales, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page."
     />
     <meta property="og:image" content="/logo.svg" />
     <meta name="twitter:card" content="summary" />
@@ -171,17 +174,18 @@
         <div class="container">
           <div class="hero__grid">
             <div class="hero__content">
-            <p class="eyebrow" data-i18n="hero.eyebrow">BFSG · EN 301 549 · WCAG 2.2 AA</p>
+            <p class="eyebrow" data-i18n="hero.eyebrow">Accessibility settings for your visitors</p>
             <h1 class="hero__title">
-              <span data-i18n="hero.title">Digital accessibility —</span>
+              <span data-i18n="hero.title">Complements your site’s accessibility —</span>
               <span class="hero__title-accent" data-i18n="hero.titleAccent"
-                >in one line of code</span
+                >never replaces it</span
               >
             </h1>
             <p class="hero__lede" data-i18n-html="hero.lede">
-              A lazy-loading accessibility widget: ~6 KB loader, ~28 KB core,
-              <strong>28 languages</strong>, no cookies, no tracking, and no DOM/ARIA override of
-              your page.
+              A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading
+              aids and more: ~6 KB loader, ~28 KB core, <strong>28 languages</strong>, no cookies,
+              no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG
+              still comes from your own accessible code.
             </p>
 
             <div class="hero__actions">
@@ -242,7 +246,7 @@
                long script tag no longer scrolls inside a narrow column. -->
           <figure class="hero__code">
             <figcaption class="hero__code-caption" data-i18n="hero.codeCaption">
-              Add this one line — that is it:
+              Embed it with one script tag:
             </figcaption>
             <div class="code-block code-block--hero">
               <button
@@ -288,7 +292,7 @@
             <article class="feature-card">
               <span class="feature-card__icon" aria-hidden="true">🔒</span>
               <h3 data-i18n="features.privacyT">Zero tracking, zero cookies</h3>
-              <p data-i18n-html="features.privacyB">No analytics, no third-party calls.</p>
+              <p data-i18n-html="features.privacyB">No analytics, no cookies, no tracking requests.</p>
             </article>
             <article class="feature-card">
               <span class="feature-card__icon" aria-hidden="true">🌍</span>
@@ -352,7 +356,11 @@
                 <summary data-i18n="quickstart.prodTitle">Production: pin a version + SRI</summary>
                 <p data-i18n-html="quickstart.prodBody">
                   Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with
-                  Subresource Integrity.
+                  Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with the
+                  current version and loader hash from
+                  <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"
+                    ><code>…/v1/integrity.json</code></a
+                  >.
                 </p>
                 <div class="code-block">
                   <button
@@ -365,7 +373,7 @@
                     Copy
                   </button>
                   <pre><code>&lt;script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
@@ -433,7 +441,8 @@
           <header class="section__header">
             <h2 id="h-comp" data-i18n="compliance.heading">Compliance</h2>
             <p data-i18n="compliance.lead">
-              The widget is aligned with three overlapping frameworks:
+              The rules your website itself has to meet. The widget complements that work — it does
+              not deliver conformance:
             </p>
           </header>
 
@@ -441,7 +450,8 @@
             <article class="compliance-card">
               <h3>🇩🇪 BFSG</h3>
               <p data-i18n="compliance.bfsgBody">
-                Accessibility Strengthening Act — the national implementation of the EAA.
+                Accessibility Strengthening Act — Germany’s implementation of the EAA. Since 28 June
+                2025 it covers certain products and consumer services, e.g. e-commerce.
               </p>
               <a
                 href="https://www.gesetze-im-internet.de/bfsg/"
@@ -453,7 +463,7 @@
             <article class="compliance-card">
               <h3>🇪🇺 EN 301 549</h3>
               <p data-i18n="compliance.enBody">
-                The European standard for digital accessibility. References WCAG.
+                European standard for ICT accessibility. Its web requirements follow WCAG.
               </p>
               <a
                 href="https://www.etsi.org/deliver/etsi_en/301500_301599/301549/"
@@ -516,19 +526,26 @@
             <details class="faq-item">
               <summary data-i18n="faq.q4">Is there any tracking or cookies?</summary>
               <p data-i18n="faq.a4">
-                None whatsoever. No analytics, no third-party requests, no cookies, no
-                fingerprinting. Every preference is stored locally in the visitor’s browser via
-                localStorage and never leaves their device.
+                No tracking, no analytics, no cookies, no fingerprinting — and the widget itself
+                sends nothing anywhere: preferences are stored only in localStorage on the visitor’s
+                device. One caveat: with the CDN embed, the visitor’s browser loads the widget files
+                from widgets.professional-hosting.com (served via Cloudflare), which — like any web
+                request — transmits the IP address. Self-hosting the files avoids that.
               </p>
             </details>
             <details class="faq-item">
               <summary data-i18n="faq.q5">
                 Is it GDPR-compliant? Do I need a consent banner?
               </summary>
-              <p data-i18n="faq.a5">
-                Yes, and no banner is required. Because the widget processes no personal data and
-                sets no cookies, it raises no GDPR/DSGVO consent obligations. Preferences stay on
-                the visitor’s device and are never transmitted to us or any third party.
+              <p data-i18n-html="faq.a5">
+                The widget sets no cookies and stores only the settings a visitor actively chooses,
+                locally in localStorage. In our assessment that is strictly necessary for the
+                function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally
+                needs no consent banner. Mention it in your privacy policy, including the CDN request
+                (IP address) — or self-host. Never forward widget events such as profile IDs
+                (“blind”, “seizureSafe”) to analytics: they can reveal health data (Art. 9 GDPR).
+                Details and a model text:
+                <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.
               </p>
             </details>
             <details class="faq-item">
