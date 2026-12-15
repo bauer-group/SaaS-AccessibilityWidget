@@ -30,8 +30,12 @@ describe('resolveConfig — locale', () => {
   });
 
   it('falls back to de for unsupported navigator language', () => {
-    // lv (Latvian) is intentionally NOT in SUPPORTED_LOCALES.
-    expect(resolveConfig({ locale: 'auto' }, 'lv-LV').locale).toBe('de');
+    // is (Icelandic) is intentionally NOT in SUPPORTED_LOCALES.
+    expect(resolveConfig({ locale: 'auto' }, 'is-IS').locale).toBe('de');
+  });
+
+  it('resolves Latvian from the navigator language', () => {
+    expect(resolveConfig({ locale: 'auto' }, 'lv-LV').locale).toBe('lv');
   });
 
   it('respects BCP47 primary subtag', () => {

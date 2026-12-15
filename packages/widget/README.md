@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > Lazy-loading accessibility widget for **BFSG · EN 301 549 · WCAG 2.2 AA**.
-> Loader ~5.7 KB gzip · Core ~26 KB gzip (28 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> Loader ~5.7 KB gzip · Core ~26 KB gzip (29 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
@@ -66,11 +66,11 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 | Field    | Type               | Default  | Purpose                                                                                                  |
 | -------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 28 locales supported (below). |
+| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 29 locales supported (below). |
 
-<details><summary>List of the 28 supported locales</summary>
+<details><summary>List of the 29 supported locales</summary>
 
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`.
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
 RTL: `ar`, `fa`, `ur`, `he`.
 
@@ -268,7 +268,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ## 🇩🇪 Deutsch
 
 > Lazy-loading Accessibility-Widget nach **BFSG · EN 301 549 · WCAG 2.2 AA**.
-> Loader ~5,7 KB gzip · Core ~26 KB gzip (28 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~5,7 KB gzip · Core ~26 KB gzip (29 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
@@ -331,7 +331,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 | Feld     | Typ                | Default  | Zweck                                                                                                        |
 | -------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 28 Locales (siehe oben). |
+| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 29 Locales (siehe oben). |
 
 #### UI / Branding
 

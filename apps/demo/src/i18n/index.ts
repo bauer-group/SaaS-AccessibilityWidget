@@ -8,7 +8,7 @@ import { de } from './de';
  * compile-time `typecheck` error — DE/EN parity is enforced, not hoped for.
  *
  * NOTE: This is the *page* language (marketing chrome + legal pages). It is
- * deliberately independent of the *widget* locale (28 languages, driven by the
+ * deliberately independent of the *widget* locale (29 languages, driven by the
  * `#locale-select` control and the widget's own runtime API).
  */
 export type Dict = typeof en;

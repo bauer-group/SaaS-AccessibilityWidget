@@ -11,7 +11,7 @@ This documentation is for two audiences:
 - **Integrators** — websites embedding the widget.
 - **Integration authors** — team members building wrappers/plugins in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations).
 
-The **core widget** (`@bauer-group/accessibility-widget`) is a lazy-loading accessibility widget targeting **BFSG · EN 301 549 · WCAG 2.2 AA** — a tiny loader plus an on-demand core, 28 locales, zero runtime dependencies, no tracking, and **no** DOM/ARIA overrides of the host page.
+The **core widget** (`@bauer-group/accessibility-widget`) is a lazy-loading accessibility widget targeting **BFSG · EN 301 549 · WCAG 2.2 AA** — a tiny loader plus an on-demand core, 29 locales, zero runtime dependencies, no tracking, and **no** DOM/ARIA overrides of the host page.
 
 ## Contents
 
@@ -55,7 +55,7 @@ Diese Dokumentation richtet sich an zwei Zielgruppen:
 - **Integratoren** — Websites, die das Widget einbinden.
 - **Integrations-Autoren** — Teammitglieder, die Wrapper/Plugins im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) bauen.
 
-Das **Core-Widget** (`@bauer-group/accessibility-widget`) ist ein Lazy-Loading-Accessibility-Widget mit dem Ziel **BFSG · EN 301 549 · WCAG 2.2 AA** — ein winziger Loader plus ein On-Demand-Core, 28 Locales, null Runtime-Dependencies, kein Tracking und **kein** DOM-/ARIA-Override der Host-Seite.
+Das **Core-Widget** (`@bauer-group/accessibility-widget`) ist ein Lazy-Loading-Accessibility-Widget mit dem Ziel **BFSG · EN 301 549 · WCAG 2.2 AA** — ein winziger Loader plus ein On-Demand-Core, 29 Locales, null Runtime-Dependencies, kein Tracking und **kein** DOM-/ARIA-Override der Host-Seite.
 
 ### Inhalt
 

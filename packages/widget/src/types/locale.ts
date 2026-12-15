@@ -30,6 +30,8 @@ export const SUPPORTED_LOCALES = [
   'hu', // Hungarian
   'ro', // Romanian
   'uk', // Ukrainian
+  // Community-contributed exception to the ≥ 8M rule (accepted case by case).
+  'lv', // Latvian
 ] as const;
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number];

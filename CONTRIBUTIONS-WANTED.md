@@ -14,12 +14,12 @@ The widget has a solid technical foundation. In **three areas** your hands-on kn
 
 **File**: `packages/widget/src/i18n/` (one file per locale, then import in `index.ts`)
 
-**Currently supported** (28): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`.
+**Currently supported** (29, incl. the community-contributed exception `lv`): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
 **Where you have impact**:
 
 1. **Native review** for the 20 most recently added locales. A11y terminology ("screen reader", "focus ring", "contrast mode", "reading mask", "structure navigation") has an established form in every language that only a native speaker with a11y experience reliably gets right. Patch PRs for individual strings are welcome.
-2. **Further locales < 8 million speakers, a11y-relevant**: `da` (Danish), `fi` (Finnish), `nb` / `no` (Norwegian), `sk` (Slovak), `hr` (Croatian), `sr` (Serbian), `bg` (Bulgarian), `lt` (Lithuanian), `lv` (Latvian), `et` (Estonian), `sl` (Slovenian) — Northern and South-Eastern Europe.
+2. **Further locales < 8 million speakers, a11y-relevant**: `da` (Danish), `fi` (Finnish), `nb` / `no` (Norwegian), `sk` (Slovak), `hr` (Croatian), `sr` (Serbian), `bg` (Bulgarian), `lt` (Lithuanian), `et` (Estonian), `sl` (Slovenian) — Northern and South-Eastern Europe.
 3. **Further > 8 million speakers with special rendering requirements**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmese), `am` (Amharic) — depending on script support, these need additional font-pipeline considerations.
 
 **Effort**: ~30 minutes for a native review per locale, ~45 minutes for a new locale file (40 strings, 1:1 port from `de.ts` or `en.ts`).
@@ -143,12 +143,12 @@ Das Widget hat eine solide technische Basis. An **drei Stellen** macht Ihr Praxi
 
 **Datei**: `packages/widget/src/i18n/` (pro Locale eine Datei, dann Import in `index.ts`)
 
-**Aktuell unterstützt** (28): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`.
+**Aktuell unterstützt** (29, inkl. der von der Community beigesteuerten Ausnahme `lv`): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
 **Wo Sie Wirkung haben**:
 
 1. **Native-Review** für die 20 zuletzt hinzugefügten Locales. A11y-Fachterminologie („Screenreader", „Fokusrahmen", „Kontrastmodus", „Lesemaske", „Strukturnavigation") hat in jeder Sprache eine etablierte Form, die nur ein Muttersprachler mit A11y-Erfahrung sicher trifft. Patch-PRs für einzelne Strings sind willkommen.
-2. **Weitere Locales < 8 Mio Sprecher, A11y-relevant**: `da` (Dänisch), `fi` (Finnisch), `nb` / `no` (Norwegisch), `sk` (Slowakisch), `hr` (Kroatisch), `sr` (Serbisch), `bg` (Bulgarisch), `lt` (Litauisch), `lv` (Lettisch), `et` (Estnisch), `sl` (Slowenisch) — Nordeuropa und Südosteuropa.
+2. **Weitere Locales < 8 Mio Sprecher, A11y-relevant**: `da` (Dänisch), `fi` (Finnisch), `nb` / `no` (Norwegisch), `sk` (Slowakisch), `hr` (Kroatisch), `sr` (Serbisch), `bg` (Bulgarisch), `lt` (Litauisch), `et` (Estnisch), `sl` (Slowenisch) — Nordeuropa und Südosteuropa.
 3. **Weitere > 8 Mio Sprecher mit speziellen Rendering-Anforderungen**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmesisch), `am` (Amharisch) — brauchen je nach Script-Unterstützung zusätzliche Font-Pipeline-Überlegungen.
 
 **Aufwand**: ~30 Minuten für native Review je Locale, ~45 Minuten für eine neue Locale-Datei (40 Strings, 1:1 Port von `de.ts` oder `en.ts`).
