@@ -25,7 +25,7 @@ Every release is published under **two** roots:
 
 | Path          | Example                          | Cache-Control                            | Purpose                                                |
 | ------------- | -------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
-| **Immutable** | `…/accessibility-widget/1.0.5/…` | `public, max-age=31536000, immutable`    | **SRI-pinnable**, never changes                        |
+| **Immutable** | `…/accessibility-widget/1.x.y/…` | `public, max-age=31536000, immutable`    | **SRI-pinnable**, never changes                        |
 | **Floating**  | `…/accessibility-widget/v1/…`    | `public, max-age=300, s-maxage=31536000` | auto patch/minor within the major; purged each release |
 
 - **Immutable** `…/<x.y.z>/…` — content is frozen for that version. Safe to pin with SRI. Never overwritten or purged.
@@ -37,19 +37,19 @@ Every release is published under **two** roots:
 | Goal                                         | URL         | SRI?                             |
 | -------------------------------------------- | ----------- | -------------------------------- |
 | Stay current (patches applied automatically) | `…/v1/…`    | no                               |
-| Reproducible + tamper-evident                | `…/1.0.5/…` | **yes** (required in production) |
+| Reproducible + tamper-evident                | `…/1.x.y/…` | **yes** (required in production) |
 
 ## SRI (Subresource Integrity)
 
-Each release carries an `integrity.json` next to the bundles:
+Each release carries an `integrity.json` next to the bundles (`1.x.y` is a placeholder for a real version). The floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the **current** version and its hashes — use it to fill in a pinned snippet:
 
-```
-https://widgets.professional-hosting.com/accessibility-widget/1.0.5/integrity.json
+```text
+https://widgets.professional-hosting.com/accessibility-widget/1.x.y/integrity.json
 ```
 
 ```json
 {
-  "version": "1.0.5",
+  "version": "1.x.y",
   "algorithm": "sha384",
   "files": {
     "accessibility-widget-loader.min.js": "sha384-…",
@@ -96,7 +96,7 @@ Jedes Release wird unter **zwei** Roots veröffentlicht:
 
 | Pfad          | Beispiel                         | Cache-Control                            | Zweck                                                       |
 | ------------- | -------------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
-| **Immutable** | `…/accessibility-widget/1.0.5/…` | `public, max-age=31536000, immutable`    | **SRI-pinnbar**, ändert sich nie                            |
+| **Immutable** | `…/accessibility-widget/1.x.y/…` | `public, max-age=31536000, immutable`    | **SRI-pinnbar**, ändert sich nie                            |
 | **Floating**  | `…/accessibility-widget/v1/…`    | `public, max-age=300, s-maxage=31536000` | autom. Patch/Minor innerhalb des Majors; je Release gepurgt |
 
 - **Immutable** `…/<x.y.z>/…` — der Inhalt ist für diese Version eingefroren. Sicher per SRI pinnbar. Wird nie überschrieben oder gepurgt.
@@ -108,19 +108,19 @@ Jedes Release wird unter **zwei** Roots veröffentlicht:
 | Ziel                                             | URL         | SRI?                                |
 | ------------------------------------------------ | ----------- | ----------------------------------- |
 | Aktuell bleiben (Patches automatisch angewendet) | `…/v1/…`    | nein                                |
-| Reproduzierbar + manipulationssicher             | `…/1.0.5/…` | **ja** (in Produktion erforderlich) |
+| Reproduzierbar + manipulationssicher             | `…/1.x.y/…` | **ja** (in Produktion erforderlich) |
 
 ### SRI (Subresource Integrity)
 
-Jedes Release trägt eine `integrity.json` neben den Bundles:
+Jedes Release trägt eine `integrity.json` neben den Bundles (`1.x.y` steht als Platzhalter für eine echte Version). Die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die **aktuelle** Version samt Hashes — daraus ein gepinntes Snippet befüllen:
 
-```
-https://widgets.professional-hosting.com/accessibility-widget/1.0.5/integrity.json
+```text
+https://widgets.professional-hosting.com/accessibility-widget/1.x.y/integrity.json
 ```
 
 ```json
 {
-  "version": "1.0.5",
+  "version": "1.x.y",
   "algorithm": "sha384",
   "files": {
     "accessibility-widget-loader.min.js": "sha384-…",

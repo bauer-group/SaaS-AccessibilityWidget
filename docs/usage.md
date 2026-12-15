@@ -26,15 +26,17 @@ The `v<major>` alias always serves the latest release of that major (automatic p
 For production, **pin an immutable version** and protect it with Subresource Integrity:
 
 ```html
+<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json`. **Important:** only pin SRI against an **immutable** `…/<version>/…` URL — see [versioning.md](./versioning.md).
+Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json`; the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes. **Important:** only pin SRI against an **immutable** `…/<version>/…` URL — see [versioning.md](./versioning.md).
 
 > The loader fetches the core + CSS from the **same** `…/<version>/…` directory it was loaded from and verifies them against the SRI hashes baked into it at build time, so a pinned loader implies pinned core/CSS — no extra config needed. `coreIntegrity` / `cssIntegrity` (see [configuration.md](./configuration.md)) override the baked hashes.
 
@@ -118,15 +120,17 @@ Der `v<major>`-Alias liefert stets das neueste Release dieses Majors (automatisc
 Für Produktion eine **unveränderliche Version pinnen** und mit Subresource Integrity schützen:
 
 ```html
+<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.json`. **Wichtig:** SRI nur gegen eine **unveränderliche** `…/<version>/…`-URL pinnen — siehe [versioning.md](./versioning.md).
+SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.json`; die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes. **Wichtig:** SRI nur gegen eine **unveränderliche** `…/<version>/…`-URL pinnen — siehe [versioning.md](./versioning.md).
 
 > Der Loader holt Core + CSS aus **demselben** `…/<version>/…`-Verzeichnis, aus dem er geladen wurde, und prüft sie gegen die beim Build eingebackenen SRI-Hashes, sodass ein gepinnter Loader gepinntes Core/CSS impliziert — ohne zusätzliche Config. `coreIntegrity` / `cssIntegrity` (siehe [configuration.md](./configuration.md)) überschreiben die eingebackenen Hashes.
 

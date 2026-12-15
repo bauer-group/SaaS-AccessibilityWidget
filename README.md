@@ -57,15 +57,17 @@ It is an **addition** to an accessible website, not a substitute for one: the si
 For production, **pin an immutable version** and verify it with Subresource Integrity:
 
 ```html
+<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-The immutable `…/<version>/…` paths never change (safe to pin SRI); the floating `…/v<major>/…` alias always serves the latest release in that major. SRI hashes for each release are published at `…/<version>/integrity.json`. For optional configuration (pre-selected locale, branding, feature-gating, statement URL, draggable FAB, …) see the [full config reference](./packages/widget/README.md#vollständige-config-referenz) in the widget package README.
+The immutable `…/<version>/…` paths never change (safe to pin SRI); the floating `…/v<major>/…` alias always serves the latest release in that major. SRI hashes for each release are published at `…/<version>/integrity.json`; the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes. For optional configuration (pre-selected locale, branding, feature-gating, statement URL, draggable FAB, …) see the [full config reference](./packages/widget/README.md#vollständige-config-referenz) in the widget package README.
 
 ## Documentation
 
@@ -218,15 +220,17 @@ Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Web
 Für Produktion eine **unveränderliche Version pinnen** und per Subresource Integrity verifizieren:
 
 ```html
+<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Die unveränderlichen `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der gleitende `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release werden unter `…/<version>/integrity.json` veröffentlicht. Für die optionale Konfiguration (vorausgewählte Locale, Branding, Feature-Gating, Statement-URL, verschiebbarer FAB, …) siehe die [vollständige Config-Referenz](./packages/widget/README.md#vollständige-config-referenz) im README des Widget-Pakets.
+Die unveränderlichen `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der gleitende `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release werden unter `…/<version>/integrity.json` veröffentlicht; die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes. Für die optionale Konfiguration (vorausgewählte Locale, Branding, Feature-Gating, Statement-URL, verschiebbarer FAB, …) siehe die [vollständige Config-Referenz](./packages/widget/README.md#vollständige-config-referenz) im README des Widget-Pakets.
 
 ### Dokumentation
 

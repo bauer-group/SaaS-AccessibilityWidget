@@ -24,15 +24,17 @@ That's enough in 95 % of cases. The widget auto-detects the language, renders th
 For production, **pin an immutable version** and secure it with Subresource Integrity:
 
 ```html
+<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`).
+The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`); the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes.
 
 ## Configuration (optional)
 
@@ -130,11 +132,12 @@ RTL: `ar`, `fa`, `ur`, `he`.
 ```html
 <script>
   window.AccessibilityWidgetConfig = {
-    // Self-hosted assets with SRI pinning
+    // Self-hosted assets with SRI pinning — placeholders: copy the hashes
+    // from dist/integrity.json of the build you deploy
     corePath: '/assets/accessibility-widget-core.min.js',
     cssPath: '/assets/accessibility-widget.min.css',
-    coreIntegrity: 'sha384-BEDPwzuDcF3GgBUbNzaOTpqKHhONBEr73ZCZLY0Kg3o8opuY7JDEdj/25LiIbM3A',
-    cssIntegrity: 'sha384-0t+ii2SnsYoSD/YuByxjc1EjkQOThsb5Z6ZqARi0WLkki39il/sfHcI6OzfqWrW9',
+    coreIntegrity: 'sha384-…',
+    cssIntegrity: 'sha384-…',
 
     // Brand
     locale: 'de',
@@ -298,15 +301,17 @@ Das reicht in 95 % der Fälle. Das Widget erkennt die Sprache automatisch, rende
 Für Produktion eine **unveränderliche Version pinnen** und per Subresource Integrity absichern:
 
 ```html
+<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.0.5/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`).
+Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`); die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes.
 
 ### Konfiguration (optional)
 
@@ -396,11 +401,12 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 ```html
 <script>
   window.AccessibilityWidgetConfig = {
-    // Self-hosted Assets mit SRI-Pinning
+    // Self-hosted Assets mit SRI-Pinning — Platzhalter: Hashes aus
+    // dist/integrity.json des deployten Builds übernehmen
     corePath: '/assets/accessibility-widget-core.min.js',
     cssPath: '/assets/accessibility-widget.min.css',
-    coreIntegrity: 'sha384-BEDPwzuDcF3GgBUbNzaOTpqKHhONBEr73ZCZLY0Kg3o8opuY7JDEdj/25LiIbM3A',
-    cssIntegrity: 'sha384-0t+ii2SnsYoSD/YuByxjc1EjkQOThsb5Z6ZqARi0WLkki39il/sfHcI6OzfqWrW9',
+    coreIntegrity: 'sha384-…',
+    cssIntegrity: 'sha384-…',
 
     // Brand
     locale: 'de',
