@@ -68,32 +68,22 @@ export default defineConfig({
       reporter: ['text', 'html', 'json-summary'],
       include: ['src/**/*.ts'],
       // i18n + styles are data/CSS-string modules, not behaviour. globals.d.ts
-      // is pure ambient types. tts.ts, reading-mask.ts, reading-guide.ts and
-      // structure-nav.ts depend on features jsdom doesn't implement (SpeechSynthesis,
-      // layout-driven scroll/mouse tracking); they're covered by manual browser
-      // testing and integration E2E rather than unit tests.
-      exclude: [
-        'src/i18n/**',
-        'src/styles/**',
-        'src/globals.d.ts',
-        'src/index.ts',
-        'src/features/tts.ts',
-        'src/features/reading-mask.ts',
-        'src/features/reading-guide.ts',
-        'src/features/structure-nav.ts',
-      ],
-      // Calibrated against the measured baseline (2026-12-15, 227 tests):
-      // statements 82.92 / branches 76.14 / functions 84.86 / lines 86.6.
+      // is pure ambient types. The feature modules jsdom cannot run for real
+      // (Web Speech, pointer tracking) are unit-tested against stubs here and
+      // exercised for real in the browser project.
+      exclude: ['src/i18n/**', 'src/styles/**', 'src/globals.d.ts', 'src/index.ts'],
+      // Calibrated against the measured baseline (2026-12-15, 262 tests):
+      // statements 85.07 / branches 77.73 / functions 87.28 / lines 88.25.
       // Each threshold = measured value rounded DOWN to an integer, minus one
       // point — CI (`pnpm test:coverage` in the PR and release workflows)
       // fails on a real regression (logic landing without tests) but not on
       // sub-point noise. Raise them as coverage grows; never lower them to get
       // a change through.
       thresholds: {
-        statements: 81,
-        branches: 75,
-        functions: 83,
-        lines: 85,
+        statements: 84,
+        branches: 76,
+        functions: 86,
+        lines: 87,
       },
     },
   },
