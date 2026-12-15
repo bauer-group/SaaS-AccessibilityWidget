@@ -34,15 +34,19 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // (A11Y-01 changed both files and the unchanged loader grew 5 B). +32 B
   // for A11Y-07 (two-coloured focus rings on the FAB and for the focus
   // feature, focused links keep their outline under "Highlight links").
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 608 },
+  // +64 B for PLAT-13 (FAB insets from offset + safe area, as custom
+  // properties shared with the panel).
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 672 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),
   // +16 B for A11Y-13 (pressed style of an applied profile), +144 B for
   // A11Y-07 (forced-colours styles: panel edge, focus ring, on / pressed
-  // states, stage dots, tooltip border).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 320 },
+  // states, stage dots, tooltip border), +80 B for PLAT-13 (panel insets
+  // from the FAB's custom properties, safe-area sheet padding, logical
+  // tooltip anchors).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 400 },
 };
 
 let failed = false;

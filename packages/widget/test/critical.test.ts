@@ -135,4 +135,14 @@ describe('buildCriticalCss', () => {
       '{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}',
     );
   });
+
+  // PLAT-13: FAB and panel share the configured offset plus the safe area.
+  it('positions the FAB from offset + safe-area custom properties the panel shares', () => {
+    const css = buildCriticalCss({ ...OPTS, offsetX: 40, offsetY: 64 });
+    expect(css).toContain(
+      '.aw-fab,[data-aw-panel]{--aw-t:calc(64px + env(safe-area-inset-top));--aw-r:calc(40px + env(safe-area-inset-right));--aw-b:calc(64px + env(safe-area-inset-bottom));--aw-l:calc(40px + env(safe-area-inset-left))}',
+    );
+    expect(css).toContain('.aw-fab--bottom-right{bottom:var(--aw-b);right:var(--aw-r)}');
+    expect(css).toContain('.aw-fab--top-left{top:var(--aw-t);left:var(--aw-l)}');
+  });
 });

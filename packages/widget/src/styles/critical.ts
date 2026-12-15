@@ -101,10 +101,14 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     '.aw-fab:hover,.aw-fab:focus-visible{transform:scale(1.05)}' +
     '.aw-fab:focus-visible{outline:3px solid #1a1a1a;outline-offset:0;box-shadow:0 0 0 6px #fff}' +
     '.aw-fab svg{width:28px;height:28px;fill:currentColor}' +
-    `.aw-fab--bottom-right{bottom:${offsetY}px;right:${offsetX}px}` +
-    `.aw-fab--bottom-left{bottom:${offsetY}px;left:${offsetX}px}` +
-    `.aw-fab--top-right{top:${offsetY}px;right:${offsetX}px}` +
-    `.aw-fab--top-left{top:${offsetY}px;left:${offsetX}px}` +
+    // Insets of the configured corner (PLAT-13): offset plus the safe area
+    // of that side (notches, home indicator), as custom properties that the
+    // panel (widget.css) shares, so it lines up with the FAB.
+    `.aw-fab,[data-aw-panel]{--aw-t:calc(${offsetY}px + env(safe-area-inset-top));--aw-r:calc(${offsetX}px + env(safe-area-inset-right));--aw-b:calc(${offsetY}px + env(safe-area-inset-bottom));--aw-l:calc(${offsetX}px + env(safe-area-inset-left))}` +
+    '.aw-fab--bottom-right{bottom:var(--aw-b);right:var(--aw-r)}' +
+    '.aw-fab--bottom-left{bottom:var(--aw-b);left:var(--aw-l)}' +
+    '.aw-fab--top-right{top:var(--aw-t);right:var(--aw-r)}' +
+    '.aw-fab--top-left{top:var(--aw-t);left:var(--aw-l)}' +
     // Drag: when data-aw-fab-pos=custom, ignore corner-based anchoring and
     // honor the inline --aw-fab-x / --aw-fab-y custom properties set by
     // the loader. Explicit unsets override the corner-class rules above.

@@ -104,3 +104,84 @@ describe('saved panel position', () => {
       .toBe(true);
   });
 });
+
+// PLAT-13: the panel opened on the far side of the FAB on RTL pages and
+// ignored the configured offset (and the safe area) of the FAB.
+describe('panel side and insets', () => {
+  const vp = { width: 1280, height: 800 };
+
+  /** Untransformed layout box: the FAB still scales up under the pointer. */
+  const layout = (
+    el: HTMLElement,
+  ): { left: number; top: number; right: number; bottom: number } => ({
+    left: el.offsetLeft,
+    top: el.offsetTop,
+    right: vp.width - el.offsetLeft - el.offsetWidth,
+    bottom: vp.height - el.offsetTop - el.offsetHeight,
+  });
+
+  for (const [name, opts] of [
+    ['an RTL page', { lang: 'ar', dir: 'rtl' as const }],
+    ['an RTL panel language on an LTR page', { config: { locale: 'ar' as const } }],
+  ] as const) {
+    it(`opens on the FAB's side on ${name}`, async () => {
+      const host = await mountWidget({ viewport: vp, ...opts });
+      const panel = await host.openPanel();
+      const fab = layout(host.fab);
+      expect(fab.right, 'the FAB keeps its configured corner').toBe(20);
+      expect(layout(panel).right, box(panel.getBoundingClientRect())).toBe(fab.right);
+    });
+  }
+
+  it('opens on the left with the FAB on an RTL page', async () => {
+    const host = await mountWidget({
+      viewport: vp,
+      lang: 'ar',
+      dir: 'rtl',
+      config: { position: 'bottom-left' },
+    });
+    const panel = await host.openPanel();
+    expect(layout(host.fab).left).toBe(20);
+    expect(layout(panel).left).toBe(20);
+  });
+
+  it('applies the configured offset to FAB and panel (bottom-right)', async () => {
+    const host = await mountWidget({ viewport: vp, config: { offset: { x: 40, y: 64 } } });
+    const panel = await host.openPanel();
+    const fab = layout(host.fab);
+    expect([fab.right, fab.bottom]).toEqual([40, 64]);
+    // In line with the FAB, above it: 64 + 48 (FAB) + 12 (gap).
+    const p = layout(panel);
+    expect([p.right, p.bottom]).toEqual([40, 124]);
+    expect(insideViewport(host, panel.getBoundingClientRect())).toBe(true);
+  });
+
+  it('applies the configured offset to FAB and panel (top-left)', async () => {
+    const host = await mountWidget({
+      viewport: vp,
+      config: { position: 'top-left', offset: { x: 40, y: 64 } },
+    });
+    const panel = await host.openPanel();
+    const fab = layout(host.fab);
+    expect([fab.left, fab.top]).toEqual([40, 64]);
+    const p = layout(panel);
+    expect([p.left, p.top]).toEqual([40, 124]);
+    // Capped so the opposite inset (64) stays free.
+    expect(p.bottom).toBeGreaterThanOrEqual(64);
+  });
+
+  it('keeps edge-column tooltips inside an RTL panel', async () => {
+    const host = await mountWidget({ viewport: vp, config: { locale: 'ar' } });
+    const panel = await host.openPanel();
+    const p = panel.getBoundingClientRect();
+    for (const id of ['fontSize', 'letterSpacing']) {
+      const tile = panel.querySelector<HTMLElement>(`[data-feature="${id}"]`)!;
+      tile.focus();
+      const tip = tile.closest('.aw-feat-wrap')!.querySelector('.aw-feat-tooltip')!;
+      const t = tip.getBoundingClientRect();
+      expect(t.left >= p.left && t.right <= p.right, `${id} tooltip ${box(t)} in ${box(p)}`).toBe(
+        true,
+      );
+    }
+  });
+});

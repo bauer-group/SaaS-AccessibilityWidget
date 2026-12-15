@@ -19,10 +19,11 @@
   z-index: 2147483647;
   width: 420px;
   /* WCAG 1.4.10: never wider or taller than the viewport; the panel scrolls
-     inside. 100px = the 80px bottom anchor (FAB + gap) + a 20px top margin. */
-  max-width: calc(100% - 40px);
-  max-height: calc(100vh - 100px);
-  max-height: calc(100dvh - 100px);
+     inside. Height: the FAB corner's inset + FAB + gap (60px) on one side,
+     the opposite inset on the other. */
+  max-width: calc(100% - var(--aw-l, 20px) - var(--aw-r, 20px));
+  max-height: calc(100vh - var(--aw-t, 20px) - var(--aw-b, 20px) - 60px);
+  max-height: calc(100dvh - var(--aw-t, 20px) - var(--aw-b, 20px) - 60px);
   overflow-y: auto;
   /* `overflow-y: auto` silently forces `overflow-x: auto` — which would
      expose a horizontal scrollbar the moment any tooltip peeks over the
@@ -42,21 +43,25 @@
     sans-serif;
   padding: 16px 20px 20px;
 }
-.aw-panel--bottom-right {
-  bottom: 80px;
-  right: 20px;
-}
+/* PLAT-13: next to the FAB, on its side of the viewport whatever the page
+   or panel direction, at the FAB's own insets (configured offset + safe
+   area, custom properties from the loader's critical CSS; 20px fallback)
+   plus the FAB (48px) and a 12px gap. */
+.aw-panel--bottom-right,
 .aw-panel--bottom-left {
-  bottom: 80px;
-  left: 20px;
+  bottom: calc(var(--aw-b, 20px) + 60px);
 }
-.aw-panel--top-right {
-  top: 80px;
-  right: 20px;
-}
+.aw-panel--top-right,
 .aw-panel--top-left {
-  top: 80px;
-  left: 20px;
+  top: calc(var(--aw-t, 20px) + 60px);
+}
+.aw-panel--bottom-right,
+.aw-panel--top-right {
+  right: var(--aw-r, 20px);
+}
+.aw-panel--bottom-left,
+.aw-panel--top-left {
+  left: var(--aw-l, 20px);
 }
 
 .aw-header {
@@ -419,30 +424,31 @@
 .aw-feat-wrap.is-tip-off > .aw-feat-tooltip {
   display: none;
 }
-/* 3-column grid: left-column tiles anchor their tooltip to the card's
-   left edge, right-column tiles to the right edge. Middle column keeps
+/* 3-column grid: first-column tiles anchor their tooltip to the card's
+   start edge, last-column tiles to the end edge (logical, so an RTL panel,
+   whose first column is on the right, mirrors them). Middle column keeps
    the default centered position. Without these rules, edge tooltips slid
    past the panel boundary and triggered a horizontal scroll. */
 .aw-feat-grid > .aw-feat-wrap:nth-child(3n + 1) > .aw-feat-tooltip {
-  left: 0;
-  right: auto;
+  left: auto;
+  inset-inline-start: 0;
   transform: none;
 }
 .aw-feat-grid > .aw-feat-wrap:nth-child(3n) > .aw-feat-tooltip {
   left: auto;
-  right: 0;
+  inset-inline-end: 0;
   transform: none;
 }
 @media (max-width: 380px) {
-  /* 2-column fallback: odd columns anchor-left, even anchor-right. */
+  /* 2-column fallback: odd columns anchor to the start, even to the end. */
   .aw-feat-grid > .aw-feat-wrap:nth-child(odd) > .aw-feat-tooltip {
-    left: 0;
-    right: auto;
+    left: auto;
+    inset-inline: 0 auto;
     transform: none;
   }
   .aw-feat-grid > .aw-feat-wrap:nth-child(even) > .aw-feat-tooltip {
     left: auto;
-    right: 0;
+    inset-inline: auto 0;
     transform: none;
   }
 }
@@ -686,6 +692,9 @@
     max-width: none;
     max-height: none;
     border-radius: 0;
+    /* Content clear of notches and the home indicator (PLAT-13). */
+    padding: calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
   }
   .aw-header {
     cursor: auto;
@@ -694,12 +703,6 @@
   .aw-drag-grip {
     display: none;
   }
-}
-
-[dir='rtl'] .aw-panel--bottom-right,
-[dir='rtl'] .aw-panel--top-right {
-  right: auto;
-  left: 20px;
 }
 
 @media (prefers-color-scheme: dark) {

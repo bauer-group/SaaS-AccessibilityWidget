@@ -121,10 +121,14 @@ export interface WidgetConfig {
   locale?: Locale | 'auto';
 
   // ─── UI / branding ────────────────────────────────────────────────
-  /** FAB anchor corner. Default: `bottom-right`. */
+  /**
+   * FAB anchor corner; the panel opens next to it, on RTL pages too.
+   * Default: `bottom-right`.
+   */
   position?: Position;
   /**
-   * Pixel offset of the FAB from its anchor corner.
+   * Pixel offset of the FAB, and of the panel beside it, from the anchor
+   * corner, on top of the safe-area inset of notched screens.
    * Useful when other fixed elements (chat widgets, cookie banners) would collide.
    * Default: `{ x: 20, y: 20 }`.
    */

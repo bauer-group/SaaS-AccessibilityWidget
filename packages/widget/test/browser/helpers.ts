@@ -48,6 +48,8 @@ export interface MountOptions {
   body?: string;
   /** <html lang>. */
   lang?: string;
+  /** <html dir>. */
+  dir?: 'ltr' | 'rtl';
   viewport?: Viewport;
 }
 
@@ -93,7 +95,8 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
   sizeFrame(frame, opts.viewport ?? DEFAULT_VIEWPORT);
   const loaderUrl = new URL(`/${LOADER_FILE}`, location.origin).href;
   frame.srcdoc =
-    `<!doctype html><html lang="${opts.lang ?? 'en'}"><head><meta charset="utf-8">` +
+    `<!doctype html><html lang="${opts.lang ?? 'en'}" dir="${opts.dir ?? 'ltr'}">` +
+    '<head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     `<title>Host page</title>${opts.head ?? ''}` +
     `<script>window.AccessibilityWidgetConfig=${JSON.stringify(config)}</script></head>` +
