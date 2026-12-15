@@ -166,12 +166,12 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 ## Features
 
-The widget provides **user-preference features** — it **never** alters the host page's ARIA/semantics. Everything runs via `data-aw-*` attributes on `<html>` and CSS filters.
+The widget provides **user-preference features** — it **never** alters the host page's ARIA/semantics. Everything runs via `data-aw-*` attributes on `<html>`, set only while their feature is active — with every feature off, no widget rule touches the host page.
 
 | Feature                                     | Effect                                                  |
 | ------------------------------------------- | ------------------------------------------------------- |
-| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` text scaling                      |
-| `lineHeight`                                | `1.5 → 1.8 → 2.0`                                       |
+| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` via CSS `zoom` on `<body>` ¹      |
+| `lineHeight`                                | `1.5 → 1.8 → 2.0`, unitless on text elements            |
 | `letterSpacing`                             | `0 → 0.05 → 0.1em`                                      |
 | `contrast`                                  | off / high / dark / inverted                            |
 | `grayscale`, `invertColors`, `dyslexiaFont` | filters / font overrides                                |
@@ -181,6 +181,8 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `readingMask`, `readingGuide`               | reading aids                                            |
 | `tts`                                       | read-aloud via the browser's Web Speech API, per locale |
 | `structureNav`                              | generated headings navigation                           |
+
+¹ Scales the page once, like browser zoom: nested markup never compounds and host classes keep their proportions. The widget's own UI stays at 100 %. Content sized in viewport units (`100vw`, `100vh`) grows with the text and can overflow the viewport.
 
 ## Profiles
 
@@ -435,12 +437,12 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 ### Features
 
-Das Widget stellt **User-Preference-Features** bereit — es verändert **niemals** ARIA/Semantik der Host-Seite. Alles läuft über `data-aw-*`-Attribute auf `<html>` und CSS-Filter.
+Das Widget stellt **User-Preference-Features** bereit — es verändert **niemals** ARIA/Semantik der Host-Seite. Alles läuft über `data-aw-*`-Attribute auf `<html>`, die nur gesetzt sind, solange ihr Feature aktiv ist — sind alle Features aus, wirkt keine Widget-Regel auf die Host-Seite.
 
 | Feature                                     | Wirkung                                                   |
 | ------------------------------------------- | --------------------------------------------------------- |
-| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` Textskalierung                      |
-| `lineHeight`                                | `1.5 → 1.8 → 2.0`                                         |
+| `fontSize`                                  | `1 → 1.2 → 1.4 → 1.6` per CSS-`zoom` auf `<body>` ¹       |
+| `lineHeight`                                | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen         |
 | `letterSpacing`                             | `0 → 0.05 → 0.1em`                                        |
 | `contrast`                                  | off / hoch / dunkel / invertiert                          |
 | `grayscale`, `invertColors`, `dyslexiaFont` | Filter / Font-Overrides                                   |
@@ -450,6 +452,8 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `readingMask`, `readingGuide`               | Lesehilfen                                                |
 | `tts`                                       | Vorlesen über die Web Speech API des Browsers, pro Locale |
 | `structureNav`                              | Generierte Überschriften-Navigation                       |
+
+¹ Skaliert die Seite einmal wie der Browser-Zoom: verschachteltes Markup multipliziert nichts auf, Host-Klassen behalten ihre Proportionen. Die Widget-Oberfläche bleibt bei 100 %. In Viewport-Einheiten bemessene Inhalte (`100vw`, `100vh`) wachsen mit dem Text und können über den Viewport hinausragen.
 
 ### Profile
 

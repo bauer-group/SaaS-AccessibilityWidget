@@ -116,12 +116,18 @@ function set(id: string, value: unknown): void {
   } else if (id === 'fontSizeLevel') {
     control = 'fontSize';
     state.fontSizeLevel = coerceStep(value, STEPS.fontSize, state.fontSizeLevel);
+    // A level is applied only while its feature is on (applyHostEffects), so
+    // the level setters switch the feature like the panel stepper does: on
+    // above the base step, off at it.
+    state.features.fontSize = state.fontSizeLevel !== STEPS.fontSize[0];
   } else if (id === 'lineHeightLevel') {
     control = 'lineHeight';
     state.lineHeightLevel = coerceStep(value, STEPS.lineHeight, state.lineHeightLevel);
+    state.features.lineHeight = state.lineHeightLevel !== STEPS.lineHeight[0];
   } else if (id === 'letterSpacingLevel') {
     control = 'letterSpacing';
     state.letterSpacingLevel = coerceStep(value, STEPS.letterSpacing, state.letterSpacingLevel);
+    state.features.letterSpacing = state.letterSpacingLevel !== STEPS.letterSpacing[0];
   } else if (id === 'oversized') {
     control = 'oversized';
     state.oversized = Boolean(value);

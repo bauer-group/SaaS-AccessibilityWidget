@@ -144,6 +144,27 @@ describe('core.set', () => {
     expect(loadState(STORAGE).fontSizeLevel).toBe(1.4);
   });
 
+  // A level only applies while its feature is on, so the level setters
+  // switch the feature: on above the base step, off at it.
+  it('switches the feature with its level so the level takes effect', () => {
+    const html = document.documentElement;
+    api().set('fontSizeLevel', 1.4);
+    expect(loadState(STORAGE).features.fontSize).toBe(true);
+    expect(html.getAttribute('data-aw-font-scale')).toBe('1.4');
+    api().set('fontSizeLevel', 1);
+    expect(loadState(STORAGE).features.fontSize).toBe(false);
+    expect(html.hasAttribute('data-aw-font-scale')).toBe(false);
+
+    api().set('lineHeightLevel', 2);
+    api().set('letterSpacingLevel', 0.05);
+    const s = loadState(STORAGE);
+    expect(s.features.lineHeight && s.features.letterSpacing).toBe(true);
+    expect(html.getAttribute('data-aw-line-height')).toBe('2');
+    expect(html.getAttribute('data-aw-letter-spacing')).toBe('0.05em');
+    api().set('lineHeight', false);
+    expect(html.hasAttribute('data-aw-line-height')).toBe(false);
+  });
+
   it('ignores unknown ids and never persists arbitrary or prototype keys', () => {
     api().set('garbage', 'x');
     api().set('__proto__', { polluted: true });

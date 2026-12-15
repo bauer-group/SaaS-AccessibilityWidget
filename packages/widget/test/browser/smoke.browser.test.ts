@@ -55,10 +55,9 @@ describe('loader + core in a real browser', () => {
     expect(host.doc.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
   });
 
-  // PLAT-02, fixed in task host-effects: opening the panel sets
-  // data-aw-instant, whose typography rule (critical.ts) overrides host
-  // font sizes although no feature is active.
-  it.fails('host text keeps its computed font-size when no feature is active', async () => {
+  // PLAT-02: opening the panel used to set data-aw-instant, whose typography
+  // rule overrode host font sizes although no feature was active.
+  it('host text keeps its computed font-size when no feature is active', async () => {
     const host = await mountWidget({
       head: '<style>.lead{font-size:20px}</style>',
       body: '<main><p class="lead" id="lead">Host copy</p></main>',

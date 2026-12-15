@@ -464,7 +464,13 @@ describe('applyPersistedPreferences — early-paint DOM attrs', () => {
     await bootLoader(undefined, {
       // Contrast is only projected when BOTH features.contrast=true AND
       // contrastMode is set — the loader treats them as a pair.
-      features: { grayscale: true, pauseAnimations: true, focusOutline: true, contrast: true },
+      features: {
+        grayscale: true,
+        pauseAnimations: true,
+        focusOutline: true,
+        contrast: true,
+        fontSize: true,
+      },
       fontSizeLevel: 1.4,
       lineHeightLevel: 1.5,
       letterSpacingLevel: 0.1,
@@ -476,6 +482,22 @@ describe('applyPersistedPreferences — early-paint DOM attrs', () => {
     expect(html.hasAttribute('data-aw-focus')).toBe(true);
     expect(html.getAttribute('data-aw-contrast')).toBe('high');
     expect(html.style.getPropertyValue('--aw-font-scale')).toBe('1.4');
+    expect(html.getAttribute('data-aw-font-scale')).toBe('1.4');
+  });
+
+  // PLAT-02: a returning visitor with everything off gets no widget
+  // attribute at all, so no critical-CSS rule touches the host page.
+  it('leaves <html> untouched when the persisted state has every feature off', async () => {
+    await bootLoader(undefined, {
+      features: { grayscale: false, fontSize: false },
+      fontSizeLevel: 1.4,
+      lineHeightLevel: 1.5,
+      letterSpacingLevel: 0,
+      contrastMode: 'high',
+    } as unknown as WidgetState);
+    const html = document.documentElement;
+    expect(Array.from(html.attributes).filter((a) => a.name.startsWith('data-aw-'))).toEqual([]);
+    expect(html.style.getPropertyValue('--aw-font-scale')).toBe('');
   });
 });
 

@@ -22,7 +22,10 @@ const dist = resolve(here, '..', 'dist');
  */
 const BUDGETS: Record<string, { gzip: number }> = {
   // 5.5 → 6 KB to carry the inline AGPL-3.0 license banner (legalComments: 'inline').
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 },
+  // Phase 2 host effects, which must apply before first paint and so ship in
+  // the loader's critical CSS: +64 B for PLAT-02 (zoom text size, spacing on
+  // text elements, attributes only for active features).
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 64 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   'accessibility-widget.min.css': { gzip: 3 * 1024 },
 };

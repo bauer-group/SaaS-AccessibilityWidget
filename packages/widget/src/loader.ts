@@ -11,10 +11,12 @@
  *   3. Render the FAB (Floating Action Button).
  *   4. Lazy-load the core bundle on first user intent (click / keyboard shortcut).
  *
- * Does NOT import from /shared — everything must be inlined to keep the bundle tiny.
+ * Imports only tiny modules shared with the core (critical CSS, host effects,
+ * events) — never the panel, i18n or state code, to keep the bundle small.
  */
-import type { FeatureId, WidgetConfig, WidgetState, Locale } from './types/index.js';
+import type { WidgetConfig, WidgetState, Locale } from './types/index.js';
 import { buildCriticalCss } from './styles/critical.js';
+import { applyHostEffects } from './features/host-effects.js';
 import {
   dispatchWidgetEvent,
   onWidgetEvent,
@@ -158,7 +160,8 @@ if (window.__accessibilityWidgetLoaded) {
 function boot(): void {
   injectCriticalCSS();
   seedInitialFeaturesIfEmpty();
-  applyPersistedPreferences();
+  // Persisted preferences before first paint — same projection as the core.
+  applyHostEffects(readState());
   renderFab();
   if (hasPersistedSettings()) {
     // user has settings → warm core in idle time so next open is instant
@@ -239,28 +242,6 @@ function seedInitialFeaturesIfEmpty(): void {
   } catch (err) {
     if (cfg.debug) console.warn('[aw] loader.seedInitialFeatures failed', err);
   }
-}
-
-function applyPersistedPreferences(): void {
-  const s = readState();
-  if (!s?.features) return;
-  const html = document.documentElement;
-  html.setAttribute('data-aw-instant', '1');
-  if (typeof s.fontSizeLevel === 'number')
-    html.style.setProperty('--aw-font-scale', String(s.fontSizeLevel));
-  if (typeof s.lineHeightLevel === 'number')
-    html.style.setProperty('--aw-line-height', String(s.lineHeightLevel));
-  if (typeof s.letterSpacingLevel === 'number')
-    html.style.setProperty('--aw-letter-spacing', `${s.letterSpacingLevel}em`);
-  const f = s.features as Partial<Record<FeatureId, boolean>>;
-  if (f.contrast) html.setAttribute('data-aw-contrast', s.contrastMode ?? 'high');
-  if (f.grayscale) html.setAttribute('data-aw-grayscale', '1');
-  if (f.invertColors) html.setAttribute('data-aw-invert', '1');
-  if (f.dyslexiaFont) html.setAttribute('data-aw-dyslexia', '1');
-  if (f.highlightLinks) html.setAttribute('data-aw-highlight-links', '1');
-  if (f.pauseAnimations) html.setAttribute('data-aw-pause-animations', '1');
-  if (f.bigCursor) html.setAttribute('data-aw-big-cursor', '1');
-  if (f.focusOutline) html.setAttribute('data-aw-focus', '1');
 }
 
 function injectCriticalCSS(): void {

@@ -10,19 +10,42 @@ const OPTS = {
 };
 
 describe('buildCriticalCss', () => {
-  it('scales host typography via the font-scale custom property', () => {
+  // PLAT-02: no rule may apply without an active-feature attribute.
+  it('keys every host rule on an active-feature attribute', () => {
     const css = buildCriticalCss(OPTS);
-    expect(css).toContain('font-size:calc(1em * var(--aw-font-scale))');
+    expect(css).not.toContain('data-aw-instant');
+    const hostRules = css.split('}').filter((rule) => rule.startsWith('html'));
+    expect(hostRules.length).toBeGreaterThan(0);
+    for (const rule of hostRules) expect(rule).toMatch(/^html\[data-aw-[a-z-]+/);
   });
 
-  // Regression: the visionImpaired profile (fontSizeLevel 1.4) used to compound
-  // the scale at every nesting level inside the widget's own panel, exploding
-  // its layout. The widget roots must reset the typography custom properties so
-  // their descendants resolve at scale 1.
-  it('keeps the panel and FAB immune to host-page typography scaling', () => {
+  it('scales host text once via zoom on <body>, never via a nested font-size', () => {
     const css = buildCriticalCss(OPTS);
-    expect(css).toContain(
-      '[data-aw-panel],.aw-fab{--aw-font-scale:1;--aw-line-height:1.5;--aw-letter-spacing:0em}',
+    expect(css).toContain('html[data-aw-font-scale] body{zoom:var(--aw-font-scale)}');
+    expect(css).not.toContain('font-size');
+  });
+
+  // The visionImpaired profile (fontSizeLevel 1.4) once exploded the panel
+  // layout. The widget's own UI counter-zooms back to 100 %.
+  it('keeps the panel, FAB and overlays at 100 % while the host is zoomed', () => {
+    const css = buildCriticalCss(OPTS);
+    const rule = css.split('}').find((r) => r.includes('zoom:calc(1/var(--aw-font-scale))'));
+    for (const ui of [
+      '.aw-fab',
+      '[data-aw-panel]',
+      '.aw-reading-mask',
+      '.aw-reading-guide',
+      '#aw-struct-nav',
+    ]) {
+      expect(rule).toContain(ui);
+    }
+  });
+
+  it('applies spacing with zero specificity and outside the widget panel', () => {
+    const css = buildCriticalCss(OPTS);
+    expect(css).toMatch(
+      /html\[data-aw-line-height\] :where\(:is\([^)]*\):not\(\[data-aw-panel\] \*\)\)\{line-height:var\(--aw-line-height\)!important\}/,
     );
+    expect(css).toContain('{letter-spacing:var(--aw-letter-spacing)!important}');
   });
 });

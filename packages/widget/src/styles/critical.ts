@@ -1,6 +1,8 @@
 /**
- * Critical CSS inlined by the loader. Kept minimal so the loader stays ~4 KB gzip.
- * Uses only `data-aw-*` attributes on <html>, never touches host DOM.
+ * Critical CSS inlined by the loader. Kept minimal: it ships in the loader.
+ * Every host rule is keyed on a `data-aw-*` attribute on <html> that
+ * applyHostEffects() (features/host-effects.ts) sets only while its effect is
+ * active — with all features off no rule matches the host page.
  *
  * The primaryColor + offset + zIndex are interpolated at runtime so brands
  * can theme and layout without a build step.
@@ -13,19 +15,31 @@ export interface CriticalCssOptions {
   zIndex: number;
 }
 
+/** Everything the widget appends to <body>: FAB, panel, reading aids, structure nav. */
+const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide,#aw-struct-nav';
+
+/**
+ * Host text containers for the spacing rules. Specificity 0 (`:where`), and
+ * never the text of the widget panel.
+ */
+const TEXT =
+  ':where(:is(p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a):not([data-aw-panel] *))';
+
 export function buildCriticalCss(opts: CriticalCssOptions): string {
   const { primaryColor, hideOnPrint, offsetX, offsetY, zIndex } = opts;
   return (
-    // base CSS variables
-    'html[data-aw-instant]{--aw-font-scale:1;--aw-line-height:1.5;--aw-letter-spacing:0em}' +
-    // typography applied via rem-safe inheritance
-    'html[data-aw-instant] body,html[data-aw-instant] p,html[data-aw-instant] li,html[data-aw-instant] td,html[data-aw-instant] span,html[data-aw-instant] a,html[data-aw-instant] button,html[data-aw-instant] input,html[data-aw-instant] textarea{font-size:calc(1em * var(--aw-font-scale));line-height:var(--aw-line-height);letter-spacing:var(--aw-letter-spacing)}' +
-    // The widget's own UI (panel + FAB) must stay immune to host-page
-    // typography scaling. Without this, the calc(1em * scale) rule above
-    // compounds the scale at every nesting level inside the panel and the
-    // control surface explodes. Resetting the custom properties on the widget
-    // roots makes every descendant resolve at scale 1 — no compounding.
-    '[data-aw-panel],.aw-fab{--aw-font-scale:1;--aw-line-height:1.5;--aw-letter-spacing:0em}' +
+    // Text size (PLAT-02): CSS zoom on <body> scales every length of the host
+    // page once — nested markup cannot compound it, host classes keep their
+    // relative sizes and the text reflows like browser zoom. The widget's own
+    // UI counter-zooms so it stays at 100 % and its pointer / position math
+    // keeps working in plain viewport pixels.
+    'html[data-aw-font-scale] body{zoom:var(--aw-font-scale)}' +
+    `html[data-aw-font-scale] :is(${WIDGET_UI}){zoom:calc(1/var(--aw-font-scale))}` +
+    // Spacing (WCAG 1.4.12): only while active, on text containers, with
+    // !important like the WCAG text-spacing bookmarklet. Unitless line-height
+    // and em spacing resolve per element, so nothing compounds.
+    `html[data-aw-line-height] ${TEXT}{line-height:var(--aw-line-height)!important}` +
+    `html[data-aw-letter-spacing] ${TEXT}{letter-spacing:var(--aw-letter-spacing)!important}` +
     // contrast modes (filter-only — no DOM mutation)
     'html[data-aw-contrast="high"]{filter:contrast(1.35)}' +
     'html[data-aw-contrast="dark"]{filter:invert(1) hue-rotate(180deg)}' +
