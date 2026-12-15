@@ -4,6 +4,26 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [1.5.1](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.5.0...v1.5.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **config:** kept relative statementUrl links on non-http pages ([dc839fb](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/dc839fb02288686b46a2661aa392ce462c31f6cb))
+* **config:** rejected scheme-relative statementUrl values ([0164336](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/0164336e85654a39f1cfd64484cb66ddb7b55f70))
+* **config:** validated statementUrl against a scheme allowlist ([1570048](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/1570048fc9d0adb3ef41371af36b2fce5190c1d7))
+* **demo:** labelled the legal pages' skip links as skip links ([f331d8f](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/f331d8fe10444a022632208946050f7dff68661a)), references [#main](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/main)
+* **loader:** limited baked SRI to the immutable CDN version roots ([24b1a7b](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/24b1a7bfd777884ad95bd7215149df22e11e7da0))
+* **loader:** resolved core and CSS relative to the loader script ([7982433](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/79824331a5bc3d8ab6b3a8d863ea1f0c37942a39))
+* **loader:** retried a failed stylesheet after the core had loaded ([090bcfc](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/090bcfc0b8620a1056fa500a3cc9fb68daa9526e))
+* **panel:** kept the status live region across panel re-renders ([c04597c](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/c04597c2a611a16493a72f2a543f29032b111314))
+* **profile:** preserved locale, XL mode and FAB position on profiles ([d263ca0](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/d263ca0b566b6e8aa87426031f70cfb95ffeb950))
+
+### 🔧 Maintenance
+
+* **demo:** removed redundant core and CSS paths from demo pages ([dc542a4](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/dc542a40e46d2c7eefafa03a69c2bc66f5c5f1eb))
+* **deps:** removed unused @types/jsdom ([b4a9324](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b4a93243d3dccf04b63288021928506c7cc6a3e0))
+* **package:** replaced conformance claims in package descriptions ([bf1a83d](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/bf1a83da1a13f0ecdec581870c0044d3762eb51c))
+
 ## [1.5.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.4.8...v1.5.0) (2026-12-15)
 
 ### 🚀 Features
