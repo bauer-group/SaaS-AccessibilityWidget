@@ -223,6 +223,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   });
 
   // Header ---------------------------------------------------------
+  // Plain <div>s, not <header>/<footer>: inside a role=dialog <div> those
+  // would add banner / contentinfo landmarks to the host page (A11Y-13).
+  // The <h2> names the dialog.
   const closeBtn = i18n(
     make('button', {
       class: 'aw-close',
@@ -233,7 +236,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     'aria-label',
   );
   const header = i18n(
-    make('header', {
+    make('div', {
       class: 'aw-header',
       attrs: { 'data-aw-drag-handle': '1' },
       children: [
@@ -256,7 +259,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       class: 'aw-lang',
       attrs: { 'data-aw-action': 'language' },
       children: SUPPORTED_LOCALES.map((loc) =>
-        make('option', { attrs: { value: loc }, text: LANGUAGE_NAMES[loc] }),
+        // Each endonym in its own language (WCAG 3.1.2), so a screen reader
+        // reads "Français" as French, not in the panel's language.
+        make('option', { attrs: { value: loc, lang: loc }, text: LANGUAGE_NAMES[loc] }),
       ),
       on: {
         change: () => {
@@ -325,15 +330,17 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         make('div', {
           class: 'aw-profile-grid',
           attrs: { role: 'group' },
-          children: PROFILE_IDS.map((id) =>
-            i18n(
+          children: PROFILE_IDS.map((id) => {
+            const button = i18n(
               make('button', {
                 class: 'aw-profile-btn',
                 attrs: { type: 'button', 'data-profile': id },
               }),
               (T) => T.profiles[id],
-            ),
-          ),
+            );
+            syncs.push(() => button.setAttribute('aria-pressed', String(profileApplied(id))));
+            return button;
+          }),
         }),
         (T) => T.profiles.h,
         'aria-label',
@@ -361,7 +368,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   });
 
   // Footer ---------------------------------------------------------
-  const footer = make('footer', {
+  const footer = make('div', {
     class: 'aw-footer',
     children: [
       make('button', {
@@ -542,13 +549,33 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     announce(message);
   }
 
-  function onProfileClick(id: ProfileId): void {
+  /** The current state with profile `id` applied. */
+  function withProfile(id: ProfileId): WidgetState {
     const next = applyProfile(state, id);
     // Strip features the host has disabled so profile presets can't re-enable them.
     for (const disabled of ctx.config.disabledFeatures) {
       next.features[disabled] = false;
     }
-    commit(next, T.profiles[id]);
+    return next;
+  }
+
+  /**
+   * A profile is applied (aria-pressed, A11Y-13) while applying it again
+   * would change nothing: all its settings are in force, whatever else is.
+   */
+  function profileApplied(id: ProfileId): boolean {
+    const next = withProfile(id);
+    return (
+      FEATURE_IDS.every((f) => !next.features[f] === !state.features[f]) &&
+      next.fontSizeLevel === state.fontSizeLevel &&
+      next.lineHeightLevel === state.lineHeightLevel &&
+      next.letterSpacingLevel === state.letterSpacingLevel &&
+      next.contrastMode === state.contrastMode
+    );
+  }
+
+  function onProfileClick(id: ProfileId): void {
+    commit(withProfile(id), T.profiles[id]);
   }
 
   function onReset(): void {

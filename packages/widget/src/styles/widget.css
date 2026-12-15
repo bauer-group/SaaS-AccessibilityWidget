@@ -212,6 +212,12 @@
   background: #e5efff;
   border-color: #0058a3;
 }
+/* An applied profile (aria-pressed, A11Y-13) looks pressed. */
+.aw-profile-btn[aria-pressed='true'] {
+  background: #0058a3;
+  color: #fff;
+  border-color: #003c73;
+}
 
 .aw-feat-grid {
   display: grid;

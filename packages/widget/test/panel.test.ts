@@ -85,6 +85,27 @@ describe('openPanel — DOM output', () => {
     expect(document.querySelectorAll('[data-profile]').length).toBe(6);
   });
 
+  // A11Y-13: no landmarks leak into the host page; the heading names the dialog.
+  it('adds no landmark elements and keeps the title heading', () => {
+    mounted = mount().handle;
+    const root = mounted.root;
+    expect(root.querySelector('header, footer, nav, aside, main, section, form')).toBeNull();
+    const title = document.getElementById(root.getAttribute('aria-labelledby')!);
+    expect(title?.tagName).toBe('H2');
+    expect(title?.textContent).toBe('Accessibility');
+  });
+
+  // A11Y-13 (WCAG 3.1.2): every language name is marked up in its language.
+  it('marks each language option with its own lang', () => {
+    mounted = mount().handle;
+    const options = Array.from(
+      document.querySelectorAll<HTMLOptionElement>('select.aw-lang option'),
+    );
+    expect(options.length).toBeGreaterThan(20);
+    for (const option of options) expect(option.lang).toBe(option.value);
+    expect(document.querySelector('option[value="fr"]')?.textContent).toBe('Français');
+  });
+
   it('hides features listed in config.disabledFeatures', () => {
     mounted = mount(undefined, { disabledFeatures: ['tts', 'readingGuide'] }).handle;
     expect(document.querySelector('[data-feature="tts"]')).toBeNull();
@@ -300,9 +321,7 @@ describe('locale switching', () => {
 describe('drag handle', () => {
   it('the header carries the drag-handle attribute immediately', () => {
     mounted = mount().handle;
-    expect(document.querySelector('header.aw-header')?.getAttribute('data-aw-drag-handle')).toBe(
-      '1',
-    );
+    expect(document.querySelector('.aw-header')?.getAttribute('data-aw-drag-handle')).toBe('1');
   });
 
   it('after a feature toggle, the panel still moves with Ctrl+Shift+Arrow', () => {
@@ -434,6 +453,47 @@ describe('oversized toggle', () => {
       true,
     );
     expect(loadState(STORAGE).oversized).toBe(true);
+  });
+});
+
+// A11Y-13: a profile button says whether its settings are in force.
+describe('profile pressed state', () => {
+  const pressed = (): string[] =>
+    Array.from(document.querySelectorAll('[data-profile][aria-pressed="true"]')).map((b) =>
+      b.getAttribute('data-profile')!,
+    );
+  const click = (sel: string): void => document.querySelector<HTMLElement>(sel)!.click();
+
+  it('starts unpressed and follows profiles, toggles and API changes', () => {
+    const { handle } = mount();
+    mounted = handle;
+    expect(document.querySelectorAll('[data-profile][aria-pressed="false"]').length).toBe(6);
+
+    click('[data-profile="visionImpaired"]');
+    expect(pressed()).toEqual(['visionImpaired']);
+    // Motor adds pause animations; vision-impaired settings stay in force.
+    click('[data-profile="motor"]');
+    expect(pressed()).toEqual(['visionImpaired', 'motor']);
+    // One of its settings switched off: no longer applied.
+    click('[data-feature="highlightLinks"]');
+    expect(pressed()).toEqual(['motor']);
+    // A changed level counts too.
+    click('[data-profile="cognitive"]');
+    expect(pressed()).toContain('cognitive');
+    click('[data-feature="lineHeight"]');
+    expect(pressed()).not.toContain('cognitive');
+
+    const api = { ...createDefaultState() };
+    api.features = { ...api.features, pauseAnimations: true, grayscale: true };
+    handle.update(api, () => '');
+    expect(pressed()).toEqual(['seizureSafe']);
+  });
+
+  it('counts a profile as applied when only host-disabled features are missing', () => {
+    const { handle } = mount(undefined, { disabledFeatures: ['fontSize'] });
+    mounted = handle;
+    click('[data-profile="visionImpaired"]');
+    expect(pressed()).toEqual(['visionImpaired']);
   });
 });
 
