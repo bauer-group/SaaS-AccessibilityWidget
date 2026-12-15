@@ -31,6 +31,23 @@ describe('panel render model in a real browser', () => {
     expect(panel.querySelector('[data-feature="focusOutline"]')).toBe(tile);
   });
 
+  it('a public API call while open shows up in the panel and is announced', async () => {
+    const host = await mountWidget();
+    const panel = await host.openPanel();
+    const api = host.win.AccessibilityWidget!;
+    const tile = panel.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    await api.set('grayscale', true);
+    expect(tile.getAttribute('aria-checked')).toBe('true');
+    await expect.poll(() => host.liveText()).toBe('Grayscale: On');
+
+    // The next in-panel toggle builds on the API change instead of reverting it.
+    const links = panel.querySelector<HTMLButtonElement>('[data-feature="highlightLinks"]')!;
+    await host.locate(links).click();
+    await expect.poll(() => api.getState()?.features.highlightLinks).toBe(true);
+    expect(api.getState()?.features.grayscale).toBe(true);
+    expect(host.doc.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
+  });
+
   it('a language switch keeps focus on the select and re-translates in place', async () => {
     const host = await mountWidget();
     const panel = await host.openPanel();

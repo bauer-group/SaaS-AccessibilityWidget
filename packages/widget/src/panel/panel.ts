@@ -90,6 +90,24 @@ function featureDescription(id: FeatureId, T: Translation): string {
   return T.featureDescriptions?.[id] ?? translations.en.featureDescriptions?.[id] ?? '';
 }
 
+function onOff(on: boolean | undefined, T: Translation): string {
+  return on ? T.values.on : T.values.off;
+}
+
+/**
+ * Status line for a setting changed from outside the panel, e.g.
+ * "Grayscale: On" or "Contrast: Dark". A script call moves no focus, so the
+ * live region names the control together with the value its badge shows.
+ */
+export function settingStatus(
+  id: FeatureId | 'oversized',
+  state: WidgetState,
+  T: Translation,
+): string {
+  if (id === 'oversized') return `${T.aria.oversized}: ${onOff(state.oversized, T)}`;
+  return `${T.features[id]}: ${describeCycle(id, state, T)?.label ?? onOff(state.features[id], T)}`;
+}
+
 interface PanelContext {
   config: ResolvedConfig;
   locale: Locale;
@@ -102,8 +120,13 @@ interface PanelContext {
 export interface PanelHandle {
   root: HTMLDivElement;
   destroy(): void;
-  /** Re-sync every control with the panel state. Updates in place, never rebuilds. */
-  rerender(): void;
+  /**
+   * Adopt `next` — the state the core API just persisted and applied — and
+   * re-sync every control in place. The panel keeps no older copy, so its
+   * next toggle builds on this change instead of reverting it. `message`
+   * yields the status to announce in the panel's current language.
+   */
+  update(next: WidgetState, message: (T: Translation) => string): void;
   /**
    * Swap the active locale while the panel stays open. Silently no-ops
    * when the locale is already active or not supported.
@@ -467,7 +490,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       const on = Boolean(state.features[id]);
       const cycle = describeCycle(id, state, T);
       button.classList.toggle('is-on', on);
-      badge.textContent = cycle ? cycle.label : on ? T.values.on : T.values.off;
+      badge.textContent = cycle ? cycle.label : onOff(on, T);
       if (!cycle) {
         button.setAttribute('aria-checked', String(on));
         return;
@@ -681,7 +704,11 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       ac.abort();
       root.remove();
     },
-    rerender: sync,
+    update: (next, message) => {
+      state = next;
+      sync();
+      announce(message(T));
+    },
     setLocale: setActiveLocale,
   };
 }

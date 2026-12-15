@@ -11,6 +11,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { onWidgetEvent } from '../src/util/events.js';
 import { loadState, saveState } from '../src/state.js';
+import { t } from '../src/i18n/index.js';
 
 import '../src/core.js';
 
@@ -232,5 +233,96 @@ describe('core.open / close', () => {
     const titleAfter = document.querySelector<HTMLElement>('#aw-panel-title')?.textContent;
     expect(titleBefore).not.toBe(titleAfter);
     expect(titleAfter).toBe('Barrierefreiheit');
+  });
+});
+
+describe('API changes while the panel is open', () => {
+  // Regression (ARCH-04): set(), applyProfile() and reset() refreshed the
+  // panel from the state copy taken at open(), so it showed stale values and
+  // its next toggle persisted that copy, silently undoing the API change.
+  const en = t('en');
+  const control = (sel: string): HTMLElement => document.querySelector<HTMLElement>(sel)!;
+  const liveText = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('set() shows the new value and survives the next in-panel toggle', () => {
+    api().open({});
+    api().set('grayscale', true);
+    expect(control('[data-feature="grayscale"]').getAttribute('aria-checked')).toBe('true');
+
+    control('[data-feature="bigCursor"]').click();
+    const saved = loadState(STORAGE);
+    expect(saved.features.grayscale).toBe(true);
+    expect(saved.features.bigCursor).toBe(true);
+  });
+
+  it('set() of a scalar updates its control and survives the next toggle', () => {
+    api().open({});
+    api().set('contrastMode', 'dark');
+    api().set('oversized', true);
+    expect(control('[data-feature="contrast"]').getAttribute('aria-valuetext')).toBe('Dark');
+    expect(control('[data-aw-action="oversized"]').getAttribute('aria-checked')).toBe('true');
+
+    control('[data-feature="grayscale"]').click();
+    const saved = loadState(STORAGE);
+    expect(saved.contrastMode).toBe('dark');
+    expect(saved.oversized).toBe(true);
+  });
+
+  it('applyProfile() shows the profile and survives the next in-panel toggle', () => {
+    api().open({});
+    api().applyProfile('visionImpaired');
+    expect(control('[data-feature="fontSize"]').getAttribute('aria-valuenow')).not.toBe('0');
+
+    control('[data-feature="grayscale"]').click();
+    const saved = loadState(STORAGE);
+    expect(saved.features.fontSize).toBe(true);
+    expect(saved.features.contrast).toBe(true);
+    expect(saved.features.grayscale).toBe(true);
+  });
+
+  it('reset() clears the panel and the next toggle does not bring old values back', () => {
+    api().open({});
+    control('[data-feature="grayscale"]').click();
+    api().reset();
+    expect(control('[data-feature="grayscale"]').getAttribute('aria-checked')).toBe('false');
+
+    control('[data-feature="bigCursor"]').click();
+    const saved = loadState(STORAGE);
+    expect(saved.features.grayscale).toBe(false);
+    expect(saved.features.bigCursor).toBe(true);
+  });
+
+  it('announces each API change in the live region', () => {
+    api().open({ locale: 'en' });
+    const expectStatus = (text: string): void => {
+      vi.advanceTimersByTime(150);
+      expect(liveText()).toBe(text);
+    };
+    api().set('grayscale', true);
+    expectStatus(`${en.features.grayscale}: ${en.values.on}`);
+    api().set('contrastMode', 'dark');
+    expectStatus(`${en.features.contrast}: ${en.contrastLabels.dark}`);
+    api().set('oversized', false);
+    expectStatus(`${en.aria.oversized}: ${en.values.off}`);
+    api().applyProfile('motor');
+    expectStatus(en.profiles.motor);
+    api().reset();
+    expectStatus(en.resetDone);
+  });
+
+  it('announces in the language the panel shows', () => {
+    const de = t('de');
+    api().open({ locale: 'de' });
+    api().set('grayscale', true);
+    vi.advanceTimersByTime(150);
+    expect(liveText()).toBe(`${de.features.grayscale}: ${de.values.on}`);
   });
 });

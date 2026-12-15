@@ -23,7 +23,7 @@ import {
   coerceContrastMode,
   STEPS,
 } from './state.js';
-import { openPanel, type PanelHandle } from './panel/panel.js';
+import { openPanel, settingStatus, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
 import { safeUrl } from './util/url.js';
 
@@ -102,20 +102,28 @@ function set(id: string, value: unknown): void {
     return;
   }
   const state = loadState(cfg.storageKey);
+  // The panel control the setting belongs to, for the open panel's status line.
+  let control: FeatureId | 'oversized';
   // Whitelist what `set()` may write: a known feature toggle, or one of the
   // settable scalar fields (range-checked the same way loadState validates
   // persisted state). Anything else — including prototype keys — is ignored.
   if (Object.prototype.hasOwnProperty.call(state.features, id)) {
-    state.features[id as FeatureId] = Boolean(value);
+    control = id as FeatureId;
+    state.features[control] = Boolean(value);
   } else if (id === 'contrastMode') {
+    control = 'contrast';
     state.contrastMode = coerceContrastMode(value, state.contrastMode);
   } else if (id === 'fontSizeLevel') {
+    control = 'fontSize';
     state.fontSizeLevel = coerceStep(value, STEPS.fontSize, state.fontSizeLevel);
   } else if (id === 'lineHeightLevel') {
+    control = 'lineHeight';
     state.lineHeightLevel = coerceStep(value, STEPS.lineHeight, state.lineHeightLevel);
   } else if (id === 'letterSpacingLevel') {
+    control = 'letterSpacing';
     state.letterSpacingLevel = coerceStep(value, STEPS.letterSpacing, state.letterSpacingLevel);
   } else if (id === 'oversized') {
+    control = 'oversized';
     state.oversized = Boolean(value);
   } else {
     if (cfg.debug) console.warn(`[aw] core.set: unknown id "${id}"; ignoring`);
@@ -123,7 +131,7 @@ function set(id: string, value: unknown): void {
   }
   saveState(cfg.storageKey, state);
   applyState(state);
-  panel?.rerender();
+  panel?.update(state, (T) => settingStatus(control, state, T));
   dispatchWidgetEvent('stateChange', { state });
 }
 
@@ -141,7 +149,7 @@ function applyProfileById(id: string): boolean {
   }
   saveState(cfg.storageKey, next);
   applyState(next);
-  panel?.rerender();
+  panel?.update(next, (T) => T.profiles[id as ProfileId]);
   dispatchWidgetEvent('profileApplied', { profile: id as ProfileId, state: next });
   dispatchWidgetEvent('stateChange', { state: next });
   return true;
@@ -169,7 +177,7 @@ function reset(): void {
   clearState(cfg.storageKey);
   const fresh = loadState(cfg.storageKey);
   applyState(fresh);
-  panel?.rerender();
+  panel?.update(fresh, (T) => T.resetDone);
   dispatchWidgetEvent('reset', {});
   dispatchWidgetEvent('stateChange', { state: fresh });
 }
