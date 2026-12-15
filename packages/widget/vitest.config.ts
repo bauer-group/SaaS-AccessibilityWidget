@@ -1,9 +1,13 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // Mirror the build's esbuild `define` so `__AW_VERSION__` resolves in tests.
+  // Mirror the build's esbuild `define` so the build-time constants resolve in
+  // tests. The SRI values are harmless placeholders, not real digests.
   define: {
     __AW_VERSION__: JSON.stringify('0.0.0-dev'),
+    __AW_CDN_ORIGIN__: JSON.stringify('https://widgets.professional-hosting.com'),
+    __AW_CORE_SRI__: JSON.stringify('sha384-test-core'),
+    __AW_CSS_SRI__: JSON.stringify('sha384-test-css'),
   },
   test: {
     environment: 'jsdom',

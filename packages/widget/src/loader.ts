@@ -2,7 +2,9 @@
  * BAUER GROUP Accessibility Widget — Loader (IIFE, ~4 KB gzip)
  * SPDX-License-Identifier: AGPL-3.0-only · © 2026 BAUER GROUP
  * AGPL-3.0-only or commercial (info@ge.bauer-group.com) — see LICENSE / LICENSING.md
- *
+ */
+/*
+ * (Regular comment, not part of the shipped `/*!` license banner.)
  * Responsibilities:
  *   1. Read persisted preferences and apply them BEFORE first paint (no FOUAC).
  *   2. Inject critical CSS for data-attribute based features.
@@ -13,15 +15,57 @@
  */
 import type { FeatureId, WidgetConfig, WidgetState, Locale } from './types/index.js';
 import { buildCriticalCss } from './styles/critical.js';
-import { onWidgetEvent, type WidgetEventMap, type WidgetEventName } from './util/events.js';
+import {
+  dispatchWidgetEvent,
+  onWidgetEvent,
+  type WidgetEventMap,
+  type WidgetEventName,
+} from './util/events.js';
 
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;
 
 const userCfg: WidgetConfig = window.AccessibilityWidgetConfig ?? {};
 
+/**
+ * Directory the default core + CSS are loaded from: the loader's own
+ * directory. MUST run synchronously at top level — `document.currentScript`
+ * is only set during the initial execution of a classic script.
+ *
+ * Returns `undefined` (→ legacy root-relative `/accessibility-widget/`
+ * default) when there is no loader `<script src>` to anchor on: loader
+ * bundled into an app bundle (currentScript is the app's script, wrong file
+ * name), inlined (`src` is ''), or run as a module (currentScript is null).
+ *
+ * On the official CDN the floating `v<major>/` alias maps to the immutable
+ * `<version>/` sibling, so a cached older floating loader always pairs with
+ * the core + CSS of its own build (and the SRI baked into it).
+ */
+function loaderBase(): string | undefined {
+  // `.src` is the resolved absolute URL; undefined for an SVG <script>.
+  const src = (document.currentScript as HTMLScriptElement | null)?.src;
+  let dir = src && /^([^?#]*\/)accessibility-widget-loader(\.min)?\.js([?#]|$)/.exec(src)?.[1];
+  const alias = '/v' + __AW_VERSION__.split('.')[0] + '/';
+  if (dir && dir.startsWith(__AW_CDN_ORIGIN__ + '/') && dir.endsWith(alias)) {
+    dir = dir.slice(0, 1 - alias.length) + __AW_VERSION__ + '/';
+  }
+  return dir || undefined;
+}
+
+const base = loaderBase();
+// Baked SRI pins the derived default URLs to this exact build. SRI forces a
+// CORS request, so it is only applied where that is known to work: the
+// official CDN (sends `Access-Control-Allow-Origin: *`) and the page's own
+// origin (never matches file://, whose origin is "null"). A self-hoster's
+// separate static origin may lack CORS headers.
+const pinDefaults =
+  !!base && (base.startsWith(__AW_CDN_ORIGIN__ + '/') || base.startsWith(location.origin + '/'));
+const assetUrl = (file: string): string => (base || '/accessibility-widget/') + file;
+const bakedSri = (userPath: string | undefined, sri: string): string | null =>
+  (userPath === undefined && pinDefaults && sri) || null;
+
 const cfg = {
-  corePath: userCfg.corePath ?? '/accessibility-widget/accessibility-widget-core.min.js',
-  cssPath: userCfg.cssPath ?? '/accessibility-widget/accessibility-widget.min.css',
+  corePath: userCfg.corePath ?? assetUrl('accessibility-widget-core.min.js'),
+  cssPath: userCfg.cssPath ?? assetUrl('accessibility-widget.min.css'),
   position: userCfg.position ?? 'bottom-right',
   offset: {
     x: Number.isFinite(userCfg.offset?.x) ? (userCfg.offset!.x as number) : 20,
@@ -35,8 +79,10 @@ const cfg = {
   hideOnPrint: userCfg.hideOnPrint ?? true,
   debug: Boolean(userCfg.debug),
   locale: userCfg.locale ?? 'auto',
-  coreIntegrity: userCfg.coreIntegrity ?? null,
-  cssIntegrity: userCfg.cssIntegrity ?? null,
+  // A host-supplied integrity always wins; the baked one only covers the
+  // derived default URLs, never a host-supplied corePath / cssPath.
+  coreIntegrity: userCfg.coreIntegrity ?? bakedSri(userCfg.corePath, __AW_CORE_SRI__),
+  cssIntegrity: userCfg.cssIntegrity ?? bakedSri(userCfg.cssPath, __AW_CSS_SRI__),
   buttonLabel: userCfg.buttonLabel ?? null,
   initialFeatures: userCfg.initialFeatures ?? null,
   keyboardShortcut:
@@ -260,8 +306,19 @@ function renderFab(): void {
   svg.appendChild(path);
   btn.appendChild(svg);
 
+  // Busy state via ARIA instead of the `disabled` property: disabling the
+  // focused button would drop keyboard focus to <body> mid-load.
+  const setBusy = (on: boolean): void => {
+    for (const a of ['aria-busy', 'aria-disabled']) {
+      if (on) btn.setAttribute(a, 'true');
+      else btn.removeAttribute(a);
+    }
+  };
+
   btn.addEventListener('click', (e) => {
     e.preventDefault();
+    // Ignore repeated activation while the core is still loading.
+    if (btn.hasAttribute('aria-busy')) return;
     // Toggle: if the panel is already open, second click closes it.
     // We read aria-expanded off the FAB itself — it's the single source of
     // truth, kept in sync with panel state via the widget's open/close events.
@@ -269,12 +326,10 @@ function renderFab(): void {
       window.AccessibilityWidgetCore?.close();
       return;
     }
-    btn.disabled = true;
-    btn.setAttribute('aria-busy', 'true');
+    setBusy(true);
     loadCore()
       .then((core) => {
-        btn.disabled = false;
-        btn.removeAttribute('aria-busy');
+        setBusy(false);
         btn.setAttribute('aria-expanded', 'true');
         core.open({
           trigger: btn,
@@ -282,8 +337,7 @@ function renderFab(): void {
         });
       })
       .catch((err) => {
-        btn.disabled = false;
-        btn.removeAttribute('aria-busy');
+        setBusy(false);
         if (cfg.debug) console.error('[aw] Core load failed:', err);
       });
   });
@@ -428,6 +482,12 @@ function attachDragHandlers(btn: HTMLButtonElement): void {
   });
 }
 
+/**
+ * Load the core bundle (+ stylesheet) once. A failed attempt is fully undone
+ * — failed elements removed, promise cache cleared — so the next click or
+ * API call retries instead of replaying the cached rejection forever.
+ * Failures are reported as `accessibility-widget:error` events.
+ */
 let corePromise: Promise<CoreApi> | null = null;
 function loadCore(): Promise<CoreApi> {
   if (corePromise) return corePromise;
@@ -440,10 +500,20 @@ function loadCore(): Promise<CoreApi> {
       link.integrity = cfg.cssIntegrity;
       link.crossOrigin = 'anonymous';
     }
+    link.onerror = () => {
+      link.remove(); // lets the next attempt re-add it
+      dispatchWidgetEvent('error', { phase: 'css-load', url: cfg.cssPath });
+    };
     document.head.appendChild(link);
   }
   corePromise = new Promise<CoreApi>((resolve, reject) => {
     const s = document.createElement('script');
+    const fail = (msg: string): void => {
+      s.remove();
+      corePromise = null;
+      dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath });
+      reject(new Error(msg));
+    };
     s.src = cfg.corePath;
     s.async = true;
     s.defer = true;
@@ -453,9 +523,9 @@ function loadCore(): Promise<CoreApi> {
     }
     s.onload = () => {
       if (window.AccessibilityWidgetCore) resolve(window.AccessibilityWidgetCore);
-      else reject(new Error('Core loaded but AccessibilityWidgetCore is undefined'));
+      else fail('Core loaded but AccessibilityWidgetCore is undefined');
     };
-    s.onerror = () => reject(new Error(`Failed to load ${cfg.corePath}`));
+    s.onerror = () => fail(`Failed to load ${cfg.corePath}`);
     document.head.appendChild(s);
   });
   return corePromise;

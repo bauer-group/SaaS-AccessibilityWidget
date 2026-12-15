@@ -9,6 +9,18 @@ declare global {
    * (and by vitest's `define` in tests). Never a literal in source.
    */
   const __AW_VERSION__: string;
+  /**
+   * Official CDN origin (e.g. `https://widgets.professional-hosting.com`),
+   * injected at build time. The loader rewrites a floating `v<major>/` base to
+   * the immutable `<version>/` sibling only for this origin.
+   */
+  const __AW_CDN_ORIGIN__: string;
+  /**
+   * SRI digests (`sha384-…`) of the core bundle and the stylesheet built in
+   * the same run, baked into the loader at build time. Empty in watch builds.
+   */
+  const __AW_CORE_SRI__: string;
+  const __AW_CSS_SRI__: string;
 
   interface Window {
     /** Public API — set by the loader. */

@@ -22,12 +22,18 @@ declare global {
   }
 }
 
+/**
+ * Boot a fresh loader instance. `loaderSrc` simulates the `<script src>` the
+ * loader was executed from (`document.currentScript`); omitted, currentScript
+ * stays null like in a bundled / module context.
+ */
 async function bootLoader(
   config?: WidgetConfig,
   initialState?: WidgetState,
+  loaderSrc?: string,
 ): Promise<HTMLButtonElement> {
   document.body.replaceChildren();
-  document.head.querySelectorAll('[data-aw-css]').forEach((n) => n.remove());
+  document.head.querySelectorAll('[data-aw-css], script').forEach((n) => n.remove());
   document.getElementById('aw-critical-css')?.remove();
   document.documentElement.removeAttribute('data-aw-instant');
   for (const a of Array.from(document.documentElement.attributes)) {
@@ -37,8 +43,18 @@ async function bootLoader(
   if (initialState) localStorage.setItem('accessibility-widget', JSON.stringify(initialState));
   window.__accessibilityWidgetLoaded = false;
   window.AccessibilityWidgetConfig = config;
-  vi.resetModules();
-  await import('../src/loader.js');
+  if (loaderSrc !== undefined) {
+    const current = document.createElement('script');
+    current.src = loaderSrc;
+    Object.defineProperty(document, 'currentScript', { configurable: true, get: () => current });
+  }
+  try {
+    vi.resetModules();
+    await import('../src/loader.js');
+  } finally {
+    // Drop the own-property mock → the prototype getter (null) applies again.
+    Reflect.deleteProperty(document, 'currentScript');
+  }
   const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
   if (!fab) throw new Error('FAB was not rendered by loader');
   return fab;
@@ -120,15 +136,231 @@ describe('locale detection', () => {
   });
 });
 
+const coreScripts = (): HTMLScriptElement[] =>
+  Array.from(
+    document.head.querySelectorAll<HTMLScriptElement>(
+      'script[src*="accessibility-widget-core.min.js"]',
+    ),
+  );
+const cssLink = (): HTMLLinkElement | null =>
+  document.head.querySelector<HTMLLinkElement>('link[data-aw-css]');
+const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
 describe('FAB click — open path', () => {
-  it('sets aria-busy while core is loading', async () => {
+  it('marks the FAB busy via ARIA while core is loading, keeping it focusable (A11Y-14)', async () => {
     const fab = await bootLoader({ debug: false });
     // Core is already imported in this test file, so window.AccessibilityWidgetCore exists.
     // But loader's loadCore() creates a fresh <script> tag whose onload never fires in
-    // jsdom, so aria-busy stays visible for the assertion.
+    // jsdom, so the busy state stays visible for the assertion.
+    fab.focus();
     fab.click();
     expect(fab.getAttribute('aria-busy')).toBe('true');
-    expect(fab.disabled).toBe(true);
+    expect(fab.getAttribute('aria-disabled')).toBe('true');
+    // Not the `disabled` property — that would drop focus to <body>.
+    expect(fab.disabled).toBe(false);
+    expect(document.activeElement).toBe(fab);
+  });
+
+  it('ignores further clicks while busy (no second core request)', async () => {
+    const fab = await bootLoader();
+    fab.click();
+    fab.click();
+    expect(coreScripts()).toHaveLength(1);
+  });
+
+  it('clears the busy state and opens the panel once the core has loaded', async () => {
+    const fab = await bootLoader();
+    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('load'));
+    await flush();
+    expect(fab.hasAttribute('aria-busy')).toBe(false);
+    expect(fab.hasAttribute('aria-disabled')).toBe(false);
+    expect(fab.getAttribute('aria-expanded')).toBe('true');
+    expect(openSpy).toHaveBeenCalledWith(expect.objectContaining({ trigger: fab }));
+    openSpy.mockRestore();
+  });
+});
+
+describe('default core/CSS location (ARCH-01)', () => {
+  const CDN = 'https://widgets.professional-hosting.com/accessibility-widget';
+  // vitest.config.ts bakes version 0.0.0-dev → floating alias "v0".
+
+  async function requestedAssets(
+    loaderSrc?: string,
+    config?: WidgetConfig,
+  ): Promise<{ core: HTMLScriptElement; css: HTMLLinkElement | null }> {
+    const fab = await bootLoader(config, undefined, loaderSrc);
+    fab.click();
+    // bootLoader() cleared <head> scripts, so the only one is the core request.
+    const core = document.head.querySelector<HTMLScriptElement>('script');
+    if (!core) throw new Error('loader did not request the core');
+    return { core, css: cssLink() };
+  }
+
+  it('CDN floating alias → immutable sibling of the baked version, with baked SRI', async () => {
+    const { core, css } = await requestedAssets(`${CDN}/v0/accessibility-widget-loader.min.js`);
+    expect(core.src).toBe(`${CDN}/0.0.0-dev/accessibility-widget-core.min.js`);
+    expect(core.integrity).toBe('sha384-test-core');
+    expect(core.crossOrigin).toBe('anonymous');
+    expect(css?.href).toBe(`${CDN}/0.0.0-dev/accessibility-widget.min.css`);
+    expect(css?.integrity).toBe('sha384-test-css');
+    expect(css?.crossOrigin).toBe('anonymous');
+  });
+
+  it('CDN immutable version → same directory, with baked SRI', async () => {
+    const { core, css } = await requestedAssets(
+      `${CDN}/0.0.0-dev/accessibility-widget-loader.min.js`,
+    );
+    expect(core.src).toBe(`${CDN}/0.0.0-dev/accessibility-widget-core.min.js`);
+    expect(core.integrity).toBe('sha384-test-core');
+    expect(css?.href).toBe(`${CDN}/0.0.0-dev/accessibility-widget.min.css`);
+  });
+
+  it('CDN alias of a different major is not rewritten', async () => {
+    const { core } = await requestedAssets(`${CDN}/v9/accessibility-widget-loader.min.js`);
+    expect(core.src).toBe(`${CDN}/v9/accessibility-widget-core.min.js`);
+  });
+
+  it('self-hosted subdirectory → sibling files, baked SRI (same origin)', async () => {
+    const { core, css } = await requestedAssets(
+      'http://localhost/static/a11y/accessibility-widget-loader.min.js?ver=3',
+    );
+    expect(core.src).toBe('http://localhost/static/a11y/accessibility-widget-core.min.js');
+    expect(core.integrity).toBe('sha384-test-core');
+    expect(css?.href).toBe('http://localhost/static/a11y/accessibility-widget.min.css');
+    expect(css?.integrity).toBe('sha384-test-css');
+  });
+
+  it('never applies the floating-alias rewrite to other origins', async () => {
+    const { core } = await requestedAssets(
+      'http://localhost/accessibility-widget/v0/accessibility-widget-loader.min.js',
+    );
+    expect(core.src).toBe(
+      'http://localhost/accessibility-widget/v0/accessibility-widget-core.min.js',
+    );
+  });
+
+  it('self-hosted on a foreign non-CDN origin → sibling files without SRI/CORS', async () => {
+    const { core, css } = await requestedAssets(
+      'https://static.example.com/a11y/accessibility-widget-loader.js',
+    );
+    expect(core.src).toBe('https://static.example.com/a11y/accessibility-widget-core.min.js');
+    expect(core.integrity).toBeFalsy();
+    expect(core.crossOrigin).toBeFalsy();
+    expect(css?.integrity).toBeFalsy();
+  });
+
+  it('bundled / no currentScript → legacy root-relative default, no baked SRI', async () => {
+    const { core, css } = await requestedAssets(undefined);
+    expect(core.src).toBe('http://localhost/accessibility-widget/accessibility-widget-core.min.js');
+    expect(core.integrity).toBeFalsy();
+    expect(core.crossOrigin).toBeFalsy();
+    expect(css?.href).toBe('http://localhost/accessibility-widget/accessibility-widget.min.css');
+    expect(css?.integrity).toBeFalsy();
+  });
+
+  it('currentScript of an app bundle (not the loader file) → legacy default', async () => {
+    const { core } = await requestedAssets('http://localhost/assets/index-3f2a1b.js');
+    expect(core.src).toBe('http://localhost/accessibility-widget/accessibility-widget-core.min.js');
+    expect(core.integrity).toBeFalsy();
+  });
+
+  it('user-supplied corePath wins and never gets the baked SRI', async () => {
+    const { core, css } = await requestedAssets(`${CDN}/v0/accessibility-widget-loader.min.js`, {
+      corePath: '/vendor/core.js',
+    });
+    expect(core.src).toBe('http://localhost/vendor/core.js');
+    expect(core.integrity).toBeFalsy();
+    expect(core.crossOrigin).toBeFalsy();
+    // cssPath was not supplied → still the derived, pinned default.
+    expect(css?.href).toBe(`${CDN}/0.0.0-dev/accessibility-widget.min.css`);
+    expect(css?.integrity).toBe('sha384-test-css');
+  });
+
+  it('user-supplied integrity is honoured for user-supplied paths', async () => {
+    const { core, css } = await requestedAssets(undefined, {
+      corePath: '/vendor/core.js',
+      cssPath: '/vendor/widget.css',
+      coreIntegrity: 'sha384-user-core',
+      cssIntegrity: 'sha384-user-css',
+    });
+    expect(core.integrity).toBe('sha384-user-core');
+    expect(core.crossOrigin).toBe('anonymous');
+    expect(css?.href).toBe('http://localhost/vendor/widget.css');
+    expect(css?.integrity).toBe('sha384-user-css');
+  });
+});
+
+describe('core load failure → retry (ARCH-05)', () => {
+  it('removes the failed script, emits an error event and retries on the next click', async () => {
+    const fab = await bootLoader();
+    const errors: unknown[] = [];
+    const off = window.AccessibilityWidget!.on('error', (d) => errors.push(d));
+
+    fab.click();
+    const first = coreScripts()[0]!;
+    first.dispatchEvent(new Event('error'));
+    await flush();
+
+    expect(first.isConnected).toBe(false);
+    expect(errors).toEqual([
+      {
+        phase: 'core-load',
+        url: '/accessibility-widget/accessibility-widget-core.min.js',
+      },
+    ]);
+    expect(fab.hasAttribute('aria-busy')).toBe(false);
+    expect(fab.hasAttribute('aria-disabled')).toBe(false);
+
+    fab.click();
+    const retry = coreScripts();
+    expect(retry).toHaveLength(1);
+    expect(retry[0]).not.toBe(first);
+    off();
+  });
+
+  it('API calls also retry after a failed load (no cached rejection)', async () => {
+    await bootLoader();
+    const api = window.AccessibilityWidget!;
+    const first = api.open();
+    const failed = coreScripts()[0]!;
+    failed.dispatchEvent(new Event('error'));
+    await expect(first).rejects.toThrow(/Failed to load/);
+    void api.open().catch(() => {});
+    const retry = coreScripts();
+    expect(retry).toHaveLength(1);
+    expect(retry[0]).not.toBe(failed);
+  });
+
+  it('drops a failed stylesheet so the retry re-adds it', async () => {
+    const fab = await bootLoader();
+    const errors: unknown[] = [];
+    const off = window.AccessibilityWidget!.on('error', (d) => errors.push(d));
+    fab.click();
+    const link = cssLink()!;
+    link.dispatchEvent(new Event('error'));
+    expect(cssLink()).toBeNull();
+    expect(errors).toEqual([
+      { phase: 'css-load', url: '/accessibility-widget/accessibility-widget.min.css' },
+    ]);
+    coreScripts()[0]!.dispatchEvent(new Event('error'));
+    await flush();
+    fab.click();
+    expect(cssLink()).not.toBeNull();
+    expect(cssLink()).not.toBe(link);
+    off();
+  });
+
+  it('keeps a stylesheet that did not fail when only the core failed', async () => {
+    const fab = await bootLoader();
+    fab.click();
+    const link = cssLink();
+    coreScripts()[0]!.dispatchEvent(new Event('error'));
+    await flush();
+    fab.click();
+    expect(cssLink()).toBe(link);
+    expect(document.head.querySelectorAll('link[data-aw-css]')).toHaveLength(1);
   });
 });
 

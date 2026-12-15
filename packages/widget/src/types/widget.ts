@@ -94,13 +94,21 @@ export interface WidgetState {
  */
 export interface WidgetConfig {
   // ─── asset loading ────────────────────────────────────────────────
-  /** URL to the on-demand core bundle. Default: `/accessibility-widget/accessibility-widget-core.min.js`. */
+  /**
+   * URL to the on-demand core bundle. Default: `accessibility-widget-core.min.js`
+   * next to the loader script (on the CDN: the loader's immutable version
+   * directory). Falls back to `/accessibility-widget/accessibility-widget-core.min.js`
+   * when the loader is bundled / inlined and cannot see its own URL.
+   */
   corePath?: string;
-  /** URL to the widget stylesheet. Default: `/accessibility-widget/accessibility-widget.min.css`. */
+  /** URL to the widget stylesheet. Default: resolved like `corePath` (`accessibility-widget.min.css`). */
   cssPath?: string;
-  /** SRI hash for the core bundle (`sha384-…`). Matches the value printed in `dist/integrity.txt`. */
+  /**
+   * SRI hash for the core bundle (`sha384-…`). Matches the value printed in `dist/integrity.txt`.
+   * Default: the build's own hash when `corePath` is not set (same-origin / CDN only), else none.
+   */
   coreIntegrity?: string | null;
-  /** SRI hash for the stylesheet. Matches the value printed in `dist/integrity.txt`. */
+  /** SRI hash for the stylesheet. Default: like `coreIntegrity`, for the CSS. */
   cssIntegrity?: string | null;
 
   // ─── localization ─────────────────────────────────────────────────

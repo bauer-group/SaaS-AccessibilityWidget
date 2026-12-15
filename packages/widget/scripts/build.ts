@@ -10,6 +10,17 @@ const root = resolve(here, '..');
 const dist = resolve(root, 'dist');
 const watch = process.argv.includes('--watch');
 
+/**
+ * Public origin of the official CDN (see deploy/zones.json → publicOrigin).
+ * Baked into the loader so it can map a floating `v<major>/` URL on this
+ * origin to the immutable `<version>/` sibling directory.
+ */
+const CDN_ORIGIN = 'https://widgets.professional-hosting.com';
+
+const LOADER_FILE = 'accessibility-widget-loader.min.js';
+const CORE_FILE = 'accessibility-widget-core.min.js';
+const CSS_FILE = 'accessibility-widget.min.css';
+
 interface BundleSpec {
   entry: string;
   out: string;
@@ -18,23 +29,31 @@ interface BundleSpec {
   globalName?: string;
 }
 
-const BUNDLES: BundleSpec[] = [
-  {
-    entry: 'src/loader.ts',
-    out: 'accessibility-widget-loader.min.js',
-    target: ['es2017'],
-    format: 'iife',
-  },
-  {
-    entry: 'src/core.ts',
-    out: 'accessibility-widget-core.min.js',
-    target: ['es2019'],
-    format: 'iife',
-  },
-];
+const LOADER: BundleSpec = {
+  entry: 'src/loader.ts',
+  out: LOADER_FILE,
+  target: ['es2017'],
+  format: 'iife',
+};
 
-async function buildOne(spec: BundleSpec, version: string): Promise<void> {
-  const opts: BuildOptions = {
+const CORE: BundleSpec = {
+  entry: 'src/core.ts',
+  out: CORE_FILE,
+  target: ['es2019'],
+  format: 'iife',
+};
+
+async function run(opts: BuildOptions): Promise<void> {
+  if (watch) {
+    const ctx = await context(opts);
+    await ctx.watch();
+    return;
+  }
+  await build(opts);
+}
+
+function buildOne(spec: BundleSpec, define: Record<string, string>): Promise<void> {
+  return run({
     entryPoints: [resolve(root, spec.entry)],
     outfile: resolve(dist, spec.out),
     bundle: true,
@@ -46,32 +65,26 @@ async function buildOne(spec: BundleSpec, version: string): Promise<void> {
     logLevel: 'info',
     treeShaking: true,
     platform: 'browser',
-    // Replace the __AW_VERSION__ identifier in source with the build version.
-    define: { __AW_VERSION__: JSON.stringify(version) },
-  };
-  if (watch) {
-    const ctx = await context(opts);
-    await ctx.watch();
-    return;
-  }
-  await build(opts);
+    // Replace build-time identifiers (__AW_VERSION__, …) in source.
+    define,
+  });
 }
 
-async function buildCss(): Promise<void> {
-  const opts: BuildOptions = {
+function buildCss(): Promise<void> {
+  return run({
     entryPoints: [resolve(root, 'src/styles/widget.css')],
-    outfile: resolve(dist, 'accessibility-widget.min.css'),
+    outfile: resolve(dist, CSS_FILE),
     bundle: true,
     minify: true,
     sourcemap: true,
     loader: { '.css': 'css' },
-  };
-  if (watch) {
-    const ctx = await context(opts);
-    await ctx.watch();
-    return;
-  }
-  await build(opts);
+  });
+}
+
+/** sha384 SRI digest of a built artifact, exactly as browsers verify it. */
+async function sri(file: string): Promise<string> {
+  const buf = await readFile(resolve(dist, file));
+  return `sha384-${createHash('sha384').update(buf).digest('base64')}`;
 }
 
 /**
@@ -82,11 +95,7 @@ async function buildCss(): Promise<void> {
  *     Step-2 plugin sync reads (SRI + version baked into wrapper/plugin defaults).
  */
 async function writeIntegrity(version: string): Promise<void> {
-  const files = [
-    'accessibility-widget-loader.min.js',
-    'accessibility-widget-core.min.js',
-    'accessibility-widget.min.css',
-  ];
+  const files = [LOADER_FILE, CORE_FILE, CSS_FILE];
   const lines: string[] = [
     'BAUER GROUP Accessibility Widget — SRI Hashes (sha384, base64)',
     `Version: ${version}`,
@@ -100,12 +109,12 @@ async function writeIntegrity(version: string): Promise<void> {
   };
   for (const f of files) {
     const buf = await readFile(resolve(dist, f));
-    const sri = `sha384-${createHash('sha384').update(buf).digest('base64')}`;
+    const hash = await sri(f);
     const gz = gzipSync(buf).length;
     lines.push(`${f}  (raw ${buf.length} B, gzip ${gz} B)`);
-    lines.push(`  ${sri}`);
+    lines.push(`  ${hash}`);
     lines.push('');
-    json.files[f] = sri;
+    json.files[f] = hash;
   }
   await writeFile(resolve(dist, 'integrity.txt'), lines.join('\n'));
   await writeFile(resolve(dist, 'integrity.json'), JSON.stringify(json, null, 2) + '\n');
@@ -120,10 +129,22 @@ async function main(): Promise<void> {
     await readFile(resolve(root, 'package.json'), 'utf8'),
   );
   const version = (process.env.AW_WIDGET_VERSION || pkg.version).replace(/^v/, '');
+  const versionDefine = { __AW_VERSION__: JSON.stringify(version) };
 
   await mkdir(dist, { recursive: true });
-  await Promise.all(BUNDLES.map((spec) => buildOne(spec, version)));
-  await buildCss();
+  // Core + CSS first: the loader bakes their SRI digests so the default
+  // (sibling / immutable CDN) core and CSS URLs are integrity-pinned to this
+  // exact build. Watch builds rebuild core/CSS independently of the loader,
+  // so they bake no SRI (a stale digest would block every reload).
+  await Promise.all([buildOne(CORE, versionDefine), buildCss()]);
+  const coreSri = watch ? '' : await sri(CORE_FILE);
+  const cssSri = watch ? '' : await sri(CSS_FILE);
+  await buildOne(LOADER, {
+    ...versionDefine,
+    __AW_CDN_ORIGIN__: JSON.stringify(CDN_ORIGIN),
+    __AW_CORE_SRI__: JSON.stringify(coreSri),
+    __AW_CSS_SRI__: JSON.stringify(cssSri),
+  });
   if (!watch) await writeIntegrity(version);
 }
 

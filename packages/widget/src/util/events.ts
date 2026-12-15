@@ -13,6 +13,12 @@ export interface WidgetEventMap {
   profileApplied: { profile: ProfileId; state: WidgetState };
   localeChanged: { locale: Locale };
   reset: Record<string, never>;
+  /**
+   * A widget asset failed to load (network error, 404, SRI mismatch, or the
+   * core script ran without registering itself). The loader retries on the
+   * next FAB click / API call.
+   */
+  error: { phase: 'core-load' | 'css-load'; url: string };
 }
 
 export type WidgetEventName = keyof WidgetEventMap;
