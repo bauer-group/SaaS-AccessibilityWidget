@@ -253,15 +253,15 @@ document.addEventListener('accessibility-widget:open', () => {
 
 ### Events
 
-| Event            | Payload                                             | Fires on                                                                          |
-| ---------------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `stateChange`    | `{ state: WidgetState }`                            | every state change (feature, profile, locale, reset)                              |
-| `open`           | `{ trigger: HTMLElement \| null }`                  | the panel opens                                                                   |
-| `close`          | `{}`                                                | the panel closes                                                                  |
-| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`        | a profile preset is applied                                                       |
-| `localeChanged`  | `{ locale: Locale }`                                | the locale changes                                                                |
-| `reset`          | `{}`                                                | all preferences are cleared                                                       |
-| `error`          | `{ phase: 'core-load' \| 'css-load'; url: string }` | core or CSS failed to load (network, 404, SRI); the next click / API call retries |
+| Event            | Payload                                                                | Fires on                                                                                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stateChange`    | `{ state: WidgetState }`                                               | every state change (feature, profile, locale, reset)                                                                                                                                   |
+| `open`           | `{ trigger: HTMLElement \| null }`                                     | the panel opens                                                                                                                                                                        |
+| `close`          | `{}`                                                                   | the panel closes                                                                                                                                                                       |
+| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`                           | a profile preset is applied                                                                                                                                                            |
+| `localeChanged`  | `{ locale: Locale }`                                                   | the locale changes                                                                                                                                                                     |
+| `reset`          | `{}`                                                                   | all preferences are cleared                                                                                                                                                            |
+| `error`          | `{ phase: 'core-load' \| 'css-load' \| 'trusted-types'; url: string }` | core or CSS failed to load (network, 404, SRI, CSP), the next click / API call retries; `trusted-types`: the page refused the policy `accessibility-widget` ([CSP](../../docs/csp.md)) |
 
 ## Architecture
 
@@ -539,15 +539,15 @@ document.addEventListener('accessibility-widget:open', () => {
 
 #### Events
 
-| Event            | Payload                                             | Feuert bei                                                                                                     |
-| ---------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `stateChange`    | `{ state: WidgetState }`                            | jeder State-Änderung (Feature, Profil, Locale, Reset)                                                          |
-| `open`           | `{ trigger: HTMLElement \| null }`                  | Panel wird geöffnet                                                                                            |
-| `close`          | `{}`                                                | Panel wird geschlossen                                                                                         |
-| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`        | Profil-Preset wird angewendet                                                                                  |
-| `localeChanged`  | `{ locale: Locale }`                                | Locale wechselt                                                                                                |
-| `reset`          | `{}`                                                | alle Präferenzen gelöscht                                                                                      |
-| `error`          | `{ phase: 'core-load' \| 'css-load'; url: string }` | Core oder CSS konnte nicht geladen werden (Netzwerk, 404, SRI); nächster Klick / API-Aufruf versucht es erneut |
+| Event            | Payload                                                                | Feuert bei                                                                                                                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stateChange`    | `{ state: WidgetState }`                                               | jeder State-Änderung (Feature, Profil, Locale, Reset)                                                                                                                                                                               |
+| `open`           | `{ trigger: HTMLElement \| null }`                                     | Panel wird geöffnet                                                                                                                                                                                                                 |
+| `close`          | `{}`                                                                   | Panel wird geschlossen                                                                                                                                                                                                              |
+| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`                           | Profil-Preset wird angewendet                                                                                                                                                                                                       |
+| `localeChanged`  | `{ locale: Locale }`                                                   | Locale wechselt                                                                                                                                                                                                                     |
+| `reset`          | `{}`                                                                   | alle Präferenzen gelöscht                                                                                                                                                                                                           |
+| `error`          | `{ phase: 'core-load' \| 'css-load' \| 'trusted-types'; url: string }` | Core oder CSS konnte nicht geladen werden (Netzwerk, 404, SRI, CSP), nächster Klick / API-Aufruf versucht es erneut; `trusted-types`: die Seite hat die Policy `accessibility-widget` abgelehnt ([CSP](../../docs/csp.md#-deutsch)) |
 
 ### Architektur
 

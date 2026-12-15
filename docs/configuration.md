@@ -81,11 +81,13 @@ AccessibilityWidget.version; // the built version string
 > [!WARNING]
 > Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [privacy.md](./privacy.md).
 
-Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (core/CSS failed to load; the next click retries) (also dispatched as `document` CustomEvents named `accessibility-widget:*`). The full API with examples is in the [package README](../packages/widget/README.md#runtime-api).
+Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (core/CSS failed to load, the next click retries; or the page refused the Trusted Types policy, see [csp.md](./csp.md)) (also dispatched as `document` CustomEvents named `accessibility-widget:*`). The full API with examples is in the [package README](../packages/widget/README.md#runtime-api).
 
 ## Security
 
 No configuration injects HTML: `statementUrl` (config or `open({ statementUrl })`) only accepts absolute `http(s)` / `mailto:` URLs and relative paths; every other scheme and scheme-relative `//host/…` values are dropped, and `disclaimer` is plain text. The widget never overrides the host page's ARIA/DOM semantics. Validate and escape any host-supplied values you pass in.
+
+**Content Security Policy:** the widget needs neither `'unsafe-inline'` nor `'unsafe-eval'`. `primaryColor`, `offset`, `zIndex` and `hideOnPrint` reach the CSS as custom properties set via CSSOM, never as interpolated CSS — a malformed value is dropped and the default applies. Nonce, hash and Trusted Types recipes: [csp.md](./csp.md).
 
 ---
 
@@ -172,8 +174,10 @@ AccessibilityWidget.version; // der gebaute Versions-String
 > [!WARNING]
 > Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [privacy.md](./privacy.md#-deutsch).
 
-Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (Core/CSS konnte nicht geladen werden; der nächste Klick versucht es erneut) (zusätzlich als `document`-CustomEvents mit dem Namen `accessibility-widget:*` dispatcht). Die vollständige API mit Beispielen steht im [Package-README](../packages/widget/README.md#runtime-api).
+Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (Core/CSS konnte nicht geladen werden, der nächste Klick versucht es erneut; oder die Seite hat die Trusted-Types-Policy abgelehnt, siehe [csp.md](./csp.md#-deutsch)) (zusätzlich als `document`-CustomEvents mit dem Namen `accessibility-widget:*` dispatcht). Die vollständige API mit Beispielen steht im [Package-README](../packages/widget/README.md#runtime-api).
 
 ### Sicherheit
 
 Keine Konfiguration injiziert HTML: `statementUrl` (Config oder `open({ statementUrl })`) akzeptiert nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade; alle anderen Schemata und schema-relative `//host/…`-Werte werden verworfen, und `disclaimer` ist reiner Text. Das Widget überschreibt niemals die ARIA-/DOM-Semantik der Host-Seite. Validiere und escape alle host-seitig gelieferten Werte, die du übergibst.
+
+**Content Security Policy:** Das Widget braucht weder `'unsafe-inline'` noch `'unsafe-eval'`. `primaryColor`, `offset`, `zIndex` und `hideOnPrint` erreichen das CSS als per CSSOM gesetzte Custom Properties, nie als interpoliertes CSS — ein fehlerhafter Wert wird verworfen, und der Default greift. Rezepte für Nonce, Hash und Trusted Types: [csp.md](./csp.md#-deutsch).

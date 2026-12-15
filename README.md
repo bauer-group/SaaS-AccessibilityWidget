@@ -77,6 +77,7 @@ In-depth guides live in [`docs/`](./docs/):
 - [**Versioning**](./docs/versioning.md) — the immutable/floating CDN path scheme + SRI
 - [**Configuration**](./docs/configuration.md) — `window.AccessibilityWidgetConfig` + the runtime API
 - [**Privacy**](./docs/privacy.md) — what is stored and transmitted, plus a model text for your privacy policy
+- [**CSP**](./docs/csp.md) — Content Security Policy and Trusted Types recipes (nonce, hash, self-hosted)
 - [**Accessibility statement template**](./docs/accessibility-statement-template.md) — German template for your own statement (Anlage 3 BFSG)
 - [**Authoring integrations**](./docs/authoring-integrations.md) — the contract for building a wrapper / plugin
 
@@ -241,6 +242,7 @@ Ausführliche Guides liegen in [`docs/`](./docs/):
 - [**Versioning**](./docs/versioning.md) — das Schema unveränderlicher/gleitender CDN-Pfade + SRI
 - [**Configuration**](./docs/configuration.md) — `window.AccessibilityWidgetConfig` + die Runtime-API
 - [**Privacy**](./docs/privacy.md#-deutsch) — was gespeichert und übertragen wird, plus Mustertext für die Datenschutzerklärung
+- [**CSP**](./docs/csp.md#-deutsch) — Rezepte für Content Security Policy und Trusted Types (Nonce, Hash, Self-Hosted)
 - [**Vorlage Barrierefreiheitserklärung**](./docs/accessibility-statement-template.md) — Vorlage für die eigene Erklärung (Anlage 3 BFSG)
 - [**Authoring integrations**](./docs/authoring-integrations.md) — der Vertrag zum Bau eines Wrappers / Plugins
 
