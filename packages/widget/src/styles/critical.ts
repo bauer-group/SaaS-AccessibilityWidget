@@ -44,14 +44,19 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     // spacing 2 em; its line height + letter spacing come via the rules above.
     `html[data-aw-text-spacing] ${TEXT}{word-spacing:.16em!important}` +
     'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}' +
-    // contrast modes (filter-only — no DOM mutation)
-    'html[data-aw-contrast="high"]{filter:contrast(1.35)}' +
-    'html[data-aw-contrast="dark"]{filter:invert(1) hue-rotate(180deg)}' +
-    'html[data-aw-contrast="dark"] img,html[data-aw-contrast="dark"] video,html[data-aw-contrast="dark"] picture{filter:invert(1) hue-rotate(180deg)}' +
-    'html[data-aw-contrast="invert"]{filter:invert(1) hue-rotate(180deg)}' +
-    'html[data-aw-grayscale]{filter:grayscale(1)}' +
-    'html[data-aw-invert]{filter:invert(1) hue-rotate(180deg)}' +
-    'html[data-aw-invert] img,html[data-aw-invert] video{filter:invert(1) hue-rotate(180deg)}' +
+    // Colour (PLAT-03): ONE filter chain whose parts default to identity, so
+    // contrast, grayscale and inversion combine instead of overwriting each
+    // other. Contrast runs first: inverted, its white pivot becomes a black
+    // one. "High" darkens every tone except white (brightness .834 then
+    // contrast 1.5), so light-grey text on white gains contrast instead of
+    // losing it as with contrast(1.35). Media is re-inverted only while the
+    // chain inverts, so no mode combination shows photo negatives (<img>, not
+    // <picture>: re-inverting both would cancel out).
+    'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))}' +
+    'html[data-aw-contrast=high]{--aw-fc:brightness(.834) contrast(1.5)}' +
+    'html[data-aw-grayscale]{--aw-fg:grayscale(1)}' +
+    'html[data-aw-filter=invert]{--aw-fi:invert(1) hue-rotate(180deg)}' +
+    'html[data-aw-filter=invert] :is(img,video,canvas,image){filter:invert(1) hue-rotate(180deg)}' +
     // dyslexia
     'html[data-aw-dyslexia] *{font-family:"OpenDyslexic","Comic Sans MS",sans-serif!important}' +
     // links

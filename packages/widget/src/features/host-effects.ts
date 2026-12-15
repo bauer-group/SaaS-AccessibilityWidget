@@ -41,6 +41,10 @@ export function applyHostEffects(s: StoredState | null | undefined): void {
   const contrast =
     !!f.contrast && (mode === 'high' || mode === 'dark' || mode === 'invert') && mode;
   const on = (id: FeatureId): string | false => !!f[id] && '1';
+  // Colour features share ONE filter chain (critical CSS); "invert" marks a
+  // chain that inverts, so media gets re-inverted only then.
+  const inverted = !!f.invertColors || contrast === 'dark' || contrast === 'invert';
+  const filter = inverted ? 'invert' : (!!contrast || !!f.grayscale) && '1';
 
   // [attribute / property suffix, value or false]. The first three also set
   // the custom property of the same name.
@@ -52,6 +56,7 @@ export function applyHostEffects(s: StoredState | null | undefined): void {
     ['contrast', contrast],
     ['grayscale', on('grayscale')],
     ['invert', on('invertColors')],
+    ['filter', filter],
     ['dyslexia', on('dyslexiaFont')],
     ['highlight-links', on('highlightLinks')],
     ['pause-animations', on('pauseAnimations')],

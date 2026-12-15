@@ -49,6 +49,17 @@ describe('buildCriticalCss', () => {
     expect(css).toContain('{letter-spacing:var(--aw-letter-spacing)!important}');
   });
 
+  // PLAT-03: colour features no longer overwrite each other's filter.
+  it('builds one filter chain on <html> and re-inverts media only when it inverts', () => {
+    const css = buildCriticalCss(OPTS);
+    const filterRules = css.split('}').filter((r) => /\{filter:/.test(r));
+    expect(filterRules).toEqual([
+      'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))',
+      'html[data-aw-filter=invert] :is(img,video,canvas,image){filter:invert(1) hue-rotate(180deg)',
+    ]);
+    expect(css).not.toContain('contrast(1.35)');
+  });
+
   it('adds word and paragraph spacing for the textSpacing preset', () => {
     const css = buildCriticalCss(OPTS);
     expect(css).toMatch(

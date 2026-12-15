@@ -183,3 +183,84 @@ describe('textSpacing preset (FEAT-08, WCAG 1.4.12)', () => {
     expect(px(host, para, 'line-height')).toBeCloseTo(1.25 * 16, 1);
   });
 });
+
+/** Rendered RGB at the centre of `el`, read from a real screenshot. */
+async function pixel(host: Host, el: Element): Promise<[number, number, number]> {
+  const b64 = await host.locate(el).screenshot({ save: false });
+  const img = new Image();
+  img.src = `data:image/png;base64,${b64}`;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(img, 0, 0);
+  const [r, g, b] = ctx.getImageData(img.width >> 1, img.height >> 1, 1, 1).data;
+  return [r!, g!, b!];
+}
+
+const COLOURS =
+  '<div id="white" style="width:40px;height:40px;background:#fff"></div>' +
+  '<div id="grey" style="width:40px;height:40px;background:#999"></div>' +
+  // A solid red "photo" (#e00000).
+  '<img id="photo" alt="" width="40" height="40" src="data:image/svg+xml,' +
+  "%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E" +
+  "%3Crect width='40' height='40' fill='%23e00000'/%3E%3C/svg%3E\">";
+
+const colour = (features: Partial<WidgetState['features']>, contrastMode = 'off') => ({
+  features: features as WidgetState['features'],
+  fontSizeLevel: 1,
+  lineHeightLevel: 1.5,
+  letterSpacingLevel: 0,
+  contrastMode: contrastMode as WidgetState['contrastMode'],
+});
+
+describe('colour filters (PLAT-03)', () => {
+  it('high contrast darkens light grey while white stays white', async () => {
+    const host = await mountWidget({ body: COLOURS, state: colour({ contrast: true }, 'high') });
+    const grey = await pixel(host, host.doc.getElementById('grey')!);
+    const white = await pixel(host, host.doc.getElementById('white')!);
+    // #999 = 153 on white: contrast(1.35) used to lighten it to 162.
+    expect(grey[0]).toBeLessThan(140);
+    expect(white[0]).toBeGreaterThanOrEqual(253);
+  });
+
+  it('combines contrast, grayscale and inversion in one chain', async () => {
+    const host = await mountWidget({
+      body: COLOURS,
+      state: colour({ contrast: true, grayscale: true, invertColors: true }, 'high'),
+    });
+    const filter = host.win.getComputedStyle(host.doc.documentElement).filter;
+    expect(filter).toContain('brightness(0.834)');
+    expect(filter).toContain('grayscale(1)');
+    expect(filter).toContain('invert(1)');
+  });
+
+  it('shows media in grayscale, not as a negative, with dark mode plus grayscale', async () => {
+    const host = await mountWidget({
+      body: COLOURS,
+      state: colour({ contrast: true, grayscale: true }, 'dark'),
+    });
+    const photo = host.doc.getElementById('photo')!;
+    await (photo as HTMLImageElement).decode();
+    const [r, g, b] = await pixel(host, photo);
+    // Grayscale red is dark grey (~48); its negative would be light (~207).
+    expect(r).toBeLessThan(100);
+    expect(Math.abs(r - g)).toBeLessThan(10);
+    expect(Math.abs(r - b)).toBeLessThan(10);
+  });
+
+  it('re-inverts media only while the chain inverts', async () => {
+    const gray = await mountWidget({ body: COLOURS, state: colour({ grayscale: true }) });
+    expect(gray.win.getComputedStyle(gray.doc.getElementById('photo')!).filter).toBe('none');
+    const dark = await mountWidget({ body: COLOURS, state: colour({ contrast: true }, 'dark') });
+    expect(dark.win.getComputedStyle(dark.doc.getElementById('photo')!).filter).toContain(
+      'invert(1)',
+    );
+    // Red stays red (a negative would be cyan). The two invert + hue-rotate
+    // passes clamp saturated channels, so it comes back a little muted.
+    const [r, g, b] = await pixel(dark, dark.doc.getElementById('photo')!);
+    expect(r - g, `rgb(${r},${g},${b})`).toBeGreaterThan(80);
+    expect(r - b, `rgb(${r},${g},${b})`).toBeGreaterThan(80);
+  });
+});

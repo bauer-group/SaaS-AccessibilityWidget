@@ -174,7 +174,7 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `lineHeight`                                | `1.5 → 1.8 → 2.0`, unitless on text elements                                                           |
 | `letterSpacing`                             | `0 → 0.05 → 0.12em` (stored `0.1` migrates to `0.12`)                                                  |
 | `textSpacing`                               | WCAG 1.4.12 preset: line height 1.5, paragraph spacing 2em, letter spacing 0.12em, word spacing 0.16em |
-| `contrast`                                  | off / high / dark / inverted                                                                           |
+| `contrast`                                  | off / high / dark / inverted ²                                                                         |
 | `grayscale`, `invertColors`, `dyslexiaFont` | filters / font overrides                                                                               |
 | `highlightLinks`                            | underline, outline, yellow background                                                                  |
 | `pauseAnimations`                           | `animation: none !important`                                                                           |
@@ -184,6 +184,8 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `structureNav`                              | generated headings navigation                                                                          |
 
 ¹ Scales the page once, like browser zoom: nested markup never compounds and host classes keep their proportions. The widget's own UI stays at 100 %. Content sized in viewport units (`100vw`, `100vh`) grows with the text and can overflow the viewport.
+
+² `contrast`, `grayscale` and `invertColors` form one CSS filter chain on `<html>`, so they combine instead of replacing each other. High contrast darkens every tone except white (`brightness(.834) contrast(1.5)`): dark text on light backgrounds, light-grey text included, always gains contrast; dark grey on black can lose some. Dark, inverted and `invertColors` invert the page and re-invert images, videos and canvases; CSS background images stay inverted.
 
 ## Profiles
 
@@ -446,7 +448,7 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `lineHeight`                                | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen                                                         |
 | `letterSpacing`                             | `0 → 0.05 → 0.12em` (gespeichertes `0.1` wird zu `0.12`)                                                  |
 | `textSpacing`                               | Vorgabe nach WCAG 1.4.12: Zeilenhöhe 1,5, Absatzabstand 2em, Buchstabenabstand 0,12em, Wortabstand 0,16em |
-| `contrast`                                  | off / hoch / dunkel / invertiert                                                                          |
+| `contrast`                                  | off / hoch / dunkel / invertiert ²                                                                        |
 | `grayscale`, `invertColors`, `dyslexiaFont` | Filter / Font-Overrides                                                                                   |
 | `highlightLinks`                            | Unterstreichen, Rahmen, gelber Hintergrund                                                                |
 | `pauseAnimations`                           | `animation: none !important`                                                                              |
@@ -456,6 +458,8 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `structureNav`                              | Generierte Überschriften-Navigation                                                                       |
 
 ¹ Skaliert die Seite einmal wie der Browser-Zoom: verschachteltes Markup multipliziert nichts auf, Host-Klassen behalten ihre Proportionen. Die Widget-Oberfläche bleibt bei 100 %. In Viewport-Einheiten bemessene Inhalte (`100vw`, `100vh`) wachsen mit dem Text und können über den Viewport hinausragen.
+
+² `contrast`, `grayscale` und `invertColors` bilden eine gemeinsame CSS-Filterkette auf `<html>` und ergänzen sich, statt sich zu ersetzen. Hoher Kontrast dunkelt jeden Ton außer Weiß ab (`brightness(.834) contrast(1.5)`): Dunkle Schrift auf hellem Grund, auch hellgraue, gewinnt immer Kontrast; Dunkelgrau auf Schwarz kann etwas verlieren. Dunkel, invertiert und `invertColors` invertieren die Seite und invertieren Bilder, Videos und Canvas zurück; CSS-Hintergrundbilder bleiben invertiert.
 
 ### Profile
 

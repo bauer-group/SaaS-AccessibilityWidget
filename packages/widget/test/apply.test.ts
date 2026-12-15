@@ -93,6 +93,23 @@ describe('applyState', () => {
     expect(html.getAttribute('data-aw-letter-spacing')).toBe('0.12em');
   });
 
+  // PLAT-03: one filter chain; "invert" marks a chain that inverts.
+  it('marks the shared filter chain and whether it inverts', () => {
+    const filterOf = (patch: Partial<WidgetState>, on: (keyof WidgetState['features'])[]) => {
+      applyState(stateWith(patch, on));
+      return html.getAttribute('data-aw-filter');
+    };
+    expect(filterOf({}, [])).toBeNull();
+    expect(filterOf({ contrastMode: 'off' }, ['contrast'])).toBeNull();
+    expect(filterOf({ contrastMode: 'high' }, ['contrast'])).toBe('1');
+    expect(filterOf({}, ['grayscale'])).toBe('1');
+    expect(filterOf({ contrastMode: 'dark' }, ['contrast', 'grayscale'])).toBe('invert');
+    expect(filterOf({ contrastMode: 'invert' }, ['contrast'])).toBe('invert');
+    expect(filterOf({ contrastMode: 'high' }, ['contrast', 'invertColors'])).toBe('invert');
+    expect(html.getAttribute('data-aw-contrast')).toBe('high');
+    expect(html.getAttribute('data-aw-invert')).toBe('1');
+  });
+
   it('treats the base text size as inactive', () => {
     applyState(stateWith({ fontSizeLevel: 1 }, ['fontSize']));
     expect(html.hasAttribute('data-aw-font-scale')).toBe(false);
@@ -113,6 +130,7 @@ describe('applyState', () => {
     expect(awAttrs()).toEqual({
       'data-aw-grayscale': '1',
       'data-aw-invert': '1',
+      'data-aw-filter': 'invert',
       'data-aw-dyslexia': '1',
       'data-aw-highlight-links': '1',
       'data-aw-pause-animations': '1',
