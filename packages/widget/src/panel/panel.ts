@@ -8,9 +8,11 @@ import {
   type FeatureId,
   type Locale,
   type Position,
+  type ProfileId,
   type WidgetState,
 } from '../types/index.js';
-import { createFocusTrap, type FocusTrap } from '../focus-trap.js';
+import type { ResolvedConfig } from '../config.js';
+import { createFocusTrap } from '../focus-trap.js';
 import { make } from '../util/dom.js';
 import { safeUrl } from '../util/url.js';
 import { buildIcon, ICON_CLOSE } from '../util/svg.js';
@@ -25,7 +27,7 @@ import {
   ICON_RESET,
 } from '../util/feature-icons.js';
 import { LANGUAGE_NAMES } from '../util/language-names.js';
-import { makeDraggable, type DraggableHandle } from './drag.js';
+import { makeDraggable } from './drag.js';
 import { t, translations, type Translation } from '../i18n/index.js';
 import { applyState } from '../features/apply.js';
 import { applyProfile } from '../features/profile.js';
@@ -88,23 +90,6 @@ function featureDescription(id: FeatureId, T: Translation): string {
   return T.featureDescriptions?.[id] ?? translations.en.featureDescriptions?.[id] ?? '';
 }
 
-function renderStageDots(currentIndex: number, max: number): HTMLElement {
-  const dots: HTMLElement[] = [];
-  for (let i = 0; i <= max; i += 1) {
-    dots.push(
-      make('span', {
-        class: 'aw-stage-dot' + (i <= currentIndex && currentIndex > 0 ? ' is-filled' : ''),
-      }),
-    );
-  }
-  return make('span', {
-    class: 'aw-stage-dots',
-    attrs: { 'aria-hidden': 'true' },
-    children: dots,
-  });
-}
-import type { ResolvedConfig } from '../config.js';
-
 interface PanelContext {
   config: ResolvedConfig;
   locale: Locale;
@@ -117,6 +102,7 @@ interface PanelContext {
 export interface PanelHandle {
   root: HTMLDivElement;
   destroy(): void;
+  /** Re-sync every control with the panel state. Updates in place, never rebuilds. */
   rerender(): void;
   /**
    * Swap the active locale while the panel stays open. Silently no-ops
@@ -160,21 +146,42 @@ function resolvePanelAnchor(configured: Position): Position {
   );
 }
 
+/**
+ * Render model: the panel DOM is built ONCE per open. Every control is kept
+ * by reference; a state change only rewrites attributes, classes and texts
+ * (`sync`), a locale switch only rewrites strings (`localize`). Nodes are
+ * never replaced, so focus, scroll position, the open/closed state of
+ * `<details>` and the status live region survive every interaction without
+ * any restore step. One delegated click listener on the root dispatches on
+ * the `data-feature` / `data-profile` / `data-aw-action` attributes.
+ */
 export function openPanel(ctx: PanelContext): PanelHandle {
   let locale = ctx.locale;
   let T = t(locale);
   let state = ctx.state;
-  let trap: FocusTrap | null = null;
-  let drag: DraggableHandle | null = null;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
+  // Owns the root and document listeners; destroy() is a single abort().
+  const ac = new AbortController();
+  const { signal } = ac;
+  // Locale-dependent strings, re-applied by localize() on a language switch.
+  const texts: (() => void)[] = [];
+  // State-dependent attributes, classes and texts, re-applied by sync().
+  const syncs: (() => void)[] = [];
+
+  /** Bind a text (no `attr`) or attribute of `el` to the active translation. */
+  function i18n<E extends Element>(el: E, get: (T: Translation) => string, attr?: string): E {
+    texts.push(() => {
+      if (attr) el.setAttribute(attr, get(T));
+      else el.textContent = get(T);
+    });
+    return el;
+  }
 
   // Follow a moved FAB to its nearest corner so the panel opens next to its
   // trigger, not at the configured default corner.
   const anchor = resolvePanelAnchor(ctx.config.position);
 
-  // Status messages (WCAG 4.1.3). Created once as the root's first child and
-  // never touched by rerender(): a region rebuilt on every commit takes each
-  // freshly written message with it before a screen reader can pick it up.
+  // Status messages (WCAG 4.1.3). The root's first child, visually hidden.
   const liveEl = make('div', {
     class: 'aw-live',
     attrs: { 'aria-live': 'polite', 'aria-atomic': 'true' },
@@ -188,21 +195,310 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       'aria-modal': 'true',
       'aria-labelledby': 'aw-panel-title',
       'data-aw-panel': '1',
-      dir: isRtl(locale) ? 'rtl' : 'ltr',
-      lang: locale,
     },
     children: [liveEl],
   });
 
-  function applyLocaleAttrs(): void {
+  // Header ---------------------------------------------------------
+  const closeBtn = i18n(
+    make('button', {
+      class: 'aw-close',
+      attrs: { type: 'button', 'data-aw-action': 'close' },
+      children: [buildIcon({ ...ICON_CLOSE, width: 20, height: 20 })],
+    }),
+    (T) => T.close,
+    'aria-label',
+  );
+  const header = i18n(
+    make('header', {
+      class: 'aw-header',
+      attrs: { 'data-aw-drag-handle': '1' },
+      children: [
+        make('span', {
+          class: 'aw-drag-grip',
+          attrs: { 'aria-hidden': 'true' },
+          children: [buildIcon({ ...ICON_GRIP, width: 20, height: 20 })],
+        }),
+        i18n(make('h2', { class: 'aw-title', attrs: { id: 'aw-panel-title' } }), (T) => T.title),
+        closeBtn,
+      ],
+    }),
+    (T) => T.aria.dragHandle,
+    'title',
+  );
+
+  // Toolbar: language + oversized ---------------------------------
+  const langSelect = i18n(
+    make('select', {
+      class: 'aw-lang',
+      attrs: { 'data-aw-action': 'language' },
+      children: SUPPORTED_LOCALES.map((loc) =>
+        make('option', { attrs: { value: loc }, text: LANGUAGE_NAMES[loc] }),
+      ),
+      on: {
+        change: () => {
+          const next = langSelect.value;
+          if (isLocale(next)) setActiveLocale(next);
+        },
+      },
+    }),
+    (T) => T.aria.language,
+    'aria-label',
+  );
+  texts.push(() => {
+    langSelect.value = locale;
     root.setAttribute('dir', isRtl(locale) ? 'rtl' : 'ltr');
     root.setAttribute('lang', locale);
+  });
+
+  const oversizedBtn = i18n(
+    make('button', {
+      class: 'aw-tool aw-tool--oversize',
+      attrs: { type: 'button', role: 'switch', 'data-aw-action': 'oversized' },
+      children: [
+        buildIcon({ ...ICON_MAXIMIZE, width: 18, height: 18 }),
+        i18n(make('span'), (T) => T.aria.oversized),
+      ],
+    }),
+    (T) => T.aria.oversized,
+    'aria-label',
+  );
+  syncs.push(() => {
+    const on = Boolean(state.oversized);
+    root.classList.toggle('aw-panel--xl', on);
+    oversizedBtn.classList.toggle('is-on', on);
+    oversizedBtn.setAttribute('aria-checked', String(on));
+  });
+
+  const toolbar = i18n(
+    make('div', {
+      class: 'aw-toolbar',
+      attrs: { role: 'group' },
+      children: [
+        make('label', {
+          class: 'aw-tool aw-tool--lang',
+          children: [buildIcon({ ...ICON_GLOBE, width: 18, height: 18 }), langSelect],
+        }),
+        oversizedBtn,
+      ],
+    }),
+    (T) => T.title,
+    'aria-label',
+  );
+
+  // Profiles -------------------------------------------------------
+  const profDetails = make('details', {
+    class: 'aw-section aw-collapsible',
+    attrs: { open: true },
+    children: [
+      make('summary', {
+        class: 'aw-h3 aw-summary',
+        children: [
+          i18n(make('span'), (T) => T.profiles.h),
+          buildIcon({ ...ICON_CHEVRON, width: 16, height: 16 }),
+        ],
+      }),
+      i18n(
+        make('div', {
+          class: 'aw-profile-grid',
+          attrs: { role: 'group' },
+          children: PROFILE_IDS.map((id) =>
+            i18n(
+              make('button', {
+                class: 'aw-profile-btn',
+                attrs: { type: 'button', 'data-profile': id },
+              }),
+              (T) => T.profiles[id],
+            ),
+          ),
+        }),
+        (T) => T.profiles.h,
+        'aria-label',
+      ),
+    ],
+  });
+
+  // Features -------------------------------------------------------
+  const featSection = make('div', {
+    class: 'aw-section',
+    children: [
+      i18n(make('h3', { class: 'aw-h3' }), (T) => T.features.h),
+      i18n(
+        make('div', {
+          class: 'aw-feat-grid',
+          attrs: { role: 'group' },
+          children: FEATURE_IDS.filter((id) => !ctx.config.disabledFeatures.has(id)).map(
+            buildFeature,
+          ),
+        }),
+        (T) => T.features.h,
+        'aria-label',
+      ),
+    ],
+  });
+
+  // Footer ---------------------------------------------------------
+  const footer = make('footer', {
+    class: 'aw-footer',
+    children: [
+      make('button', {
+        class: 'aw-reset',
+        attrs: { type: 'button', 'data-aw-action': 'reset' },
+        children: [
+          buildIcon({ ...ICON_RESET, width: 18, height: 18 }),
+          i18n(make('span'), (T) => T.reset),
+        ],
+      }),
+      buildStatementLink(),
+      // Host-supplied disclaimer, no default. Kept as plain text so an
+      // accidental HTML string doesn't become a markup injection vector.
+      ctx.config.disclaimer
+        ? make('p', { class: 'aw-disclaimer', text: ctx.config.disclaimer })
+        : null,
+      // "Powered by BAUER GROUP Accessibility-Widget" — localised connector +
+      // untranslated brand + link back to the product page. Opens in a new tab
+      // (external origin) with the usual rel-hardening. Hosts can suppress the
+      // whole line via `config.hidePoweredBy: true` for white-label deployments.
+      ctx.config.hidePoweredBy
+        ? null
+        : make('p', {
+            class: 'aw-poweredby',
+            children: [
+              i18n(make('span'), (T) => `${T.poweredBy} `),
+              make('a', {
+                attrs: {
+                  href: 'https://accessibility.widget.professional-hosting.com',
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                },
+                text: 'BAUER GROUP Accessibility-Widget',
+              }),
+            ],
+          }),
+    ],
+  });
+
+  root.append(header, toolbar, profDetails, featSection, footer);
+  localize();
+  sync();
+
+  function buildStatementLink(): HTMLAnchorElement | null {
+    // Re-checked at the sink so no caller can hand an unvetted scheme to href.
+    const href = safeUrl(ctx.statementUrl);
+    if (!href) return null;
+    // Absolute http(s) URLs point at a different origin; open those in a new
+    // tab so the user doesn't lose their panel state when reading the
+    // statement. rel=noopener+noreferrer is the standard hardening against
+    // reverse-tabnabbing + referrer leakage on _blank.
+    const isExternal = /^https?:\/\//i.test(href);
+    return i18n(
+      make('a', {
+        class: 'aw-statement-link',
+        attrs: {
+          href,
+          target: isExternal && '_blank',
+          rel: isExternal && 'noopener noreferrer',
+        },
+      }),
+      (T) => T.statementLink,
+    );
   }
 
-  function applyOversized(): void {
-    root.classList.toggle('aw-panel--xl', Boolean(state.oversized));
+  function buildFeature(id: FeatureId): HTMLElement {
+    // Non-null exactly for the multi-stage features, whatever the state.
+    const stages = describeCycle(id, state, T);
+    const hasDescription = featureDescription(id, T) !== '';
+    const descId = `aw-desc-${id}`;
+    const dots = stages
+      ? Array.from({ length: stages.max + 1 }, () => make('span', { class: 'aw-stage-dot' }))
+      : [];
+    const badge = make('span', { class: 'aw-feat-badge' });
+
+    const button = i18n(
+      make('button', {
+        class: 'aw-feat',
+        attrs: {
+          type: 'button',
+          'data-feature': id,
+          'aria-describedby': hasDescription && descId,
+          // Multi-stage control: slider semantics so screen readers announce
+          // "step 2 of 3"; everything else is an on/off switch.
+          role: stages ? 'slider' : 'switch',
+          'aria-valuemin': stages && '0',
+          'aria-valuemax': stages && String(stages.max),
+        },
+        children: [
+          hasDescription
+            ? i18n(
+                make('span', {
+                  class: 'aw-feat-info',
+                  attrs: { 'aria-hidden': 'true', role: 'img' },
+                  children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
+                }),
+                (T) => T.aria.info,
+                'aria-label',
+              )
+            : null,
+          make('span', {
+            class: 'aw-feat-icon',
+            children: [buildIcon({ ...FEATURE_ICONS[id], width: 28, height: 28 })],
+          }),
+          i18n(make('span', { class: 'aw-feat-label' }), (T) => T.features[id]),
+          stages
+            ? make('span', {
+                class: 'aw-stage-dots',
+                attrs: { 'aria-hidden': 'true' },
+                children: dots,
+              })
+            : null,
+          badge,
+          make('span', {
+            class: 'aw-feat-check',
+            attrs: { 'aria-hidden': 'true' },
+            children: [buildIcon({ ...ICON_CHECK, width: 14, height: 14 })],
+          }),
+        ],
+      }),
+      (T) => `${T.aria.switch} ${T.features[id]}`,
+      'aria-label',
+    );
+
+    syncs.push(() => {
+      const on = Boolean(state.features[id]);
+      const cycle = describeCycle(id, state, T);
+      button.classList.toggle('is-on', on);
+      badge.textContent = cycle ? cycle.label : on ? T.values.on : T.values.off;
+      if (!cycle) {
+        button.setAttribute('aria-checked', String(on));
+        return;
+      }
+      button.setAttribute('aria-valuenow', String(cycle.index));
+      button.setAttribute('aria-valuetext', cycle.label);
+      dots.forEach((dot, i) =>
+        dot.classList.toggle('is-filled', cycle.index > 0 && i <= cycle.index),
+      );
+    });
+
+    if (!hasDescription) return button;
+    return make('div', {
+      class: 'aw-feat-wrap',
+      children: [
+        button,
+        i18n(
+          make('span', { class: 'aw-feat-tooltip', attrs: { id: descId, role: 'tooltip' } }),
+          (T) => featureDescription(id, T),
+        ),
+      ],
+    });
   }
-  applyOversized();
+
+  function localize(): void {
+    for (const apply of texts) apply();
+  }
+
+  function sync(): void {
+    for (const apply of syncs) apply();
+  }
 
   function announce(text: string): void {
     // Clear now, write on a later task: setting the same text twice in a row
@@ -214,364 +510,48 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     }, 100);
   }
 
-  function commit(next: WidgetState, message?: string): void {
+  function commit(next: WidgetState, message: string): void {
     state = next;
     applyState(state);
     saveState(ctx.config.storageKey, state);
     ctx.onStateChange(state);
-    rerender();
-    if (message) announce(message);
+    sync();
+    announce(message);
   }
 
-  function rerender(): void {
-    // Preserve focus across re-render via a language-stable selector.
-    // aria-label would break when the user switches locale mid-session.
-    const focusSelector = focusRestoreSelector();
-    // Emptying the scroll container resets scrollTop to 0, which would snap the
-    // panel back to the top on every feature toggle — jarring when the user is
-    // deep in the list. Capture the offset and restore it after the rebuild.
-    const scrollTop = root.scrollTop;
-
-    // Keep the first child — the persistent live region — and rebuild the rest.
-    while (root.lastChild && root.lastChild !== liveEl) root.removeChild(root.lastChild);
-    build();
-    attachDrag();
-
-    // Restore focus first (preventScroll so it can't yank the viewport), THEN
-    // pin the scroll offset as the last write — otherwise focus()/reflow gets
-    // the final say and the panel drifts on every toggle.
-    if (focusSelector)
-      root.querySelector<HTMLElement>(focusSelector)?.focus({ preventScroll: true });
-    root.scrollTop = scrollTop;
+  function onProfileClick(id: ProfileId): void {
+    const next = applyProfile(state, id);
+    // Strip features the host has disabled so profile presets can't re-enable them.
+    for (const disabled of ctx.config.disabledFeatures) {
+      next.features[disabled] = false;
+    }
+    commit(next, T.profiles[id]);
   }
 
-  // Forward declaration so build()/commit() can reference it; defined below
-  // after the initial DOM exists because it reads from `root` directly.
-  function attachDrag(): void {
-    const handle = root.querySelector<HTMLElement>('[data-aw-drag-handle]');
-    if (!handle) return;
-    drag?.destroy();
-    drag = makeDraggable({ root, handle, storageKey: ctx.config.storageKey });
-  }
-
-  function focusRestoreSelector(): string | null {
-    const el = document.activeElement;
-    if (!(el instanceof HTMLElement) || !root.contains(el)) return null;
-    for (const attr of ['data-feature', 'data-profile', 'data-aw-action'] as const) {
-      const v = el.getAttribute(attr);
-      if (v) return `[${attr}="${CSS.escape(v)}"]`;
+  function onReset(): void {
+    // Also clear any drag-dropped FAB position so it returns to its
+    // config-defined anchor on next paint (user reset-intent spans
+    // feature toggles AND visual overrides).
+    const fab = document.querySelector<HTMLElement>('[data-aw-fab]');
+    if (fab) {
+      fab.removeAttribute('data-aw-fab-pos');
+      fab.style.removeProperty('--aw-fab-x');
+      fab.style.removeProperty('--aw-fab-y');
     }
-    return null;
-  }
-
-  function build(): void {
-    // Header ---------------------------------------------------------
-    const closeBtn = make('button', {
-      class: 'aw-close',
-      attrs: { type: 'button', 'aria-label': T.close, 'data-aw-action': 'close' },
-      on: { click: ctx.onClose },
-      children: [buildIcon({ ...ICON_CLOSE, width: 20, height: 20 })],
-    });
-    const title = make('h2', {
-      class: 'aw-title',
-      attrs: { id: 'aw-panel-title' },
-      text: T.title,
-    });
-    const gripIcon = make('span', {
-      class: 'aw-drag-grip',
-      attrs: { 'aria-hidden': 'true' },
-      children: [buildIcon({ ...ICON_GRIP, width: 20, height: 20 })],
-    });
-    const header = make('header', {
-      class: 'aw-header',
-      attrs: { 'data-aw-drag-handle': '1', title: T.aria.dragHandle },
-      children: [gripIcon, title, closeBtn],
-    });
-
-    // Toolbar: language + oversized ---------------------------------
-    const langSelect = make('select', {
-      class: 'aw-lang',
-      attrs: { 'aria-label': T.aria.language, 'data-aw-action': 'language' },
-      children: SUPPORTED_LOCALES.map((loc) =>
-        make('option', {
-          attrs: { value: loc, selected: loc === locale },
-          text: LANGUAGE_NAMES[loc],
-        }),
-      ),
-      on: {
-        change: (ev) => {
-          const next = (ev.target as HTMLSelectElement).value;
-          if (isLocale(next) && next !== locale) {
-            setActiveLocale(next);
-          }
-        },
-      },
-    });
-    const langWrap = make('label', {
-      class: 'aw-tool aw-tool--lang',
-      children: [buildIcon({ ...ICON_GLOBE, width: 18, height: 18 }), langSelect],
-    });
-
-    const oversizedBtn = make('button', {
-      class: 'aw-tool aw-tool--oversize' + (state.oversized ? ' is-on' : ''),
-      attrs: {
-        type: 'button',
-        role: 'switch',
-        'aria-checked': state.oversized ? 'true' : 'false',
-        'aria-label': T.aria.oversized,
-        'data-aw-action': 'oversized',
-      },
-      children: [
-        buildIcon({ ...ICON_MAXIMIZE, width: 18, height: 18 }),
-        make('span', { text: T.aria.oversized }),
-      ],
-      on: {
-        click: () => {
-          const next = !state.oversized;
-          commit({ ...state, oversized: next }, T.aria.oversized);
-          applyOversized();
-        },
-      },
-    });
-
-    const toolbar = make('div', {
-      class: 'aw-toolbar',
-      attrs: { role: 'group', 'aria-label': T.title },
-      children: [langWrap, oversizedBtn],
-    });
-
-    // Profiles -------------------------------------------------------
-    const profGrid = make('div', {
-      class: 'aw-profile-grid',
-      attrs: { role: 'group', 'aria-label': T.profiles.h },
-      children: PROFILE_IDS.map((id) =>
-        make('button', {
-          class: 'aw-profile-btn',
-          attrs: { type: 'button', 'data-profile': id },
-          text: T.profiles[id],
-          on: {
-            click: () => {
-              const next = applyProfile(state, id);
-              // Strip features the host has disabled so profile presets
-              // can't re-enable them.
-              for (const disabled of ctx.config.disabledFeatures) {
-                next.features[disabled] = false;
-              }
-              commit(next, T.profiles[id]);
-            },
-          },
-        }),
-      ),
-    });
-
-    // Features -------------------------------------------------------
-    const visibleFeatures = FEATURE_IDS.filter((id) => !ctx.config.disabledFeatures.has(id));
-    const featGrid = make('div', {
-      class: 'aw-feat-grid',
-      attrs: { role: 'group', 'aria-label': T.features.h },
-      children: visibleFeatures.map((id) => renderFeature(id, T)),
-    });
-
-    // Footer ---------------------------------------------------------
-    const resetBtn = make('button', {
-      class: 'aw-reset',
-      attrs: { type: 'button', 'data-aw-action': 'reset' },
-      children: [
-        buildIcon({ ...ICON_RESET, width: 18, height: 18 }),
-        make('span', { text: T.reset }),
-      ],
-      on: {
-        click: () => {
-          // Also clear any drag-dropped FAB position so it returns to its
-          // config-defined anchor on next paint (user reset-intent spans
-          // feature toggles AND visual overrides).
-          const fab = document.querySelector<HTMLElement>('[data-aw-fab]');
-          if (fab) {
-            fab.removeAttribute('data-aw-fab-pos');
-            fab.style.removeProperty('--aw-fab-x');
-            fab.style.removeProperty('--aw-fab-y');
-          }
-          const fresh: WidgetState = {
-            features: Object.fromEntries(
-              FEATURE_IDS.map((id) => [id, false]),
-            ) as WidgetState['features'],
-            fontSizeLevel: 1,
-            lineHeightLevel: 1.5,
-            letterSpacingLevel: 0,
-            contrastMode: 'off',
-            fabPosition: null,
-          };
-          ttsStop();
-          commit(fresh, T.resetDone);
-        },
-      },
-    });
-
-    const footerChildren: HTMLElement[] = [resetBtn];
-    // Re-checked at the sink so no caller can hand an unvetted scheme to href.
-    const statementUrl = safeUrl(ctx.statementUrl);
-    if (statementUrl) {
-      // Absolute http(s) URLs point at a different origin;
-      // open those in a new tab so the user doesn't lose their panel state
-      // when reading the statement. rel=noopener+noreferrer is the standard
-      // hardening against reverse-tabnabbing + referrer leakage on _blank.
-      const isExternal = /^https?:\/\//i.test(statementUrl);
-      const attrs: Record<string, string> = { href: statementUrl };
-      if (isExternal) {
-        attrs.target = '_blank';
-        attrs.rel = 'noopener noreferrer';
-      }
-      footerChildren.push(
-        make('a', {
-          class: 'aw-statement-link',
-          attrs,
-          text: T.statementLink,
-        }),
-      );
-    }
-    // Host-supplied disclaimer, no default. Kept as plain text so an
-    // accidental HTML string doesn't become a markup injection vector.
-    if (ctx.config.disclaimer) {
-      footerChildren.push(make('p', { class: 'aw-disclaimer', text: ctx.config.disclaimer }));
-    }
-
-    // "Powered by BAUER GROUP Accessibility-Widget" — localised connector +
-    // untranslated brand + link back to the product page. Opens in a new tab
-    // (external origin) with the usual rel-hardening. Hosts can suppress the
-    // whole line via `config.hidePoweredBy: true` for white-label deployments.
-    if (!ctx.config.hidePoweredBy) {
-      footerChildren.push(
-        make('p', {
-          class: 'aw-poweredby',
-          children: [
-            make('span', { text: `${T.poweredBy} ` }),
-            make('a', {
-              attrs: {
-                href: 'https://accessibility.widget.professional-hosting.com',
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              },
-              text: 'BAUER GROUP Accessibility-Widget',
-            }),
-          ],
-        }),
-      );
-    }
-
-    const footer = make('footer', { class: 'aw-footer', children: footerChildren });
-
-    root.appendChild(header);
-    root.appendChild(toolbar);
-
-    const profSummary = make('summary', {
-      class: 'aw-h3 aw-summary',
-      children: [
-        make('span', { text: T.profiles.h }),
-        buildIcon({ ...ICON_CHEVRON, width: 16, height: 16 }),
-      ],
-    });
-    const profDetails = make('details', {
-      class: 'aw-section aw-collapsible',
-      attrs: { open: true },
-      children: [profSummary, profGrid],
-    });
-    root.appendChild(profDetails);
-
-    root.appendChild(
-      make('div', {
-        class: 'aw-section',
-        children: [make('h3', { class: 'aw-h3', text: T.features.h }), featGrid],
-      }),
-    );
-    root.appendChild(footer);
-  }
-
-  function renderFeature(id: FeatureId, T: Translation): HTMLElement {
-    const label = T.features[id];
-    const active = state.features[id];
-    const cycle = describeCycle(id, state, T);
-    const isCycle = cycle !== null;
-    const description = featureDescription(id, T);
-
-    const iconSpec = FEATURE_ICONS[id];
-    const iconEl = make('span', {
-      class: 'aw-feat-icon',
-      children: [buildIcon({ ...iconSpec, width: 28, height: 28 })],
-    });
-
-    const activeBadge = make('span', {
-      class: 'aw-feat-check',
-      attrs: { 'aria-hidden': 'true' },
-      children: [buildIcon({ ...ICON_CHECK, width: 14, height: 14 })],
-    });
-
-    const descId = `aw-desc-${id}`;
-    const infoBadge = description
-      ? make('span', {
-          class: 'aw-feat-info',
-          attrs: { 'aria-hidden': 'true', role: 'img', 'aria-label': T.aria.info },
-          children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
-        })
-      : null;
-    const descEl = description
-      ? make('span', {
-          class: 'aw-feat-tooltip',
-          attrs: { id: descId, role: 'tooltip' },
-          text: description,
-        })
-      : null;
-
-    const children: (HTMLElement | null)[] = [
-      infoBadge,
-      iconEl,
-      make('span', { class: 'aw-feat-label', text: label }),
-    ];
-    if (cycle) {
-      children.push(renderStageDots(cycle.index, cycle.max));
-      children.push(make('span', { class: 'aw-feat-badge', text: cycle.label }));
-    } else {
-      children.push(
-        make('span', {
-          class: 'aw-feat-badge',
-          text: active ? T.values.on : T.values.off,
-        }),
-      );
-    }
-    children.push(activeBadge);
-
-    const attrs: Record<string, string> = {
-      type: 'button',
-      'aria-label': `${T.aria.switch} ${label}`,
-      'data-feature': id,
+    const fresh: WidgetState = {
+      features: Object.fromEntries(FEATURE_IDS.map((id) => [id, false])) as WidgetState['features'],
+      fontSizeLevel: 1,
+      lineHeightLevel: 1.5,
+      letterSpacingLevel: 0,
+      contrastMode: 'off',
+      fabPosition: null,
     };
-    if (description) attrs['aria-describedby'] = descId;
-    if (isCycle && cycle) {
-      // Multi-stage control: expose slider semantics so screenreaders announce "step 2 of 3".
-      attrs.role = 'slider';
-      attrs['aria-valuemin'] = '0';
-      attrs['aria-valuemax'] = String(cycle.max);
-      attrs['aria-valuenow'] = String(cycle.index);
-      attrs['aria-valuetext'] = cycle.label;
-    } else {
-      attrs.role = 'switch';
-      attrs['aria-checked'] = active ? 'true' : 'false';
-    }
-
-    const button = make('button', {
-      class: 'aw-feat' + (active ? ' is-on' : ''),
-      attrs,
-      children: children.filter((c): c is HTMLElement => c !== null),
-      on: { click: () => onFeatureClick(id, label) },
-    });
-
-    if (!descEl) return button;
-    return make('div', {
-      class: 'aw-feat-wrap',
-      children: [button, descEl],
-    });
+    ttsStop();
+    commit(fresh, T.resetDone);
   }
 
-  function onFeatureClick(id: FeatureId, label: string): void {
+  function onFeatureClick(id: FeatureId): void {
+    const label = T.features[id];
     if (id === 'tts') {
       if (ttsActive()) {
         ttsStop();
@@ -641,28 +621,51 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     commit({ ...state, features: { ...state.features, [id]: !state.features[id] } }, label);
   }
 
-  function onEsc(e: KeyboardEvent): void {
-    if (e.key === 'Escape') ctx.onClose();
-  }
+  // The one click listener for every control. Clicks on the language select
+  // carry data-aw-action="language" and fall through: it reacts to `change`.
+  root.addEventListener(
+    'click',
+    (ev) => {
+      const el = (ev.target as Element).closest('[data-feature],[data-profile],[data-aw-action]');
+      if (!el) return;
+      const feature = el.getAttribute('data-feature');
+      const profile = el.getAttribute('data-profile');
+      const action = el.getAttribute('data-aw-action');
+      if (feature) onFeatureClick(feature as FeatureId);
+      else if (profile) onProfileClick(profile as ProfileId);
+      else if (action === 'close') ctx.onClose();
+      else if (action === 'oversized')
+        commit({ ...state, oversized: !state.oversized }, T.aria.oversized);
+      else if (action === 'reset') onReset();
+    },
+    { signal },
+  );
 
-  build();
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') ctx.onClose();
+    },
+    { signal },
+  );
+
   document.body.appendChild(root);
-  trap = createFocusTrap(root);
+  const trap = createFocusTrap(root);
   trap.activate();
-  document.addEventListener('keydown', onEsc);
-  root.querySelector<HTMLButtonElement>('.aw-close')?.focus({ preventScroll: true });
-  attachDrag();
+  closeBtn.focus({ preventScroll: true });
+  const drag = makeDraggable({ root, handle: header, storageKey: ctx.config.storageKey });
 
   function setActiveLocale(next: Locale): void {
     if (next === locale || !isLocale(next)) return;
     locale = next;
     T = t(locale);
-    applyLocaleAttrs();
     // Persist to state so the new locale survives page reload.
     state = { ...state, locale: next };
     saveState(ctx.config.storageKey, state);
     ctx.onStateChange(state);
-    rerender();
+    localize();
+    // Badges carry translated values ("On", "High"), so re-sync them too.
+    sync();
     announce(LANGUAGE_NAMES[locale]);
   }
 
@@ -673,13 +676,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       // keeps reading after the only UI to stop it is gone.
       ttsStop();
       clearTimeout(liveTimer);
-      trap?.deactivate();
-      drag?.destroy();
-      drag = null;
-      document.removeEventListener('keydown', onEsc);
+      trap.deactivate();
+      drag.destroy();
+      ac.abort();
       root.remove();
     },
-    rerender,
+    rerender: sync,
     setLocale: setActiveLocale,
   };
 }

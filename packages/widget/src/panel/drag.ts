@@ -29,7 +29,7 @@ export interface DraggableOptions {
 }
 
 export interface DraggableHandle {
-  /** Re-apply the saved position (call after rerender). */
+  /** Re-apply the saved position. */
   restore(): void;
   /** Remove listeners. */
   destroy(): void;

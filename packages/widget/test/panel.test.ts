@@ -2,10 +2,12 @@
  * Panel-level integration tests: mount the real panel into jsdom, simulate
  * user interactions, and assert DOM + state + event side-effects.
  *
- * Covers the bugs that slipped past the unit tests last round:
- *   - drag handlers dropping after rerender (bug #1)
- *   - focus restoration keyed on stable data-attrs, not aria-label (bug #4)
- *   - locale switch re-rendering the whole panel with new translations
+ * Covers the bugs that slipped past the unit tests in earlier rounds:
+ *   - drag handlers dropping after a state change (bug #1)
+ *   - focus, scroll offset and the live region lost on every toggle, back when
+ *     each click rebuilt the panel (ARCH-04): the panel is now built once per
+ *     open and updated in place, so these tests pin node identity
+ *   - locale switch re-translating the whole panel
  *   - disabledFeatures filtering out both the tile and profile auto-enablement
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -95,11 +97,13 @@ describe('feature toggling', () => {
   it('clicking a boolean feature toggles is-on and persists', () => {
     const { handle, onStateChange } = mount();
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.click();
-    // rerender() replaces the DOM — re-query for the fresh button.
-    const after = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]');
-    expect(after?.classList.contains('is-on')).toBe(true);
-    expect(after?.getAttribute('aria-checked')).toBe('true');
+    const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    btn.click();
+    // Updated in place: the clicked button itself carries the new state.
+    expect(document.querySelector('[data-feature="grayscale"]')).toBe(btn);
+    expect(btn.classList.contains('is-on')).toBe(true);
+    expect(btn.getAttribute('aria-checked')).toBe('true');
+    expect(btn.querySelector('.aw-feat-badge')?.textContent).toBe('On');
     expect(loadState(STORAGE).features.grayscale).toBe(true);
     expect(onStateChange).toHaveBeenCalled();
   });
@@ -107,45 +111,69 @@ describe('feature toggling', () => {
   it('cycle feature (fontSize) exposes role=slider and steps through aria-valuenow', () => {
     const { handle } = mount();
     mounted = handle;
-    const btn = document.querySelector<HTMLButtonElement>('[data-feature="fontSize"]');
-    expect(btn?.getAttribute('role')).toBe('slider');
-    expect(btn?.getAttribute('aria-valuenow')).toBe('0');
+    const btn = document.querySelector<HTMLButtonElement>('[data-feature="fontSize"]')!;
+    expect(btn.getAttribute('role')).toBe('slider');
+    expect(btn.getAttribute('aria-valuenow')).toBe('0');
+    expect(btn.querySelectorAll('.aw-stage-dot.is-filled').length).toBe(0);
 
-    btn?.click(); // → step 1
-    expect(
-      document
-        .querySelector<HTMLButtonElement>('[data-feature="fontSize"]')
-        ?.getAttribute('aria-valuenow'),
-    ).toBe('1');
+    btn.click(); // → step 1
+    expect(btn.getAttribute('aria-valuenow')).toBe('1');
+    expect(btn.getAttribute('aria-valuetext')).toBe('1.2');
+    expect(btn.querySelectorAll('.aw-stage-dot.is-filled').length).toBe(2);
+    expect(btn.querySelector('.aw-feat-badge')?.textContent).toBe('1.2');
   });
 
-  it('focus survives the commit-triggered re-render for the clicked feature', () => {
+  it('the focused control keeps focus as the same DOM node after a toggle', () => {
     const { handle } = mount();
     mounted = handle;
     const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     btn.focus();
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
     btn.click();
-    const after = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]');
-    expect(document.activeElement).toBe(after);
+    expect(document.activeElement).toBe(btn);
+    expect(btn.isConnected).toBe(true);
+    // Nothing had to move focus back: no restore step exists any more.
+    expect(focusSpy).not.toHaveBeenCalled();
+    focusSpy.mockRestore();
   });
 
-  it('preserves panel scroll offset and re-focuses with preventScroll on toggle', () => {
-    // Regression: rerender() empties the scroll container, which reset scrollTop
-    // to 0 (panel "jumped" to the top on every toggle), and the focus restore
-    // ran without preventScroll (could yank the page/panel into view).
+  it('leaves the panel scrollTop unchanged on toggle', () => {
     const { handle } = mount();
     mounted = handle;
     const root = handle.root;
     const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
-    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
-
     root.scrollTop = 120;
     btn.focus();
-    btn.click(); // commit → rerender
-
+    btn.click();
+    btn.click();
     expect(root.scrollTop).toBe(120);
-    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
-    focusSpy.mockRestore();
+  });
+
+  it('updates in place: every panel node survives toggles, profiles, XL and reset', () => {
+    const { handle } = mount();
+    mounted = handle;
+    const before = Array.from(handle.root.querySelectorAll('*'));
+    const click = (sel: string): void => document.querySelector<HTMLElement>(sel)!.click();
+    click('[data-feature="grayscale"]');
+    click('[data-feature="contrast"]');
+    click('[data-profile="motor"]');
+    click('[data-aw-action="oversized"]');
+    click('[data-aw-action="reset"]');
+    const after = Array.from(handle.root.querySelectorAll('*'));
+    expect(after.length).toBe(before.length);
+    expect(after.every((node, i) => node === before[i])).toBe(true);
+  });
+
+  it('keeps a collapsed profiles section collapsed across toggles', () => {
+    const { handle } = mount();
+    mounted = handle;
+    const details = handle.root.querySelector<HTMLDetailsElement>('details.aw-collapsible')!;
+    expect(details.open).toBe(true);
+    details.open = false;
+    document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.click();
+    expect(handle.root.querySelector<HTMLDetailsElement>('details.aw-collapsible')?.open).toBe(
+      false,
+    );
   });
 });
 
@@ -217,13 +245,40 @@ describe('status live region (WCAG 4.1.3)', () => {
 });
 
 describe('locale switching', () => {
-  it('setLocale() rebuilds the panel in the new language', () => {
+  it('setLocale() re-translates the panel in place', () => {
     const { handle } = mount(undefined, {}, 'en');
     mounted = handle;
-    expect(document.querySelector('#aw-panel-title')?.textContent).toBe('Accessibility');
+    const title = document.querySelector('#aw-panel-title');
+    const grayscale = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    expect(title?.textContent).toBe('Accessibility');
     handle.setLocale('de');
-    expect(document.querySelector('#aw-panel-title')?.textContent).toBe('Barrierefreiheit');
+    expect(document.querySelector('#aw-panel-title')).toBe(title);
+    expect(title?.textContent).toBe('Barrierefreiheit');
     expect(document.querySelector('[data-aw-panel]')?.getAttribute('lang')).toBe('de');
+    const de = t('de');
+    expect(grayscale.getAttribute('aria-label')).toBe(`${de.aria.switch} ${de.features.grayscale}`);
+    expect(grayscale.querySelector('.aw-feat-label')?.textContent).toBe(de.features.grayscale);
+    expect(grayscale.querySelector('.aw-feat-badge')?.textContent).toBe(de.values.off);
+    expect(document.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('de');
+  });
+
+  it('the language select keeps focus after choosing a language', () => {
+    const { handle } = mount(undefined, {}, 'en');
+    mounted = handle;
+    const select = document.querySelector<HTMLSelectElement>('select.aw-lang')!;
+    select.focus();
+    select.value = 'fr';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(document.activeElement).toBe(select);
+    expect(handle.root.getAttribute('lang')).toBe('fr');
+    expect(loadState(STORAGE).locale).toBe('fr');
+  });
+
+  it('switches dir for an RTL locale', () => {
+    const { handle } = mount(undefined, {}, 'en');
+    mounted = handle;
+    handle.setLocale('ar');
+    expect(handle.root.getAttribute('dir')).toBe('rtl');
   });
 
   it('setLocale() persists the choice to WidgetState', () => {
@@ -242,7 +297,7 @@ describe('locale switching', () => {
   });
 });
 
-describe('drag attachment across rerenders', () => {
+describe('drag handle', () => {
   it('the header carries the drag-handle attribute immediately', () => {
     mounted = mount().handle;
     expect(document.querySelector('header.aw-header')?.getAttribute('data-aw-drag-handle')).toBe(
@@ -250,16 +305,22 @@ describe('drag attachment across rerenders', () => {
     );
   });
 
-  it('after a feature toggle, the re-rendered header still has the drag handle', () => {
-    // Bug #1 from the first review — commit() rebuilt the header but
-    // didn't re-attach the drag handler. Now rerender() does the attach
-    // itself, so the data-attribute survives and the fresh handle is live.
+  it('after a feature toggle, the panel still moves with Ctrl+Shift+Arrow', () => {
+    // Bug #1 from the first review: a state change rebuilt the header and
+    // dropped the drag handler. The keyboard path proves the listeners live.
     const { handle } = mount();
     mounted = handle;
     document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')?.click();
-    expect(document.querySelector('header.aw-header')?.getAttribute('data-aw-drag-handle')).toBe(
-      '1',
+    expect(handle.root.hasAttribute('data-aw-moved')).toBe(false);
+    handle.root.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        ctrlKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
     );
+    expect(handle.root.getAttribute('data-aw-moved')).toBe('1');
   });
 });
 
@@ -275,12 +336,20 @@ describe('reset button', () => {
     saveState(STORAGE, seed);
     mounted = mount(seed).handle;
 
+    const grayscale = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const contrast = document.querySelector<HTMLButtonElement>('[data-feature="contrast"]')!;
+    expect(grayscale.getAttribute('aria-checked')).toBe('true');
+    expect(contrast.getAttribute('aria-valuetext')).toBe('High');
+
     document.querySelector<HTMLButtonElement>('[data-aw-action="reset"]')?.click();
     const stored = loadState(STORAGE);
     expect(stored.features.grayscale).toBe(false);
     expect(stored.features.bigCursor).toBe(false);
     expect(stored.contrastMode).toBe('off');
     expect(stored.fontSizeLevel).toBe(1);
+    expect(grayscale.getAttribute('aria-checked')).toBe('false');
+    expect(grayscale.classList.contains('is-on')).toBe(false);
+    expect(contrast.getAttribute('aria-valuetext')).toBe('Normal');
   });
 });
 
