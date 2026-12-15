@@ -66,8 +66,9 @@ run: npm publish --access public # no NODE_AUTH_TOKEN — OIDC
 ```
 
 The job is **not** `continue-on-error`: a failed publish turns the release run
-red, so a tag without its npm package cannot go unnoticed. To cut a release
-manually:
+red, so a tag without its npm package cannot go unnoticed. The CDN deploy is a
+separate job that only needs the release job, so npm never blocks it. To cut a
+release manually:
 **Actions → 🚀 Release & NPM Publish → Run workflow** (`force-release: true`).
 
 ## Stumbling blocks
@@ -156,8 +157,9 @@ run: npm publish --access public # no NODE_AUTH_TOKEN — OIDC
 ```
 
 Der Job ist **nicht** `continue-on-error`: ein fehlgeschlagenes Publish färbt
-den Release-Lauf rot, ein Tag ohne npm-Paket bleibt also nicht unbemerkt. Um ein
-Release manuell auszulösen: **Actions → 🚀 Release & NPM Publish → Run workflow**
+den Release-Lauf rot, ein Tag ohne npm-Paket bleibt also nicht unbemerkt. Das
+CDN-Deploy ist ein eigener Job, der nur den Release-Job braucht — npm blockiert es
+also nie. Um ein Release manuell auszulösen: **Actions → 🚀 Release & NPM Publish → Run workflow**
 (`force-release: true`).
 
 ### Stolpersteine

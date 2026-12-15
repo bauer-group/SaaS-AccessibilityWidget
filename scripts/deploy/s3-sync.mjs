@@ -18,20 +18,27 @@ export const MANIFEST_FILENAME = '.deploy-manifest.json';
 // S3 DeleteObjects accepts up to 1000 keys per request.
 const DELETE_BATCH_SIZE = 1000;
 
-export async function readManifestKeys(s3, bucket, manifestKey) {
+// Read an object as text. Returns null when the key does not exist (404 /
+// NoSuchKey); every other failure bubbles up so the deploy fails loud.
+export async function readObjectText(s3, bucket, key) {
   try {
-    const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: manifestKey }));
-    const body = await res.Body.transformToString();
-    const parsed = JSON.parse(body);
-    return Array.isArray(parsed?.keys) ? parsed.keys.filter((k) => typeof k === 'string') : [];
+    const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    return await res.Body.transformToString();
   } catch (err) {
     const notFound =
       err?.name === 'NoSuchKey' ||
       err?.Code === 'NoSuchKey' ||
       err?.$metadata?.httpStatusCode === 404;
-    if (notFound) return [];
+    if (notFound) return null;
     throw err;
   }
+}
+
+export async function readManifestKeys(s3, bucket, manifestKey) {
+  const body = await readObjectText(s3, bucket, manifestKey);
+  if (body === null) return [];
+  const parsed = JSON.parse(body);
+  return Array.isArray(parsed?.keys) ? parsed.keys.filter((k) => typeof k === 'string') : [];
 }
 
 export async function writeManifest(s3, bucket, manifestKey, keys) {

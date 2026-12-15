@@ -15,7 +15,8 @@ on:
   # Re-publish after every release: semantic-release bumps the widget version and
   # the demo embeds + reports it, so the Pages site goes stale otherwise. The
   # release commit is pushed with GITHUB_TOKEN, which cannot re-trigger the push
-  # event above, so we key off the Release run completing (same as deploy-cdn).
+  # event above, so we key off the Release run completing. The name must match
+  # nodejs-release.yml's `name:`. (The CDN deploy runs inside that workflow.)
   workflow_run:
     workflows: ['🚀 Release & NPM Publish']
     types: [completed]

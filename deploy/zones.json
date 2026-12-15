@@ -4,7 +4,7 @@
   "zones": [
     {
       "name": "accessibility-widget-cf",
-      "description": "Cloudflare R2 + CDN. Dual-path: each release uploads the build to an immutable accessibility-widget/<x.y.z>/ root (cached forever, SRI-safe to pin) and a floating accessibility-widget/v<major>/ root (short edge TTL, purged each deploy). Only the floating URLs are purged.",
+      "description": "Cloudflare R2 + CDN. Dual-path: each release uploads the build to an immutable accessibility-widget/<x.y.z>/ root (cached forever, SRI-safe to pin) and a floating accessibility-widget/v<major>/ root (short edge TTL, purged each deploy). The <x.y.z>/ root is write-once: a deploy fails if it already holds a different build, skips it if identical, and never sync-deletes it. Only the floating root is sync-deleted and purged, and it is never rolled back to an older version.",
       "source": "packages/widget/dist",
       "provider": "cloudflare",
       "enabled": true,

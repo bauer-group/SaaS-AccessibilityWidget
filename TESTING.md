@@ -53,8 +53,11 @@ pnpm --filter @bauer-group/accessibility-widget test
 # Watch-Modus
 pnpm --filter @bauer-group/accessibility-widget test:watch
 
-# Mit Coverage
-pnpm --filter @bauer-group/accessibility-widget exec vitest run --coverage
+# Mit Coverage-Schwellen (wie CI; Schwellen in packages/widget/vitest.config.ts)
+pnpm test:coverage
+
+# Nur die Deploy-Script-Tests (node:test, scripts/**/*.test.mjs)
+pnpm test:scripts
 
 # ESLint + Formatter
 pnpm lint
@@ -141,8 +144,11 @@ pnpm --filter @bauer-group/accessibility-widget test
 # Watch-Modus
 pnpm --filter @bauer-group/accessibility-widget test:watch
 
-# Mit Coverage
-pnpm --filter @bauer-group/accessibility-widget exec vitest run --coverage
+# Mit Coverage-Schwellen (wie CI; Schwellen in packages/widget/vitest.config.ts)
+pnpm test:coverage
+
+# Nur die Deploy-Script-Tests (node:test, scripts/**/*.test.mjs)
+pnpm test:scripts
 
 # ESLint + Formatter
 pnpm lint

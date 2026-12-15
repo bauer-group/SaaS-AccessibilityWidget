@@ -113,7 +113,7 @@ The seven JS integrations are **not** published from this repo — they have mov
 
 1. **Commits following the Conventional Commits scheme** on `main` (or via PR). The type determines the SemVer bump: `fix:` → patch, `feat:` → minor, `feat!:` / `BREAKING CHANGE:` → major. `docs:` / `chore:` / `refactor:` / `test:` / `style:` do not trigger a release.
 2. **CI handles the rest** ([.github/workflows/nodejs-release.yml](.github/workflows/nodejs-release.yml)): on push to `main`, build + test run, then semantic-release. It determines the next version from the commits, bumps `packages/widget/package.json`, writes the CHANGELOG, commits, tags `vX.Y.Z` and creates a GitHub release. The `publish-npm` job then publishes the core package **tokenless via OIDC Trusted Publishing** to npm (no provenance, since the source repo is private).
-3. **CDN deploy** ([.github/workflows/deploy-cdn.yml](.github/workflows/deploy-cdn.yml)) starts automatically after a successful release workflow: it builds the tagged version and uploads it to the immutable + floating CDN paths (see [deploy/zones.json](deploy/zones.json)).
+3. **CDN deploy** ([.github/workflows/deploy-cdn.yml](.github/workflows/deploy-cdn.yml)) runs as the `deploy-cdn` job of the release workflow, only when a new version was released: it builds that release tag and uploads it to the immutable `<x.y.z>/` path and the floating `v<major>/` alias (see [deploy/zones.json](deploy/zones.json)). The `<x.y.z>/` path is write-once — a deploy that would change an already-published version fails instead of overwriting it.
 
 No manual versioning, no hand-written `version` commits — just clean Conventional Commits.
 
@@ -241,7 +241,7 @@ Die sieben JS-Integrationen werden **nicht** aus diesem Repo publiziert — sie 
 
 1. **Commits nach Conventional-Commits-Schema** auf `main` (bzw. via PR). Der Type bestimmt den SemVer-Bump: `fix:` → Patch, `feat:` → Minor, `feat!:` / `BREAKING CHANGE:` → Major. `docs:` / `chore:` / `refactor:` / `test:` / `style:` lösen kein Release aus.
 2. **CI übernimmt den Rest** ([.github/workflows/nodejs-release.yml](.github/workflows/nodejs-release.yml)): bei Push auf `main` laufen Build + Test, dann semantic-release. Es ermittelt die nächste Version aus den Commits, bumpt `packages/widget/package.json`, schreibt das CHANGELOG, committet, taggt `vX.Y.Z` und legt ein GitHub-Release an. Der `publish-npm`-Job publiziert anschließend das Core-Paket **tokenlos via OIDC Trusted Publishing** nach npm (keine Provenance, da der Quell-Repo privat ist).
-3. **CDN-Deploy** ([.github/workflows/deploy-cdn.yml](.github/workflows/deploy-cdn.yml)) startet automatisch nach erfolgreichem Release-Workflow: baut die getaggte Version und lädt sie in die unveränderlichen + floatenden CDN-Pfade (siehe [deploy/zones.json](deploy/zones.json)).
+3. **CDN-Deploy** ([.github/workflows/deploy-cdn.yml](.github/workflows/deploy-cdn.yml)) läuft als `deploy-cdn`-Job des Release-Workflows, nur wenn eine neue Version released wurde: baut genau diesen Release-Tag und lädt ihn in den unveränderlichen `<x.y.z>/`-Pfad und den floatenden `v<major>/`-Alias (siehe [deploy/zones.json](deploy/zones.json)). Der `<x.y.z>/`-Pfad ist write-once — ein Deploy, der eine bereits veröffentlichte Version verändern würde, schlägt fehl, statt sie zu überschreiben.
 
 Kein manuelles Versionieren, keine `version`-Commits von Hand — nur saubere Conventional Commits.
 

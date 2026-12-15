@@ -22,8 +22,9 @@
   "scripts": {
     "build": "turbo run build --filter=./packages/* --filter=./apps/*",
     "dev": "turbo run dev --parallel --filter=./packages/* --filter=./apps/*",
-    "test": "turbo run test --filter=./packages/* --filter=./apps/*",
-    "test:coverage": "turbo run test:coverage --filter=./packages/* --filter=./apps/*",
+    "test": "turbo run test --filter=./packages/* --filter=./apps/* && pnpm test:scripts",
+    "test:coverage": "turbo run test:coverage --filter=./packages/* --filter=./apps/* && pnpm test:scripts",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "typecheck": "turbo run typecheck --filter=./packages/* --filter=./apps/*",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

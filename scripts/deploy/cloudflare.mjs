@@ -9,12 +9,20 @@
 // Each deploy uploads the SAME built bytes to BOTH roots with DIFFERENT
 // Cache-Control, then purges ONLY the floating URLs. The version comes from
 // <source>/integrity.json (written by the build) — no git/tag plumbing here.
+// The immutable root goes first: the floating loader references it.
 //
-// Three steps per prefix:
+// Steps per prefix:
+//   0. Guard (dualPath only, see immutable.mjs): read the integrity.json already
+//      published in the root. The immutable root is WRITE-ONCE — a different
+//      published build fails the deploy before anything is written, an
+//      identical one skips the pass (re-runs are safe). The floating root is
+//      never rolled back to an older version.
 //   1. Upload every file under `source` to the prefix via the S3-compatible
-//      R2 API (R2 speaks SigV4, so we reuse @aws-sdk/client-s3).
-//   2. Sync-delete: remove keys this adapter wrote on a previous deploy that
-//      are no longer present, tracked by a per-prefix `.deploy-manifest.json`.
+//      R2 API (R2 speaks SigV4, so we reuse @aws-sdk/client-s3). integrity.json
+//      goes up LAST, so its presence marks a complete root for step 0.
+//   2. Sync-delete (floating / single prefix only — the immutable root is never
+//      pruned): remove keys this adapter wrote on a previous deploy that are no
+//      longer present, tracked by a per-prefix `.deploy-manifest.json`.
 //      Objects the adapter never wrote are never touched, so the shared
 //      `bg-widgets` bucket safely holds other projects' assets alongside ours.
 //   3. (floating only) Purge the matching URLs on the Cloudflare zone.
@@ -30,32 +38,41 @@ import Cloudflare from 'cloudflare';
 import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 
-import { MANIFEST_FILENAME, deleteKeys, readManifestKeys, writeManifest } from './s3-sync.mjs';
+import { parseIntegrity, planFloating, planImmutable } from './immutable.mjs';
+import {
+  MANIFEST_FILENAME,
+  deleteKeys,
+  readManifestKeys,
+  readObjectText,
+  writeManifest,
+} from './s3-sync.mjs';
 import { contentTypeFor, mapLimit, requireEnv, toPosix, walk } from './utils.mjs';
 
 // Cloudflare's purge-by-URL endpoint accepts up to 30 URLs per call
 // on Free / Pro / Business plans (500 on Enterprise). Batch accordingly.
 const PURGE_BATCH_SIZE = 30;
 
-// Read the build version from the dist integrity.json so the CDN path roots
-// always match the bytes being uploaded.
-async function readVersion(source) {
+// Written by the widget build; carries the version and the SRI digests and
+// doubles as the "root complete" marker (uploaded last).
+const INTEGRITY_FILE = 'integrity.json';
+
+// Read the built integrity.json so the CDN path roots always match the bytes
+// being uploaded and the guards can compare digests.
+async function readBuiltIntegrity(source) {
   let raw;
   try {
-    raw = await readFile(`${source}/integrity.json`, 'utf8');
+    raw = await readFile(`${source}/${INTEGRITY_FILE}`, 'utf8');
   } catch {
-    throw new Error(`cloudflare: ${source}/integrity.json not found — run the widget build first`);
+    throw new Error(
+      `cloudflare: ${source}/${INTEGRITY_FILE} not found — run the widget build first`
+    );
   }
-  const version = JSON.parse(raw)?.version;
-  if (typeof version !== 'string' || version.length === 0) {
-    throw new Error('cloudflare: integrity.json has no "version" field');
-  }
-  return version;
+  return parseIntegrity(raw, `cloudflare: ${source}`);
 }
 
-// Upload every file to `prefix/`, then sync-delete obsolete keys this adapter
-// wrote previously (per-prefix manifest). Returns the uploaded keys so the
-// caller can purge the matching URLs.
+// Upload every file to `prefix/` (integrity.json last), then sync-delete
+// obsolete keys this adapter wrote previously (per-prefix manifest). Returns
+// the uploaded keys so the caller can purge the matching URLs.
 async function uploadTree({
   s3,
   bucket,
@@ -76,7 +93,7 @@ async function uploadTree({
 
   let totalBytes = 0;
   const uploadedRels = [];
-  await mapLimit(files, concurrency, async (file) => {
+  const put = async (file) => {
     const rel = toPosix(relative(source, file));
     const key = makeKey(rel);
     const body = await readFile(file);
@@ -97,7 +114,16 @@ async function uploadTree({
       logger.log(`    ✓ ${key}`);
     }
     uploadedRels.push(rel);
-  });
+  };
+  // integrity.json strictly after everything else: a root that has it is
+  // complete, so an aborted upload is retried instead of skipped as published.
+  const isMarker = (file) => toPosix(relative(source, file)) === INTEGRITY_FILE;
+  await mapLimit(
+    files.filter((f) => !isMarker(f)),
+    concurrency,
+    put
+  );
+  await mapLimit(files.filter(isMarker), concurrency, put);
 
   let deletedCount = 0;
   if (syncDelete) {
@@ -132,6 +158,49 @@ async function uploadTree({
   );
 
   return uploadedRels.map(makeKey);
+}
+
+// Run the passes in order (immutable before floating), consulting each pass's
+// guard against the integrity.json already published in its root. Returns the
+// keys to purge. Exported so immutable.test.mjs can drive it with a fake S3
+// client (anything with an async send(command)).
+export async function runPasses({
+  s3,
+  bucket,
+  source,
+  files,
+  passes,
+  built,
+  concurrency,
+  dryRun,
+  logger,
+}) {
+  const purgeKeys = [];
+  for (const pass of passes) {
+    logger.log(`\n  [${pass.label}]`);
+    if (pass.guard) {
+      const markerKey = `${pass.prefix}/${INTEGRITY_FILE}`;
+      const published = await readObjectText(s3, bucket, markerKey);
+      // Throws on an immutable conflict — before this or any later pass writes.
+      const { action, reason } = pass.guard(published, built, `r2://${bucket}/${markerKey}`);
+      logger.log(`    guard:    ${action} — ${reason}`);
+      if (action === 'skip') continue;
+    }
+    const keys = await uploadTree({
+      s3,
+      bucket,
+      source,
+      files,
+      prefix: pass.prefix,
+      cacheControl: pass.cacheControl,
+      concurrency,
+      syncDelete: pass.syncDelete,
+      dryRun,
+      logger,
+    });
+    if (pass.purge) purgeKeys.push(...keys);
+  }
+  return purgeKeys;
 }
 
 export async function deploy({ source, config, dryRun, logger = console }) {
@@ -210,9 +279,16 @@ export async function deploy({ source, config, dryRun, logger = console }) {
   // Build the upload passes. dualPath → immutable <version>/ + floating v<major>/;
   // otherwise a single legacy prefix (Banner semantics).
   let passes;
+  let built = null;
   if (dualPath) {
     if (!basePrefix) throw new Error('cloudflare: dualPath requires config.basePrefix');
-    const version = await readVersion(source);
+    if (!files.some((f) => toPosix(relative(source, f)) === INTEGRITY_FILE)) {
+      throw new Error(
+        `cloudflare: dualPath needs ${INTEGRITY_FILE} in the upload set (add it to config.include)`
+      );
+    }
+    built = await readBuiltIntegrity(source);
+    const { version } = built;
     const major = version.split('.')[0];
     const versioned = dualPath.versioned ?? {};
     const floating = dualPath.floating ?? {};
@@ -222,39 +298,39 @@ export async function deploy({ source, config, dryRun, logger = console }) {
         prefix: `${basePrefix}/${version}`,
         cacheControl: versioned.cacheControl ?? 'public, max-age=31536000, immutable',
         purge: versioned.purge ?? false,
+        // Write-once: never pruned, never overwritten with different bytes.
+        syncDelete: false,
+        guard: planImmutable,
       },
       {
         label: 'floating',
         prefix: `${basePrefix}/v${major}`,
         cacheControl: floating.cacheControl ?? 'public, max-age=300, s-maxage=31536000',
         purge: floating.purge ?? true,
+        syncDelete,
+        guard: planFloating,
       },
     ];
     logger.log(
       `  version:  ${version} → ${passes[0].prefix}/ (immutable) + ${passes[1].prefix}/ (floating)`
     );
   } else {
-    passes = [{ label: 'single', prefix, cacheControl, purge: !purgeEverything }];
+    passes = [{ label: 'single', prefix, cacheControl, purge: !purgeEverything, syncDelete }];
   }
 
-  const purgeKeys = [];
+  let purgeKeys;
   try {
-    for (const pass of passes) {
-      logger.log(`\n  [${pass.label}]`);
-      const keys = await uploadTree({
-        s3,
-        bucket,
-        source,
-        files,
-        prefix: pass.prefix,
-        cacheControl: pass.cacheControl,
-        concurrency,
-        syncDelete,
-        dryRun,
-        logger,
-      });
-      if (pass.purge) purgeKeys.push(...keys);
-    }
+    purgeKeys = await runPasses({
+      s3,
+      bucket,
+      source,
+      files,
+      passes,
+      built,
+      concurrency,
+      dryRun,
+      logger,
+    });
   } finally {
     s3.destroy();
   }
@@ -273,7 +349,7 @@ export async function deploy({ source, config, dryRun, logger = console }) {
 
   const urls = origins.flatMap((origin) => purgeKeys.map((key) => `${origin}/${key}`));
   if (urls.length === 0) {
-    logger.log(`\n  purge:    nothing to purge (immutable paths only)`);
+    logger.log(`\n  purge:    nothing to purge (no floating URLs uploaded)`);
     return;
   }
 

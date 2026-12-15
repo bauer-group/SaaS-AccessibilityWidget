@@ -3,9 +3,10 @@
 # =============================================================================
 # Self-hosted build/test (the reusable nodejs-build.yml can't be used: its
 # pnpm/action-setup passes a `version`, which conflicts with the package.json
-# `packageManager` field that Turborepo requires). Release + notifications
-# still use the shared reusables; the npm publish (OIDC, workspace sub-package)
-# and CDN/Pages deploys have no reusable and are custom (as in the Banner repo).
+# `packageManager` field that Turborepo requires). The release itself uses the
+# shared semantic-release reusable; the npm publish (OIDC, workspace
+# sub-package) and the CDN deploy have no house reusable and are custom (as in
+# the Banner repo).
 # The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds and
 # the widget size budget), so nothing is released that a PR would reject.
 #
@@ -15,7 +16,17 @@
 # TOKENLESS via OIDC Trusted Publishing (docs/npm-publishing.md). The first
 # publish was a one-time local bootstrap (`pnpm publish:bootstrap`).
 #
-# The CDN deploy (deploy-cdn.yml) keys off THIS workflow completing.
+# Only after a NEW release (release-created == 'true'), in parallel:
+#   * publish-npm     npm via OIDC in the npm-publish environment; a failure
+#                     turns the run red
+#   * publish-github  GitHub Packages mirror, best-effort
+#   * deploy-cdn      calls deploy-cdn.yml: builds the release TAG and uploads
+#                     the write-once <x.y.z>/ root + the floating v<major>/
+#                     alias (independent of the npm publish)
+# A run that releases nothing touches neither npm nor the CDN, so a published
+# version root is never rebuilt from a later commit. deploy-pages.yml
+# re-publishes the demo when this workflow completes successfully
+# (workflow_run on the name below — rename both together).
 # =============================================================================
 
 name: 🚀 Release & NPM Publish
@@ -191,3 +202,18 @@ jobs:
         working-directory: packages/widget
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-cdn:
+    name: 🚚 Deploy CDN
+    needs: release
+    if: needs.release.outputs.release-created == 'true'
+    # Builds from the tag semantic-release just cut, not from this run's commit.
+    # A job that calls a reusable workflow cannot declare timeout-minutes or
+    # environment: deploy-cdn.yml sets both on its own jobs.
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-cdn.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+      ref: ${{ needs.release.outputs.tag-name }}
+    secrets: inherit

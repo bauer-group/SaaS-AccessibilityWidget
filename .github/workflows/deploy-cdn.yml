@@ -1,25 +1,70 @@
 name: 🚚 Deploy CDN Zones
 
-# Builds the widget once and fans out to every enabled zone in deploy/zones.json
-# via a matrix job. New zones or providers drop in by editing the manifest and
-# adding the matching secret — no workflow changes needed.
+# Builds ONE released version of the widget from its release tag and fans out
+# to every enabled zone in deploy/zones.json via a matrix job. New zones or
+# providers drop in by editing the manifest and adding the matching secret —
+# no workflow changes needed.
 #
-# Triggered by the Release workflow completing (not raw pushes): semantic-release
-# cuts the new tag first, then this runs and `git describe` resolves the freshly
-# released version. The release commit is pushed with GITHUB_TOKEN, which cannot
-# re-trigger workflows, so we key off the Release run instead. workflow_dispatch
-# stays as a manual fallback (with a dry-run option).
+# Called by nodejs-release.yml (job deploy-cdn) right after semantic-release
+# cut a NEW release — never for a run that released nothing, so an existing
+# version root is never rebuilt from a later commit. workflow_dispatch is the
+# manual fallback (re-deploy a released version, optionally as a dry run).
+#
+# Why the split checkout:
+#   * build  → the release TAG (default v<version>): the uploaded bytes are
+#              exactly the released source; the build takes the version from
+#              packages/widget/package.json at the tag (semantic-release
+#              committed it there) and the job verifies it matches `version`.
+#   * plan / deploy → this workflow's own commit: zones manifest and deploy
+#              scripts always carry the current guards, even for an old tag.
+#
+# Immutability (scripts/deploy/cloudflare.mjs + immutable.mjs): the
+# <x.y.z>/ root is write-once. If it already holds a DIFFERENT build the deploy
+# fails before writing anything; an identical build skips the root and only
+# refreshes the floating v<major>/ alias (never rolled back to an older
+# version). Only the floating root is sync-deleted.
+#
+# Secrets are repository secrets (passed with `secrets: inherit` by the
+# caller); the deploy job runs in the cdn-production environment.
 
 on:
-  workflow_run:
-    workflows: ['🚀 Release & NPM Publish']
-    types: [completed]
+  workflow_call:
+    inputs:
+      version:
+        description: 'Released version to deploy (x.y.z, no leading v)'
+        required: true
+        type: string
+      ref:
+        description: 'Git ref to build from (empty = release tag v<version>)'
+        required: false
+        type: string
+        default: ''
+      zone:
+        description: 'Deploy only this zone (empty = all enabled)'
+        required: false
+        type: string
+        default: ''
+      dry-run:
+        description: 'Run without uploading'
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
+      version:
+        description: 'Released version to (re)deploy, e.g. 1.4.9'
+        required: true
+        type: string
+      ref:
+        description: 'Git ref to build from (empty = release tag v<version>)'
+        required: false
+        type: string
+        default: ''
       zone:
         description: 'Deploy only this zone (leave empty for all enabled)'
         required: false
         type: string
+        default: ''
       dry-run:
         description: 'Run without uploading'
         required: false
@@ -29,22 +74,32 @@ on:
 permissions:
   contents: read
 
+# Static group (not github.workflow): when called from the release workflow,
+# github.* is the caller's context, and sharing its group would deadlock.
 concurrency:
   group: deploy-cdn
   cancel-in-progress: false
 
 jobs:
   build:
-    name: 🏗️ Build
-    # Only deploy when the release actually succeeded (or on a manual run).
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    name: 🏗️ Build ${{ inputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: 📥 Checkout
+      - name: 🔎 Validate version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be x.y.z without a leading v (got '$VERSION')"
+            exit 1
+          fi
+
+      - name: 📥 Checkout release tag
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # need tags so `git describe` can resolve the version
+          ref: ${{ inputs.ref || format('v{0}', inputs.version) }}
+          persist-credentials: false
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -58,17 +113,20 @@ jobs:
       - name: 📚 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: 🔖 Resolve version
-        run: |
-          # Latest release tag (clean semver) → build version. No tag yet
-          # (pre-first-release) leaves it empty, so the build falls back to
-          # packages/widget/package.json.
-          v=$(git describe --tags --abbrev=0 2>/dev/null || true)
-          echo "AW_WIDGET_VERSION=${v#v}" >> "$GITHUB_ENV"
-          echo "Resolved build version: ${v:-(package.json fallback)}"
-
       - name: 🏗️ Build widget
         run: pnpm --filter @bauer-group/accessibility-widget build
+
+      - name: 🔖 Verify built version
+        env:
+          VERSION: ${{ inputs.version }}
+          REF: ${{ inputs.ref || format('v{0}', inputs.version) }}
+        run: |
+          built=$(jq -r '.version' packages/widget/dist/integrity.json)
+          if [ "$built" != "$VERSION" ]; then
+            echo "::error::$REF builds $built, not $VERSION — refusing to deploy"
+            exit 1
+          fi
+          echo "Built $built from $REF"
 
       - name: 📤 Upload dist
         uses: actions/upload-artifact@v7
@@ -80,7 +138,6 @@ jobs:
 
   plan:
     name: 🗺️ Plan zones
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -89,6 +146,8 @@ jobs:
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: 🗺️ Derive zone matrix
         id: plan
@@ -112,13 +171,16 @@ jobs:
     if: needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: cdn-production
     strategy:
       fail-fast: false
       matrix:
         zone: ${{ fromJson(needs.plan.outputs.zones) }}
     steps:
-      - name: 📥 Checkout
+      - name: 📥 Checkout deploy scripts
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -146,7 +208,9 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          ZONE: ${{ matrix.zone.name }}
+          DRY_RUN: ${{ inputs.dry-run }}
         run: |
-          pnpm run cdn:deploy -- \
-            --zone "${{ matrix.zone.name }}" \
-            ${{ inputs.dry-run && '--dry-run' || '' }}
+          args=(--zone "$ZONE")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          pnpm run cdn:deploy -- "${args[@]}"
