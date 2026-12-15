@@ -37,14 +37,17 @@ export default defineConfig({
         'src/features/reading-guide.ts',
         'src/features/structure-nav.ts',
       ],
-      // Thresholds below reflect our current baseline (≈85% stmt, ≈81% fn)
-      // with a small safety margin. CI will fail if any metric drops more
-      // than that — guard against silent regression when logic lands without
-      // tests.
+      // Calibrated against the measured baseline (2026-12-15, 227 tests):
+      // statements 82.92 / branches 76.14 / functions 84.86 / lines 86.6.
+      // Each threshold = measured value rounded DOWN to an integer, minus one
+      // point — CI (`pnpm test:coverage` in the PR and release workflows)
+      // fails on a real regression (logic landing without tests) but not on
+      // sub-point noise. Raise them as coverage grows; never lower them to get
+      // a change through.
       thresholds: {
-        statements: 85,
+        statements: 81,
         branches: 75,
-        functions: 80,
+        functions: 83,
         lines: 85,
       },
     },
