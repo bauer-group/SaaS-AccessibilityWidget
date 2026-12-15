@@ -14,16 +14,14 @@ export interface Translation {
    * avoids forcing 17×29 brand-new translations on every locale.
    */
   featureDescriptions?: Partial<Record<FeatureId, string>>;
-  values: { off: string; on: string; step: string };
+  values: { off: string; on: string };
   contrastLabels: Record<ContrastMode, string>;
   aria: {
     dialog: string;
     switch: string;
-    triggerLabel: string;
     dragHandle: string;
     oversized: string;
     language: string;
-    info: string;
   };
   /**
    * Connector phrase for the "Powered by BAUER GROUP Accessibility-Widget"

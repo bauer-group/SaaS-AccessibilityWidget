@@ -458,16 +458,14 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           'aria-valuemax': stages && String(stages.max),
         },
         children: [
+          // Decorative: the description itself is the button's
+          // aria-describedby, so the icon carries no name of its own.
           hasDescription
-            ? i18n(
-                make('span', {
-                  class: 'aw-feat-info',
-                  attrs: { 'aria-hidden': 'true', role: 'img' },
-                  children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
-                }),
-                (T) => T.aria.info,
-                'aria-label',
-              )
+            ? make('span', {
+                class: 'aw-feat-info',
+                attrs: { 'aria-hidden': 'true' },
+                children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
+              })
             : null,
           make('span', {
             class: 'aw-feat-icon',
