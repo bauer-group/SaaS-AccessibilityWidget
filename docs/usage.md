@@ -82,7 +82,7 @@ Copy the three bundles of **one build** into **one** statically served folder (e
   <script src="/static/js/accessibility-widget-loader.min.js" defer></script>
   ```
 
-- **SRI:** for the default (next-to-the-loader) URLs on the page's own origin, the loader pins core + CSS to the hashes of its own build — always deploy the three files of one build together. Explicit `corePath` / `cssPath` get no hash unless you set `coreIntegrity` / `cssIntegrity`. A loader on a **different origin** than the page (other than the official CDN) applies no baked hash, because SRI requires CORS headers a static host may not send.
+- **SRI:** the loader pins core + CSS to the hashes of its own build only when it runs from the official CDN, whose `…/<version>/…` directories never change. Self-hosted files keep fixed names that change on every upgrade (and an optimizer may rewrite them), so a cached older loader must still be able to load a newer core — self-hosted default URLs get no baked hash. To pin your own files anyway, set `coreIntegrity` / `cssIntegrity` (from `dist/integrity.txt`) and serve them with CORS headers if they come from another origin.
 - **Upgrading:** loaders up to 1.4.8 always used `/accessibility-widget/` on the page's origin. If your loader lives in a different directory than core/CSS, set `corePath` / `cssPath`.
 - If loading fails (network, 404, SRI mismatch), the widget dispatches an `accessibility-widget:error` event and retries on the next click.
 
@@ -176,7 +176,7 @@ Kopiere die drei Bundles **eines Builds** in **einen** statisch ausgelieferten O
   <script src="/static/js/accessibility-widget-loader.min.js" defer></script>
   ```
 
-- **SRI:** Für die Standard-URLs (neben dem Loader) auf dem eigenen Origin der Seite pinnt der Loader Core + CSS auf die Hashes seines eigenen Builds — die drei Dateien eines Builds daher immer gemeinsam deployen. Explizite `corePath` / `cssPath` bekommen keinen Hash, außer du setzt `coreIntegrity` / `cssIntegrity`. Ein Loader auf einem **anderen Origin** als die Seite (außer dem offiziellen CDN) setzt keinen eingebackenen Hash, weil SRI CORS-Header voraussetzt, die ein statischer Host evtl. nicht sendet.
+- **SRI:** Der Loader pinnt Core + CSS nur dann auf die Hashes seines eigenen Builds, wenn er vom offiziellen CDN läuft, dessen `…/<version>/…`-Verzeichnisse sich nie ändern. Self-gehostete Dateien behalten feste Namen, die sich mit jedem Upgrade ändern (und ein Optimizer kann sie umschreiben) — ein gecachter älterer Loader muss also einen neueren Core laden können, daher bekommen self-gehostete Standard-URLs keinen eingebackenen Hash. Wer die eigenen Dateien trotzdem pinnen will, setzt `coreIntegrity` / `cssIntegrity` (aus `dist/integrity.txt`) und liefert sie bei fremdem Origin mit CORS-Headern aus.
 - **Upgrade:** Loader bis einschließlich 1.4.8 nutzten immer `/accessibility-widget/` auf dem Origin der Seite. Liegt dein Loader in einem anderen Verzeichnis als Core/CSS, `corePath` / `cssPath` setzen.
 - Schlägt das Laden fehl (Netzwerk, 404, SRI-Mismatch), dispatcht das Widget ein `accessibility-widget:error`-Event und versucht es beim nächsten Klick erneut.
 

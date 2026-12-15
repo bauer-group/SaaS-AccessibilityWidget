@@ -52,13 +52,12 @@ function loaderBase(): string | undefined {
 }
 
 const base = loaderBase();
-// Baked SRI pins the derived default URLs to this exact build. SRI forces a
-// CORS request, so it is only applied where that is known to work: the
-// official CDN (sends `Access-Control-Allow-Origin: *`) and the page's own
-// origin (never matches file://, whose origin is "null"). A self-hoster's
-// separate static origin may lack CORS headers.
-const pinDefaults =
-  !!base && (base.startsWith(__AW_CDN_ORIGIN__ + '/') || base.startsWith(location.origin + '/'));
+// Baked SRI pins the derived default URLs to this exact build — only on the
+// official CDN, whose <version>/ roots are immutable (and which sends CORS,
+// which SRI requires). Self-hosted files keep fixed, mutable names: a cached
+// older loader would block a newer core, and an optimizer rewriting the
+// bytes would block it for good.
+const pinDefaults = !!base && base.startsWith(__AW_CDN_ORIGIN__ + '/');
 const assetUrl = (file: string): string => (base || '/accessibility-widget/') + file;
 const bakedSri = (userPath: string | undefined, sri: string): string | null =>
   (userPath === undefined && pinDefaults && sri) || null;

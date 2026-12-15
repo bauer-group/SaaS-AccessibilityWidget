@@ -68,7 +68,7 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 ¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of the loader's release). A loader bundled into an app bundle or inlined cannot see its URL and falls back to `/accessibility-widget/…`. See [docs/usage.md](../../docs/usage.md).
 
-² Only for the default URLs from ¹ on the official CDN or the page's own origin; otherwise `null`. Never applied to an explicit `corePath` / `cssPath`.
+² Only for the default URLs from ¹ when the loader runs from the official CDN (immutable version directories); otherwise `null`. Never applied to an explicit `corePath` / `cssPath`.
 
 ### Localization
 
@@ -345,7 +345,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 ¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis seines Releases). Ein in ein App-Bundle gebündelter oder inline eingebetteter Loader kennt seine URL nicht und fällt auf `/accessibility-widget/…` zurück. Siehe [docs/usage.md](../../docs/usage.md).
 
-² Nur für die Standard-URLs aus ¹ auf dem offiziellen CDN oder dem Origin der Seite; sonst `null`. Nie für explizite `corePath` / `cssPath`.
+² Nur für die Standard-URLs aus ¹, wenn der Loader vom offiziellen CDN läuft (unveränderliche Versionsverzeichnisse); sonst `null`. Nie für explizite `corePath` / `cssPath`.
 
 #### Lokalisierung
 

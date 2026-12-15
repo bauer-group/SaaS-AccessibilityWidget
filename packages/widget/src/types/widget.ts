@@ -105,7 +105,8 @@ export interface WidgetConfig {
   cssPath?: string;
   /**
    * SRI hash for the core bundle (`sha384-…`). Matches the value printed in `dist/integrity.txt`.
-   * Default: the build's own hash when `corePath` is not set (same-origin / CDN only), else none.
+   * Default: the build's own hash when `corePath` is not set and the loader runs from the
+   * official CDN (immutable version directory), else none.
    */
   coreIntegrity?: string | null;
   /** SRI hash for the stylesheet. Default: like `coreIntegrity`, for the CSS. */

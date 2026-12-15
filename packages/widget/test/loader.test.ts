@@ -222,14 +222,28 @@ describe('default core/CSS location (ARCH-01)', () => {
     expect(core.src).toBe(`${CDN}/v9/accessibility-widget-core.min.js`);
   });
 
-  it('self-hosted subdirectory → sibling files, baked SRI (same origin)', async () => {
+  it('self-hosted subdirectory (same origin) → sibling files without baked SRI', async () => {
+    // Self-hosted names are mutable: a cached older loader must still load a
+    // newer core after an in-place upgrade, so no build hash is pinned.
     const { core, css } = await requestedAssets(
       'http://localhost/static/a11y/accessibility-widget-loader.min.js?ver=3',
     );
     expect(core.src).toBe('http://localhost/static/a11y/accessibility-widget-core.min.js');
-    expect(core.integrity).toBe('sha384-test-core');
+    expect(core.integrity).toBeFalsy();
+    expect(core.crossOrigin).toBeFalsy();
     expect(css?.href).toBe('http://localhost/static/a11y/accessibility-widget.min.css');
-    expect(css?.integrity).toBe('sha384-test-css');
+    expect(css?.integrity).toBeFalsy();
+    expect(css?.crossOrigin).toBeFalsy();
+  });
+
+  it('self-hosted with explicit integrity → the host-supplied hash is applied', async () => {
+    const { core, css } = await requestedAssets(
+      'http://localhost/static/a11y/accessibility-widget-loader.min.js',
+      { coreIntegrity: 'sha384-user-core', cssIntegrity: 'sha384-user-css' },
+    );
+    expect(core.integrity).toBe('sha384-user-core');
+    expect(core.crossOrigin).toBe('anonymous');
+    expect(css?.integrity).toBe('sha384-user-css');
   });
 
   it('never applies the floating-alias rewrite to other origins', async () => {
