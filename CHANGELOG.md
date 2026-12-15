@@ -4,6 +4,16 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [1.5.2](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.5.1...v1.5.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **config:** closed the placeholder-host gap in statementUrl checks ([530ddd5](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/530ddd50ed74f802f9ac10cfe23c3aded7e6aa3a))
+
+### 🔧 Maintenance
+
+* **deps:** bump the npm-minor-and-patch group across 1 directory with 7 updates ([#32](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/32)) ([d5091fc](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/d5091fc65a9ea55beaae7658c09fe11a5bf3ef23))
+
 ## [1.5.1](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.5.0...v1.5.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
