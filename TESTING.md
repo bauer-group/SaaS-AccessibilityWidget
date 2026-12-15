@@ -2,90 +2,91 @@
 
 <a id="english"></a>
 
-> The testing strategy for the BAUER GROUP Accessibility Widget — current state, known gaps with rationale, test commands and the manual pre-release checklist.
+> How the BAUER GROUP Accessibility Widget is tested — the unit project with its coverage gate, the real-browser project in three engines, the cross-origin CDN end-to-end check, how to run each locally and what CI gates on.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
-## Current state (as of 2026-06)
+## Overview
 
-| Package           | Test runner        | Coverage                                                  |
-| ----------------- | ------------------ | --------------------------------------------------------- |
-| `packages/widget` | Vitest (happy-dom) | Unit tests (state, i18n, config, loader) — `pnpm test`    |
-| `apps/demo`       | —                  | No tests (it is itself the scanner target for the widget) |
+| Layer           | Runner                                                        | Location (`packages/widget/`)    | Command              |
+| --------------- | ------------------------------------------------------------- | -------------------------------- | -------------------- |
+| Unit            | Vitest project `unit`, jsdom                                  | `test/*.test.ts`                 | `pnpm test`          |
+| Unit + coverage | same, with the v8 coverage thresholds                         | `test/*.test.ts`                 | `pnpm test:coverage` |
+| Real browser    | Vitest project `browser`, Playwright: Chromium/Firefox/WebKit | `test/browser/*.browser.test.ts` | `pnpm test:browser`  |
+| CDN end-to-end  | Playwright Chromium + two local HTTP servers                  | `scripts/e2e-cdn.ts`             | `pnpm e2e:cdn`       |
+| Deploy scripts  | `node:test`                                                   | `scripts/**/*.test.mjs` (root)   | `pnpm test:scripts`  |
 
-> The integrations (framework wrappers, CMS/shop plugins) are tested in their [own repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (e.g. Vitest smoke tests in the React wrapper).
+All commands run from the repo root. Both Vitest projects live in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). `apps/demo` has no automated tests of its own: it deliberately contains WCAG violations as a target for external scanners (see [apps/demo/README.md](apps/demo/README.md)). The framework and CMS integrations are tested in their [own repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations).
 
-## Known gaps — with rationale
+## Unit project (jsdom)
 
-### 1. `state.test.ts` fails with happy-dom
+- Logic tests: config resolution, state, loader, core API, panel rendering, events, i18n, feature modules.
+- [`test/setup.ts`](packages/widget/test/setup.ts) installs a spec-compliant in-memory `localStorage` before every test and polyfills `PointerEvent` and `CSS.escape`, which jsdom lacks.
+- Platform APIs jsdom lacks or cannot drive for real (Web Speech, animation frames) are stubbed per test, e.g. in `tts.test.ts` and `reading-aids.test.ts`; the reading aids also run for real in the browser project.
+- **Coverage gate:** `pnpm test:coverage` fails below the thresholds in `vitest.config.ts`. Only `src/i18n/**`, `src/styles/**`, `src/globals.d.ts` and `src/index.ts` are excluded (data, CSS strings, types, re-exports). Thresholds follow the rule written next to them; raise them as coverage grows, never lower them to get a change through.
 
-**Symptom**: `TypeError: localStorage.clear is not a function` in all 5 test cases.
+## Browser project (Chromium, Firefox, WebKit)
 
-**Cause**: happy-dom's `localStorage` shim does not implement `.clear()` correctly.
+`pnpm test:browser` builds `dist/` (esbuild only) and runs every `*.browser.test.ts` headless in all three engines via [`@vitest/browser-playwright`](https://vitest.dev/guide/browser/). The tests use the **built** loader and core: `dist/` is the project's `publicDir`, served unmodified, so the tests exercise what ships.
 
-**Workaround**: Let the tests run, ignore the known failure. Upgrading to jsdom would have other trade-offs (slower, different rendering quirks).
+[`test/browser/helpers.ts`](packages/widget/test/browser/helpers.ts) provides the building blocks:
 
-**Possible fixes**:
+| Helper                            | Purpose                                                                                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mountWidget(opts)`               | Fresh host page in a same-origin `<iframe>` with the documented loader tag; options for `config`, persisted `state`, host `head`/`body` markup, `lang` and `viewport`. Removed after the test. |
+| `host.ui`, `host.locate()`        | Real Playwright input (click, hover, keys) inside the host page.                                                                                                                               |
+| `host.openPanel()`                | Clicks the FAB, waits for the panel and for `widget.css`.                                                                                                                                      |
+| `host.liveText()`                 | Current text of the panel's status live region.                                                                                                                                                |
+| `host.setViewport()`, `VIEWPORTS` | Resize the host page; the matrix 320×256, 375×667, 768×1024, 1280×505, 1366×768.                                                                                                               |
+| `runAxe(host, element)`           | axe-core inside the host page, limited to the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `EN-301-549`.                                                                       |
+| `insideViewport()`                | Whether a rect lies fully inside the host viewport.                                                                                                                                            |
 
-- Update `happy-dom` to a version with a fixed localStorage (check whether someone has fixed it)
-- Custom `beforeEach` with a manual reset: `Object.keys(localStorage).forEach(k => delete localStorage[k])`
-- Migrate to jsdom
+The browser locale is pinned to `en-US`, so results do not depend on the machine's language.
 
-A ticket for this is a good first PR for contributors.
+**Known defects** are pinned with `it.fails` and a comment naming the audit item, e.g. PLAT-02 (host typography changes with no feature active) and A11Y-01 (panel leaves small viewports). Such a test turns red as soon as the defect is fixed — then switch it back to `it`.
 
-### 2. Integrations live in their own repo
+Failure screenshots land in `packages/widget/.vitest/` (git-ignored).
 
-The framework wrappers and CMS/shop plugins have moved to the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) and are tested **there** (Vitest smoke tests per wrapper; E2E against real host apps is planned there). This repo only tests the core.
+## CDN end-to-end (`e2e:cdn`)
 
-### 3. Demo app has no automated tests
+[`scripts/e2e-cdn.ts`](packages/widget/scripts/e2e-cdn.ts) needs a built `dist/` (`pnpm build`) and builds nothing itself. It starts two `node:http` servers on different origins — a CDN stand-in serving `dist/` under `/accessibility-widget/v1/` and `/<version>/` with `Access-Control-Allow-Origin: *`, and a host whose pages contain only the documented loader tag — and checks in headless Chromium that clicking the FAB opens the panel with no HTTP error, failed request, console error or `accessibility-widget:error` event. Scenarios: floating `v1/`, the SRI-pinned versioned snippet, the official CDN origin (routed to the local server) with the loader's baked SRI, and a tampered core that SRI must block.
 
-**Rationale**: The demo is itself the test subject — it **deliberately** contains 4 WCAG barriers as a scanner target (image without `alt`, non-specific link text, low-contrast button, form without label). It serves as a stable target for external WCAG scanners (axe-core, pa11y, Playwright-AxE, Lighthouse CI).
-
-## Test commands
+## Running locally
 
 ```bash
-# Alle Tests
-pnpm test
+pnpm install
+# once per machine: Playwright's browsers (Linux: add --with-deps)
+pnpm --filter @bauer-group/accessibility-widget exec playwright install chromium firefox webkit
 
-# Nur Widget
-pnpm --filter @bauer-group/accessibility-widget test
+pnpm test               # unit project (fast)
+pnpm test:coverage      # unit project + coverage thresholds (as in CI)
+pnpm test:browser       # builds dist/, then Chromium + Firefox + WebKit
+pnpm build && pnpm e2e:cdn
 
-# Watch-Modus
+# one engine only, or watch mode for unit tests
+pnpm --filter @bauer-group/accessibility-widget test:browser --browser.name=chromium
 pnpm --filter @bauer-group/accessibility-widget test:watch
-
-# Mit Coverage-Schwellen (wie CI; Schwellen in packages/widget/vitest.config.ts)
-pnpm test:coverage
-
-# Nur die Deploy-Script-Tests (node:test, scripts/**/*.test.mjs)
-pnpm test:scripts
-
-# ESLint + Formatter
-pnpm lint
-pnpm format:check
 ```
 
-## Expectation for new features
+## CI
 
-From `CONTRIBUTING.md`:
+[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) and the build job of [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) run the same gates in this order: lint, format check, typecheck, build, `test:coverage`, size budget, Playwright browser install, `test:browser`, `e2e:cdn`. A release is only cut when all of them pass.
 
-- New feature: **tests required**, coverage ≥ 80 % for critical modules
-- Bug fix: **regression test required**
-- i18n locale: **at least one `i18n.test.ts` case** for the new locale
-- New integration: in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (with its own tests there)
+## Expectations for contributions
 
-## Manual tests before release
+- New feature: tests required; logic in the unit project, layout/focus/CSS/platform behaviour in the browser project.
+- Bug fix: regression test required.
+- New locale: at least one `i18n.test.ts` case.
 
-Automation doesn't cover everything. Before every release, manually:
+## Manual checks before a release
 
-- [ ] Open the demo in Chrome, Firefox, Safari, Edge
-- [ ] Operate the widget panel entirely by keyboard (Tab, Shift+Tab, Enter, Escape)
-- [ ] Step through with NVDA or VoiceOver — are all controls announced?
+Automation covers opening the panel, Escape with focus return, the focus trap, the live region, the reading aids, the viewport matrix and axe on the widget UI. Still manual:
+
+- [ ] Walk through the panel with NVDA and VoiceOver — are all controls and status messages announced?
 - [ ] Is `prefers-reduced-motion` respected?
-- [ ] Does the RTL layout (`ar` locale) work?
-- [ ] Does localStorage persistence survive a reload?
-- [ ] Does `window.AccessibilityWidget.reset()` bring back the initial state?
-
-The automated WCAG scan against `http://localhost:5173` is run outside this repo by a compliance scanner and is therefore not part of this widget repo's CI.
+- [ ] Does the RTL layout (`ar`, `he`) work?
+- [ ] Does persistence survive a reload, and does `window.AccessibilityWidget.reset()` restore the initial state?
+- [ ] Safari on macOS/iOS and a real mobile device (WebKit in CI is not Safari).
 
 ---
 
@@ -93,87 +94,88 @@ The automated WCAG scan against `http://localhost:5173` is run outside this repo
 
 ## 🇩🇪 Deutsch
 
-> Die Testing-Strategie für das BAUER GROUP Accessibility Widget — aktueller Stand, bekannte Lücken mit Begründung, Test-Commands und die manuelle Pre-Release-Checkliste.
+> Wie das BAUER GROUP Accessibility Widget getestet wird — das Unit-Projekt mit Coverage-Gate, das Echt-Browser-Projekt in drei Engines, der Cross-Origin-CDN-End-to-End-Check, wie man alles lokal ausführt und worauf die CI prüft.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
-### Aktueller Stand (Stand 2026-06)
+### Überblick
 
-| Paket             | Test-Runner        | Abdeckung                                                 |
-| ----------------- | ------------------ | --------------------------------------------------------- |
-| `packages/widget` | Vitest (happy-dom) | Unit-Tests (State, i18n, Config, Loader) — `pnpm test`    |
-| `apps/demo`       | —                  | Kein Test (ist selbst Scanner-Zielscheibe für das Widget) |
+| Ebene           | Runner                                                        | Ort (`packages/widget/`)         | Befehl               |
+| --------------- | ------------------------------------------------------------- | -------------------------------- | -------------------- |
+| Unit            | Vitest-Projekt `unit`, jsdom                                  | `test/*.test.ts`                 | `pnpm test`          |
+| Unit + Coverage | dasselbe, mit den v8-Coverage-Schwellen                       | `test/*.test.ts`                 | `pnpm test:coverage` |
+| Echter Browser  | Vitest-Projekt `browser`, Playwright: Chromium/Firefox/WebKit | `test/browser/*.browser.test.ts` | `pnpm test:browser`  |
+| CDN-End-to-End  | Playwright Chromium + zwei lokale HTTP-Server                 | `scripts/e2e-cdn.ts`             | `pnpm e2e:cdn`       |
+| Deploy-Skripte  | `node:test`                                                   | `scripts/**/*.test.mjs` (Root)   | `pnpm test:scripts`  |
 
-> Die Integrationen (Framework-Wrapper, CMS-/Shop-Plugins) werden in ihrem [eigenen Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) getestet (z. B. Vitest-Smoke-Tests im React-Wrapper).
+Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). `apps/demo` hat keine eigenen automatisierten Tests: Sie enthält bewusst WCAG-Verstöße als Ziel für externe Scanner (siehe [apps/demo/README.md](apps/demo/README.md)). Die Framework- und CMS-Integrationen werden in ihrem [eigenen Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) getestet.
 
-### Bekannte Lücken — mit Begründung
+### Unit-Projekt (jsdom)
 
-#### 1. `state.test.ts` schlägt fehl mit happy-dom
+- Logik-Tests: Config-Auflösung, State, Loader, Core-API, Panel-Rendering, Events, i18n, Feature-Module.
+- [`test/setup.ts`](packages/widget/test/setup.ts) installiert vor jedem Test ein spezifikationstreues In-Memory-`localStorage` und ergänzt `PointerEvent` und `CSS.escape`, die jsdom fehlen.
+- Plattform-APIs, die jsdom fehlen oder die es nicht echt ausführt (Web Speech, Animation Frames), werden pro Test gestubbt, z. B. in `tts.test.ts` und `reading-aids.test.ts`; die Lesehilfen laufen zusätzlich echt im Browser-Projekt.
+- **Coverage-Gate:** `pnpm test:coverage` schlägt unterhalb der Schwellen in `vitest.config.ts` fehl. Ausgenommen sind nur `src/i18n/**`, `src/styles/**`, `src/globals.d.ts` und `src/index.ts` (Daten, CSS-Strings, Typen, Re-Exports). Die Schwellen folgen der Regel, die daneben steht; mit wachsender Coverage anheben, nie senken, um eine Änderung durchzubringen.
 
-**Symptom**: `TypeError: localStorage.clear is not a function` in allen 5 Test-Cases.
+### Browser-Projekt (Chromium, Firefox, WebKit)
 
-**Ursache**: happy-dom's `localStorage`-Shim implementiert `.clear()` nicht korrekt.
+`pnpm test:browser` baut `dist/` (nur esbuild) und führt jede `*.browser.test.ts` headless in allen drei Engines über [`@vitest/browser-playwright`](https://vitest.dev/guide/browser/) aus. Die Tests nutzen den **gebauten** Loader und Core: `dist/` ist das `publicDir` des Projekts und wird unverändert ausgeliefert, getestet wird also, was ausgeliefert wird.
 
-**Workaround**: Tests laufen lassen, bekannt ignorieren. Upgrade auf jsdom hätte andere Trade-offs (langsamer, andere Rendering-Quirks).
+[`test/browser/helpers.ts`](packages/widget/test/browser/helpers.ts) liefert die Bausteine:
 
-**Mögliche Fixes**:
+| Helper                            | Zweck                                                                                                                                                                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mountWidget(opts)`               | Frische Host-Seite in einem same-origin-`<iframe>` mit dem dokumentierten Loader-Tag; Optionen für `config`, gespeicherten `state`, Host-Markup in `head`/`body`, `lang` und `viewport`. Wird nach dem Test entfernt. |
+| `host.ui`, `host.locate()`        | Echte Playwright-Eingaben (Klick, Hover, Tasten) in der Host-Seite.                                                                                                                                                   |
+| `host.openPanel()`                | Klickt den FAB, wartet auf das Panel und auf `widget.css`.                                                                                                                                                            |
+| `host.liveText()`                 | Aktueller Text der Status-Live-Region des Panels.                                                                                                                                                                     |
+| `host.setViewport()`, `VIEWPORTS` | Host-Seite skalieren; die Matrix 320×256, 375×667, 768×1024, 1280×505, 1366×768.                                                                                                                                      |
+| `runAxe(host, element)`           | axe-core in der Host-Seite, beschränkt auf die Tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `EN-301-549`.                                                                                             |
+| `insideViewport()`                | Ob ein Rechteck vollständig im Host-Viewport liegt.                                                                                                                                                                   |
 
-- `happy-dom` auf eine Version mit gefixtem localStorage updaten (prüfen, ob jemand das gefixt hat)
-- Eigener `beforeEach` mit manuellem Reset: `Object.keys(localStorage).forEach(k => delete localStorage[k])`
-- Migration zu jsdom
+Die Browser-Locale ist auf `en-US` festgelegt, damit Ergebnisse nicht von der Systemsprache abhängen.
 
-Ein Ticket dazu ist ein guter Einstiegs-PR für Beitragende.
+**Bekannte Fehler** sind mit `it.fails` und einem Kommentar mit der Audit-ID markiert, z. B. PLAT-02 (Host-Typografie ändert sich ohne aktives Feature) und A11Y-01 (Panel verlässt kleine Viewports). Ein solcher Test wird rot, sobald der Fehler behoben ist — dann zurück auf `it` stellen.
 
-#### 2. Integrationen liegen im eigenen Repo
+Fehler-Screenshots landen in `packages/widget/.vitest/` (git-ignoriert).
 
-Die Framework-Wrapper und CMS-/Shop-Plugins sind in das [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) umgezogen und werden **dort** getestet (Vitest-Smoke-Tests je Wrapper; E2E gegen echte Host-Apps ist dort geplant). Dieses Repo testet nur den Core.
+### CDN-End-to-End (`e2e:cdn`)
 
-#### 3. Demo-App hat keine automatisierten Tests
+[`scripts/e2e-cdn.ts`](packages/widget/scripts/e2e-cdn.ts) braucht ein gebautes `dist/` (`pnpm build`) und baut selbst nichts. Es startet zwei `node:http`-Server auf verschiedenen Origins — einen CDN-Ersatz, der `dist/` unter `/accessibility-widget/v1/` und `/<version>/` mit `Access-Control-Allow-Origin: *` ausliefert, und einen Host, dessen Seiten nur das dokumentierte Loader-Tag enthalten — und prüft in headless Chromium, dass ein Klick auf den FAB das Panel öffnet, ohne HTTP-Fehler, fehlgeschlagene Requests, Konsolenfehler oder `accessibility-widget:error`-Event. Szenarien: floating `v1/`, das SRI-gepinnte Versions-Snippet, der offizielle CDN-Origin (auf den lokalen Server geroutet) mit dem eingebackenen SRI des Loaders und ein manipulierter Core, den SRI blockieren muss.
 
-**Begründung**: Die Demo ist selbst das Test-Subjekt — sie enthält **bewusst** 4 WCAG-Barrieren als Scanner-Zielscheibe (Bild ohne `alt`, unspezifischer Link-Text, niedriger Kontrast-Button, Formular ohne Label). Sie dient als stabiles Ziel für externe WCAG-Scanner (axe-core, pa11y, Playwright-AxE, Lighthouse CI).
-
-### Test-Commands
+### Lokal ausführen
 
 ```bash
-# Alle Tests
-pnpm test
+pnpm install
+# einmal pro Rechner: die Browser von Playwright (Linux: --with-deps ergänzen)
+pnpm --filter @bauer-group/accessibility-widget exec playwright install chromium firefox webkit
 
-# Nur Widget
-pnpm --filter @bauer-group/accessibility-widget test
+pnpm test               # Unit-Projekt (schnell)
+pnpm test:coverage      # Unit-Projekt + Coverage-Schwellen (wie in der CI)
+pnpm test:browser       # baut dist/, dann Chromium + Firefox + WebKit
+pnpm build && pnpm e2e:cdn
 
-# Watch-Modus
+# nur eine Engine, oder Watch-Modus für Unit-Tests
+pnpm --filter @bauer-group/accessibility-widget test:browser --browser.name=chromium
 pnpm --filter @bauer-group/accessibility-widget test:watch
-
-# Mit Coverage-Schwellen (wie CI; Schwellen in packages/widget/vitest.config.ts)
-pnpm test:coverage
-
-# Nur die Deploy-Script-Tests (node:test, scripts/**/*.test.mjs)
-pnpm test:scripts
-
-# ESLint + Formatter
-pnpm lint
-pnpm format:check
 ```
 
-### Erwartung an neue Features
+### CI
 
-Aus `CONTRIBUTING.md`:
+[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) und der Build-Job von [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) prüfen dieselben Gates in dieser Reihenfolge: Lint, Format-Check, Typecheck, Build, `test:coverage`, Size-Budget, Installation der Playwright-Browser, `test:browser`, `e2e:cdn`. Ein Release entsteht nur, wenn alle bestehen.
 
-- Neue Feature: **Tests erforderlich**, Coverage ≥ 80 % für kritische Module
-- Bug-Fix: **Regressionstest erforderlich**
-- i18n-Locale: **mindestens ein `i18n.test.ts`-Case** für das neue Locale
-- Neue Integration: im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (mit eigenen Tests dort)
+### Erwartung an Beiträge
 
-### Manuelle Tests vor Release
+- Neues Feature: Tests erforderlich; Logik im Unit-Projekt, Layout/Fokus/CSS/Plattform-Verhalten im Browser-Projekt.
+- Bugfix: Regressionstest erforderlich.
+- Neue Locale: mindestens ein `i18n.test.ts`-Case.
 
-Automatisierung deckt nicht alles. Vor jedem Release manuell:
+### Manuelle Prüfungen vor einem Release
 
-- [ ] Demo im Chrome, Firefox, Safari, Edge öffnen
-- [ ] Widget-Panel komplett per Tastatur bedienen (Tab, Shift+Tab, Enter, Escape)
-- [ ] Mit NVDA oder VoiceOver durchsteppen — alle Kontrollen angesprochen?
-- [ ] `prefers-reduced-motion` respektiert?
-- [ ] RTL-Layout (`ar`-Locale) funktioniert?
-- [ ] localStorage-Persistenz über Reload bestehen?
-- [ ] `window.AccessibilityWidget.reset()` bringt initialen Zustand zurück?
+Automatisiert sind das Öffnen des Panels, Escape mit Fokus-Rückgabe, die Fokusfalle, die Live-Region, die Lesehilfen, die Viewport-Matrix und axe auf der Widget-UI. Weiterhin manuell:
 
-Der automatisierte WCAG-Scan gegen `http://localhost:5173` wird außerhalb dieses Repos von einem Compliance-Scanner betrieben und ist daher nicht Teil der CI dieses Widget-Repos.
+- [ ] Panel mit NVDA und VoiceOver durchgehen — werden alle Bedienelemente und Statusmeldungen angesagt?
+- [ ] Wird `prefers-reduced-motion` respektiert?
+- [ ] Funktioniert das RTL-Layout (`ar`, `he`)?
+- [ ] Übersteht die Persistenz einen Reload, und stellt `window.AccessibilityWidget.reset()` den Ausgangszustand her?
+- [ ] Safari auf macOS/iOS und ein echtes Mobilgerät (WebKit in der CI ist kein Safari).

@@ -53,8 +53,11 @@ See the BAUER GROUP standards (`bg-commits.md`) for details.
 
 ```bash
 pnpm --filter @bauer-group/accessibility-widget test
+pnpm test:browser   # Chromium, Firefox, WebKit — install the browsers first, see TESTING.md
 pnpm --filter @bauer-group/accessibility-widget-demo dev
 ```
+
+Test layers, helpers and the CI gates are described in [TESTING.md](./TESTING.md).
 
 ## Monorepo layout
 
@@ -101,7 +104,7 @@ This widget must **hold itself to its own standards**. Before every release:
 - All features reachable by keyboard
 - FAB + panel meet WCAG 2.1 AA contrast (4.5:1)
 
-The automated WCAG scan runs outside this repo and is not part of this widget repo's CI.
+CI runs axe-core (WCAG 2.2 A/AA, EN 301 549 tags) on the FAB and the open panel in Chromium, Firefox and WebKit ([TESTING.md](./TESTING.md)). The WCAG scan of the demo site runs outside this repo.
 
 ## Release (semantic-release, Conventional Commits)
 
@@ -181,8 +184,11 @@ Siehe BAUER-GROUP-Standards (`bg-commits.md`) für Details.
 
 ```bash
 pnpm --filter @bauer-group/accessibility-widget test
+pnpm test:browser   # Chromium, Firefox, WebKit — Browser vorher installieren, siehe TESTING.md
 pnpm --filter @bauer-group/accessibility-widget-demo dev
 ```
+
+Testebenen, Helper und die CI-Gates beschreibt [TESTING.md](./TESTING.md#-deutsch).
 
 ### Monorepo-Layout
 
@@ -229,7 +235,7 @@ Dieses Widget muss sich **an den eigenen Standards messen lassen**. Vor jedem Re
 - Alle Features per Tastatur erreichbar
 - FAB + Panel passen WCAG 2.1 AA Kontrast (4.5:1)
 
-Der automatisierte WCAG-Scan läuft außerhalb dieses Repos und ist nicht Teil der CI dieses Widget-Repos.
+Die CI prüft FAB und geöffnetes Panel mit axe-core (Tags für WCAG 2.2 A/AA und EN 301 549) in Chromium, Firefox und WebKit ([TESTING.md](./TESTING.md#-deutsch)). Der WCAG-Scan der Demo-Seite läuft außerhalb dieses Repos.
 
 ### Release (semantic-release, Conventional Commits)
 
