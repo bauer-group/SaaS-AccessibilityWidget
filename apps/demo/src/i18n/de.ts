@@ -369,7 +369,7 @@ export const de: Dict = {
       },
       keyboardShortcut: {
         l: 'Tastenkürzel',
-        d: 'Kombination zum Öffnen des Panels, z. B. ctrl+alt+a, f2. Leerer String deaktiviert es.',
+        d: 'Kombination zum Öffnen des Panels, z. B. alt+shift+k, f2. Leerer String deaktiviert es.',
       },
       respectReducedMotion: {
         l: 'Reduzierte Bewegung beachten',

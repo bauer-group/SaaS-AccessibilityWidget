@@ -42,12 +42,25 @@ The widget works **with no configuration**. Optionally, the host controls it thr
 | `disabledFeatures`               | Feature IDs removed entirely from the panel (e.g. `['tts']`)              |
 | `initialFeatures`                | Features enabled for first-time visitors                                  |
 | `draggableFab`                   | Let users move the FAB via mouse / touch / keyboard                       |
-| `keyboardShortcut`               | Toggle shortcut (default `'ctrl+alt+a'`; `false` disables it)             |
+| `keyboardShortcut`               | Toggle shortcut (default `'alt+shift+k'`; `false` disables it)            |
 | `storageKey`                     | localStorage key (configurable)                                           |
 | `hidePoweredBy`                  | Hide the "Powered by" line (white-label)                                  |
 | `debug`                          | `console.warn` on validation issues                                       |
 
 > **Full field-by-field reference** (every type, default, and validation rule) lives in the package README: [`packages/widget/README.md`](../packages/widget/README.md#vollständige-config-referenz).
+
+### Keyboard shortcuts
+
+| Keys                      | Where              | Action                                                 |
+| ------------------------- | ------------------ | ------------------------------------------------------ |
+| `Alt`+`Shift`+`K`         | anywhere on a page | Open or close the panel (`keyboardShortcut`)           |
+| `Ctrl`+`Shift`+arrow keys | in the open panel  | Move the panel in 20 px steps                          |
+| `Shift`+arrow keys        | on the FAB         | Move the FAB in 10 px steps (only with `draggableFab`) |
+| `Escape`                  | in the open panel  | Hide an open tooltip first, then close the panel       |
+
+The FAB announces its shortcut through `aria-keyshortcuts` and shows it as a tooltip. The open shortcut matches the letter by character and by physical key (`KeyboardEvent.code`), so it also works with Option on macOS and on Cyrillic, Greek or other non-Latin layouts.
+
+**Default changed in 1.6:** up to 1.5 the default was `Ctrl`+`Alt`+`A`. On macOS that is VoiceOver's "read all" (VO = `Control`+`Option`), and Windows reports AltGr as `Ctrl`+`Alt`. `Alt`+`Shift`+`K` is not bound by NVDA, JAWS, VoiceOver, TalkBack (default keymap), Chrome, Edge, Firefox or ChromeOS; `Alt`+`Shift`+`A` is taken by Chrome, Edge and ChromeOS ("focus inactive dialog"). To keep the old combo, set `keyboardShortcut: 'ctrl+alt+a'`: combos with both Ctrl and Alt match by character only, so AltGr keeps typing "ą" or "@". In Firefox on Windows and Linux, `Alt`+`Shift`+letter also triggers a page `accesskey` with that letter; set another combo if your page uses `accesskey="k"`. On macOS, `Option`+`Shift`+`K` types "" on the US layout; the widget takes that combination.
 
 ## Runtime API
 
@@ -118,12 +131,25 @@ Das Widget funktioniert **ohne Konfiguration**. Optional steuert die Host-Seite 
 | `disabledFeatures`               | Feature-IDs, die komplett aus dem Panel entfernt werden (z. B. `['tts']`)    |
 | `initialFeatures`                | Features, die für Erstbesucher aktiviert sind                                |
 | `draggableFab`                   | Erlaubt Usern, den FAB per Maus / Touch / Tastatur zu verschieben            |
-| `keyboardShortcut`               | Toggle-Shortcut (Default `'ctrl+alt+a'`; `false` deaktiviert ihn)            |
+| `keyboardShortcut`               | Toggle-Shortcut (Default `'alt+shift+k'`; `false` deaktiviert ihn)           |
 | `storageKey`                     | localStorage-Key (konfigurierbar)                                            |
 | `hidePoweredBy`                  | Blendet die "Powered by"-Zeile aus (White-Label)                             |
 | `debug`                          | `console.warn` bei Validierungsproblemen                                     |
 
 > **Vollständige Feld-für-Feld-Referenz** (jeder Typ, Default und jede Validierungsregel) liegt im Package-README: [`packages/widget/README.md`](../packages/widget/README.md#vollständige-config-referenz).
+
+#### Tastenkürzel
+
+| Tasten                        | Wo                    | Aktion                                                          |
+| ----------------------------- | --------------------- | --------------------------------------------------------------- |
+| `Alt`+`Umschalt`+`K`          | überall auf der Seite | Panel öffnen oder schließen (`keyboardShortcut`)                |
+| `Strg`+`Umschalt`+Pfeiltasten | im offenen Panel      | Panel in 20-px-Schritten verschieben                            |
+| `Umschalt`+Pfeiltasten        | auf dem FAB           | FAB in 10-px-Schritten verschieben (nur mit `draggableFab`)     |
+| `Escape`                      | im offenen Panel      | Erst einen offenen Tooltip ausblenden, dann das Panel schließen |
+
+Der FAB gibt sein Kürzel per `aria-keyshortcuts` an und zeigt es als Tooltip. Das Öffnen-Kürzel erkennt den Buchstaben am Zeichen und an der physischen Taste (`KeyboardEvent.code`), es funktioniert daher auch mit Option unter macOS und mit kyrillischen, griechischen oder anderen nicht-lateinischen Layouts.
+
+**Default in 1.6 geändert:** Bis 1.5 war der Default `Strg`+`Alt`+`A`. Unter macOS ist das „Alles vorlesen“ von VoiceOver (VO = `Control`+`Option`), und Windows meldet AltGr als `Strg`+`Alt`. `Alt`+`Umschalt`+`K` belegen weder NVDA, JAWS, VoiceOver, TalkBack (Standard-Tastaturbelegung), Chrome, Edge, Firefox noch ChromeOS; `Alt`+`Umschalt`+`A` belegen Chrome, Edge und ChromeOS („inaktiven Dialog fokussieren“). Wer das alte Kürzel behalten will, setzt `keyboardShortcut: 'ctrl+alt+a'`: Kombinationen mit Strg und Alt werden nur am Zeichen erkannt, AltGr tippt also weiter „ą“ oder „@“. In Firefox unter Windows und Linux löst `Alt`+`Umschalt`+Buchstabe außerdem einen `accesskey` der Seite mit diesem Buchstaben aus; nutzt deine Seite `accesskey="k"`, wähle ein anderes Kürzel. Unter macOS tippt `Option`+`Umschalt`+`K` im US-Layout „“; das Widget übernimmt diese Kombination.
 
 ### Runtime-API
 

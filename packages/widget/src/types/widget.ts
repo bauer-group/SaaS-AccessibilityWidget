@@ -220,17 +220,27 @@ export interface WidgetConfig {
   /**
    * Keyboard shortcut that opens the widget from anywhere on the page.
    *
-   * - `string` — a combo like `'ctrl+alt+a'`, `'alt+shift+a'`, `'f2'`. Tokens
+   * - `string` — a combo like `'alt+shift+k'`, `'ctrl+alt+a'`, `'f2'`. Tokens
    *   are case-insensitive and joined with `+`. Supported modifiers:
    *   `alt`, `ctrl`, `shift`, `meta`. Exactly one non-modifier key is required.
    * - `false` — disable the shortcut entirely. Useful when the default clashes
    *   with a host's own A11y hotkey or a browser / extension binding.
    *
+   * A letter or digit key matches by its character and by its physical key
+   * (`KeyboardEvent.code`), so `alt+shift+k` also works where Option (macOS)
+   * or a Cyrillic, Greek, … layout turns K into another character. Combos
+   * with both `ctrl` and `alt` match by character only: Windows reports
+   * AltGr as Ctrl+Alt, and AltGr combos type characters such as "ą" or "@".
+   * The FAB exposes the active combo as `aria-keyshortcuts` and tooltip.
+   *
    * Invalid strings emit a `console.warn` when `debug: true` and the shortcut
    * is disabled (no fallback to another combo — the host's choice is respected).
    *
-   * Default: `'ctrl+alt+a'` — aligned with the prevailing convention among
-   * A11y widgets (Userway and others), rarely clashes with browser chrome.
+   * Default: `'alt+shift+k'` (up to 1.5: `'ctrl+alt+a'`, which is VoiceOver's
+   * "read all" on macOS, VO = Control+Option). Alt+Shift+K is bound by none
+   * of NVDA, JAWS, VoiceOver, TalkBack (default keymap), Chrome, Edge,
+   * Firefox or ChromeOS; Alt+Shift+A is taken by Chrome, Edge and ChromeOS
+   * ("focus inactive dialog"). Hosts that set `'ctrl+alt+a'` keep it.
    *
    * @example Function-key style
    * ```ts

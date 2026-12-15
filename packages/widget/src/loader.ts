@@ -86,32 +86,69 @@ const cfg = {
   cssIntegrity: userCfg.cssIntegrity ?? bakedSri(userCfg.cssPath, __AW_CSS_SRI__),
   buttonLabel: userCfg.buttonLabel ?? null,
   initialFeatures: userCfg.initialFeatures ?? null,
+  // Alt+Shift+K (ARCH-05): Ctrl+Alt+A was VoiceOver's "read all" (VO =
+  // Control+Option) and AltGr+A on Windows. See keyboardShortcut in
+  // types/widget.ts for the collision check.
   keyboardShortcut:
-    userCfg.keyboardShortcut === undefined ? 'ctrl+alt+a' : userCfg.keyboardShortcut,
+    userCfg.keyboardShortcut === undefined ? 'alt+shift+k' : userCfg.keyboardShortcut,
 };
 
 interface ShortcutSpec {
-  alt: boolean;
-  ctrl: boolean;
-  shift: boolean;
-  meta: boolean;
+  /** Modifier bits: ctrl 1, alt 2, shift 4, meta 8 (see `modifierMask`). */
+  mods: number;
   key: string;
+  /** KeyboardEvent.code of a letter or digit key (`KeyK`, `Digit1`). */
+  code?: string;
+  /** The combo in aria-keyshortcuts syntax, e.g. `Alt+Shift+K`. */
+  aria: string;
 }
 
+const MODIFIERS = ['ctrl', 'alt', 'shift', 'meta'];
+const capitalize = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
+const modifierMask = (e: KeyboardEvent): number =>
+  (e.ctrlKey ? 1 : 0) | (e.altKey ? 2 : 0) | (e.shiftKey ? 4 : 0) | (e.metaKey ? 8 : 0);
+
 /**
- * Parse an `alt+shift+a`-style shortcut spec into a matchable structure.
+ * Parse an `alt+shift+k`-style shortcut spec into a matchable structure.
  * Returns `null` for `false`, empty specs, duplicate non-modifier keys,
  * or specs missing a non-modifier key. Tokens are case-insensitive.
  */
 function parseShortcut(spec: string | false | undefined): ShortcutSpec | null {
   if (!spec) return null;
-  const out: ShortcutSpec = { alt: false, ctrl: false, shift: false, meta: false, key: '' };
-  for (const p of spec.toLowerCase().split('+')) {
-    if (p === 'alt' || p === 'ctrl' || p === 'shift' || p === 'meta') out[p] = true;
-    else if (p && !out.key) out.key = p;
-    else if (p) return null;
+  const out: ShortcutSpec = { mods: 0, key: '', aria: '' };
+  let keyName = '';
+  for (const raw of spec.split('+')) {
+    const p = raw.toLowerCase();
+    const bit = MODIFIERS.indexOf(p);
+    if (bit >= 0) {
+      out.mods |= 1 << bit;
+      out.aria += (bit ? capitalize(p) : 'Control') + '+';
+    } else if (p && !out.key) {
+      out.key = p;
+      // One character: a letter or digit key. Its code names the physical
+      // key, so the combo works whatever layout is active (Option on macOS
+      // and Cyrillic, Greek, … layouts change e.key, not e.code).
+      if (p.length < 2) out.code = (p > '9' ? 'Key' : 'Digit') + p.toUpperCase();
+      keyName = capitalize(raw);
+    } else if (p) return null;
   }
+  out.aria += keyName;
   return out.key ? out : null;
+}
+
+/**
+ * Whether `e` is the shortcut `s`: the same modifiers, and the key either by
+ * its character (`e.key`, as up to 1.5) or by its physical position
+ * (`e.code`). A Ctrl+Alt combo matches only by character: Windows reports
+ * AltGr as Ctrl+Alt, and matching AltGr+A or AltGr+Q by position would
+ * swallow the "ą" of Polish or the "@" of German keyboards.
+ */
+function matchesShortcut(e: KeyboardEvent, s: ShortcutSpec): boolean {
+  return (
+    modifierMask(e) === s.mods &&
+    // String(): autofill fires keydown events without a key.
+    (String(e.key).toLowerCase() === s.key || ((s.mods & 3) < 3 && e.code === s.code))
+  );
 }
 
 const LABELS: Record<Locale, string> = {
@@ -337,15 +374,14 @@ function renderFab(): void {
   if (!shortcut && cfg.debug && cfg.keyboardShortcut !== false) {
     console.warn(`[aw] invalid keyboardShortcut: ${cfg.keyboardShortcut}`);
   }
+  // Discoverable shortcuts (A11Y-11): aria-keyshortcuts for assistive
+  // technology, the same keys as a tooltip (and description) for everyone.
+  let keys = '';
   if (shortcut) {
+    keys = shortcut.aria;
+    btn.setAttribute('aria-keyshortcuts', keys);
     document.addEventListener('keydown', (e) => {
-      if (
-        e.altKey === shortcut.alt &&
-        e.ctrlKey === shortcut.ctrl &&
-        e.shiftKey === shortcut.shift &&
-        e.metaKey === shortcut.meta &&
-        e.key.toLowerCase() === shortcut.key
-      ) {
+      if (matchesShortcut(e, shortcut)) {
         e.preventDefault();
         btn.click();
       }
@@ -355,7 +391,9 @@ function renderFab(): void {
   if (cfg.draggableFab) {
     attachDragHandlers(btn);
     applyPersistedFabPosition(btn);
+    keys += (keys && ', ') + 'Shift+←↑→↓';
   }
+  if (keys) btn.title = keys;
 
   document.body.appendChild(btn);
 }

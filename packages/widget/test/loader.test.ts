@@ -645,13 +645,16 @@ describe('keyboard shortcut (configurable, disableable)', () => {
    * We drive the handler with a synthetic KeyboardEvent on `document` —
    * the loader registers a document-level listener so the shortcut works
    * from anywhere on the page, not just when focus is on the FAB.
+   * `code` defaults to the US-layout key of a Latin letter, like a browser.
    */
   function press(
     key: string,
     mods: { alt?: boolean; ctrl?: boolean; shift?: boolean; meta?: boolean } = {},
+    code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : '',
   ): KeyboardEvent {
     const ev = new KeyboardEvent('keydown', {
       key,
+      code,
       altKey: mods.alt ?? false,
       ctrlKey: mods.ctrl ?? false,
       shiftKey: mods.shift ?? false,
@@ -663,70 +666,131 @@ describe('keyboard shortcut (configurable, disableable)', () => {
     return ev;
   }
 
-  it('fires the default Ctrl+Alt+A combo and preventDefault()s the event', async () => {
+  it('fires the default Alt+Shift+K combo and preventDefault()s the event', async () => {
     const fab = await bootLoader();
     const spy = vi.spyOn(fab, 'click');
-    const ev = press('a', { ctrl: true, alt: true });
+    const ev = press('K', { alt: true, shift: true });
     expect(spy).toHaveBeenCalledTimes(1);
     expect(ev.defaultPrevented).toBe(true);
   });
 
-  it('ignores plain a (no modifiers)', async () => {
+  // ARCH-05: Ctrl+Alt+A is VoiceOver's "read all" (VO = Control+Option).
+  it('no longer reacts to the 1.5 default Ctrl+Alt+A', async () => {
     const fab = await bootLoader();
     const spy = vi.spyOn(fab, 'click');
-    press('a');
+    press('a', { ctrl: true, alt: true });
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('ignores the old default (Alt+Shift+A) — new default is exclusive', async () => {
-    // Regression guard: when we moved the default away from Alt+Shift+A,
-    // that combo must no longer activate the FAB under the default config.
+  it('ignores plain k (no modifiers)', async () => {
     const fab = await bootLoader();
     const spy = vi.spyOn(fab, 'click');
-    press('a', { alt: true, shift: true });
+    press('k');
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('requires exact modifier match — Ctrl+Alt+Shift+A does NOT trigger ctrl+alt+a', async () => {
+  it('matches by physical key when the layout changes the character', async () => {
     const fab = await bootLoader();
     const spy = vi.spyOn(fab, 'click');
-    press('a', { ctrl: true, alt: true, shift: true });
+    // macOS: Option+Shift+K types the Apple logo; Russian layout: "Л".
+    press('', { alt: true, shift: true }, 'KeyK');
+    press('Л', { alt: true, shift: true }, 'KeyK');
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('still matches by character on a layout that moves the letter', async () => {
+    const fab = await bootLoader({ keyboardShortcut: 'alt+shift+a' });
+    const spy = vi.spyOn(fab, 'click');
+    // AZERTY: the key labelled A sits where QWERTY has Q.
+    press('A', { alt: true, shift: true }, 'KeyQ');
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('requires exact modifier match — Ctrl+Alt+Shift+K does NOT trigger alt+shift+k', async () => {
+    const fab = await bootLoader();
+    const spy = vi.spyOn(fab, 'click');
+    press('K', { ctrl: true, alt: true, shift: true });
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('keeps an explicit ctrl+alt+a working (backwards compatibility)', async () => {
+    const fab = await bootLoader({ keyboardShortcut: 'ctrl+alt+a' });
+    const spy = vi.spyOn(fab, 'click');
+    press('K', { alt: true, shift: true });
+    expect(spy).not.toHaveBeenCalled();
+    press('a', { ctrl: true, alt: true });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('never swallows AltGr characters: Ctrl+Alt combos match by character only', async () => {
+    const fab = await bootLoader({ keyboardShortcut: 'ctrl+alt+a' });
+    const spy = vi.spyOn(fab, 'click');
+    // Windows reports AltGr as Ctrl+Alt: AltGr+A types "ą" on a Polish keyboard.
+    const ev = press('ą', { ctrl: true, alt: true }, 'KeyA');
+    expect(spy).not.toHaveBeenCalled();
+    expect(ev.defaultPrevented).toBe(false);
   });
 
   it('respects a custom shortcut string', async () => {
     const fab = await bootLoader({ keyboardShortcut: 'alt+shift+a' });
     const spy = vi.spyOn(fab, 'click');
-    // Default (ctrl+alt+a) must NOT work anymore.
-    press('a', { ctrl: true, alt: true });
+    // Default (alt+shift+k) must NOT work anymore.
+    press('K', { alt: true, shift: true });
     expect(spy).not.toHaveBeenCalled();
     // Custom combo DOES work.
-    press('a', { alt: true, shift: true });
+    press('A', { alt: true, shift: true });
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('accepts an F-key with no modifiers', async () => {
     const fab = await bootLoader({ keyboardShortcut: 'F2' });
     const spy = vi.spyOn(fab, 'click');
-    press('F2');
+    press('F2', {}, 'F2');
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores keydown events without a key (browser autofill)', async () => {
+    const fab = await bootLoader();
+    const spy = vi.spyOn(fab, 'click');
+    const ev = new Event('keydown', { bubbles: true });
+    expect(() => document.dispatchEvent(ev)).not.toThrow();
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('disables the shortcut when keyboardShortcut is false', async () => {
     const fab = await bootLoader({ keyboardShortcut: false });
     const spy = vi.spyOn(fab, 'click');
-    press('a', { ctrl: true, alt: true });
+    press('K', { alt: true, shift: true });
     press('F2');
     expect(spy).not.toHaveBeenCalled();
+    expect(fab.hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(fab.title).toBe('');
   });
 
   it('falls back to no-shortcut on invalid strings and warns when debug=true', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fab = await bootLoader({ keyboardShortcut: 'alt+', debug: true });
     const spy = vi.spyOn(fab, 'click');
-    press('a', { ctrl: true, alt: true });
+    press('K', { alt: true, shift: true });
     expect(spy).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('keyboardShortcut'));
     warn.mockRestore();
+  });
+
+  // A11Y-11: the shortcuts are discoverable, not only documented.
+  it('exposes the shortcut as aria-keyshortcuts and tooltip', async () => {
+    const fab = await bootLoader();
+    expect(fab.getAttribute('aria-keyshortcuts')).toBe('Alt+Shift+K');
+    expect(fab.title).toBe('Alt+Shift+K');
+    const custom = await bootLoader({ keyboardShortcut: 'ctrl+alt+a' });
+    expect(custom.getAttribute('aria-keyshortcuts')).toBe('Control+Alt+A');
+    const fKey = await bootLoader({ keyboardShortcut: 'f2' });
+    expect(fKey.getAttribute('aria-keyshortcuts')).toBe('F2');
+  });
+
+  it('adds the FAB drag keys to the tooltip when the FAB is draggable', async () => {
+    const fab = await bootLoader({ draggableFab: true });
+    expect(fab.title).toBe('Alt+Shift+K, Shift+←↑→↓');
+    expect(fab.getAttribute('aria-keyshortcuts')).toBe('Alt+Shift+K');
   });
 });

@@ -35,8 +35,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // for A11Y-07 (two-coloured focus rings on the FAB and for the focus
   // feature, focused links keep their outline under "Highlight links").
   // +64 B for PLAT-13 (FAB insets from offset + safe area, as custom
-  // properties shared with the panel).
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 672 },
+  // properties shared with the panel). +192 B for ARCH-05 and A11Y-11 (the
+  // shortcut matched by KeyboardEvent.code with an AltGr guard, exposed as
+  // aria-keyshortcuts and tooltip on the FAB).
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 864 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for

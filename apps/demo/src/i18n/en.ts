@@ -371,7 +371,7 @@ export const en = {
       },
       keyboardShortcut: {
         l: 'Keyboard shortcut',
-        d: 'Combo to open the panel, e.g. ctrl+alt+a, f2. Empty string disables it.',
+        d: 'Combo to open the panel, e.g. alt+shift+k, f2. Empty string disables it.',
       },
       respectReducedMotion: {
         l: 'Respect reduced motion',
