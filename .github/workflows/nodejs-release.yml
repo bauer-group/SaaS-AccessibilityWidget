@@ -7,8 +7,9 @@
 # shared semantic-release reusable; the npm publish (OIDC, workspace
 # sub-package) and the CDN deploy have no house reusable and are custom (as in
 # the Banner repo).
-# The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds and
-# the widget size budget), so nothing is released that a PR would reject.
+# The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds, the
+# widget size budget, the browser tests and the CDN e2e), so nothing is
+# released that a PR would reject.
 #
 # semantic-release config: .github/config/release/semantic-release.json
 # (pkgRoot: packages/widget, npmPublish: false) bumps + commits the widget
@@ -66,7 +67,8 @@ jobs:
   test-and-build:
     name: 🧪 Build & Test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 15 → 25: the browser install and three engines add several minutes.
+    timeout-minutes: 25
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
@@ -100,6 +102,15 @@ jobs:
 
       - name: 📏 Widget size budget
         run: pnpm --filter @bauer-group/accessibility-widget size
+
+      - name: 🎭 Install Playwright browsers
+        run: pnpm --filter @bauer-group/accessibility-widget exec playwright install --with-deps chromium firefox webkit
+
+      - name: 🌐 Browser tests (Chromium, Firefox, WebKit)
+        run: pnpm test:browser
+
+      - name: 🔗 Cross-origin CDN e2e
+        run: pnpm e2e:cdn
 
   release:
     name: 📦 Create Semantic Release
