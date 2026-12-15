@@ -10,9 +10,8 @@ export const ar: Translation = {
     visionImpaired: 'ضعف البصر',
     motor: 'حركي',
     cognitive: 'معرفي / مساعدة القراءة',
-    seizureSafe: 'آمن من النوبات',
+    seizureSafe: 'تقليل الحركة',
     adhd: 'اضطراب فرط الحركة / التركيز',
-    blind: 'كفيف (قارئ الشاشة)',
   },
   features: {
     h: 'إعدادات فردية',

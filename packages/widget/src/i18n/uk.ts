@@ -10,9 +10,8 @@ export const uk: Translation = {
     visionImpaired: 'Слабозорі',
     motor: 'Моторика',
     cognitive: 'Когнітивні / допомога читанню',
-    seizureSafe: 'Безпечно від нападів',
+    seizureSafe: 'Зменшення руху',
     adhd: 'СДУГ / фокус',
-    blind: 'Незрячі (зчитувач екрана)',
   },
   features: {
     h: 'Окремі налаштування',

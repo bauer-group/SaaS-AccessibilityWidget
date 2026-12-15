@@ -1,11 +1,14 @@
 import type { FeatureId, ProfileId, ContrastMode } from '../types/index.js';
 
+/** Profiles the panel offers: all but the deprecated `blind` (FEAT-04). */
+export type PanelProfileId = Exclude<ProfileId, 'blind'>;
+
 export interface Translation {
   title: string;
   close: string;
   reset: string;
   resetDone: string;
-  profiles: { h: string } & Record<ProfileId, string>;
+  profiles: { h: string } & Record<PanelProfileId, string>;
   features: { h: string } & Record<FeatureId, string>;
   /**
    * Optional per-feature descriptions shown as tooltip / aria-describedby.

@@ -10,9 +10,8 @@ export const lv: Translation = {
     visionImpaired: 'Redzes traucējumi',
     motor: 'Motoriskie traucējumi',
     cognitive: 'Kognitīvais / lasīšanas palīgs',
-    seizureSafe: 'Drošs pret krampjiem',
+    seizureSafe: 'Samazināt kustību',
     adhd: 'ADHD / fokuss',
-    blind: 'Neredzīgs (ekrāna lasītājs)',
   },
   features: {
     h: 'Atsevišķie iestatījumi',

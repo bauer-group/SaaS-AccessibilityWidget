@@ -10,9 +10,8 @@ export const fr: Translation = {
     visionImpaired: 'Malvoyance',
     motor: 'Motricité',
     cognitive: 'Cognition / aide à la lecture',
-    seizureSafe: 'Anti-crise',
+    seizureSafe: 'Réduire les animations',
     adhd: 'TDAH / focus',
-    blind: 'Aveugle (lecteur d’écran)',
   },
   features: {
     h: 'Réglages individuels',

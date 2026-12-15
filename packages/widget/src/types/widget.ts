@@ -24,6 +24,13 @@ export type FeatureId = (typeof FEATURE_IDS)[number];
 export const CONTRAST_MODES = ['off', 'high', 'dark', 'invert'] as const;
 export type ContrastMode = (typeof CONTRAST_MODES)[number];
 
+/**
+ * Profile presets. `seizureSafe` is labelled "Reduce motion" in the panel
+ * since 1.6 (pauses animations, removes colour). `blind` is deprecated: it
+ * only switched visual aids, which a screen reader user does not need. It
+ * is no longer shown in the panel, `applyProfile('blind')` still works but
+ * warns once, and 2.0 removes it (FEAT-04).
+ */
 export const PROFILE_IDS = [
   'visionImpaired',
   'motor',
@@ -59,7 +66,19 @@ export interface WidgetState {
    * `setLocale()` runtime API.
    */
   locale?: string;
+  /**
+   * Per active profile, the settings its activation changed with their
+   * previous values, so pressing the profile again restores exactly those
+   * (FEAT-04). Written by profile activation, removed when it is taken back.
+   */
+  profileUndo?: Partial<Record<ProfileId, ProfileSnapshot>>;
 }
+
+/** Settings a profile replaced, with their values before it (see `profileUndo`). */
+export type ProfileSnapshot = Partial<Record<FeatureId, boolean>> &
+  Partial<Pick<WidgetState, 'fontSizeLevel' | 'lineHeightLevel' | 'letterSpacingLevel'>> & {
+    contrastMode?: ContrastMode;
+  };
 
 /**
  * Host-supplied configuration for the widget loader.

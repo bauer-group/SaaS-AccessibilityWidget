@@ -10,9 +10,8 @@ export const ko: Translation = {
     visionImpaired: '시각 장애',
     motor: '운동 / 지체',
     cognitive: '인지 / 읽기 보조',
-    seizureSafe: '발작 안전',
+    seizureSafe: '동작 줄이기',
     adhd: 'ADHD / 집중',
-    blind: '전맹 (스크린 리더)',
   },
   features: {
     h: '개별 설정',

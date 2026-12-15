@@ -10,9 +10,8 @@ export const tr: Translation = {
     visionImpaired: 'Görme engelli',
     motor: 'Motor',
     cognitive: 'Bilişsel / okuma yardımı',
-    seizureSafe: 'Nöbet güvenli',
+    seizureSafe: 'Hareketi azalt',
     adhd: 'DEHB / odak',
-    blind: 'Görme engelli (ekran okuyucu)',
   },
   features: {
     h: 'Bireysel ayarlar',

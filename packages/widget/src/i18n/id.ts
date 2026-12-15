@@ -10,9 +10,8 @@ export const id: Translation = {
     visionImpaired: 'Tunanetra sebagian',
     motor: 'Motorik',
     cognitive: 'Kognitif / bantuan baca',
-    seizureSafe: 'Aman kejang',
+    seizureSafe: 'Kurangi gerakan',
     adhd: 'ADHD / fokus',
-    blind: 'Tunanetra (pembaca layar)',
   },
   features: {
     h: 'Pengaturan individual',

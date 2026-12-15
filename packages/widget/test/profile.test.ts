@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { applyProfile } from '../src/features/profile.js';
+import { applyProfile, isProfileApplied, revertProfile } from '../src/features/profile.js';
 import { createDefaultState } from '../src/state.js';
+import type { WidgetState } from '../src/types/index.js';
 
 describe('applyProfile', () => {
   it('visionImpaired enables relevant features and raises fontSize', () => {
@@ -41,6 +42,90 @@ describe('applyProfile', () => {
     const input = createDefaultState();
     const snapshot = JSON.stringify(input);
     applyProfile(input, 'motor');
+    expect(JSON.stringify(input)).toBe(snapshot);
+  });
+});
+
+// FEAT-04: a profile is a toggle that takes back exactly what it changed.
+describe('profile toggles (applyProfile + revertProfile)', () => {
+  const base = (): WidgetState => ({
+    ...createDefaultState(),
+    features: { ...createDefaultState().features, fontSize: true, grayscale: true },
+    fontSizeLevel: 1.2,
+  });
+
+  it('remembers only the settings the activation changed, with their old values', () => {
+    const next = applyProfile(base(), 'visionImpaired');
+    expect(next.profileUndo?.visionImpaired).toEqual({
+      contrast: false,
+      highlightLinks: false,
+      focusOutline: false,
+      bigCursor: false,
+      fontSizeLevel: 1.2,
+      contrastMode: 'off',
+    });
+  });
+
+  it('revert restores exactly the previous settings, levels included', () => {
+    const before = base();
+    const reverted = revertProfile(applyProfile(before, 'visionImpaired'), 'visionImpaired');
+    expect(reverted.features).toEqual(before.features);
+    expect(reverted.fontSizeLevel).toBe(1.2);
+    expect(reverted.contrastMode).toBe('off');
+    expect(reverted.profileUndo?.visionImpaired).toBeUndefined();
+  });
+
+  it('leaves changes made after the activation alone', () => {
+    const applied = applyProfile(base(), 'motor');
+    const later = { ...applied, features: { ...applied.features, readingGuide: true } };
+    const reverted = revertProfile(later, 'motor');
+    expect(reverted.features.readingGuide).toBe(true);
+    expect(reverted.features.bigCursor).toBe(false);
+  });
+
+  it('applying an applied profile changes nothing and keeps the record', () => {
+    const once = applyProfile(base(), 'motor');
+    const twice = applyProfile(once, 'motor');
+    expect(twice).toEqual(once);
+    expect(twice).not.toBe(once);
+  });
+
+  it('keeps the settings another applied profile also uses', () => {
+    const both = applyProfile(applyProfile(createDefaultState(), 'visionImpaired'), 'motor');
+    const reverted = revertProfile(both, 'visionImpaired');
+    expect(isProfileApplied(reverted, 'motor')).toBe(true);
+    expect(isProfileApplied(reverted, 'visionImpaired')).toBe(false);
+    expect(reverted.features.bigCursor).toBe(true);
+    expect(reverted.features.highlightLinks).toBe(false);
+    expect(reverted.fontSizeLevel).toBe(1);
+  });
+
+  it('without a record (settings chosen one by one) reverts to the defaults', () => {
+    const manual = {
+      ...createDefaultState(),
+      features: { ...createDefaultState().features, pauseAnimations: true, grayscale: true },
+    };
+    expect(isProfileApplied(manual, 'seizureSafe')).toBe(true);
+    const reverted = revertProfile(manual, 'seizureSafe');
+    expect(reverted.features.pauseAnimations).toBe(false);
+    expect(reverted.features.grayscale).toBe(false);
+  });
+
+  it('skips features the host disabled, and their levels', () => {
+    const disabled = new Set(['fontSize'] as const);
+    const next = applyProfile(createDefaultState(), 'visionImpaired', disabled);
+    expect(next.features.fontSize).toBe(false);
+    expect(next.fontSizeLevel).toBe(1);
+    expect(next.features.contrast).toBe(true);
+    expect(isProfileApplied(next, 'visionImpaired', disabled)).toBe(true);
+    expect(isProfileApplied(next, 'visionImpaired')).toBe(false);
+  });
+
+  it('never mutates its input', () => {
+    const input = applyProfile(base(), 'cognitive');
+    const snapshot = JSON.stringify(input);
+    revertProfile(input, 'cognitive');
+    applyProfile(input, 'adhd');
     expect(JSON.stringify(input)).toBe(snapshot);
   });
 });

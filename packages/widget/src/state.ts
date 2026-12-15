@@ -1,10 +1,12 @@
 import {
   DEFAULT_STATE,
   FEATURE_IDS,
+  PROFILE_IDS,
   isLocale,
   type WidgetState,
   type FeatureId,
   type ContrastMode,
+  type ProfileSnapshot,
 } from './types/index.js';
 import { warnIfDebug } from './util/debug.js';
 import { migrateLetterSpacing } from './features/host-effects.js';
@@ -47,6 +49,35 @@ function sanitizeFeatures(
   }
   return out;
 }
+
+/**
+ * Keep only known profiles, known settings and valid values of a persisted
+ * `profileUndo` — the values flow back into the state when a profile is
+ * taken back.
+ */
+function sanitizeProfileUndo(raw: unknown): WidgetState['profileUndo'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: NonNullable<WidgetState['profileUndo']> = {};
+  for (const id of PROFILE_IDS) {
+    const src = (raw as Record<string, unknown>)[id];
+    if (!src || typeof src !== 'object') continue;
+    const snap: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(src)) {
+      const steps = LEVEL_STEPS[key as keyof typeof LEVEL_STEPS] as readonly unknown[] | undefined;
+      if ((FEATURE_IDS as readonly string[]).includes(key)) snap[key] = Boolean(value);
+      else if (steps?.includes(value)) snap[key] = value;
+    }
+    out[id] = snap as ProfileSnapshot;
+  }
+  return out;
+}
+
+const LEVEL_STEPS = {
+  fontSizeLevel: STEPS.fontSize,
+  lineHeightLevel: STEPS.lineHeight,
+  letterSpacingLevel: STEPS.letterSpacing,
+  contrastMode: STEPS.contrast,
+};
 
 export function createDefaultState(): WidgetState {
   return {
@@ -91,6 +122,8 @@ export function loadState(storageKey: string): WidgetState {
     ) {
       next.fabPosition = { x: parsed.fabPosition.x, y: parsed.fabPosition.y };
     }
+    const undo = sanitizeProfileUndo(parsed.profileUndo);
+    if (undo) next.profileUndo = undo;
     return next;
   } catch (err) {
     warnIfDebug(`loadState("${storageKey}") failed, falling back to defaults`, err);

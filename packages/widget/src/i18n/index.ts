@@ -1,5 +1,5 @@
 import type { Locale } from '../types/index.js';
-import type { Translation } from './types.js';
+import type { PanelProfileId, Translation } from './types.js';
 
 // Original 8
 import { de } from './de.js';
@@ -70,4 +70,4 @@ export function t(locale: Locale): Translation {
   return translations[locale] ?? translations.en;
 }
 
-export type { Translation };
+export type { PanelProfileId, Translation };

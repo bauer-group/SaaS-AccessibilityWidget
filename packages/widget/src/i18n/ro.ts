@@ -10,9 +10,8 @@ export const ro: Translation = {
     visionImpaired: 'Deficiență de vedere',
     motor: 'Motorie',
     cognitive: 'Cognitiv / ajutor de citire',
-    seizureSafe: 'Sigur pentru epilepsie',
+    seizureSafe: 'Reducere mișcare',
     adhd: 'ADHD / concentrare',
-    blind: 'Nevăzător (cititor de ecran)',
   },
   features: {
     h: 'Setări individuale',

@@ -10,9 +10,8 @@ export const zh: Translation = {
     visionImpaired: '视力障碍',
     motor: '运动障碍',
     cognitive: '认知 / 阅读辅助',
-    seizureSafe: '癫痫安全',
+    seizureSafe: '减弱动态效果',
     adhd: 'ADHD / 专注',
-    blind: '盲人(屏幕阅读器)',
   },
   features: {
     h: '单项设置',

@@ -10,9 +10,8 @@ export const cs: Translation = {
     visionImpaired: 'Zrakově postižení',
     motor: 'Motorika',
     cognitive: 'Kognitivní / pomoc při čtení',
-    seizureSafe: 'Bezpečné při epilepsii',
+    seizureSafe: 'Omezit pohyb',
     adhd: 'ADHD / soustředění',
-    blind: 'Nevidomí (čtečka obrazovky)',
   },
   features: {
     h: 'Jednotlivá nastavení',

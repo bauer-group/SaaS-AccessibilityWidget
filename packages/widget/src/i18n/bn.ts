@@ -10,9 +10,8 @@ export const bn: Translation = {
     visionImpaired: 'দৃষ্টিপ্রতিবন্ধী',
     motor: 'মোটর / চলন',
     cognitive: 'জ্ঞানীয় / পাঠ সহায়তা',
-    seizureSafe: 'খিঁচুনি-নিরাপদ',
+    seizureSafe: 'গতি কমান',
     adhd: 'ADHD / মনোনিবেশ',
-    blind: 'অন্ধ (স্ক্রিন রিডার)',
   },
   features: {
     h: 'একক সেটিংস',

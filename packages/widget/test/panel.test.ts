@@ -80,9 +80,16 @@ describe('openPanel — DOM output', () => {
     expect(document.querySelector('[data-aw-panel]')?.getAttribute('dir')).toBe('rtl');
   });
 
-  it('renders one profile button per PROFILE_ID', () => {
+  // FEAT-04: "blind" is deprecated and only reachable through the API.
+  it('renders a button per profile except the deprecated blind', () => {
     mounted = mount().handle;
-    expect(document.querySelectorAll('[data-profile]').length).toBe(6);
+    const ids = Array.from(document.querySelectorAll('[data-profile]'), (b) =>
+      b.getAttribute('data-profile'),
+    );
+    expect(ids).toEqual(['visionImpaired', 'motor', 'cognitive', 'seizureSafe', 'adhd']);
+    expect(document.querySelector('[data-profile="seizureSafe"]')?.textContent).toBe(
+      'Reduce motion',
+    );
   });
 
   // A11Y-13: no landmarks leak into the host page; the heading names the dialog.
@@ -467,7 +474,7 @@ describe('profile pressed state', () => {
   it('starts unpressed and follows profiles, toggles and API changes', () => {
     const { handle } = mount();
     mounted = handle;
-    expect(document.querySelectorAll('[data-profile][aria-pressed="false"]').length).toBe(6);
+    expect(document.querySelectorAll('[data-profile][aria-pressed="false"]').length).toBe(5);
 
     click('[data-profile="visionImpaired"]');
     expect(pressed()).toEqual(['visionImpaired']);
@@ -494,6 +501,69 @@ describe('profile pressed state', () => {
     mounted = handle;
     click('[data-profile="visionImpaired"]');
     expect(pressed()).toEqual(['visionImpaired']);
+  });
+});
+
+// FEAT-04: a profile button is a toggle that takes back exactly its change.
+describe('profile toggle', () => {
+  const T = t('en');
+  const profile = (id: string): HTMLButtonElement =>
+    document.querySelector<HTMLButtonElement>(`[data-profile="${id}"]`)!;
+  const seed = (): WidgetState => ({
+    ...createDefaultState(),
+    features: { ...createDefaultState().features, grayscale: true, fontSize: true },
+    fontSizeLevel: 1.2,
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a second press restores the settings from before the first', () => {
+    saveState(STORAGE, seed());
+    mounted = mount(seed()).handle;
+    profile('visionImpaired').click();
+    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('true');
+    expect(loadState(STORAGE).contrastMode).toBe('high');
+
+    profile('visionImpaired').click();
+    const stored = loadState(STORAGE);
+    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('false');
+    expect(stored.features).toEqual(seed().features);
+    expect(stored.fontSizeLevel).toBe(1.2);
+    expect(stored.contrastMode).toBe('off');
+    expect(stored.profileUndo?.visionImpaired).toBeUndefined();
+    vi.advanceTimersByTime(150);
+    expect(document.querySelector('.aw-live')?.textContent).toBe(
+      `${T.profiles.visionImpaired}: ${T.values.off}`,
+    );
+  });
+
+  it('remembers what to restore across a reload', () => {
+    mounted = mount(seed()).handle;
+    profile('adhd').click();
+    mounted.destroy();
+    mounted = mount(loadState(STORAGE)).handle;
+    expect(profile('adhd').getAttribute('aria-pressed')).toBe('true');
+    profile('adhd').click();
+    const stored = loadState(STORAGE);
+    expect(stored.features.readingMask).toBe(false);
+    expect(stored.features.grayscale).toBe(true);
+  });
+
+  it('keeps what another pressed profile needs', () => {
+    mounted = mount().handle;
+    profile('visionImpaired').click();
+    profile('motor').click();
+    profile('visionImpaired').click();
+    expect(profile('motor').getAttribute('aria-pressed')).toBe('true');
+    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('false');
+    expect(loadState(STORAGE).features.bigCursor).toBe(true);
+    expect(loadState(STORAGE).features.highlightLinks).toBe(false);
   });
 });
 

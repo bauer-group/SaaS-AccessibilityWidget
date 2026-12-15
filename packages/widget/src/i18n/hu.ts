@@ -10,9 +10,8 @@ export const hu: Translation = {
     visionImpaired: 'Látássérült',
     motor: 'Mozgásszervi',
     cognitive: 'Kognitív / olvasási segítség',
-    seizureSafe: 'Rohambiztos',
+    seizureSafe: 'Mozgás csökkentése',
     adhd: 'ADHD / összpontosítás',
-    blind: 'Vak (képernyőolvasó)',
   },
   features: {
     h: 'Egyedi beállítások',

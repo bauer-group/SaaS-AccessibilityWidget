@@ -28,9 +28,9 @@ import {
 } from '../util/feature-icons.js';
 import { LANGUAGE_NAMES } from '../util/language-names.js';
 import { makeDraggable } from './drag.js';
-import { t, translations, type Translation } from '../i18n/index.js';
+import { t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
 import { applyState } from '../features/apply.js';
-import { applyProfile } from '../features/profile.js';
+import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
 import { collectReadableText, ttsActive, ttsStart, ttsStop } from '../features/tts.js';
 import { structureNavToggle } from '../features/structure-nav.js';
 import { cycleStep, saveState, STEPS } from '../state.js';
@@ -330,7 +330,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         make('div', {
           class: 'aw-profile-grid',
           attrs: { role: 'group' },
-          children: PROFILE_IDS.map((id) => {
+          // "blind" is deprecated (FEAT-04): API only, not offered here.
+          children: PROFILE_IDS.filter((id): id is PanelProfileId => id !== 'blind').map((id) => {
             const button = i18n(
               make('button', {
                 class: 'aw-profile-btn',
@@ -338,6 +339,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
               }),
               (T) => T.profiles[id],
             );
+            // Pressed while its settings are in force (A11Y-13); a press
+            // then takes it back (FEAT-04).
             syncs.push(() => button.setAttribute('aria-pressed', String(profileApplied(id))));
             return button;
           }),
@@ -547,33 +550,21 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     announce(message);
   }
 
-  /** The current state with profile `id` applied. */
-  function withProfile(id: ProfileId): WidgetState {
-    const next = applyProfile(state, id);
-    // Strip features the host has disabled so profile presets can't re-enable them.
-    for (const disabled of ctx.config.disabledFeatures) {
-      next.features[disabled] = false;
-    }
-    return next;
-  }
-
-  /**
-   * A profile is applied (aria-pressed, A11Y-13) while applying it again
-   * would change nothing: all its settings are in force, whatever else is.
-   */
+  /** Presets skip the features the host has disabled. */
   function profileApplied(id: ProfileId): boolean {
-    const next = withProfile(id);
-    return (
-      FEATURE_IDS.every((f) => !next.features[f] === !state.features[f]) &&
-      next.fontSizeLevel === state.fontSizeLevel &&
-      next.lineHeightLevel === state.lineHeightLevel &&
-      next.letterSpacingLevel === state.letterSpacingLevel &&
-      next.contrastMode === state.contrastMode
-    );
+    return isProfileApplied(state, id, ctx.config.disabledFeatures);
   }
 
-  function onProfileClick(id: ProfileId): void {
-    commit(withProfile(id), T.profiles[id]);
+  /** A profile button toggles: applies its preset, or takes it back. */
+  function onProfileClick(id: PanelProfileId): void {
+    if (profileApplied(id)) {
+      commit(
+        revertProfile(state, id, ctx.config.disabledFeatures),
+        `${T.profiles[id]}: ${T.values.off}`,
+      );
+    } else {
+      commit(applyProfile(state, id, ctx.config.disabledFeatures), T.profiles[id]);
+    }
   }
 
   function onReset(): void {
@@ -680,7 +671,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       const profile = el.getAttribute('data-profile');
       const action = el.getAttribute('data-aw-action');
       if (feature) onFeatureClick(feature as FeatureId);
-      else if (profile) onProfileClick(profile as ProfileId);
+      else if (profile) onProfileClick(profile as PanelProfileId);
       else if (action === 'close') ctx.onClose();
       else if (action === 'oversized')
         commit({ ...state, oversized: !state.oversized }, T.aria.oversized);

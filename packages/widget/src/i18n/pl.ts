@@ -10,9 +10,8 @@ export const pl: Translation = {
     visionImpaired: 'Słabowidzący',
     motor: 'Motoryczny',
     cognitive: 'Poznawczy / pomoc w czytaniu',
-    seizureSafe: 'Bezpieczny dla padaczki',
+    seizureSafe: 'Ogranicz ruch',
     adhd: 'ADHD / skupienie',
-    blind: 'Niewidomy (czytnik ekranu)',
   },
   features: {
     h: 'Ustawienia indywidualne',

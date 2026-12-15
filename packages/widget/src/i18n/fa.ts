@@ -10,9 +10,8 @@ export const fa: Translation = {
     visionImpaired: 'کم‌بینا',
     motor: 'حرکتی',
     cognitive: 'شناختی / کمک خواندن',
-    seizureSafe: 'ایمن در برابر تشنج',
+    seizureSafe: 'کاهش حرکت',
     adhd: 'ADHD / تمرکز',
-    blind: 'نابینا (صفحه‌خوان)',
   },
   features: {
     h: 'تنظیمات جداگانه',

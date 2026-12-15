@@ -128,5 +128,35 @@ describe('state module', () => {
       localStorage.setItem('aw-poison', JSON.stringify({ oversized: 'yes' }));
       expect(loadState('aw-poison').oversized).toBe(true);
     });
+
+    // FEAT-04: the values a profile replaced flow back into the state when
+    // it is taken back, so they get the same validation as the state itself.
+    it('keeps valid profileUndo entries and drops everything else', () => {
+      localStorage.setItem(
+        'aw-poison',
+        JSON.stringify({
+          profileUndo: {
+            visionImpaired: {
+              bigCursor: 0,
+              fontSizeLevel: 1.2,
+              contrastMode: 'off',
+              lineHeightLevel: 9,
+              letterSpacingLevel: 'x',
+              bogus: true,
+            },
+            motor: 'nope',
+            hacker: { grayscale: true },
+          },
+        }),
+      );
+      expect(loadState('aw-poison').profileUndo).toEqual({
+        visionImpaired: { bigCursor: false, fontSizeLevel: 1.2, contrastMode: 'off' },
+      });
+    });
+
+    it('omits profileUndo when none was stored', () => {
+      localStorage.setItem('aw-ok', JSON.stringify({ profileUndo: null }));
+      expect('profileUndo' in loadState('aw-ok')).toBe(false);
+    });
   });
 });

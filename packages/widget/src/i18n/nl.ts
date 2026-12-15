@@ -10,9 +10,8 @@ export const nl: Translation = {
     visionImpaired: 'Slechtziend',
     motor: 'Motoriek',
     cognitive: 'Cognitief / leeshulp',
-    seizureSafe: 'Epilepsie-veilig',
+    seizureSafe: 'Verminder beweging',
     adhd: 'ADHD / focus',
-    blind: 'Blind (schermlezer)',
   },
   features: {
     h: 'Individuele instellingen',

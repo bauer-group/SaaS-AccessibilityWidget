@@ -10,9 +10,8 @@ export const ur: Translation = {
     visionImpaired: 'کمزور بینائی',
     motor: 'حرکی',
     cognitive: 'ذہنی / پڑھنے کی مدد',
-    seizureSafe: 'دورہ‌محفوظ',
+    seizureSafe: 'حرکت کم کریں',
     adhd: 'ADHD / توجہ',
-    blind: 'نابینا (اسکرین ریڈر)',
   },
   features: {
     h: 'انفرادی ترتیبات',

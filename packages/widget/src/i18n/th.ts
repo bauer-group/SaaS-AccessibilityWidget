@@ -10,9 +10,8 @@ export const th: Translation = {
     visionImpaired: 'สายตาเลือนราง',
     motor: 'การเคลื่อนไหว',
     cognitive: 'ปัญญา / ช่วยอ่าน',
-    seizureSafe: 'ปลอดภัยต่อลมชัก',
+    seizureSafe: 'ลดการเคลื่อนไหว',
     adhd: 'ADHD / สมาธิ',
-    blind: 'ตาบอด (โปรแกรมอ่านหน้าจอ)',
   },
   features: {
     h: 'การตั้งค่าทีละรายการ',

@@ -10,9 +10,8 @@ export const ja: Translation = {
     visionImpaired: '視覚障害',
     motor: '肢体 / 運動',
     cognitive: '認知 / 読書補助',
-    seizureSafe: '発作対応',
+    seizureSafe: '動きを減らす',
     adhd: 'ADHD / 集中',
-    blind: '全盲(スクリーンリーダー)',
   },
   features: {
     h: '個別設定',

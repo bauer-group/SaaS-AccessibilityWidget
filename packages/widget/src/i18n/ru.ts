@@ -10,9 +10,8 @@ export const ru: Translation = {
     visionImpaired: 'Слабовидящие',
     motor: 'Моторика',
     cognitive: 'Когнитивные / помощь чтению',
-    seizureSafe: 'Безопасно при эпилепсии',
+    seizureSafe: 'Уменьшить движение',
     adhd: 'СДВГ / фокус',
-    blind: 'Слепые (экранный диктор)',
   },
   features: {
     h: 'Отдельные настройки',

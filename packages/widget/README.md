@@ -195,8 +195,12 @@ The widget provides **user-preference features** — it **never** alters the hos
 
 ## Profiles
 
-Presets activate several features at once: `visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`, `blind`.
+Presets activate several features at once: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (labelled "Reduce motion" since 1.6), `adhd`.
 (Features disabled via `disabledFeatures` are not activated by profiles.)
+
+In the panel a profile is a toggle: pressed (`aria-pressed`) while all its settings are in force, and pressing it again restores the settings its activation changed — except those another pressed profile also uses. The replaced values persist in `WidgetState.profileUndo`. `applyProfile()` only applies; applying an applied profile changes nothing.
+
+**Deprecated:** `blind` only switched visual aids that a screen reader user does not need. Since 1.6 the panel no longer offers it; `applyProfile('blind')` still works but logs a `console.warn` once per page. 2.0 removes it.
 
 ## Runtime API
 
@@ -206,7 +210,7 @@ Presets activate several features at once: `visionImpaired`, `motor`, `cognitive
 | `close()`           | `void`                | Close the panel                                                    |
 | `reset()`           | `void`                | Clear all preferences + reload the page                            |
 | `set(id, value)`    | `Promise<void>`       | Toggle a single feature                                            |
-| `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (6 profiles, see above)                     |
+| `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (see above)                                 |
 | `setLocale(locale)` | `Promise<boolean>`    | Switch language at runtime (persistent, panel re-renders live)     |
 | `setPosition(pos)`  | `void`                | Set the FAB to `{ x, y }` or back to the config anchor with `null` |
 | `getState()`        | `WidgetState \| null` | Read the persisted state synchronously                             |
@@ -475,8 +479,12 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 
 ### Profile
 
-Voreinstellungen aktivieren mehrere Features gleichzeitig: `visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`, `blind`.
+Voreinstellungen aktivieren mehrere Features gleichzeitig: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (seit 1.6 beschriftet als „Weniger Bewegung“), `adhd`.
 (Deaktivierte Features via `disabledFeatures` werden von Profilen nicht aktiviert.)
+
+Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle seine Einstellungen gelten, und ein erneuter Druck stellt die Einstellungen wieder her, die seine Aktivierung geändert hat — außer denen, die ein anderes gedrücktes Profil ebenfalls nutzt. Die ersetzten Werte stehen persistent in `WidgetState.profileUndo`. `applyProfile()` wendet nur an; ein bereits angewendetes Profil erneut anzuwenden ändert nichts.
+
+**Veraltet:** `blind` schaltete nur visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen. Seit 1.6 bietet das Panel es nicht mehr an; `applyProfile('blind')` funktioniert weiter, schreibt aber einmal pro Seite eine `console.warn`. 2.0 entfernt es.
 
 ### Runtime-API
 
@@ -486,7 +494,7 @@ Voreinstellungen aktivieren mehrere Features gleichzeitig: `visionImpaired`, `mo
 | `close()`           | `void`                | Panel schließen                                                  |
 | `reset()`           | `void`                | Alle Präferenzen löschen + Page-Reload                           |
 | `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln                                        |
-| `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (6 Profile, siehe oben)                   |
+| `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (siehe oben)                              |
 | `setLocale(locale)` | `Promise<boolean>`    | Sprache zur Laufzeit wechseln (persistent, Panel rerendert live) |
 | `setPosition(pos)`  | `void`                | FAB an `{ x, y }` setzen oder mit `null` auf Config-Anker zurück |
 | `getState()`        | `WidgetState \| null` | Persistenten State synchron lesen                                |

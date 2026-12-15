@@ -10,9 +10,8 @@ export const vi: Translation = {
     visionImpaired: 'Khiếm thị',
     motor: 'Vận động',
     cognitive: 'Nhận thức / hỗ trợ đọc',
-    seizureSafe: 'An toàn động kinh',
+    seizureSafe: 'Giảm chuyển động',
     adhd: 'ADHD / tập trung',
-    blind: 'Mù (đọc màn hình)',
   },
   features: {
     h: 'Cài đặt riêng lẻ',

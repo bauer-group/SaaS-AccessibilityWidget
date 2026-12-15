@@ -10,9 +10,8 @@ export const he: Translation = {
     visionImpaired: 'לקות ראייה',
     motor: 'מוטורי',
     cognitive: 'קוגניטיבי / עזר קריאה',
-    seizureSafe: 'בטוח מפני התקפים',
+    seizureSafe: 'הפחתת תנועה',
     adhd: 'ADHD / ריכוז',
-    blind: 'עיוור (קורא מסך)',
   },
   features: {
     h: 'הגדרות בודדות',

@@ -95,12 +95,10 @@ export const en = {
     motorHint: 'Big cursor · Animations paused · Thick focus',
     cognitiveLabel: 'Cognitive',
     cognitiveHint: 'Readable font · Line spacing · Reading guide',
-    seizureLabel: 'Seizure-safe',
+    seizureLabel: 'Reduce motion',
     seizureHint: 'Animations paused · Grayscale',
     adhdLabel: 'ADHD',
     adhdHint: 'Reading mask · Animations paused · Focus ring',
-    blindLabel: 'Blind (screen reader)',
-    blindHint: 'Structure navigation · Highlight links · Focus ring',
   },
 
   trial: {
@@ -172,7 +170,7 @@ export const en = {
     mClose: 'Close the panel',
     mReset: 'Clear all preferences + reload the page',
     mSet: 'Toggle a single feature',
-    mApply: 'Apply a profile preset (6 profiles)',
+    mApply: 'Apply a profile preset',
     mLocale: 'Switch language at runtime (persistent, panel re-renders live)',
     mPosition: 'Move the FAB to { x, y } or back to the anchor with null',
     mState: 'Read the persisted state synchronously',

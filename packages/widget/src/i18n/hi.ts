@@ -10,9 +10,8 @@ export const hi: Translation = {
     visionImpaired: 'दृष्टिबाधित',
     motor: 'मोटर / गतिविधि',
     cognitive: 'संज्ञानात्मक / पठन सहायता',
-    seizureSafe: 'दौरा-सुरक्षित',
+    seizureSafe: 'गति कम करें',
     adhd: 'ADHD / एकाग्रता',
-    blind: 'दृष्टिहीन (स्क्रीन रीडर)',
   },
   features: {
     h: 'एकल सेटिंग्स',

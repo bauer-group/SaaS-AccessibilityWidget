@@ -10,9 +10,8 @@ export const el: Translation = {
     visionImpaired: 'Προβλήματα όρασης',
     motor: 'Κινητικά',
     cognitive: 'Γνωστικά / βοήθεια ανάγνωσης',
-    seizureSafe: 'Ασφαλές για επιληψία',
+    seizureSafe: 'Μείωση κίνησης',
     adhd: 'ΔΕΠΥ / εστίαση',
-    blind: 'Τυφλοί (αναγνώστης οθόνης)',
   },
   features: {
     h: 'Επιμέρους ρυθμίσεις',

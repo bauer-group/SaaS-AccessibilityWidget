@@ -111,6 +111,33 @@ describe('core.applyProfile', () => {
     expect(saved.features.contrast).toBe(true);
   });
 
+  // FEAT-04: the API applies (idempotent); only the panel button toggles.
+  it('keeps a profile applied when applied twice', () => {
+    api().applyProfile('motor');
+    api().applyProfile('motor');
+    const saved = loadState(STORAGE);
+    expect(saved.features.bigCursor).toBe(true);
+    expect(saved.profileUndo?.motor).toEqual({
+      bigCursor: false,
+      focusOutline: false,
+      pauseAnimations: false,
+    });
+  });
+
+  it('still applies the deprecated blind profile and warns once, without debug', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(api().applyProfile('blind')).toBe(true);
+      api().applyProfile('blind');
+      expect(loadState(STORAGE).features.highlightLinks).toBe(true);
+      const deprecations = warn.mock.calls.filter(([m]) => String(m).includes('"blind"'));
+      expect(deprecations).toHaveLength(1);
+      expect(String(deprecations[0]?.[0])).toContain('2.0');
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('dispatches profileApplied with the profile id and resulting state', () => {
     const handler = vi.fn();
     const off = onWidgetEvent('profileApplied', handler);
@@ -341,6 +368,13 @@ describe('API changes while the panel is open', () => {
     expectStatus(`${en.aria.oversized}: ${en.values.off}`);
     api().applyProfile('motor');
     expectStatus(en.profiles.motor);
+    // The deprecated profile has no label: its settings are named instead.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    api().applyProfile('blind');
+    vi.mocked(console.warn).mockRestore();
+    expectStatus(
+      [en.features.structureNav, en.features.highlightLinks, en.features.focusOutline].join(', '),
+    );
     api().reset();
     expectStatus(en.resetDone);
   });

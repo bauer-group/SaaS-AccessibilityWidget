@@ -6,6 +6,7 @@
 import {
   isLocale,
   PROFILE_IDS,
+  PROFILES,
   type FeatureId,
   type Locale,
   type ProfileId,
@@ -37,6 +38,7 @@ export interface CoreOpenOptions {
 
 let panel: PanelHandle | null = null;
 let lastTrigger: HTMLElement | null = null;
+let warnedBlind = false;
 
 /**
  * Read the host-supplied config from window every time (over reading it
@@ -152,16 +154,26 @@ function applyProfileById(id: string): boolean {
     if (cfg.debug) console.warn(`[aw] core.applyProfile: unknown profile "${id}"; ignoring`);
     return false;
   }
-  const state = loadState(cfg.storageKey);
-  const next = applyProfile(state, id as ProfileId);
-  // Strip features the host has disabled so profile presets can't re-enable them.
-  for (const disabled of cfg.disabledFeatures) {
-    next.features[disabled] = false;
+  if (id === 'blind' && !warnedBlind) {
+    // FEAT-04: always, not only with debug — hosts must learn of the removal.
+    warnedBlind = true;
+    console.warn('[aw] applyProfile("blind") is deprecated and will be removed in 2.0');
   }
+  const profile = id as ProfileId;
+  // The preset skips features the host has disabled; applying an applied
+  // profile changes nothing (the API applies, only the panel toggles).
+  const next = applyProfile(loadState(cfg.storageKey), profile, cfg.disabledFeatures);
   saveState(cfg.storageKey, next);
   applyState(next);
-  panel?.update(next, (T) => T.profiles[id as ProfileId]);
-  dispatchWidgetEvent('profileApplied', { profile: id as ProfileId, state: next });
+  // "blind" has no panel label any more: name the settings it switched on.
+  panel?.update(next, (T) =>
+    profile === 'blind'
+      ? Object.keys(PROFILES.blind.features!)
+          .map((f) => T.features[f as FeatureId])
+          .join(', ')
+      : T.profiles[profile],
+  );
+  dispatchWidgetEvent('profileApplied', { profile, state: next });
   dispatchWidgetEvent('stateChange', { state: next });
   return true;
 }

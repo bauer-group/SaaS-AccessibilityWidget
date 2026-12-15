@@ -93,12 +93,10 @@ export const de: Dict = {
     motorHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
     cognitiveLabel: 'Kognition',
     cognitiveHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
-    seizureLabel: 'Anfallsicher',
+    seizureLabel: 'Weniger Bewegung',
     seizureHint: 'Animationen pausiert · Graustufen',
     adhdLabel: 'ADHS',
     adhdHint: 'Lesemaske · Animationen pausiert · Fokusring',
-    blindLabel: 'Blind (Screenreader)',
-    blindHint: 'Strukturnavigation · Links hervorheben · Fokusring',
   },
 
   trial: {
@@ -170,7 +168,7 @@ export const de: Dict = {
     mClose: 'Panel schließen',
     mReset: 'Alle Präferenzen löschen + Seite neu laden',
     mSet: 'Einzelnes Feature umschalten',
-    mApply: 'Profil-Preset anwenden (6 Profile)',
+    mApply: 'Profil-Preset anwenden',
     mLocale: 'Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)',
     mPosition: 'FAB auf { x, y } setzen oder mit null zum Anker zurück',
     mState: 'Den persistierten Zustand synchron lesen',
