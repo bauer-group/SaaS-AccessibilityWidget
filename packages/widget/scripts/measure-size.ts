@@ -31,8 +31,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +192 B for V2-04 (big hand and I-beam cursors). +16 B because the core
   // and CSS SRI digests baked into the loader change with every core or CSS
   // build: incompressible base64 that moves the gzip size by a few bytes
-  // (A11Y-01 changed both files and the unchanged loader grew 5 B).
-  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 576 },
+  // (A11Y-01 changed both files and the unchanged loader grew 5 B). +32 B
+  // for A11Y-07 (two-coloured focus rings on the FAB and for the focus
+  // feature, focused links keep their outline under "Highlight links").
+  'accessibility-widget-loader.min.js': { gzip: 6 * 1024 + 608 },
   'accessibility-widget-core.min.js': { gzip: 30 * 1024 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px).

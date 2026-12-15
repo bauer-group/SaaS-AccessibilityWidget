@@ -106,7 +106,6 @@
 .aw-close:hover,
 .aw-close:focus-visible {
   background: #f0f0f0;
-  outline: 2px solid #0058a3;
 }
 .aw-close svg {
   width: 20px;
@@ -134,11 +133,8 @@
   cursor: pointer;
 }
 .aw-tool:hover,
-.aw-tool:focus-within,
-.aw-tool:focus-visible {
+.aw-tool:focus-within {
   border-color: #0058a3;
-  outline: 3px solid #ff6a00;
-  outline-offset: 1px;
 }
 .aw-tool--lang {
   flex: 1 1 auto;
@@ -218,8 +214,6 @@
 .aw-profile-btn:focus-visible {
   background: #e5efff;
   border-color: #0058a3;
-  outline: 3px solid #ff6a00;
-  outline-offset: 1px;
 }
 
 .aw-feat-grid {
@@ -254,8 +248,7 @@
 .aw-feat:hover,
 .aw-feat:focus-visible {
   background: #eaf1f9;
-  outline: 3px solid #ff6a00;
-  outline-offset: 1px;
+  border-color: #0058a3;
 }
 .aw-feat.is-on {
   background: #eef5ff;
@@ -487,7 +480,6 @@
 .aw-reset:focus-visible {
   background: #c00;
   color: #fff;
-  outline: 3px solid #ff6a00;
 }
 .aw-statement-link {
   display: block;
@@ -506,7 +498,8 @@
 .aw-poweredby {
   font-size: 8px;
   font-weight: 400;
-  color: #999;
+  /* 7:1 on white (WCAG 1.4.3); #999 reached 2.85:1. */
+  color: #595959;
   margin: 10px 0 0;
   text-align: center;
   line-height: 1.3;
@@ -623,7 +616,18 @@
 #aw-struct-nav a:hover,
 #aw-struct-nav a:focus-visible {
   background: #eaf1f9;
-  outline: 2px solid #0058a3;
+}
+
+/* A11Y-07: two-colour focus indicator (WCAG technique C40) on every widget
+   control. The dark ring and the white halo contrast 17:1 with each other,
+   so one of them reaches 3:1 against any colour next to it — light, dark or
+   brand surfaces alike. Orange alone reached 2.87:1 on white. */
+.aw-panel :focus-visible,
+#aw-struct-nav :focus-visible,
+.aw-tool:focus-within {
+  outline: 3px solid #1a1a1a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
 }
 
 /* A11Y-01: on a narrow or short viewport (phone, landscape phone, 400 %

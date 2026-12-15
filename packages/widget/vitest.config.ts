@@ -1,5 +1,17 @@
 import { defineConfig } from 'vitest/config';
+import type { BrowserCommand } from 'vitest/node';
 import { playwright } from '@vitest/browser-playwright';
+
+/**
+ * Browser command `emulateMedia`: Playwright media emulation for the test
+ * page (dark mode, forced colours), which the Vitest browser API lacks.
+ * Each test file runs in its own Playwright page; reset with `null` values.
+ */
+const emulateMedia: BrowserCommand<
+  [options: { colorScheme?: 'light' | 'dark' | null; forcedColors?: 'active' | 'none' | null }]
+> = async (ctx, options) => {
+  await ctx.page.emulateMedia(options);
+};
 
 /**
  * Two projects (Vitest `test.projects`; both inherit `define` from here):
@@ -59,6 +71,7 @@ export default defineConfig({
             // test/browser/helpers.ts.
             viewport: { width: 1366, height: 1024 },
             instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
+            commands: { emulateMedia },
           },
         },
       },

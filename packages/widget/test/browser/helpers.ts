@@ -8,7 +8,7 @@
  * input (clicks, hover, keys); `host.win` / `host.doc` are for assertions.
  */
 import { expect, onTestFinished } from 'vitest';
-import { page, type FrameLocator, type Locator } from 'vitest/browser';
+import { commands, page, type FrameLocator, type Locator } from 'vitest/browser';
 import type { AxeResults } from 'axe-core';
 import axeSource from 'axe-core/axe.min.js?raw';
 import type { WidgetConfig, WidgetState } from '../../src/types/index.js';
@@ -173,4 +173,32 @@ export function insideViewport(host: Host, rect: DOMRect): boolean {
   return (
     rect.left >= 0 && rect.top >= 0 && rect.right <= clientWidth && rect.bottom <= clientHeight
   );
+}
+
+/** Emulate media features (dark mode, forced colours) for this test only. */
+export async function emulateMedia(
+  options: Parameters<typeof commands.emulateMedia>[0],
+): Promise<void> {
+  await commands.emulateMedia(options);
+  onTestFinished(() => commands.emulateMedia({ colorScheme: null, forcedColors: null }));
+}
+
+/** sRGB channels of a computed `rgb()` / `rgba()` colour. */
+export function rgb(color: string): [number, number, number] {
+  const m = /rgba?\((\d+), (\d+), (\d+)/.exec(color);
+  if (!m) throw new Error(`not an rgb() colour: ${color}`);
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+/** WCAG 2.x contrast ratio of two computed colours. */
+export function contrast(a: string, b: string): number {
+  const lum = (c: string): number => {
+    const [r, g, bl] = rgb(c).map((v) => {
+      const s = v / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
 }

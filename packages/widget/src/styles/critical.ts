@@ -70,8 +70,10 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
     // never icon fonts (icon class patterns, aria-hidden, empty icon hooks)
     // or code. Installed fonts only — nothing is downloaded.
     `html[data-aw-dyslexia] ${READABLE}{font-family:"Atkinson Hyperlegible",Verdana,Tahoma,sans-serif!important}` +
-    // links
-    'html[data-aw-highlight-links] a{text-decoration:underline!important;outline:2px solid #ffeb3b!important;background:#fffde7!important;color:#000!important}' +
+    // Highlight links. The yellow outline yields to the focus outline of a
+    // focused link — the host's own and the widget's (A11Y-07).
+    'html[data-aw-highlight-links] a{text-decoration:underline!important;background:#fffde7!important;color:#000!important}' +
+    'html[data-aw-highlight-links] a:not(:focus){outline:2px solid #ffeb3b!important}' +
     // Pause animations (FEAT-07): run CSS animations and transitions to their
     // end state at once instead of removing them (animation:none could leave
     // faded-in content invisible). features/motion.ts pauses Web Animations,
@@ -90,11 +92,14 @@ export function buildCriticalCss(opts: CriticalCssOptions): string {
       '19 3',
       'pointer',
     ) +
-    // thick focus
-    'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #ff6a00!important;outline-offset:2px!important}' +
+    // Thick focus, two-coloured (WCAG technique C40, A11Y-07): a dark ring
+    // inside a white halo, 17:1 to each other, so one of them reaches 3:1
+    // against any colour next to it. Orange alone reached 2.87:1 on white.
+    'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}' +
     // FAB
     `.aw-fab{position:fixed;width:48px;height:48px;border-radius:50%;background:${primaryColor};color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:${zIndex};padding:0;transition:transform .15s}` +
-    '.aw-fab:hover,.aw-fab:focus-visible{outline:3px solid #ff6a00;outline-offset:2px;transform:scale(1.05)}' +
+    '.aw-fab:hover,.aw-fab:focus-visible{transform:scale(1.05)}' +
+    '.aw-fab:focus-visible{outline:3px solid #1a1a1a;outline-offset:0;box-shadow:0 0 0 6px #fff}' +
     '.aw-fab svg{width:28px;height:28px;fill:currentColor}' +
     `.aw-fab--bottom-right{bottom:${offsetY}px;right:${offsetX}px}` +
     `.aw-fab--bottom-left{bottom:${offsetY}px;left:${offsetX}px}` +

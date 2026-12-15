@@ -114,4 +114,25 @@ describe('buildCriticalCss', () => {
       'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}',
     );
   });
+
+  // A11Y-07: focus stays visible — two-coloured rings, never removed.
+  it('lets a focused link keep its focus outline while links are highlighted', () => {
+    const css = buildCriticalCss(OPTS);
+    const rules = css.split('}').filter((r) => r.startsWith('html[data-aw-highlight-links]'));
+    expect(rules).toEqual([
+      'html[data-aw-highlight-links] a{text-decoration:underline!important;background:#fffde7!important;color:#000!important',
+      'html[data-aw-highlight-links] a:not(:focus){outline:2px solid #ffeb3b!important',
+    ]);
+  });
+
+  it('draws two-coloured focus rings on the FAB and for the focus feature', () => {
+    const css = buildCriticalCss(OPTS);
+    expect(css).not.toContain('#ff6a00');
+    expect(css).toContain(
+      '.aw-fab:focus-visible{outline:3px solid #1a1a1a;outline-offset:0;box-shadow:0 0 0 6px #fff}',
+    );
+    expect(css).toContain(
+      '{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}',
+    );
+  });
 });
