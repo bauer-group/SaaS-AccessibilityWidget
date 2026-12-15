@@ -12,6 +12,12 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: 'chore(deps)'
+    # Supply-chain cooldown: a release is only proposed once it is 3 days
+    # old (Dependabot's implicit default, made explicit). Must stay >= pnpm's
+    # minimumReleaseAge (1 day, pnpm-workspace.yaml) so Dependabot never
+    # proposes a version that pnpm would refuse to resolve.
+    cooldown:
+      default-days: 3
     ignore:
       # TypeScript 7.0 (native compiler) ships no JS API and typescript-eslint
       # refuses to load with it ("typescript-eslint does not support TS 7.0").
@@ -44,3 +50,11 @@ updates:
       timezone: Etc/UTC
     commit-message:
       prefix: 'chore(ci)'
+    cooldown:
+      default-days: 3
+    # House rule: actions are pinned to major tags (@v6), so only new majors
+    # are proposed. Full-semver pins (contributor-assistant/github-action
+    # @v2.6.1) therefore also move on a new major only.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
