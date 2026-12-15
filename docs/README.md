@@ -15,14 +15,15 @@ The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors
 
 ## Contents
 
-| Document                                                 | What it covers                                                      |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| [usage.md](./usage.md)                                   | Embedding the widget — **CDN (preferred)** or npm / self-hosted     |
-| [versioning.md](./versioning.md)                         | Versioning, the immutable/floating CDN path scheme, SRI             |
-| [configuration.md](./configuration.md)                   | `window.AccessibilityWidgetConfig` + the runtime API                |
-| [privacy.md](./privacy.md)                               | What is stored / transmitted, TTS voices, privacy-policy model text |
-| [authoring-integrations.md](./authoring-integrations.md) | Building a **new** integration (wrapper / plugin)                   |
-| [npm-publishing.md](./npm-publishing.md)                 | (Maintainers) how the core is published to npm                      |
+| Document                                                                     | What it covers                                                       |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [usage.md](./usage.md)                                                       | Embedding the widget — **CDN (preferred)** or npm / self-hosted      |
+| [versioning.md](./versioning.md)                                             | Versioning, the immutable/floating CDN path scheme, SRI              |
+| [configuration.md](./configuration.md)                                       | `window.AccessibilityWidgetConfig` + the runtime API                 |
+| [privacy.md](./privacy.md)                                                   | What is stored / transmitted, TTS voices, privacy-policy model text  |
+| [accessibility-statement-template.md](./accessibility-statement-template.md) | German template for your own accessibility statement (Anlage 3 BFSG) |
+| [authoring-integrations.md](./authoring-integrations.md)                     | Building a **new** integration (wrapper / plugin)                    |
+| [npm-publishing.md](./npm-publishing.md)                                     | (Maintainers) how the core is published to npm                       |
 
 ## The two integration paths at a glance
 
@@ -60,14 +61,15 @@ Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besuche
 
 ### Inhalt
 
-| Dokument                                                 | Was es abdeckt                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [usage.md](./usage.md)                                   | Einbinden des Widgets — **CDN (bevorzugt)** oder npm / Self-Hosted              |
-| [versioning.md](./versioning.md)                         | Versionierung, das Schema unveränderlicher/gleitender CDN-Pfade, SRI            |
-| [configuration.md](./configuration.md)                   | `window.AccessibilityWidgetConfig` + die Runtime-API                            |
-| [privacy.md](./privacy.md#-deutsch)                      | Was gespeichert / übertragen wird, TTS-Stimmen, Mustertext Datenschutzerklärung |
-| [authoring-integrations.md](./authoring-integrations.md) | Bau einer **neuen** Integration (Wrapper / Plugin)                              |
-| [npm-publishing.md](./npm-publishing.md)                 | (Maintainer) wie der Core auf npm veröffentlicht wird                           |
+| Dokument                                                                     | Was es abdeckt                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [usage.md](./usage.md)                                                       | Einbinden des Widgets — **CDN (bevorzugt)** oder npm / Self-Hosted              |
+| [versioning.md](./versioning.md)                                             | Versionierung, das Schema unveränderlicher/gleitender CDN-Pfade, SRI            |
+| [configuration.md](./configuration.md)                                       | `window.AccessibilityWidgetConfig` + die Runtime-API                            |
+| [privacy.md](./privacy.md#-deutsch)                                          | Was gespeichert / übertragen wird, TTS-Stimmen, Mustertext Datenschutzerklärung |
+| [accessibility-statement-template.md](./accessibility-statement-template.md) | Vorlage für die eigene Erklärung zur Barrierefreiheit (Anlage 3 BFSG)           |
+| [authoring-integrations.md](./authoring-integrations.md)                     | Bau einer **neuen** Integration (Wrapper / Plugin)                              |
+| [npm-publishing.md](./npm-publishing.md)                                     | (Maintainer) wie der Core auf npm veröffentlicht wird                           |
 
 ### Die zwei Integrationswege auf einen Blick
 
