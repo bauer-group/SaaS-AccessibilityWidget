@@ -264,18 +264,31 @@ export const en = {
     title: 'Accessibility statement',
     back: '← Back to the demo',
     intro:
-      'BAUER GROUP is committed to making the <strong>Accessibility Widget</strong> website accessible in accordance with the German Accessibility Strengthening Act (BFSG) and EN 301 549 / WCAG 2.2 AA.',
-    conformanceTitle: 'Conformance status',
+      'This statement covers the demo and documentation website <strong>accessibility.widget.professional-hosting.com</strong> run by BAUER GROUP. It is structured along Annex 3 (Anlage 3) of the German Accessibility Strengthening Act (BFSG).',
+    serviceTitle: 'Description of the service',
+    serviceBody:
+      'The website presents the open-source Accessibility Widget: a live demo, reference pages for configuration, API and events, a playground, and legal pages. It is free to use without registration; no contracts are concluded and nothing is sold.',
+    useTitle: 'How the website is used',
+    useBody:
+      'All content is available directly in the browser. The page language can be switched between German and English in the header. The interactive areas (profiles, API explorer, configuration, playground) control the widget only in your browser — your input and settings stay there. You open the widget with the button in the bottom-right corner or with <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd>.',
+    requirementsTitle: 'How the accessibility requirements are met',
+    requirementsBody:
+      '<p>The benchmark is WCAG 2.2 level AA, on which the web requirements of EN 301 549 are based. Measures include:</p><ul><li>semantic HTML with landmarks, a heading hierarchy and a skip link to the main content,</li><li>the page language is marked up with <code>lang</code>, also after switching languages,</li><li>a visible keyboard focus,</li><li>light and dark colour schemes that follow the system setting, and respect for reduced-motion preferences.</li></ul><p>The widget is an <em>additional</em> offer with individual display and reading aids. It does not replace any of these measures and does not by itself make the website accessible.</p>',
+    conformanceTitle: 'Conformance status and known barriers',
     conformanceBody:
-      'This website is <strong>partially conformant</strong>. The barriers listed on the <a href="/">demo page</a> are <em>intentional</em> and serve as a scanner test target. In a real production system they would be fixed.',
-    contactTitle: 'Contact / feedback (§ 14 BFSG)',
+      '<p>This website is <strong>partially conformant</strong> with WCAG 2.2 level AA. Known barriers:</p><ul><li>The <a href="/playground.html#scanner">scanner test zone on the playground page</a> <em>intentionally</em> contains barriers as a target for automated testing tools: an image without a text alternative, non-descriptive link text (“click here”), a button with insufficient contrast (&lt; 4.5:1) and an input without a label. They are kept on purpose.</li><li>After loading, the sub-pages show the same page title as the home page (WCAG 2.4.2).</li></ul>',
+    contactTitle: 'Feedback and contact',
     contactBody:
       'Please report barriers, feedback or accessibility requests to:<br /><strong>BAUER GROUP</strong><br />3 Ana Politkovskaia Street<br />Building 6<br />0186 Tbilisi<br />Georgia<br /><br />Phone: <a href="tel:+995322501220">+995 32 250 12 20</a><br />E-Mail: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a>',
-    enforcementTitle: 'Enforcement procedure',
+    enforcementTitle: 'Conciliation procedure',
     enforcementBody:
-      'If you do not receive a satisfactory response, you may contact the federal conciliation body:<br />Schlichtungsstelle des Bundes für Barrierefreiheit<br />Mauerstraße 53, 10117 Berlin, Germany<br />E-Mail: <a href="mailto:info@schlichtungsstelle-bfsg.de">info@schlichtungsstelle-bfsg.de</a>',
+      '<p>If you believe that this service does not meet the accessibility requirements and we cannot resolve your concern satisfactorily, you can apply for conciliation under § 34 BFSG at the conciliation body under § 16 of the German Disability Equality Act (BGG):</p><p>Schlichtungsstelle nach dem Behindertengleichstellungsgesetz<br />bei dem Beauftragten der Bundesregierung für die Belange von Menschen mit Behinderungen<br />Mauerstraße 53<br />10117 Berlin<br />Phone: <a href="tel:+4930185272805">+49 30 18527-2805</a><br />E-Mail: <a href="mailto:info@schlichtungsstelle-bgg.de">info@schlichtungsstelle-bgg.de</a><br />Web: <a href="https://www.schlichtungsstelle-bgg.de" rel="noopener">www.schlichtungsstelle-bgg.de</a></p>',
+    authorityTitle: 'Competent market surveillance authority',
+    authorityBody:
+      'Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF AöR)<br />Carl-Miller-Straße 6<br />39112 Magdeburg<br />Phone: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />Web: <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>',
     createdTitle: 'Preparation of this statement',
-    createdBody: 'Created on 21 April 2026. Last reviewed: 21 June 2026.',
+    createdBody:
+      'Created on 21 April 2026. Last reviewed: 21 June 2026. Revised and restructured along Annex 3 BFSG on 15 December 2026.',
   },
 
   impressum: {

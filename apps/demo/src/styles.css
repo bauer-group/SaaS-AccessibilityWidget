@@ -1567,7 +1567,8 @@ html.i18n-cloak body {
   color: var(--ink);
 }
 
-.legal-doc p {
+.legal-doc p,
+.legal-doc ul {
   color: var(--ink-muted);
 }
 

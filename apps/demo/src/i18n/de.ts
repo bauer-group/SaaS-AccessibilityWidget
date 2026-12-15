@@ -262,18 +262,31 @@ export const de: Dict = {
     title: 'Erklärung zur Barrierefreiheit',
     back: '← Zurück zur Demo',
     intro:
-      'Die BAUER GROUP ist bemüht, die Website <strong>Accessibility Widget</strong> im Einklang mit dem Barrierefreiheitsstärkungsgesetz (BFSG) und der EN 301 549 / WCAG 2.2 AA barrierefrei zu gestalten.',
-    conformanceTitle: 'Stand der Vereinbarkeit',
+      'Diese Erklärung gilt für die Demo- und Dokumentationswebsite <strong>accessibility.widget.professional-hosting.com</strong> der BAUER GROUP. Sie ist nach Anlage 3 des Barrierefreiheitsstärkungsgesetzes (BFSG) gegliedert.',
+    serviceTitle: 'Beschreibung des Angebots',
+    serviceBody:
+      'Die Website stellt das Open-Source-Widget „Accessibility Widget“ vor: eine Live-Demo, Referenzseiten zu Konfiguration, API und Events, einen Playground sowie Rechtstexte. Die Nutzung ist kostenlos und ohne Registrierung möglich; es werden keine Verträge geschlossen und nichts verkauft.',
+    useTitle: 'Nutzung der Website',
+    useBody:
+      'Alle Inhalte sind direkt im Browser abrufbar. Die Seitensprache lässt sich in der Kopfzeile zwischen Deutsch und Englisch umschalten. Die interaktiven Bereiche (Profile, API-Explorer, Konfiguration, Playground) steuern das Widget nur in deinem Browser — deine Eingaben und Einstellungen bleiben dort. Das Widget öffnest du über den Button unten rechts oder mit <kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd>.',
+    requirementsTitle: 'Wie die Barrierefreiheitsanforderungen erfüllt werden',
+    requirementsBody:
+      '<p>Maßstab sind die WCAG 2.2 Stufe AA, auf denen die Web-Anforderungen der EN 301 549 aufbauen. Umgesetzt sind unter anderem:</p><ul><li>semantisches HTML mit Landmarks, Überschriftenhierarchie und Sprunglink zum Hauptinhalt,</li><li>die Seitensprache ist per <code>lang</code> ausgezeichnet, auch nach dem Umschalten,</li><li>ein sichtbarer Tastaturfokus,</li><li>helles und dunkles Farbschema nach Systemeinstellung sowie Berücksichtigung reduzierter Bewegung.</li></ul><p>Das Widget ist ein <em>zusätzliches</em> Angebot mit individuellen Anzeige- und Lesehilfen. Es ersetzt keine dieser Maßnahmen und macht die Website nicht von sich aus barrierefrei.</p>',
+    conformanceTitle: 'Stand der Vereinbarkeit und bekannte Barrieren',
     conformanceBody:
-      'Diese Website ist <strong>teilweise konform</strong>. Die auf der <a href="/">Demo-Seite</a> aufgeführten Barrieren sind <em>absichtlich</em> eingebaut und dienen als Scanner-Testziel. In einem echten Produktivsystem wären sie behoben.',
-    contactTitle: 'Kontakt / Feedback (§ 14 BFSG)',
+      '<p>Diese Website ist <strong>teilweise konform</strong> mit den WCAG 2.2 Stufe AA. Bekannte Barrieren:</p><ul><li>Die <a href="/playground.html#scanner">Scanner-Testzone auf der Playground-Seite</a> enthält <em>absichtlich</em> Barrieren als Testziel für automatisierte Prüfwerkzeuge: ein Bild ohne Textalternative, einen nicht aussagekräftigen Linktext („hier klicken“), einen Button mit zu geringem Kontrast (&lt; 4,5:1) und ein Eingabefeld ohne Beschriftung. Sie bleiben bewusst bestehen.</li><li>Die Unterseiten zeigen nach dem Laden denselben Seitentitel wie die Startseite (WCAG 2.4.2).</li></ul>',
+    contactTitle: 'Feedback und Kontakt',
     contactBody:
       'Barrieren, Feedback oder Anfragen zur Barrierefreiheit richtest du bitte an:<br /><strong>BAUER GROUP</strong><br />3 Ana Politkovskaia Street<br />Building 6<br />0186 Tbilisi<br />Georgien<br /><br />Telefon: <a href="tel:+995322501220">+995 32 250 12 20</a><br />E-Mail: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a>',
-    enforcementTitle: 'Durchsetzungsverfahren',
+    enforcementTitle: 'Schlichtungsverfahren',
     enforcementBody:
-      'Erhältst du keine zufriedenstellende Antwort, kannst du dich an die Schlichtungsstelle des Bundes wenden:<br />Schlichtungsstelle des Bundes für Barrierefreiheit<br />Mauerstraße 53, 10117 Berlin<br />E-Mail: <a href="mailto:info@schlichtungsstelle-bfsg.de">info@schlichtungsstelle-bfsg.de</a>',
+      '<p>Wenn du der Ansicht bist, dass dieses Angebot die Barrierefreiheitsanforderungen nicht erfüllt, und wir dein Anliegen nicht zufriedenstellend lösen können, kannst du nach § 34 BFSG ein Schlichtungsverfahren bei der Schlichtungsstelle nach § 16 des Behindertengleichstellungsgesetzes (BGG) beantragen:</p><p>Schlichtungsstelle nach dem Behindertengleichstellungsgesetz<br />bei dem Beauftragten der Bundesregierung für die Belange von Menschen mit Behinderungen<br />Mauerstraße 53<br />10117 Berlin<br />Telefon: <a href="tel:+4930185272805">+49 30 18527-2805</a><br />E-Mail: <a href="mailto:info@schlichtungsstelle-bgg.de">info@schlichtungsstelle-bgg.de</a><br />Web: <a href="https://www.schlichtungsstelle-bgg.de" rel="noopener">www.schlichtungsstelle-bgg.de</a></p>',
+    authorityTitle: 'Zuständige Marktüberwachungsbehörde',
+    authorityBody:
+      'Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF AöR)<br />Carl-Miller-Straße 6<br />39112 Magdeburg<br />Telefon: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />Web: <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>',
     createdTitle: 'Erstellung dieser Erklärung',
-    createdBody: 'Erstellt am 21. April 2026. Letzte Bewertung: 21. Juni 2026.',
+    createdBody:
+      'Erstellt am 21. April 2026. Letzte Bewertung: 21. Juni 2026. Überarbeitet und nach Anlage 3 BFSG gegliedert am 15. Dezember 2026.',
   },
 
   impressum: {
