@@ -31,19 +31,21 @@ All commands run from the repo root. Both Vitest projects live in [`packages/wid
 
 [`test/browser/helpers.ts`](packages/widget/test/browser/helpers.ts) provides the building blocks:
 
-| Helper                            | Purpose                                                                                                                                                                                        |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mountWidget(opts)`               | Fresh host page in a same-origin `<iframe>` with the documented loader tag; options for `config`, persisted `state`, host `head`/`body` markup, `lang` and `viewport`. Removed after the test. |
-| `host.ui`, `host.locate()`        | Real Playwright input (click, hover, keys) inside the host page.                                                                                                                               |
-| `host.openPanel()`                | Clicks the FAB, waits for the panel and for `widget.css`.                                                                                                                                      |
-| `host.liveText()`                 | Current text of the panel's status live region.                                                                                                                                                |
-| `host.setViewport()`, `VIEWPORTS` | Resize the host page; the matrix 320×256, 375×667, 768×1024, 1280×505, 1366×768.                                                                                                               |
-| `runAxe(host, element)`           | axe-core inside the host page, limited to the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `EN-301-549`.                                                                       |
-| `insideViewport()`                | Whether a rect lies fully inside the host viewport.                                                                                                                                            |
+| Helper                            | Purpose                                                                                                                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mountWidget(opts)`               | Fresh host page in a same-origin `<iframe>` with the documented loader tag; options for `config`, persisted `state`, host `head`/`body` markup, `lang`, `dir` and `viewport`. Removed after the test. |
+| `host.ui`, `host.locate()`        | Real Playwright input (click, hover, keys) inside the host page.                                                                                                                                      |
+| `host.openPanel()`                | Clicks the FAB, waits for the panel and for `widget.css`.                                                                                                                                             |
+| `host.liveText()`                 | Current text of the panel's status live region.                                                                                                                                                       |
+| `host.setViewport()`, `VIEWPORTS` | Resize the host page; the matrix 320×256, 375×667, 768×1024, 1280×505, 1366×768.                                                                                                                      |
+| `runAxe(host, element)`           | axe-core inside the host page, limited to the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `EN-301-549`.                                                                              |
+| `insideViewport()`                | Whether a rect lies fully inside the host viewport.                                                                                                                                                   |
+| `emulateMedia()`                  | Dark mode or forced colours for one test, via Playwright media emulation (custom browser command in `vitest.config.ts`).                                                                              |
+| `contrast()`                      | WCAG contrast ratio of two computed colours.                                                                                                                                                          |
 
 The browser locale is pinned to `en-US`, so results do not depend on the machine's language.
 
-**Known defects** are pinned with `it.fails` and a comment naming the audit item, e.g. A11Y-01 (panel leaves small viewports). Such a test turns red as soon as the defect is fixed — then switch it back to `it`.
+**Known defects** are pinned with `it.fails` and a comment naming the audit item. Such a test turns red as soon as the defect is fixed — then switch it back to `it`.
 
 Failure screenshots land in `packages/widget/.vitest/` (git-ignored).
 
@@ -123,19 +125,21 @@ Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/wid
 
 [`test/browser/helpers.ts`](packages/widget/test/browser/helpers.ts) liefert die Bausteine:
 
-| Helper                            | Zweck                                                                                                                                                                                                                 |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mountWidget(opts)`               | Frische Host-Seite in einem same-origin-`<iframe>` mit dem dokumentierten Loader-Tag; Optionen für `config`, gespeicherten `state`, Host-Markup in `head`/`body`, `lang` und `viewport`. Wird nach dem Test entfernt. |
-| `host.ui`, `host.locate()`        | Echte Playwright-Eingaben (Klick, Hover, Tasten) in der Host-Seite.                                                                                                                                                   |
-| `host.openPanel()`                | Klickt den FAB, wartet auf das Panel und auf `widget.css`.                                                                                                                                                            |
-| `host.liveText()`                 | Aktueller Text der Status-Live-Region des Panels.                                                                                                                                                                     |
-| `host.setViewport()`, `VIEWPORTS` | Host-Seite skalieren; die Matrix 320×256, 375×667, 768×1024, 1280×505, 1366×768.                                                                                                                                      |
-| `runAxe(host, element)`           | axe-core in der Host-Seite, beschränkt auf die Tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `EN-301-549`.                                                                                             |
-| `insideViewport()`                | Ob ein Rechteck vollständig im Host-Viewport liegt.                                                                                                                                                                   |
+| Helper                            | Zweck                                                                                                                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mountWidget(opts)`               | Frische Host-Seite in einem same-origin-`<iframe>` mit dem dokumentierten Loader-Tag; Optionen für `config`, gespeicherten `state`, Host-Markup in `head`/`body`, `lang`, `dir` und `viewport`. Wird nach dem Test entfernt. |
+| `host.ui`, `host.locate()`        | Echte Playwright-Eingaben (Klick, Hover, Tasten) in der Host-Seite.                                                                                                                                                          |
+| `host.openPanel()`                | Klickt den FAB, wartet auf das Panel und auf `widget.css`.                                                                                                                                                                   |
+| `host.liveText()`                 | Aktueller Text der Status-Live-Region des Panels.                                                                                                                                                                            |
+| `host.setViewport()`, `VIEWPORTS` | Host-Seite skalieren; die Matrix 320×256, 375×667, 768×1024, 1280×505, 1366×768.                                                                                                                                             |
+| `runAxe(host, element)`           | axe-core in der Host-Seite, beschränkt auf die Tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `EN-301-549`.                                                                                                    |
+| `insideViewport()`                | Ob ein Rechteck vollständig im Host-Viewport liegt.                                                                                                                                                                          |
+| `emulateMedia()`                  | Dark Mode oder Forced Colors für einen Test, über die Medien-Emulation von Playwright (eigenes Browser-Kommando in `vitest.config.ts`).                                                                                      |
+| `contrast()`                      | WCAG-Kontrastverhältnis zweier berechneter Farben.                                                                                                                                                                           |
 
 Die Browser-Locale ist auf `en-US` festgelegt, damit Ergebnisse nicht von der Systemsprache abhängen.
 
-**Bekannte Fehler** sind mit `it.fails` und einem Kommentar mit der Audit-ID markiert, z. B. A11Y-01 (Panel verlässt kleine Viewports). Ein solcher Test wird rot, sobald der Fehler behoben ist — dann zurück auf `it` stellen.
+**Bekannte Fehler** sind mit `it.fails` und einem Kommentar mit der Audit-ID markiert. Ein solcher Test wird rot, sobald der Fehler behoben ist — dann zurück auf `it` stellen.
 
 Fehler-Screenshots landen in `packages/widget/.vitest/` (git-ignoriert).
 
