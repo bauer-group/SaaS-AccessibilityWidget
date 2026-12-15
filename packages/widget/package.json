@@ -38,6 +38,7 @@
     "test:watch": "vitest --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "test:browser": "tsx scripts/build.ts && vitest run --project browser",
+    "e2e:cdn": "tsx scripts/e2e-cdn.ts",
     "typecheck": "tsc --noEmit",
     "size": "tsx scripts/measure-size.ts",
     "clean": "rimraf dist coverage"
