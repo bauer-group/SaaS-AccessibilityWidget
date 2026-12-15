@@ -14,7 +14,7 @@ Free to use, modify and redistribute under the terms of the **GNU Affero General
 
 Core obligation: anyone who embeds, modifies, or offers the widget as a (hosted) service must make the **complete corresponding source code** — including their own changes — available to users under the AGPL-3.0. This applies explicitly even when users only interact with the software over a network (AGPL §13). Delivering the (even minified) JavaScript to the browser is already a "conveying" and triggers the disclosure obligation.
 
-For most first-party embeds (e.g. a company using the widget for its own BFSG compliance on its website), the AGPL is entirely sufficient and free.
+For most first-party embeds (e.g. a company embedding the widget on its own website), the AGPL is entirely sufficient and free.
 
 ## 2. Commercial license
 
@@ -85,7 +85,7 @@ Frei nutzbar, veränderbar und weiterverteilbar unter den Bedingungen der **GNU 
 
 Kernpflicht: Wer das Widget einbettet, verändert oder als (gehosteten) Dienst anbietet, muss den **vollständigen, entsprechenden Quellcode** — inklusive eigener Änderungen — den Nutzern unter der AGPL-3.0 zugänglich machen. Das gilt ausdrücklich auch dann, wenn die Nutzer nur über das Netzwerk mit der Software interagieren (AGPL §13). Auslieferung des (auch minifizierten) JavaScripts an den Browser ist bereits ein „conveying" und löst die Offenlegungspflicht aus.
 
-Für die meisten Eigen-Einbindungen (z. B. ein Unternehmen, das das Widget zur eigenen BFSG-Konformität auf seiner Website nutzt) ist die AGPL völlig ausreichend und kostenlos.
+Für die meisten Eigen-Einbindungen (z. B. ein Unternehmen, das das Widget auf seiner eigenen Website einbindet) ist die AGPL völlig ausreichend und kostenlos.
 
 ### 2. Kommerzielle Lizenz
 
