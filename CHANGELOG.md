@@ -4,6 +4,28 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [1.5.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.4.8...v1.5.0) (2026-12-15)
+
+### 🚀 Features
+
+* **i18n:** added Latvian language ([4b231e7](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/4b231e774704ea7417ea58107e6b46f79b91ad97)), references [#18](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/18)
+
+### 💄 UI/UX Improvements
+
+* **ci:** formatted dependabot.yml with Prettier ([62890ba](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/62890bafeecf3f7e6575009eed8013f4efd4d3f2)), references [#24](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/24)
+
+### 🔧 Maintenance
+
+* **ci:** bump actions/setup-node from 6 to 7 ([f6a061e](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/f6a061e083d81957c1f5bd841c69b724cf33b9fa))
+* **deps:** added minimatch override for 11.0.10 ([6ae0b75](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/6ae0b7552d0883fe738c33dea6e406398afe9520))
+* **deps:** added terser override for 5.51.3 ([7e47409](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/7e4740975c9081cbfefa925490cdb016bb66166c))
+* **deps:** bump @aws-sdk/client-s3 ([#27](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/27)) ([021124e](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/021124ed5a84455d799c78bcd2a7fd00587f1456))
+* **deps:** bump the dev-dependencies group with 15 updates ([73f5e06](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/73f5e0633e1f71b77a3527ad4ebcad0cc35bf245))
+* **deps:** bump the npm-minor-and-patch group across 1 directory with 6 updates ([6c9fb59](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/6c9fb59e2ecae5167e1d2ed6f64757cfa614207d))
+* **deps:** bump the npm-minor-and-patch group with 6 updates ([#29](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/29)) ([03babd0](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/03babd077acb1697a69b7c17486130cd73e441af))
+* **deps:** bump vite from 8.0.16 to 8.1.6 ([165d1b2](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/165d1b230d5aa88e23979a82234556d6a9845a6c))
+* **deps:** updated cross-spawn to 7.1.2 ([bad3bfe](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/bad3bfe4c079557f92d392c7c567e4cd2c15cc20))
+
 ## [1.4.8](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.4.7...v1.4.8) (2026-10-11)
 
 ### 🐛 Bug Fixes
