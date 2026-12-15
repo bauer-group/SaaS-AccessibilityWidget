@@ -9,7 +9,7 @@
  */
 import { expect, onTestFinished } from 'vitest';
 import { commands, page, type FrameLocator, type Locator } from 'vitest/browser';
-import type { AxeResults } from 'axe-core';
+import type { AxeResults, ElementContext } from 'axe-core';
 import axeSource from 'axe-core/axe.min.js?raw';
 import type { WidgetConfig, WidgetState } from '../../src/types/index.js';
 
@@ -168,10 +168,14 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
 }
 
 /**
- * Run axe-core inside the host page on `context`, restricted to AXE_TAGS.
- * axe is injected into the host window because it audits its own document.
+ * Run axe-core inside the host page on `context` (an element, or axe's
+ * `{ include: [...] }`), restricted to AXE_TAGS. axe is injected into the
+ * host window because it audits its own document. It audits settled styles:
+ * running transitions finish first, else a control that widget.css has just
+ * styled is measured in a colour halfway from the browser default.
  */
-export async function runAxe(host: Host, context: Element): Promise<AxeResults> {
+export async function runAxe(host: Host, context: ElementContext): Promise<AxeResults> {
+  await Promise.all(host.doc.getAnimations().map((a) => a.finished.catch(() => undefined)));
   if (!host.win.axe) {
     const script = host.doc.createElement('script');
     script.textContent = axeSource;
