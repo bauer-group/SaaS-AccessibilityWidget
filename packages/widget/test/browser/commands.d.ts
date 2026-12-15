@@ -6,6 +6,7 @@ declare module 'vitest/browser' {
     emulateMedia: (options: {
       colorScheme?: 'light' | 'dark' | null;
       forcedColors?: 'active' | 'none' | null;
+      media?: 'print' | 'screen' | null;
     }) => Promise<void>;
   }
 }

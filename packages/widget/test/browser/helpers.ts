@@ -185,12 +185,14 @@ export function insideViewport(host: Host, rect: DOMRect): boolean {
   );
 }
 
-/** Emulate media features (dark mode, forced colours) for this test only. */
+/** Emulate media features (dark mode, forced colours, print) for this test only. */
 export async function emulateMedia(
   options: Parameters<typeof commands.emulateMedia>[0],
 ): Promise<void> {
   await commands.emulateMedia(options);
-  onTestFinished(() => commands.emulateMedia({ colorScheme: null, forcedColors: null }));
+  onTestFinished(() =>
+    commands.emulateMedia({ colorScheme: null, forcedColors: null, media: null }),
+  );
 }
 
 /** sRGB channels of a computed `rgb()` / `rgba()` colour. */

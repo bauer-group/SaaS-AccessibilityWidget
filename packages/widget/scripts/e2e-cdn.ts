@@ -18,15 +18,23 @@
  * fulfilment answers CORS by itself, so CORS is proven by the `versioned`
  * scenario, whose SRI-pinned loader needs the CDN's CORS header.)
  *
- * Add a scenario by appending to `scenarios` (e.g. response headers for a
- * strict CSP page).
+ * The csp-* scenarios serve the host page with a strict Content Security
+ * Policy and Trusted Types enforcement (SEC-02): no CSP violation may be
+ * reported, the FAB must be styled, the panel must open and a feature must
+ * apply its host effect. They cover a nonce + CDN allowlist, 'strict-dynamic'
+ * with nonces only, the <style> fallback allowed by the hash published in
+ * integrity.json (constructable stylesheets removed), and a page whose
+ * trusted-types directive refuses the widget's policy but whose default
+ * policy accepts the core URL.
+ *
+ * Add a scenario by appending to `scenarios`.
  */
 import { createServer, type Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Browser } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', 'dist');
@@ -60,7 +68,21 @@ interface Scenario {
   pinned: boolean;
   /** Serve a modified core: the panel must NOT open (SRI blocks it). */
   tamperCore?: boolean;
+  /** CSP nonce: on the loader tag and the page's inline scripts. */
+  nonce?: string;
+  /** `window.AccessibilityWidgetConfig`, set by an inline script. */
+  config?: Record<string, unknown>;
+  /** Extra inline script in <head> (e.g. a Trusted Types default policy). */
+  headScript?: string;
+  /** Remove constructable stylesheets, as in pre-2023 engines: <style> fallback. */
+  legacyStyles?: boolean;
+  /** Check FAB styling, FAB inset and a feature's host effect (CSP scenarios). */
+  styling?: { fabColor: string; fabInset: string };
+  /** Expected `accessibility-widget:error` phases (and their CSP reports). */
+  expectErrors?: string[];
 }
+
+const NONCE = 'e2eN0nce';
 
 function listen(server: Server): Promise<string> {
   return new Promise((done, fail) => {
@@ -102,11 +124,15 @@ function hostServer(scenarios: Scenario[]): Server {
       res.writeHead(req.url === '/favicon.ico' ? 204 : 404).end();
       return;
     }
-    const tag = `<script src="${s.loaderUrl}"${s.loaderAttrs ?? ''} defer></script>`;
+    const nonce = s.nonce ? ` nonce="${s.nonce}"` : '';
+    const inline = (js: string | undefined) => (js ? `<script${nonce}>${js}</script>` : '');
+    const tag = `<script src="${s.loaderUrl}"${s.loaderAttrs ?? ''}${nonce} defer></script>`;
     res
       .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...s.headers })
       .end(
         `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${s.name}</title>` +
+          inline(s.config && `window.AccessibilityWidgetConfig=${JSON.stringify(s.config)}`) +
+          inline(s.headScript) +
           `</head><body><main><h1>Host page</h1><p>Content.</p></main>${tag}</body></html>`,
       );
   });
@@ -125,13 +151,18 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
       body = Buffer.concat([body, Buffer.from(';')]);
     await route.fulfill({ response, body });
   });
-  await context.addInitScript(() => {
-    const w = window as unknown as { __awErrors: unknown[] };
+  await context.addInitScript((legacyStyles) => {
+    const w = window as unknown as { __awErrors: unknown[]; __csp: string[] };
     w.__awErrors = [];
+    w.__csp = [];
     document.addEventListener('accessibility-widget:error', (e) =>
       w.__awErrors.push((e as CustomEvent).detail),
     );
-  });
+    document.addEventListener('securitypolicyviolation', (e) =>
+      w.__csp.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sample}`.trim()),
+    );
+    if (legacyStyles) Reflect.deleteProperty(Document.prototype, 'adoptedStyleSheets');
+  }, Boolean(s.legacyStyles));
 
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
@@ -189,15 +220,64 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
           `expected SRI ${s.pinned ? 'on' : 'off'} for core + CSS, got ${JSON.stringify(pins)}`,
         );
       }
-      const widgetErrors = await errors();
-      if (widgetErrors.length)
-        problems.push(`widget error events: ${JSON.stringify(widgetErrors)}`);
-      problems.push(...consoleErrors.map((t) => `console error: ${t}`));
+      if (s.styling) problems.push(...(await checkStyling(page, s)));
+      const phases = ((await errors()) as { phase: string }[]).map((d) => d.phase);
+      const expected = s.expectErrors ?? [];
+      if (JSON.stringify(phases) !== JSON.stringify(expected))
+        problems.push(`widget error events: ${JSON.stringify(phases)}, expected ${expected}`);
+      // A refused Trusted Types policy is reported (and logged) by the browser.
+      const unexpected = (t: string) =>
+        !(expected.includes('trusted-types') && /trusted.?types?/i.test(t));
+      const violations = await page.evaluate(
+        () => (window as unknown as { __csp: string[] }).__csp,
+      );
+      problems.push(...violations.filter(unexpected).map((v) => `CSP violation: ${v}`));
+      problems.push(...consoleErrors.filter(unexpected).map((t) => `console error: ${t}`));
     }
   } catch (err) {
     problems.push(err instanceof Error ? err.message.split('\n')[0]! : String(err));
+    // Context for the failure, e.g. the CSP violations Chromium logs.
+    problems.push(...consoleErrors.map((t) => `console error: ${t}`));
   } finally {
     await context.close();
+  }
+  return problems;
+}
+
+/**
+ * CSP scenarios: the critical CSS styles and places the FAB (configured
+ * colour and inset via CSSOM custom properties), and a feature toggled in the
+ * panel applies its host effect, a rule of that same critical CSS.
+ */
+async function checkStyling(page: Page, s: Scenario): Promise<string[]> {
+  const problems: string[] = [];
+  const fab = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector('[data-aw-fab]')!);
+    return {
+      color: cs.backgroundColor,
+      position: cs.position,
+      inset: cs.right,
+      fallback: Boolean(document.getElementById('aw-critical-css')),
+    };
+  });
+  const want = { ...s.styling!, fallback: Boolean(s.legacyStyles) };
+  if (
+    fab.color !== want.fabColor ||
+    fab.position !== 'fixed' ||
+    fab.inset !== want.fabInset ||
+    fab.fallback !== want.fallback
+  ) {
+    problems.push(`FAB styling ${JSON.stringify(fab)}, expected ${JSON.stringify(want)}`);
+  }
+  await page.locator('#aw-panel [data-feature="grayscale"]').click();
+  try {
+    await page.waitForFunction(
+      () => getComputedStyle(document.documentElement).filter.includes('grayscale(1)'),
+      undefined,
+      { timeout: 5_000 },
+    );
+  } catch {
+    problems.push('grayscale feature did not apply its host effect');
   }
   return problems;
 }
@@ -206,9 +286,15 @@ async function main(): Promise<void> {
   if (!existsSync(resolve(dist, LOADER))) {
     throw new Error('dist/ is missing — run `pnpm build` first.');
   }
-  const { version, files: integrity } = JSON.parse(
-    await readFile(resolve(dist, 'integrity.json'), 'utf8'),
-  ) as { version: string; files: Record<string, string> };
+  const {
+    version,
+    files: integrity,
+    criticalCssHash,
+  } = JSON.parse(await readFile(resolve(dist, 'integrity.json'), 'utf8')) as {
+    version: string;
+    files: Record<string, string>;
+    criticalCssHash: string;
+  };
   if (!(await readFile(resolve(dist, LOADER), 'utf8')).includes(OFFICIAL_CDN)) {
     throw new Error(`the built loader does not carry ${OFFICIAL_CDN} — update OFFICIAL_CDN`);
   }
@@ -242,6 +328,74 @@ async function main(): Promise<void> {
       assetDir: `${OFFICIAL_CDN}${PREFIX}/${version}/`,
       pinned: true,
       tamperCore: true,
+    },
+    {
+      // docs/csp.md "CDN embed with a nonce".
+      name: 'csp-nonce',
+      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      pinned: false,
+      nonce: NONCE,
+      config: { primaryColor: 'rgb(200, 0, 0)', offset: { x: 40, y: 40 } },
+      headers: {
+        'Content-Security-Policy':
+          `default-src 'self'; script-src 'nonce-${NONCE}' ${cdnOrigin}; ` +
+          `style-src 'self' ${cdnOrigin} 'nonce-${NONCE}'; ` +
+          `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
+      },
+      styling: { fabColor: 'rgb(200, 0, 0)', fabInset: '40px' },
+    },
+    {
+      // Nonces only: core and stylesheet are trusted via the loader's nonce.
+      name: 'csp-strict-dynamic',
+      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      pinned: false,
+      nonce: NONCE,
+      headers: {
+        'Content-Security-Policy':
+          `default-src 'none'; script-src 'nonce-${NONCE}' 'strict-dynamic'; ` +
+          `style-src 'nonce-${NONCE}'; base-uri 'none'; ` +
+          `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
+      },
+      styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
+    },
+    {
+      // Without a nonce and constructable stylesheets: the <style> fallback,
+      // allowed by the hash published in integrity.json.
+      name: 'csp-hash-legacy-styles',
+      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      pinned: false,
+      legacyStyles: true,
+      headers: {
+        'Content-Security-Policy':
+          `default-src 'self'; script-src ${cdnOrigin}; ` +
+          `style-src ${cdnOrigin} '${criticalCssHash}'; ` +
+          `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
+      },
+      styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
+    },
+    {
+      // The site's trusted-types directive lacks "accessibility-widget": the
+      // widget reports it and assigns the plain URL, which the site's default
+      // policy accepts.
+      name: 'csp-tt-default-policy',
+      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      pinned: false,
+      nonce: NONCE,
+      headScript:
+        `trustedTypes.createPolicy('default',{createScriptURL:` +
+        `(u)=>u.startsWith('${cdnOrigin}/')?u:null})`,
+      headers: {
+        'Content-Security-Policy':
+          `default-src 'self'; script-src 'nonce-${NONCE}' ${cdnOrigin}; ` +
+          `style-src 'self' ${cdnOrigin} 'nonce-${NONCE}'; ` +
+          `require-trusted-types-for 'script'; trusted-types default`,
+      },
+      styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
+      expectErrors: ['trusted-types'],
     },
   ];
   const host = hostServer(scenarios);
