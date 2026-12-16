@@ -101,6 +101,26 @@ describe('FAB rendering', () => {
 });
 
 describe('locale detection', () => {
+  it('ignores a stored locale that is an Object.prototype key', async () => {
+    const fab = await bootLoader({ locale: 'de' }, {
+      features: {},
+      locale: 'constructor',
+    } as unknown as WidgetState);
+    expect(fab.getAttribute('aria-label')).toContain('Barrierefreiheit');
+    expect(fab.lang).toBe('de');
+  });
+
+  it('falls back to detection for an unsupported configured locale, like the core', async () => {
+    document.documentElement.lang = 'fr';
+    try {
+      const fab = await bootLoader({ locale: 'en-US' as never });
+      expect(fab.getAttribute('aria-label')).toContain('Réglages');
+      expect(fab.lang).toBe('fr');
+    } finally {
+      document.documentElement.removeAttribute('lang');
+    }
+  });
+
   it('uses persisted state.locale as the highest-priority source', async () => {
     // State.locale wins over config.locale and html[lang] — this is the
     // runtime override path that setLocale() writes to.

@@ -244,13 +244,15 @@ function uiLocale(): Locale {
   // the language the panel will render in.
   const stateLocale = readState()?.locale;
   if (typeof stateLocale === 'string' && isSupportedLocale(stateLocale)) return stateLocale;
-  if (cfg.locale !== 'auto') return cfg.locale;
+  // An unsupported configured locale falls back to detection, like the core.
+  if (isSupportedLocale(cfg.locale)) return cfg.locale;
   // The core's rule too (PLAT-09).
   return detectLocale(isSupportedLocale);
 }
 
 function isSupportedLocale(x: string): x is Locale {
-  return Boolean(x) && x in LABELS;
+  // Own keys only: a stored "constructor" must not count as a locale.
+  return Object.prototype.hasOwnProperty.call(LABELS, x);
 }
 
 /**
