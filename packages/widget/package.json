@@ -20,6 +20,7 @@
     },
     "./loader": "./dist/accessibility-widget-loader.min.js",
     "./core": "./dist/accessibility-widget-core.min.js",
+    "./prepaint": "./dist/accessibility-widget-prepaint.min.js",
     "./styles": "./dist/accessibility-widget.min.css"
   },
   "files": [

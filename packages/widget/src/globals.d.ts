@@ -70,6 +70,12 @@ declare global {
 
     /** Internal guard against double-loading. */
     __accessibilityWidgetLoaded?: boolean;
+
+    /**
+     * Internal: the version of the prepaint script that applied the stored
+     * settings (prepaint.ts). The loader of that version skips that work.
+     */
+    __accessibilityWidgetPrepaint?: string;
   }
 }
 

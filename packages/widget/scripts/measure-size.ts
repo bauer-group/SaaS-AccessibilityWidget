@@ -62,7 +62,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // range checks of their own.
   // +9 B for ARCH-03 (boot in two steps: critical CSS and stored settings as
   // soon as the loader runs, the FAB at DOMContentLoaded; the 8 B slack stays).
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 510 },
+  // +36 B for ARCH-03 (after the prepaint script of its build the loader
+  // adds only the FAB rules and leaves the stored settings applied: the
+  // flag check, the critical CSS as host + FAB rules).
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 546 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
@@ -99,6 +102,13 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +3 B for A11Y-01 (feature columns that a long word or a stepper cannot
   // widen past the panel; compact stepper that wraps instead of clipping).
   'accessibility-widget.min.css': { gzip: 3 * 1024 + 485 },
+  // ARCH-03: the optional prepaint script, synchronous in <head>, so it
+  // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
+  // attributes it sets do nothing without the host rules of the critical
+  // CSS, 1.1 KB gzip on their own. The rest is the check and projection of
+  // the stored state (src/shared/, without the locale, corner, speed and
+  // profile lists) and the license banner (~160 B).
+  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 389 },
 };
 
 let failed = false;
@@ -111,7 +121,7 @@ for (const [file, budget] of Object.entries(BUDGETS)) {
   const mark = ok ? 'OK ' : 'FAIL';
   if (!ok) failed = true;
   console.log(
-    `[${mark}] ${file.padEnd(34)} raw=${String(raw).padStart(6)} B  gzip=${String(gz).padStart(6)} B (budget ${budget.gzip})  br=${String(br).padStart(6)} B`,
+    `[${mark}] ${file.padEnd(36)} raw=${String(raw).padStart(6)} B  gzip=${String(gz).padStart(6)} B (budget ${budget.gzip})  br=${String(br).padStart(6)} B`,
   );
 }
 if (failed) {

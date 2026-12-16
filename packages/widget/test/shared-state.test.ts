@@ -1,9 +1,10 @@
 /**
- * ARCH-11: the loader (before first paint) and the core (on load and on
- * every change) read a stored state with the same code, src/shared/. For
- * each stored payload — as saved today, as saved by 1.4.8, and malformed —
- * the loader must put the same attributes and custom properties on <html>
- * as the core, and its getState() must return the core's state.
+ * ARCH-11: the loader (when it runs) and the core (on load and on every
+ * change) read a stored state with the same code, src/shared/. For each
+ * stored payload — as saved today, as saved by 1.4.8, and malformed — the
+ * loader must put the same attributes and custom properties on <html> as
+ * the core, and its getState() must return the core's state. The prepaint
+ * script (ARCH-03) must put the same ones there too.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
@@ -38,6 +39,8 @@ function reset(stored: string, config: WidgetConfig): void {
   localStorage.clear();
   localStorage.setItem(KEY, stored);
   window.AccessibilityWidgetConfig = { storageKey: KEY, ...config };
+  // A loader after a prepaint script leaves the effects to it.
+  delete window.__accessibilityWidgetPrepaint;
 }
 
 interface Reading {
@@ -52,6 +55,17 @@ async function viaLoader(stored: string, config: WidgetConfig = {}): Promise<Rea
   vi.resetModules();
   await import('../src/loader.js');
   return { projection: projection(), state: window.AccessibilityWidget!.getState() };
+}
+
+/** What a fresh prepaint script applies (prepaint.ts). */
+async function viaPrepaint(
+  stored: string,
+  config: WidgetConfig = {},
+): Promise<Reading['projection']> {
+  reset(stored, config);
+  vi.resetModules();
+  await import('../src/prepaint.js');
+  return projection();
 }
 
 /** What the core applies when it loads (core.ts: applyState(getState())). */
@@ -225,6 +239,7 @@ describe('loader and core read a stored state alike (ARCH-11)', () => {
     const core = viaCore(stored, config);
     expect(loader.projection).toEqual(core.projection);
     expect(loader.state).toEqual(core.state);
+    expect(await viaPrepaint(stored, config)).toEqual(core.projection);
   });
 
   // Nothing usable stored and no initialFeatures: the loader reports no
@@ -238,6 +253,7 @@ describe('loader and core read a stored state alike (ARCH-11)', () => {
     const core = viaCore(stored);
     expect(loader.projection).toEqual({});
     expect(core.projection).toEqual({});
+    expect(await viaPrepaint(stored)).toEqual({});
     expect(loader.state).toBeNull();
     expect(core.state).toEqual(createDefaultState());
   });

@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { WidgetConfig } from '../../src/types/index.js';
-import { emulateMedia, mountWidget, type Host } from './helpers.js';
+import { emulateMedia, mountWidget, type Host, type MountOptions } from './helpers.js';
 
 // The test server's origin instead of 'self': Firefox does not match 'self'
 // against the inherited origin of a srcdoc frame.
@@ -21,8 +21,9 @@ const CSP =
 type CspWindow = Host['win'] & { __csp: string[]; __awErrors: unknown[] };
 
 /** Mount under the strict policy, recording violations and widget errors. */
-async function mountStrict(config: WidgetConfig = {}) {
+async function mountStrict(config: WidgetConfig = {}, opts: MountOptions = {}) {
   const host = await mountWidget({
+    ...opts,
     config,
     head:
       `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
@@ -61,6 +62,19 @@ describe('strict CSP + Trusted Types (SEC-02)', () => {
     const { host, win } = await mountStrict({ primaryColor: 'red}body{display:none' });
     expect(win.getComputedStyle(host.fab).backgroundColor).toBe('rgb(0, 88, 163)');
     expect(win.getComputedStyle(host.doc.body).display).toBe('block');
+  });
+
+  // ARCH-03: no element, no request; the constructed sheet needs no style-src.
+  it('lets the prepaint script apply the stored settings without a violation', async () => {
+    const { host, win } = await mountStrict(
+      {},
+      { prepaint: true, state: { features: { grayscale: true } } as never },
+    );
+    expect(host.headProbe.filter).toContain('grayscale(1)');
+    expect(win.getComputedStyle(host.fab).position).toBe('fixed');
+    await host.openPanel();
+    expect(win.__csp).toEqual([]);
+    expect(win.__awErrors).toEqual([]);
   });
 
   it('hides the FAB in print unless hideOnPrint is false', async () => {

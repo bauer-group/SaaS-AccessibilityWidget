@@ -21,6 +21,9 @@ const CDN_ORIGIN = 'https://widgets.professional-hosting.com';
 const LOADER_FILE = 'accessibility-widget-loader.min.js';
 const CORE_FILE = 'accessibility-widget-core.min.js';
 const CSS_FILE = 'accessibility-widget.min.css';
+const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
+/** Every shipped artifact, for integrity.* and size.json. */
+const FILES = [LOADER_FILE, CORE_FILE, CSS_FILE, PREPAINT_FILE];
 
 interface BundleSpec {
   entry: string;
@@ -41,6 +44,14 @@ const CORE: BundleSpec = {
   entry: 'src/core.ts',
   out: CORE_FILE,
   target: ['es2019'],
+  format: 'iife',
+};
+
+/** Optional, synchronous in <head> (ARCH-03): runs on every page, as the loader. */
+const PREPAINT: BundleSpec = {
+  entry: 'src/prepaint.ts',
+  out: PREPAINT_FILE,
+  target: ['es2017'],
   format: 'iife',
 };
 
@@ -98,7 +109,7 @@ const criticalCssHash = (): string =>
   `sha256-${createHash('sha256').update(CRITICAL_CSS, 'utf8').digest('base64')}`;
 
 /**
- * Emit SRI digests for the three shipped artifacts in two forms:
+ * Emit SRI digests for the shipped artifacts in two forms:
  *   - integrity.txt  — human-readable (raw + gzip sizes), referenced by docs/plugins.
  *   - integrity.json — machine-readable { version, algorithm, files } that the CDN
  *     deploy reads (`.version` → the immutable + floating path roots) and that
@@ -106,7 +117,6 @@ const criticalCssHash = (): string =>
  * Both also carry `criticalCssHash`, the CSP hash of the critical CSS.
  */
 async function writeIntegrity(version: string): Promise<void> {
-  const files = [LOADER_FILE, CORE_FILE, CSS_FILE];
   const lines: string[] = [
     'BAUER GROUP Accessibility Widget — SRI Hashes (sha384, base64)',
     `Version: ${version}`,
@@ -124,7 +134,7 @@ async function writeIntegrity(version: string): Promise<void> {
     files: {},
     criticalCssHash: criticalCssHash(),
   };
-  for (const f of files) {
+  for (const f of FILES) {
     const buf = await readFile(resolve(dist, f));
     const hash = await sri(f);
     const gz = gzipSync(buf).length;
@@ -152,7 +162,7 @@ async function writeIntegrity(version: string): Promise<void> {
  */
 async function writeSizes(version: string): Promise<void> {
   const files: Record<string, { raw: number; gzip: number; brotli: number }> = {};
-  for (const f of [LOADER_FILE, CORE_FILE, CSS_FILE]) {
+  for (const f of FILES) {
     const buf = await readFile(resolve(dist, f));
     files[f] = {
       raw: buf.length,
@@ -180,7 +190,8 @@ async function main(): Promise<void> {
   // (sibling / immutable CDN) core and CSS URLs are integrity-pinned to this
   // exact build. Watch builds rebuild core/CSS independently of the loader,
   // so they bake no SRI (a stale digest would block every reload).
-  await Promise.all([buildOne(CORE, versionDefine), buildCss()]);
+  // The prepaint script needs only the version (its flag for the loader).
+  await Promise.all([buildOne(CORE, versionDefine), buildCss(), buildOne(PREPAINT, versionDefine)]);
   const coreSri = watch ? '' : await sri(CORE_FILE);
   const cssSri = watch ? '' : await sri(CSS_FILE);
   await buildOne(LOADER, {

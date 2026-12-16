@@ -1,12 +1,14 @@
 /**
  * The state model the loader and the core share (ARCH-11): the steps of
  * every level, the defaults, and the validation and migration of the state
- * stored in localStorage. The loader applies the stored state before first
- * paint, the core on every change; both read it with readStored() and
- * sanitizeState(), so a stored state means the same in both bundles.
+ * stored in localStorage. The prepaint script and the loader apply the
+ * stored state when they run, the core on every change; all read it with
+ * readStored() and sanitizeState() (the prepaint script with its host part,
+ * sanitizeHostState()), so a stored state means the same in every bundle.
  *
- * Ships in the loader: keep it small, and free of object spread (ES2018,
- * which esbuild lowers to helpers for the loader's ES2017 target).
+ * Ships in the loader and the prepaint script: keep it small, and free of
+ * object spread (ES2018, which esbuild lowers to helpers for their ES2017
+ * target).
  */
 import {
   CONTRAST_MODES,
@@ -33,15 +35,19 @@ export const STEPS = {
 /** Selectable read-aloud speeds (PLAT-09), `SpeechSynthesisUtterance.rate` values. */
 export const TTS_RATES = [0.75, 1, 1.25, 1.5] as const;
 
-/**
- * The fields with a fixed set of values: first the four levels, whose first
- * value is the default, then the optional fields, absent unless valid.
- */
-const FIELDS: [string, readonly unknown[]][] = [
+/** Fields with a fixed set of values: [key, values]. */
+type Fields = [string, readonly unknown[]][];
+
+/** The four levels, whose first value is the default. */
+const LEVELS: Fields = [
   ['fontSizeLevel', FONT_SIZE],
   ['lineHeightLevel', LINE_HEIGHT],
   ['letterSpacingLevel', LETTER_SPACING],
   ['contrastMode', CONTRAST_MODES],
+];
+
+/** The optional fields, absent unless valid. */
+const OPTIONAL: Fields = [
   ['locale', SUPPORTED_LOCALES],
   ['fabCorner', POSITIONS],
   ['ttsRate', TTS_RATES],
@@ -86,15 +92,35 @@ export function readStored(key: string, onError: (err: unknown) => void): unknow
 }
 
 /**
- * Copy the valid values of the first `n` FIELDS from `src` to `out`. `fill`
- * puts the default in place of an invalid level.
+ * Copy the valid values of `fields` from `src` to `out`. `fill` puts the
+ * default (the first value) in place of an invalid one.
  */
-function copyFields(src: Rec, out: Rec, n: number, fill?: boolean): void {
-  FIELDS.slice(0, n).forEach(([key, values], i) => {
+function copyFields(fields: Fields, src: Rec, out: Rec, fill?: boolean): void {
+  for (const [key, values] of fields) {
     const v = migrateLetterSpacing(src[key]);
     if (values.includes(v)) out[key] = v;
-    else if (fill && i < 4) out[key] = values[0];
-  });
+    else if (fill) out[key] = values[0];
+  }
+}
+
+/** The part of a state that shows on the host page (shared/host-effects.ts). */
+export type HostState = Pick<
+  WidgetState,
+  'features' | 'fontSizeLevel' | 'lineHeightLevel' | 'letterSpacingLevel' | 'contrastMode'
+>;
+
+/**
+ * The features and levels of stored JSON, checked as in sanitizeState():
+ * all the prepaint script (prepaint.ts) needs, without the lists of the
+ * locales, corners, speeds and profiles, which it would otherwise ship.
+ */
+export function sanitizeHostState(raw: unknown, initial?: unknown): HostState {
+  const p = obj(raw);
+  const features = obj(p.features || initial);
+  const s = { features: {} } as HostState;
+  for (const id of FEATURE_IDS) s.features[id] = !!features[id];
+  copyFields(LEVELS, p, s, true);
+  return s;
 }
 
 /**
@@ -110,10 +136,8 @@ function copyFields(src: Rec, out: Rec, n: number, fill?: boolean): void {
  */
 export function sanitizeState(raw: unknown, initial?: unknown): WidgetState {
   const p = obj(raw);
-  const features = obj(p.features || initial);
-  const s = { features: {} } as Rec & WidgetState;
-  for (const id of FEATURE_IDS) s.features[id] = !!features[id];
-  copyFields(p, s, FIELDS.length, true);
+  const s = sanitizeHostState(p, initial) as Rec & WidgetState;
+  copyFields(OPTIONAL, p, s);
   // Off by default, so an absent flag reads as off.
   s.oversized = !!p.oversized;
   const pos = obj(p.fabPosition);
@@ -131,7 +155,7 @@ export function sanitizeState(raw: unknown, initial?: unknown): WidgetState {
       if (!src || typeof src !== 'object') continue;
       const snap: Rec = (out[id] = {});
       for (const f of FEATURE_IDS) if (f in src) snap[f] = !!src[f];
-      copyFields(src, snap, 4);
+      copyFields(LEVELS, src, snap);
     }
   }
   return s;

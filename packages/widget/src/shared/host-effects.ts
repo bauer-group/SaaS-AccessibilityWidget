@@ -1,4 +1,5 @@
-import type { FeatureId, WidgetState } from '../types/index.js';
+import type { FeatureId } from '../types/index.js';
+import type { HostState } from './state.js';
 
 /**
  * Project a state onto `<html>`: one `data-aw-*` attribute per ACTIVE effect,
@@ -6,12 +7,12 @@ import type { FeatureId, WidgetState } from '../types/index.js';
  * value-carrying ones. Inactive effects remove both, so with everything off
  * the host page carries no widget attribute and no widget rule matches.
  *
- * The single source of truth for the loader (persisted state before first
- * paint) and the core (every state change): both bundles import it. `s`
- * must be valid (shared/state.ts): its values go into attributes and
- * custom properties as they are.
+ * The single source of truth for the prepaint script and the loader (the
+ * persisted state when they run) and the core (every state change): all
+ * three bundles import it. `s` must be valid (shared/state.ts): its values
+ * go into attributes and custom properties as they are.
  */
-export function applyHostEffects(s: WidgetState): void {
+export function applyHostEffects(s: HostState): void {
   const html = document.documentElement;
   const f = s.features;
   const font = f.fontSize ? s.fontSizeLevel : 0;

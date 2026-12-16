@@ -1,5 +1,6 @@
 /**
- * Critical CSS inlined by the loader. Kept minimal: it ships in the loader.
+ * Critical CSS inlined by the loader, its host rules also by the prepaint
+ * script. Kept minimal: it ships in both.
  * Every host rule is keyed on a `data-aw-*` attribute on <html> that
  * applyHostEffects() (shared/host-effects.ts) sets only while its effect is
  * active — with all features off no rule matches the host page.
@@ -38,7 +39,11 @@ const READABLE =
 const bigCursor = (d: string, hotspot: string, fallback: string): string =>
   `{cursor:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><path d='${d}' fill='%23000' stroke='%23fff' stroke-width='2'/></svg>") ${hotspot},${fallback}!important}`;
 
-export const CRITICAL_CSS: string =
+/**
+ * The host rules: every rule keyed on a `data-aw-*` attribute on <html>.
+ * All the prepaint script (prepaint.ts) injects.
+ */
+export const HOST_CSS: string =
   // Text size (PLAT-02): CSS zoom on <body> scales every length of the host
   // page once — nested markup cannot compound it, host classes keep their
   // relative sizes and the text reflows like browser zoom. The widget's own
@@ -97,8 +102,10 @@ export const CRITICAL_CSS: string =
   // Thick focus, two-coloured (WCAG technique C40, A11Y-07): a dark ring
   // inside a white halo, 17:1 to each other, so one of them reaches 3:1
   // against any colour next to it. Orange alone reached 2.87:1 on white.
-  'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}' +
-  // FAB
+  'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}';
+
+/** The FAB rules, which only the loader needs: it renders the FAB. */
+export const FAB_CSS: string =
   '.aw-fab{position:fixed;width:48px;height:48px;border-radius:50%;background:var(--aw-primary,#0058a3);color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:var(--aw-z,2147483646);padding:0;transition:transform .15s}' +
   '.aw-fab:hover,.aw-fab:focus-visible{transform:scale(1.05)}' +
   '.aw-fab:focus-visible{outline:3px solid #1a1a1a;outline-offset:0;box-shadow:0 0 0 6px #fff}' +
@@ -117,3 +124,11 @@ export const CRITICAL_CSS: string =
   '.aw-fab[data-aw-fab-pos="custom"]{top:var(--aw-fab-y)!important;left:var(--aw-fab-x)!important;right:auto!important;bottom:auto!important}' +
   '@media print{.aw-fab{display:var(--aw-print,none)!important}}' +
   '@media (prefers-reduced-motion:reduce){.aw-fab{transition:none}}';
+
+/**
+ * The whole critical CSS, one string: the loader injects it unless the
+ * prepaint script of its build already injected HOST_CSS; its sha256 is the
+ * CSP hash of the <style> fallback (scripts/build.ts). A pure call, not `+`
+ * (which esbuild must keep): the prepaint bundle drops it and FAB_CSS.
+ */
+export const CRITICAL_CSS: string = /* @__PURE__ */ HOST_CSS.concat(FAB_CSS);

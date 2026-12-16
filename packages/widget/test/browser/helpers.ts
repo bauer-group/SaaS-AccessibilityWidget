@@ -50,6 +50,13 @@ export interface MountOptions {
   head?: string;
   /** Host page content placed before the loader tag. */
   body?: string;
+  /**
+   * Load the prepaint script (ARCH-03) synchronously in <head>, after the
+   * config, as docs/usage.md shows.
+   */
+  prepaint?: boolean;
+  /** A synchronous loader tag at the end of <head> instead of the documented deferred one. */
+  loaderInHead?: boolean;
   /** <html lang>. */
   lang?: string;
   /** <html dir>. */
@@ -57,8 +64,20 @@ export interface MountOptions {
   viewport?: Viewport;
 }
 
+/** What <html> carried at the end of <head>, before the body was parsed. */
+export interface HeadProbe {
+  /** Whether <body> existed (false: recorded before first paint). */
+  body: boolean;
+  /** The widget's attributes on <html>, as `name=value`. */
+  attrs: string[];
+  /** Computed `filter` of <html>. */
+  filter: string;
+}
+
 export interface Host {
   frame: HTMLIFrameElement;
+  /** Recorded by an inline script at the end of <head> (ARCH-03). */
+  headProbe: HeadProbe;
   win: HostWindow;
   doc: Document;
   /** Real user input inside the host page (Playwright frame locator). */
@@ -77,6 +96,15 @@ export interface Host {
 }
 
 const LOADER_FILE = 'accessibility-widget-loader.min.js';
+const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
+
+/** Records host.headProbe; the last element of every mount's <head>. */
+const HEAD_PROBE =
+  '<script>(function(h){window.__awHeadProbe={body:!!document.body,' +
+  "attrs:[].filter.call(h.attributes,function(a){return a.name.indexOf('data-aw-')===0})" +
+  ".map(function(a){return a.name+'='+a.value}),filter:getComputedStyle(h).filter}})" +
+  '(document.documentElement)</script>';
+
 let seq = 0;
 /**
  * Test files run in parallel on one origin and so share one localStorage;
@@ -106,15 +134,19 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
   const frame = document.createElement('iframe');
   frame.title = 'Host page';
   sizeFrame(frame, opts.viewport ?? DEFAULT_VIEWPORT);
-  const loaderUrl = new URL(`/${LOADER_FILE}`, location.origin).href;
+  const script = (file: string, attrs = ''): string =>
+    `<script src="${new URL(`/${file}`, location.origin).href}"${attrs}></script>`;
   frame.srcdoc =
     `<!doctype html><html lang="${opts.lang ?? 'en'}" dir="${opts.dir ?? 'ltr'}">` +
     '<head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     `<title>Host page</title>${opts.head ?? ''}` +
-    `<script>window.AccessibilityWidgetConfig=${JSON.stringify(config)}</script></head>` +
+    `<script>window.AccessibilityWidgetConfig=${JSON.stringify(config)}</script>` +
+    (opts.prepaint ? script(PREPAINT_FILE) : '') +
+    (opts.loaderInHead ? script(LOADER_FILE) : '') +
+    `${HEAD_PROBE}</head>` +
     `<body>${opts.body ?? '<main><h1>Host page</h1><p>Host content.</p></main>'}` +
-    `<script src="${loaderUrl}" defer></script></body></html>`;
+    `${opts.loaderInHead ? '' : script(LOADER_FILE, ' defer')}</body></html>`;
   const loaded = new Promise<void>((resolve) =>
     frame.addEventListener('load', () => resolve(), { once: true }),
   );
@@ -133,6 +165,7 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
 
   const host: Host = {
     frame,
+    headProbe: (win as unknown as { __awHeadProbe: HeadProbe }).__awHeadProbe,
     win,
     doc,
     ui,

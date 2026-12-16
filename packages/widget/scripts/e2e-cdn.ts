@@ -27,6 +27,12 @@
  * trusted-types directive refuses the widget's policy but whose default
  * policy accepts the core URL.
  *
+ * The prepaint-* scenarios add the prepaint script (ARCH-03) to <head> for a
+ * returning visitor: an inline script after it must see the stored settings
+ * applied, before the body is parsed, and the loader must add only the FAB
+ * rules. One pins both tags with the SRI from integrity.json, one runs
+ * under the nonce-only CSP.
+ *
  * Add a scenario by appending to `scenarios`.
  */
 import { createServer, type Server } from 'node:http';
@@ -45,6 +51,7 @@ const PREFIX = '/accessibility-widget';
 const LOADER = 'accessibility-widget-loader.min.js';
 const CORE = 'accessibility-widget-core.min.js';
 const CSS = 'accessibility-widget.min.css';
+const PREPAINT = 'accessibility-widget-prepaint.min.js';
 
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -60,6 +67,10 @@ interface Scenario {
   loaderUrl: string;
   /** Extra attributes of the loader tag (e.g. the documented SRI pin). */
   loaderAttrs?: string;
+  /** `src` of a prepaint tag in <head>; the visitor then has stored settings. */
+  prepaintUrl?: string;
+  /** Extra attributes of the prepaint tag. */
+  prepaintAttrs?: string;
   /** Response headers of the host page (e.g. a Content-Security-Policy). */
   headers?: Record<string, string>;
   /** Directory the core and CSS must be loaded from. */
@@ -83,6 +94,8 @@ interface Scenario {
 }
 
 const NONCE = 'e2eN0nce';
+/** The returning visitor of the prepaint-* scenarios, as the core stores it. */
+const STORED = { features: { grayscale: true }, oversized: false };
 
 function listen(server: Server): Promise<string> {
   return new Promise((done, fail) => {
@@ -127,12 +140,21 @@ function hostServer(scenarios: Scenario[]): Server {
     const nonce = s.nonce ? ` nonce="${s.nonce}"` : '';
     const inline = (js: string | undefined) => (js ? `<script${nonce}>${js}</script>` : '');
     const tag = `<script src="${s.loaderUrl}"${s.loaderAttrs ?? ''}${nonce} defer></script>`;
+    // What <html> carries at the end of <head>, before the body is parsed.
+    const prepaint =
+      s.prepaintUrl &&
+      `<script src="${s.prepaintUrl}"${s.prepaintAttrs ?? ''}${nonce}></script>` +
+        inline(
+          'window.__awHead=[getComputedStyle(document.documentElement).filter,' +
+            'document.documentElement.getAttribute("data-aw-grayscale")]',
+        );
     res
       .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...s.headers })
       .end(
         `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${s.name}</title>` +
           inline(s.config && `window.AccessibilityWidgetConfig=${JSON.stringify(s.config)}`) +
           inline(s.headScript) +
+          (prepaint || '') +
           `</head><body><main><h1>Host page</h1><p>Content.</p></main>${tag}</body></html>`,
       );
   });
@@ -151,6 +173,14 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
       body = Buffer.concat([body, Buffer.from(';')]);
     await route.fulfill({ response, body });
   });
+  if (s.prepaintUrl) {
+    await context.addInitScript(
+      ({ origin, stored }) => {
+        if (location.origin === origin) localStorage.setItem('accessibility-widget', stored);
+      },
+      { origin: hostOrigin, stored: JSON.stringify(STORED) },
+    );
+  }
   await context.addInitScript((legacyStyles) => {
     const w = window as unknown as { __awErrors: unknown[]; __csp: string[] };
     w.__awErrors = [];
@@ -221,6 +251,7 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
         );
       }
       if (s.styling) problems.push(...(await checkStyling(page, s)));
+      if (s.prepaintUrl) problems.push(...(await checkPrepaint(page, s, loaded)));
       const phases = ((await errors()) as { phase: string }[]).map((d) => d.phase);
       const expected = s.expectErrors ?? [];
       if (JSON.stringify(phases) !== JSON.stringify(expected))
@@ -282,6 +313,27 @@ async function checkStyling(page: Page, s: Scenario): Promise<string[]> {
   return problems;
 }
 
+/**
+ * prepaint-* scenarios: the stored settings were on <html> at the end of
+ * <head>, and the loader of the same build added only the FAB rules.
+ */
+async function checkPrepaint(page: Page, s: Scenario, loaded: Set<string>): Promise<string[]> {
+  const problems: string[] = [];
+  if (!loaded.has(s.prepaintUrl!)) problems.push(`${PREPAINT} not loaded from ${s.prepaintUrl}`);
+  const seen = await page.evaluate(() => ({
+    head: (window as unknown as { __awHead?: [string, string | null] }).__awHead,
+    sheets: document.adoptedStyleSheets.length,
+    fab: getComputedStyle(document.querySelector('[data-aw-fab]')!).position,
+  }));
+  if (!seen.head || !seen.head[0].includes('grayscale(1)') || seen.head[1] !== '1')
+    problems.push(`stored settings not applied in <head>: ${JSON.stringify(seen.head)}`);
+  if (seen.sheets !== 2 || seen.fab !== 'fixed')
+    problems.push(
+      `expected the prepaint + FAB sheets and a styled FAB, got ${JSON.stringify(seen)}`,
+    );
+  return problems;
+}
+
 async function main(): Promise<void> {
   if (!existsSync(resolve(dist, LOADER))) {
     throw new Error('dist/ is missing — run `pnpm build` first.');
@@ -295,6 +347,7 @@ async function main(): Promise<void> {
     files: Record<string, string>;
     criticalCssHash: string;
   };
+  if (!integrity[PREPAINT]) throw new Error(`integrity.json lacks ${PREPAINT}`);
   if (!(await readFile(resolve(dist, LOADER), 'utf8')).includes(OFFICIAL_CDN)) {
     throw new Error(`the built loader does not carry ${OFFICIAL_CDN} — update OFFICIAL_CDN`);
   }
@@ -396,6 +449,31 @@ async function main(): Promise<void> {
       },
       styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
       expectErrors: ['trusted-types'],
+    },
+    {
+      // docs/usage.md: both tags of one immutable version, SRI-pinned.
+      name: 'prepaint-versioned',
+      loaderUrl: `${cdnOrigin}${PREFIX}/${version}/${LOADER}`,
+      loaderAttrs: ` integrity="${integrity[LOADER]}" crossorigin="anonymous"`,
+      prepaintUrl: `${cdnOrigin}${PREFIX}/${version}/${PREPAINT}`,
+      prepaintAttrs: ` integrity="${integrity[PREPAINT]}" crossorigin="anonymous"`,
+      assetDir: `${cdnOrigin}${PREFIX}/${version}/`,
+      pinned: false,
+    },
+    {
+      // A nonce on the tag is all it needs: it adds no element and no URL.
+      name: 'prepaint-csp-strict-dynamic',
+      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
+      prepaintUrl: `${cdnOrigin}${PREFIX}/v1/${PREPAINT}`,
+      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      pinned: false,
+      nonce: NONCE,
+      headers: {
+        'Content-Security-Policy':
+          `default-src 'none'; script-src 'nonce-${NONCE}' 'strict-dynamic'; ` +
+          `style-src 'nonce-${NONCE}'; base-uri 'none'; ` +
+          `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
+      },
     },
   ];
   const host = hostServer(scenarios);

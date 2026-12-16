@@ -7,7 +7,8 @@
  * (Regular comment, not part of the shipped `/*!` license banner.)
  * Responsibilities:
  *   1. Read persisted preferences and apply them as soon as it runs (before
- *      first paint when it runs in <head>).
+ *      first paint when it runs in <head>), unless the prepaint script of
+ *      its build already did (prepaint.ts).
  *   2. Inject critical CSS for data-attribute based features.
  *   3. Render the FAB (Floating Action Button) once <body> is parsed.
  *   4. Lazy-load the core bundle on first user intent (click / keyboard shortcut).
@@ -21,7 +22,7 @@ import {
   type WidgetConfig,
   type WidgetState,
 } from './types/index.js';
-import { CRITICAL_CSS } from './styles/critical.js';
+import { CRITICAL_CSS, FAB_CSS } from './styles/critical.js';
 import { applyHostEffects } from './shared/host-effects.js';
 import { readStored, sanitizeState } from './shared/state.js';
 import { resolveLocale } from './shared/locale.js';
@@ -224,6 +225,14 @@ const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
  * global too (DOM clobbering) and an element is no flag.
  */
 const isFirstCopy = window.__accessibilityWidgetLoaded !== true;
+/**
+ * Whether the prepaint script of this build ran (prepaint.ts): it injected
+ * the host rules of the critical CSS and applied the stored state, so the
+ * loader adds only the FAB rules. `===` the version, as markup can define
+ * the global too (DOM clobbering), and another build's script may have
+ * injected other rules.
+ */
+const prepainted = window.__accessibilityWidgetPrepaint === __AW_VERSION__;
 if (isFirstCopy) {
   window.__accessibilityWidgetLoaded = true;
   boot();
@@ -236,11 +245,11 @@ if (isFirstCopy) {
  * or at once when the document is already parsed (a deferred loader).
  */
 function boot(): void {
-  injectCriticalCSS();
+  injectCriticalCSS(prepainted ? FAB_CSS : CRITICAL_CSS);
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
   const state = stateOf(stored);
   // Validated and projected like the core does (src/shared/).
-  if (state) applyHostEffects(state);
+  if (state && !prepainted) applyHostEffects(state);
   const show = (): void => {
     renderFab(state);
     // Saved by the core, which always writes `oversized` with the features
@@ -301,20 +310,22 @@ function warmCore(s: WidgetState | null, saved: boolean): boolean {
 }
 
 /**
- * Inject the static critical CSS CSP-safely (SEC-02): as a constructed
- * stylesheet, which style-src does not restrict in Chromium, Firefox or
- * WebKit; without constructable stylesheets as a <style> carrying the
- * loader's nonce (or allowed by the published sha256 hash).
+ * Inject the static critical CSS (`css`: all of it, or the FAB rules after
+ * the prepaint script) CSP-safely (SEC-02): as a constructed stylesheet,
+ * which style-src does not restrict in Chromium, Firefox or WebKit; without
+ * constructable stylesheets as a <style> carrying the loader's nonce (or
+ * allowed by the published sha256 hash). The prepaint script never runs
+ * there, so the <style> always holds all of it.
  *
  * The configured values go to custom properties on <html> via CSSOM, which
  * CSP allows; only configured ones, so a default embed leaves <html> alone.
  * setProperty() drops a malformed value (SEC-07) and the CSS default applies.
  */
-function injectCriticalCSS(): void {
+function injectCriticalCSS(css: string): void {
   const html = document.documentElement;
   try {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(CRITICAL_CSS);
+    sheet.replaceSync(css);
     // Throws where the array is frozen (Chromium < 99): <style> then.
     document.adoptedStyleSheets.push(sheet);
   } catch {
