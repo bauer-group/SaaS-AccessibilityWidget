@@ -5,6 +5,7 @@ export const fr: Translation = {
   close: 'Fermer',
   reset: 'Réinitialiser tous les réglages',
   resetDone: 'Réglages réinitialisés.',
+  loading: 'Chargement…',
   profiles: {
     h: 'Profils',
     visionImpaired: 'Malvoyance',

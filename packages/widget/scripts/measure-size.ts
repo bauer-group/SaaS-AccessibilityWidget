@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { gzipSync, brotliCompressSync } from 'node:zlib';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,7 +92,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +9 B for SEC-02 (the config global counts only when a script set it to
   // an object, not when injected markup clobbers it). +24 B for SEC-02
   // (config and open() options read as own properties only).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4387 },
+  // ARCH-09 then moved every locale but de and en into packs (below): the
+  // core fell from 34928 to 18210 B. The budget is that plus ~10 % for the
+  // rest of Phase 3, no longer the 30 KB cap plus overruns.
+  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 512 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),
@@ -105,7 +108,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // colours). +2 B for A11Y-11 (move-keys hint, hidden on the sheet).
   // +3 B for A11Y-01 (feature columns that a long word or a stepper cannot
   // widen past the panel; compact stepper that wraps instead of clipping).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 485 },
+  // +57 B for ARCH-09 (the panel's loading state while a locale pack loads:
+  // dimmed after 0.2 s by a delayed animation, progress cursor).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 542 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical
@@ -114,6 +119,17 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // profile lists) and the license banner (~160 B).
   'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 389 },
 };
+
+/**
+ * ARCH-09: a locale pack, dist/i18n/<code>.json, is fetched once when the
+ * panel shows its language. The largest weighs 1399 B gzip (lv, so far the
+ * only pack with the feature descriptions); 2.5 KB leaves room for the
+ * descriptions FEAT-10 adds to the other 26.
+ */
+const PACK_BUDGET = { gzip: 2 * 1024 + 512 };
+for (const name of await readdir(resolve(dist, 'i18n'))) {
+  if (name.endsWith('.json')) BUDGETS[`i18n/${name}`] = PACK_BUDGET;
+}
 
 let failed = false;
 for (const [file, budget] of Object.entries(BUDGETS)) {

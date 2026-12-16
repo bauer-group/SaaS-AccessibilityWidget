@@ -30,7 +30,8 @@ import {
 } from '../util/feature-icons.js';
 import { LANGUAGE_NAMES } from '../util/language-names.js';
 import { isSheet, makeDraggable } from './drag.js';
-import { t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
+import { en, t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
+import { loadLocale } from '../i18n/load.js';
 import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, presetOf, revertProfile } from '../features/profile.js';
 import {
@@ -90,7 +91,7 @@ const CORNERS = [...POSITIONS].reverse();
 const MOVE_KEYS = 'Ctrl+Shift+←↑→↓';
 
 function featureDescription(id: FeatureId, T: Translation): string {
-  return T.featureDescriptions?.[id] ?? translations.en.featureDescriptions?.[id] ?? '';
+  return T.featureDescriptions?.[id] ?? en.featureDescriptions?.[id] ?? '';
 }
 
 function onOff(on: boolean | undefined, T: Translation): string {
@@ -191,8 +192,13 @@ function resolvePanelAnchor(configured: Position): Position {
  * the `data-feature` / `data-profile` / `data-aw-action` attributes.
  */
 export function openPanel(ctx: PanelContext): PanelHandle {
+  // The chosen locale, and the strings in force: English until the pack of
+  // a locale other than de and en has loaded (ARCH-09), and for good when
+  // it failed to.
   let locale = ctx.locale;
   let T = t(locale);
+  /** The language of the strings in force. */
+  const shownLang = (): Locale => (T === en ? 'en' : locale);
   let state = ctx.state;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
   // Owns the root and document listeners; destroy() is a single abort().
@@ -288,8 +294,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   );
   texts.push(() => {
     langSelect.value = locale;
-    root.setAttribute('dir', isRtl(locale) ? 'rtl' : 'ltr');
-    root.setAttribute('lang', locale);
+    root.setAttribute('dir', isRtl(shownLang()) ? 'rtl' : 'ltr');
+    root.setAttribute('lang', shownLang());
   });
 
   const oversizedBtn = i18n(
@@ -436,7 +442,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   });
   // Each button sits in its own corner in either direction: a right-to-left
   // grid swaps its columns, so each row goes in reverse order there.
-  texts.push(() => posGrid.prepend(...corners.map((_, i) => corners[isRtl(locale) ? i ^ 1 : i]!)));
+  texts.push(() =>
+    posGrid.prepend(...corners.map((_, i) => corners[isRtl(shownLang()) ? i ^ 1 : i]!)),
+  );
   const posSection = make('div', {
     class: 'aw-section',
     children: [
@@ -516,6 +524,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   root.append(header, mainView, navView);
   localize();
   sync();
+  if (!translations[locale]) showLocale();
 
   function tileOf(id: FeatureId): HTMLElement | null {
     return root.querySelector(`[data-feature="${id}"]`);
@@ -536,7 +545,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           class: 'aw-btn',
           attrs: { type: 'button', role: 'radio', 'data-aw-action': 'rate', 'data-v': rate },
         }),
-        () => `${rate.toLocaleString(locale)}×`,
+        () => `${rate.toLocaleString(shownLang())}×`,
       ),
     );
     const row = make('div', {
@@ -571,7 +580,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       ...(entries.length
         ? entries.map(navEntry)
         : // `en` is the complete reference locale, so its string always exists.
-          [make('li', { text: T.structureNavEmpty ?? translations.en.structureNavEmpty! })]),
+          [make('li', { text: T.structureNavEmpty ?? en.structureNavEmpty! })]),
     );
     (navList.querySelector('button') ?? backBtn).focus();
   }
@@ -954,15 +963,37 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   function setActiveLocale(next: Locale): void {
     if (next === locale || !isLocale(next)) return;
     locale = next;
-    T = t(locale);
     // Persist to state so the new locale survives page reload.
     state = { ...state, locale: next };
     saveState(ctx.config.storageKey, state);
     ctx.onStateChange(state);
+    showLocale();
+  }
+
+  /**
+   * Show the strings of `locale`: at once when they are in memory, else
+   * after its pack has loaded (ARCH-09). Meanwhile the settings stay usable
+   * in the language shown so far, marked busy (dimmed after 0.2 s by
+   * widget.css, no layout change), and the live region, outside the busy
+   * part, says so in that language. A pack that failed leaves English.
+   */
+  function showLocale(next = translations[locale]): void {
+    const want = locale;
+    if (!next) {
+      langSelect.value = want;
+      mainView.setAttribute('aria-busy', 'true');
+      announce(T.loading);
+      void loadLocale(want).then((loaded) => {
+        if (locale === want && !signal.aborted) showLocale(loaded);
+      });
+      return;
+    }
+    mainView.removeAttribute('aria-busy');
+    T = next;
     localize();
     // Badges carry translated values ("On", "High"), so re-sync them too.
     sync();
-    announce(LANGUAGE_NAMES[locale]);
+    announce(LANGUAGE_NAMES[shownLang()]);
   }
 
   return {

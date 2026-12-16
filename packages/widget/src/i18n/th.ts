@@ -5,6 +5,7 @@ export const th: Translation = {
   close: 'ปิด',
   reset: 'รีเซ็ตการตั้งค่าทั้งหมด',
   resetDone: 'รีเซ็ตการตั้งค่าแล้ว',
+  loading: 'กำลังโหลด…',
   profiles: {
     h: 'โปรไฟล์',
     visionImpaired: 'สายตาเลือนราง',

@@ -250,6 +250,8 @@ describe('feature grid in every panel language', () => {
     const problems: string[] = [];
     for (const locale of SUPPORTED_LOCALES) {
       await host.win.AccessibilityWidget!.setLocale(locale);
+      // All but de and en come from a pack (ARCH-09).
+      await expect.poll(() => host.panel()!.getAttribute('lang'), { timeout: 10_000 }).toBe(locale);
       await nextFrame(host.win);
       const panel = host.panel()!;
       const p = panel.getBoundingClientRect();

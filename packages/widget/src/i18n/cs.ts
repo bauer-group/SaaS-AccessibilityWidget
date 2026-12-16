@@ -5,6 +5,7 @@ export const cs: Translation = {
   close: 'Zavřít',
   reset: 'Obnovit všechna nastavení',
   resetDone: 'Nastavení obnovena.',
+  loading: 'Načítání…',
   profiles: {
     h: 'Profily',
     visionImpaired: 'Zrakově postižení',

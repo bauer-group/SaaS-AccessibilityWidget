@@ -5,6 +5,7 @@ export const ja: Translation = {
   close: '閉じる',
   reset: 'すべての設定をリセット',
   resetDone: '設定をリセットしました。',
+  loading: '読み込み中…',
   profiles: {
     h: 'プロファイル',
     visionImpaired: '視覚障害',

@@ -30,6 +30,14 @@ The loader used to wait for `DOMContentLoaded` before it did anything. It now ap
 
 The loader loads the core and the stylesheet in parallel and used to open the panel as soon as the core had loaded, so a core that arrived first showed the panel unstyled for a moment. Now the panel opens once the stylesheet has loaded or failed, at the latest 3 s after the loader requested it. A click on the button and `AccessibilityWidget.open()` can therefore take up to 3 s longer while the stylesheet is slow; the promise `open()` returns still resolves when the panel opens. A failed stylesheet is still requested again on the next attempt.
 
+### Languages other than German and English load as packs
+
+The core used to embed all 29 panel languages; it now embeds German and English and fetches the other 27 when the panel shows one of them: `i18n/<code>.json` next to the core, checked against the SRI digest baked into the core. The core shrinks from ~34 KB to ~18 KB gzip; a pack adds one small request. Until the pack has loaded, the panel shows its strings in English (or in the language it showed before), dims its settings after 0.2 s and announces that it is loading.
+
+- **CDN embed:** nothing to do, unless your CSP restricts `connect-src` (or `default-src` without a `connect-src`): allow the CDN origin there, see [csp.md](./csp.md).
+- **Self-hosted:** copy the new `i18n/` folder of `dist/` next to the core, best the whole `dist/` directory ([usage.md](./usage.md#2-npm--self-hosted)). From another origin, serve it with CORS headers.
+- **A pack that cannot be loaded** — missing, blocked, or not matching its digest — leaves the panel in English for that page view, with `lang="en"` on the panel, and dispatches `accessibility-widget:error` with the new `phase: 'locale-load'`. The visitor's choice of language stays stored.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -67,6 +75,14 @@ Der Loader wartete bisher auf `DOMContentLoaded`, bevor er etwas tat. Jetzt wend
 #### Das Panel öffnet, sobald sein Stylesheet geladen ist
 
 Der Loader lädt Core und Stylesheet parallel und öffnete das Panel bisher, sobald der Core geladen war; kam der Core zuerst an, erschien das Panel kurz ohne Stile. Jetzt öffnet das Panel, sobald das Stylesheet geladen oder fehlgeschlagen ist, spätestens 3 s, nachdem der Loader es angefordert hat. Ein Klick auf den Button und `AccessibilityWidget.open()` können daher bis zu 3 s länger dauern, solange das Stylesheet langsam ist; das Promise von `open()` erfüllt sich weiterhin, wenn das Panel öffnet. Ein fehlgeschlagenes Stylesheet wird beim nächsten Versuch weiterhin erneut angefordert.
+
+#### Sprachen außer Deutsch und Englisch als nachgeladene Pakete
+
+Der Core enthielt alle 29 Panel-Sprachen; jetzt enthält er Deutsch und Englisch und lädt die übrigen 27 nach, sobald das Panel eine davon zeigt: `i18n/<code>.json` neben dem Core, geprüft gegen den in den Core eingebackenen SRI-Digest. Der Core schrumpft von ~34 KB auf ~18 KB gzip; ein Paket kostet einen kleinen Request. Bis das Paket geladen ist, zeigt das Panel seine Texte auf Englisch (oder in der Sprache, die es vorher zeigte), blendet seine Einstellungen nach 0,2 s ab und sagt an, dass es lädt.
+
+- **CDN-Einbindung:** nichts zu tun, außer deine CSP beschränkt `connect-src` (oder `default-src` ohne `connect-src`): dort den CDN-Origin erlauben, siehe [csp.md](./csp.md#-deutsch).
+- **Self-Hosting:** den neuen Ordner `i18n/` aus `dist/` neben den Core kopieren, am besten das ganze `dist/`-Verzeichnis ([usage.md](./usage.md#-deutsch)). Von einem fremden Origin mit CORS-Headern ausliefern.
+- **Ein Paket, das nicht geladen werden kann** — fehlend, blockiert oder mit abweichendem Digest —, lässt das Panel für diesen Seitenaufruf englisch, mit `lang="en"` am Panel, und dispatcht `accessibility-widget:error` mit der neuen `phase: 'locale-load'`. Die gewählte Sprache bleibt gespeichert.
 
 #### `respectReducedMotion` veraltet
 

@@ -22,6 +22,36 @@ const emulateMedia: BrowserCommand<
 };
 
 /**
+ * Browser command `routePacks`: Playwright routing of the locale packs
+ * (`/i18n/*.json`, ARCH-09) for the whole test page, host frames included.
+ * `tamper` serves each pack with one byte changed, so the SRI check the
+ * core asks for must reject it; `offline` fails the request; `slow` serves
+ * it after 1 s; `null` ends the routing.
+ */
+const PACKS = '**/i18n/*.json';
+const routePacks: BrowserCommand<[mode: 'tamper' | 'offline' | 'slow' | null]> = async (
+  ctx,
+  mode,
+) => {
+  await ctx.page.unroute(PACKS);
+  if (mode === 'offline') await ctx.page.route(PACKS, (route) => route.abort());
+  if (mode === 'slow') {
+    await ctx.page.route(PACKS, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // The test may have ended (and its frame gone) meanwhile.
+      await route.continue().catch((err: unknown) => console.warn('routePacks slow:', err));
+    });
+  }
+  if (mode === 'tamper') {
+    await ctx.page.route(PACKS, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace('"title":"', '"title":"X');
+      await route.fulfill({ response, body });
+    });
+  }
+};
+
+/**
  * Two projects (Vitest `test.projects`; both inherit `define` from here):
  *
  *   unit     jsdom, test/*.test.ts — fast logic tests. The only project the
@@ -43,6 +73,9 @@ export default defineConfig({
     __AW_CDN_ORIGIN__: JSON.stringify('https://widgets.professional-hosting.com'),
     __AW_CORE_SRI__: JSON.stringify('sha384-test-core'),
     __AW_CSS_SRI__: JSON.stringify('sha384-test-css'),
+    // No pack digests: the unit tests stub fetch (the browser project runs
+    // the built core with the real ones).
+    __AW_LOCALE_SRI__: '{}',
   },
   test: {
     projects: [
@@ -79,7 +112,7 @@ export default defineConfig({
             // test/browser/helpers.ts.
             viewport: { width: 1366, height: 1024 },
             instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
-            commands: { emulateMedia },
+            commands: { emulateMedia, routePacks },
           },
         },
       },
@@ -88,11 +121,20 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'json-summary'],
       include: ['src/**/*.ts'],
-      // i18n + styles are data/CSS-string modules, not behaviour. globals.d.ts
-      // is pure ambient types. The feature modules jsdom cannot run for real
-      // (Web Speech, pointer tracking) are unit-tested against stubs here and
-      // exercised for real in the browser project.
-      exclude: ['src/i18n/**', 'src/styles/**', 'src/globals.d.ts', 'src/index.ts'],
+      // The translations (src/i18n/<code>.ts, all.ts, types.ts) and styles
+      // are data/CSS-string modules, not behaviour; i18n/index.ts and
+      // i18n/load.ts are measured. globals.d.ts is pure ambient types. The
+      // feature modules jsdom cannot run for real (Web Speech, pointer
+      // tracking) are unit-tested against stubs here and exercised for real in
+      // the browser project.
+      exclude: [
+        'src/i18n/??.ts',
+        'src/i18n/all.ts',
+        'src/i18n/types.ts',
+        'src/styles/**',
+        'src/globals.d.ts',
+        'src/index.ts',
+      ],
       // Calibrated against the measured baseline (2026-12-16, 453 tests):
       // statements 92.32 / branches 89.62 / functions 93.30 / lines 93.84.
       // Each threshold = measured value rounded DOWN to an integer, minus one

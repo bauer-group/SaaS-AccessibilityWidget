@@ -5,6 +5,7 @@ export const bn: Translation = {
   close: 'বন্ধ করুন',
   reset: 'সব সেটিংস রিসেট করুন',
   resetDone: 'সেটিংস রিসেট হয়েছে।',
+  loading: 'লোড হচ্ছে…',
   profiles: {
     h: 'প্রোফাইল',
     visionImpaired: 'দৃষ্টিপ্রতিবন্ধী',

@@ -20,9 +20,10 @@ The widget works under a strict CSP **without** `'unsafe-inline'` or `'unsafe-ev
 | Critical CSS in browsers without constructed sheets               | `<style id="aw-critical-css">` (Chrome < 99, Firefox < 101, Safari < 16.4) | `style-src`: the loader's nonce (copied automatically) or the hash `criticalCssHash` from `integrity.json`                                                          |
 | `primaryColor`, `offset`, `zIndex`, `hideOnPrint`                 | `--aw-*` custom properties set via CSSOM on `<html>`                       | **none** — CSP does not restrict CSSOM writes; `style-src-attr` can stay strict                                                                                     |
 | Core script URL                                                   | Trusted Types policy `accessibility-widget`                                | `trusted-types accessibility-widget` when you use `require-trusted-types-for 'script'`                                                                              |
+| Locale packs `i18n/<code>.json` (languages other than de and en)  | `fetch()` by the core, from the core's directory, checked by SRI           | `connect-src`: the core's origin (the CDN origin or `'self'`); JSON, so no `script-src` and no Trusted Types                                                        |
 | "Big cursor" feature                                              | SVG cursors as `data:` URLs                                                | `img-src data:` — without it the browser keeps the normal cursor and reports a violation                                                                            |
 
-The widget makes no other requests (no fonts, no `fetch`, no `eval`). Read-aloud uses the browser's speech synthesis, which no CSP directive covers.
+The widget makes no other requests (no fonts, no `eval`; `fetch` only for the locale packs). Read-aloud uses the browser's speech synthesis, which no CSP directive covers.
 
 ## Recipe 1 — CDN embed with a nonce (recommended)
 
@@ -33,6 +34,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src 'nonce-{RANDOM}' https://widgets.professional-hosting.com;
   style-src 'self' 'nonce-{RANDOM}' https://widgets.professional-hosting.com;
+  connect-src 'self' https://widgets.professional-hosting.com;
   img-src 'self' data:;
   require-trusted-types-for 'script';
   trusted-types accessibility-widget
@@ -51,13 +53,14 @@ Content-Security-Policy:
 
 In production, pin an immutable version with SRI as in [usage.md](./usage.md) — `integrity` and `nonce` go on the same tag.
 
-**`'strict-dynamic'` variant** — no origin list at all; the loader's nonce is enough, because the loader copies it onto the core `<script>` and the stylesheet `<link>`:
+**`'strict-dynamic'` variant** — no origin list for scripts; the loader's nonce is enough, because the loader copies it onto the core `<script>` and the stylesheet `<link>`. `'strict-dynamic'` does not cover `fetch()`, so the locale packs still need the CDN in `connect-src`:
 
 ```http
 Content-Security-Policy:
   default-src 'self';
   script-src 'nonce-{RANDOM}' 'strict-dynamic';
   style-src 'self' 'nonce-{RANDOM}';
+  connect-src 'self' https://widgets.professional-hosting.com;
   img-src 'self' data:;
   base-uri 'none';
   require-trusted-types-for 'script';
@@ -68,10 +71,11 @@ The loader passes its nonce (and its Trusted Types policy) only to the core and 
 
 - `AccessibilityWidgetConfig` counts only when a script set it to a plain object, and only its own properties are read. Markup that merely carries the name — e.g. injected `<a id="AccessibilityWidgetConfig">` elements (DOM clobbering) — is ignored, and so is a value inherited from a polluted `Object.prototype`.
 - The loader finds its own tag through `Document.prototype`, which an injected `<img name="currentScript">` cannot shadow.
+- The core finds its own tag the same way and fetches the locale packs from its directory (or that of `corePath`). It checks each pack against the SHA-384 digest baked into it at build time and shows its strings as text only, so a pack cannot run code or change markup.
 
 ## Recipe 2 — self-hosted (npm)
 
-With the three bundles in one folder on your own origin (see [usage.md](./usage.md)), `'self'` covers loader, core and stylesheet:
+With the bundles and the `i18n/` folder in one folder on your own origin (see [usage.md](./usage.md)), `'self'` covers loader, core, stylesheet and locale packs (`connect-src` falls back to `default-src 'self'`):
 
 ```http
 Content-Security-Policy:
@@ -94,6 +98,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src https://widgets.professional-hosting.com;
   style-src 'self' https://widgets.professional-hosting.com 'sha256-…';
+  connect-src 'self' https://widgets.professional-hosting.com;
   img-src 'self' data:;
   require-trusted-types-for 'script';
   trusted-types accessibility-widget
@@ -119,14 +124,15 @@ document.addEventListener('securitypolicyviolation', (e) =>
 document.addEventListener('accessibility-widget:error', (e) => console.warn('widget', e.detail));
 ```
 
-| Symptom                                   | Cause and fix                                                                             |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| No FAB at all                             | The loader is blocked: allow its origin in `script-src` or give the tag the page's nonce. |
-| Panel does not open, `phase: 'core-load'` | The core is blocked: allow the loader's origin, or use a nonce on the loader tag.         |
-| `phase: 'trusted-types'`                  | Add `accessibility-widget` to `trusted-types`.                                            |
-| Panel unstyled, `phase: 'css-load'`       | The stylesheet is blocked: allow the loader's origin in `style-src`, or use a nonce.      |
-| Unstyled FAB in an old browser only       | The critical-CSS fallback is blocked: nonce on the loader tag, or the `criticalCssHash`.  |
-| "Big cursor" shows the normal cursor      | Add `data:` to `img-src`.                                                                 |
+| Symptom                                   | Cause and fix                                                                                                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No FAB at all                             | The loader is blocked: allow its origin in `script-src` or give the tag the page's nonce.                                                                                       |
+| Panel does not open, `phase: 'core-load'` | The core is blocked: allow the loader's origin, or use a nonce on the loader tag.                                                                                               |
+| `phase: 'trusted-types'`                  | Add `accessibility-widget` to `trusted-types`.                                                                                                                                  |
+| Panel unstyled, `phase: 'css-load'`       | The stylesheet is blocked: allow the loader's origin in `style-src`, or use a nonce.                                                                                            |
+| Unstyled FAB in an old browser only       | The critical-CSS fallback is blocked: nonce on the loader tag, or the `criticalCssHash`.                                                                                        |
+| "Big cursor" shows the normal cursor      | Add `data:` to `img-src`.                                                                                                                                                       |
+| Panel in English, `phase: 'locale-load'`  | The locale pack is blocked or missing: allow the core's origin in `connect-src`; self-hosted, copy the `i18n/` folder next to the core (with CORS headers from another origin). |
 
 ---
 
@@ -152,9 +158,10 @@ Das Widget funktioniert unter einer strikten CSP **ohne** `'unsafe-inline'` oder
 | Critical CSS in Browsern ohne konstruierte Stylesheets            | `<style id="aw-critical-css">` (Chrome < 99, Firefox < 101, Safari < 16.4) | `style-src`: die Nonce des Loaders (automatisch übertragen) oder der Hash `criticalCssHash` aus `integrity.json`                                                               |
 | `primaryColor`, `offset`, `zIndex`, `hideOnPrint`                 | `--aw-*`-Custom-Properties, per CSSOM an `<html>` gesetzt                  | **keine** — CSP beschränkt CSSOM-Zugriffe nicht; `style-src-attr` kann strikt bleiben                                                                                          |
 | Core-Script-URL                                                   | Trusted-Types-Policy `accessibility-widget`                                | `trusted-types accessibility-widget`, wenn du `require-trusted-types-for 'script'` nutzt                                                                                       |
+| Sprachpakete `i18n/<code>.json` (Sprachen außer de und en)        | `fetch()` durch den Core, aus dessen Verzeichnis, per SRI geprüft          | `connect-src`: der Origin des Cores (der CDN-Origin oder `'self'`); JSON, also kein `script-src` und keine Trusted Types                                                       |
 | Funktion „Großer Cursor“                                          | SVG-Cursor als `data:`-URLs                                                | `img-src data:` — ohne bleibt der normale Mauszeiger, und der Browser meldet eine Verletzung                                                                                   |
 
-Weitere Requests macht das Widget nicht (keine Fonts, kein `fetch`, kein `eval`). Die Vorlesefunktion nutzt die Sprachausgabe des Browsers, die keine CSP-Direktive erfasst.
+Weitere Requests macht das Widget nicht (keine Fonts, kein `eval`; `fetch` nur für die Sprachpakete). Die Vorlesefunktion nutzt die Sprachausgabe des Browsers, die keine CSP-Direktive erfasst.
 
 ### Rezept 1 — CDN-Einbindung mit Nonce (empfohlen)
 
@@ -165,6 +172,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src 'nonce-{RANDOM}' https://widgets.professional-hosting.com;
   style-src 'self' 'nonce-{RANDOM}' https://widgets.professional-hosting.com;
+  connect-src 'self' https://widgets.professional-hosting.com;
   img-src 'self' data:;
   require-trusted-types-for 'script';
   trusted-types accessibility-widget
@@ -183,13 +191,14 @@ Content-Security-Policy:
 
 In Produktion eine unveränderliche Version mit SRI pinnen wie in [usage.md](./usage.md#-deutsch) — `integrity` und `nonce` stehen am selben Tag.
 
-**Variante mit `'strict-dynamic'`** — ganz ohne Origin-Liste; die Nonce des Loaders genügt, weil der Loader sie an das Core-`<script>` und den Stylesheet-`<link>` überträgt:
+**Variante mit `'strict-dynamic'`** — ohne Origin-Liste für Scripts; die Nonce des Loaders genügt, weil der Loader sie an das Core-`<script>` und den Stylesheet-`<link>` überträgt. `'strict-dynamic'` gilt nicht für `fetch()`, die Sprachpakete brauchen das CDN also weiterhin in `connect-src`:
 
 ```http
 Content-Security-Policy:
   default-src 'self';
   script-src 'nonce-{RANDOM}' 'strict-dynamic';
   style-src 'self' 'nonce-{RANDOM}';
+  connect-src 'self' https://widgets.professional-hosting.com;
   img-src 'self' data:;
   base-uri 'none';
   require-trusted-types-for 'script';
@@ -200,10 +209,11 @@ Der Loader überträgt seine Nonce (und seine Trusted-Types-Policy) nur auf die 
 
 - `AccessibilityWidgetConfig` zählt nur, wenn ein Script es als einfaches Objekt gesetzt hat, und nur seine eigenen Properties werden gelesen. Markup, das nur den Namen trägt — z. B. eingeschleuste `<a id="AccessibilityWidgetConfig">`-Elemente (DOM Clobbering) —, wird ignoriert, ebenso ein von einem manipulierten `Object.prototype` geerbter Wert.
 - Der Loader findet sein eigenes Tag über `Document.prototype`; ein eingeschleustes `<img name="currentScript">` kann das nicht überdecken.
+- Der Core findet sein eigenes Tag auf dieselbe Weise und lädt die Sprachpakete aus dessen Verzeichnis (oder dem von `corePath`). Er prüft jedes Paket gegen den beim Build eingebackenen SHA-384-Digest und zeigt seine Strings nur als Text, ein Paket kann also weder Code ausführen noch Markup ändern.
 
 ### Rezept 2 — Self-Hosted (npm)
 
-Liegen die drei Bundles in einem Ordner auf deinem eigenen Origin (siehe [usage.md](./usage.md#-deutsch)), deckt `'self'` Loader, Core und Stylesheet ab:
+Liegen die Bundles und der Ordner `i18n/` in einem Ordner auf deinem eigenen Origin (siehe [usage.md](./usage.md#-deutsch)), deckt `'self'` Loader, Core, Stylesheet und Sprachpakete ab (`connect-src` fällt auf `default-src 'self'` zurück):
 
 ```http
 Content-Security-Policy:
@@ -226,6 +236,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src https://widgets.professional-hosting.com;
   style-src 'self' https://widgets.professional-hosting.com 'sha256-…';
+  connect-src 'self' https://widgets.professional-hosting.com;
   img-src 'self' data:;
   require-trusted-types-for 'script';
   trusted-types accessibility-widget
@@ -251,11 +262,12 @@ document.addEventListener('securitypolicyviolation', (e) =>
 document.addEventListener('accessibility-widget:error', (e) => console.warn('widget', e.detail));
 ```
 
-| Symptom                                    | Ursache und Lösung                                                                                       |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Gar kein FAB                               | Der Loader ist blockiert: seinen Origin in `script-src` erlauben oder dem Tag die Nonce der Seite geben. |
-| Panel öffnet nicht, `phase: 'core-load'`   | Der Core ist blockiert: den Origin des Loaders erlauben oder eine Nonce am Loader-Tag nutzen.            |
-| `phase: 'trusted-types'`                   | `accessibility-widget` in `trusted-types` ergänzen.                                                      |
-| Panel ohne Styles, `phase: 'css-load'`     | Das Stylesheet ist blockiert: den Origin des Loaders in `style-src` erlauben oder eine Nonce nutzen.     |
-| FAB ohne Styles nur in einem alten Browser | Der Critical-CSS-Fallback ist blockiert: Nonce am Loader-Tag oder der `criticalCssHash`.                 |
-| „Großer Cursor“ zeigt den normalen Zeiger  | `data:` in `img-src` ergänzen.                                                                           |
+| Symptom                                    | Ursache und Lösung                                                                                                                                                                           |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gar kein FAB                               | Der Loader ist blockiert: seinen Origin in `script-src` erlauben oder dem Tag die Nonce der Seite geben.                                                                                     |
+| Panel öffnet nicht, `phase: 'core-load'`   | Der Core ist blockiert: den Origin des Loaders erlauben oder eine Nonce am Loader-Tag nutzen.                                                                                                |
+| `phase: 'trusted-types'`                   | `accessibility-widget` in `trusted-types` ergänzen.                                                                                                                                          |
+| Panel ohne Styles, `phase: 'css-load'`     | Das Stylesheet ist blockiert: den Origin des Loaders in `style-src` erlauben oder eine Nonce nutzen.                                                                                         |
+| FAB ohne Styles nur in einem alten Browser | Der Critical-CSS-Fallback ist blockiert: Nonce am Loader-Tag oder der `criticalCssHash`.                                                                                                     |
+| „Großer Cursor“ zeigt den normalen Zeiger  | `data:` in `img-src` ergänzen.                                                                                                                                                               |
+| Panel auf Englisch, `phase: 'locale-load'` | Das Sprachpaket ist blockiert oder fehlt: den Origin des Cores in `connect-src` erlauben; bei Self-Hosting den Ordner `i18n/` neben den Core kopieren (bei fremdem Origin mit CORS-Headern). |

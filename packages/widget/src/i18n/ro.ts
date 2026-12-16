@@ -5,6 +5,7 @@ export const ro: Translation = {
   close: 'Închide',
   reset: 'Resetează toate setările',
   resetDone: 'Setări resetate.',
+  loading: 'Se încarcă…',
   profiles: {
     h: 'Profiluri',
     visionImpaired: 'Deficiență de vedere',

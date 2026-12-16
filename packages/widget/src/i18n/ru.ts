@@ -5,6 +5,7 @@ export const ru: Translation = {
   close: 'Закрыть',
   reset: 'Сбросить все настройки',
   resetDone: 'Настройки сброшены.',
+  loading: 'Загрузка…',
   profiles: {
     h: 'Профили',
     visionImpaired: 'Слабовидящие',

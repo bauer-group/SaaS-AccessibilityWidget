@@ -5,6 +5,7 @@ export const zh: Translation = {
   close: '关闭',
   reset: '重置所有设置',
   resetDone: '设置已重置。',
+  loading: '正在加载…',
   profiles: {
     h: '配置方案',
     visionImpaired: '视力障碍',

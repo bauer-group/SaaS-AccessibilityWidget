@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,11 +29,21 @@ for (const f of FILES) {
   }
 }
 
-await rm(target, { recursive: true, force: true });
-await mkdir(target, { recursive: true });
+// The locale packs (i18n/<code>.json) the core fetches next to itself; the
+// .d.ts files beside them are for npm only.
+const packs = (await readdir(resolve(widgetDist, 'i18n'))).filter((f) => f.endsWith('.json'));
+if (packs.length === 0) {
+  console.error(`[copy-widget] no locale packs in ${widgetDist}/i18n`);
+  process.exit(1);
+}
 
-for (const f of FILES) {
+await rm(target, { recursive: true, force: true });
+await mkdir(resolve(target, 'i18n'), { recursive: true });
+
+for (const f of [...FILES, ...packs.map((p) => `i18n/${p}`)]) {
   await cp(resolve(widgetDist, f), resolve(target, f));
 }
 
-console.log(`[copy-widget] ${FILES.length} files copied → public/accessibility-widget/`);
+console.log(
+  `[copy-widget] ${FILES.length} files and ${packs.length} locale packs copied → public/accessibility-widget/`,
+);

@@ -639,6 +639,18 @@ button.aw-feat:hover,
   white-space: nowrap;
   border: 0;
 }
+/* A locale pack is loading (ARCH-09): dimmed only after 0.2 s, so a fast
+   load does not flicker, also in a panel that opens busy (a transition
+   would not run there); opacity changes no layout. */
+.aw-panel [aria-busy='true'] {
+  cursor: progress;
+  animation: aw-busy 0s 0.2s both;
+}
+@keyframes aw-busy {
+  to {
+    opacity: 0.6;
+  }
+}
 
 .aw-reading-mask {
   --aw-mask-y: 50vh;

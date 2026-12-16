@@ -3,7 +3,7 @@
 
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -76,10 +76,15 @@ describe('runPasses (fake S3)', () => {
   before(async () => {
     source = await mkdtemp(join(tmpdir(), 'aw-deploy-'));
     // integrity.json FIRST on purpose: the runner must still upload it last.
-    files = ['integrity.json', 'loader.min.js', 'core.min.js'].map((f) => join(source, f));
+    // A locale pack in a subdirectory, as dist/i18n/ holds them.
+    files = ['integrity.json', 'loader.min.js', 'core.min.js', join('i18n', 'fr.json')].map((f) =>
+      join(source, f),
+    );
+    await mkdir(join(source, 'i18n'));
     await writeFile(files[0], text(built));
     await writeFile(files[1], 'loader');
     await writeFile(files[2], 'core');
+    await writeFile(files[3], '{}');
   });
   after(() => rm(source, { recursive: true, force: true }));
 
@@ -131,11 +136,13 @@ describe('runPasses (fake S3)', () => {
     const purge = await run(s3);
     const versioned = s3.puts.filter((k) => k.startsWith('aw/1.2.3/'));
     assert.deepEqual(versioned.at(-1), 'aw/1.2.3/integrity.json');
-    assert.equal(versioned.length, 3, 'no .deploy-manifest.json in the immutable root');
+    assert.equal(versioned.length, 4, 'no .deploy-manifest.json in the immutable root');
+    assert.ok(versioned.includes('aw/1.2.3/i18n/fr.json'), 'nested files keep their directory');
     assert.ok(s3.puts.includes('aw/v1/.deploy-manifest.json'), 'floating keeps sync-delete');
     assert.ok(s3.puts.indexOf('aw/1.2.3/integrity.json') < s3.puts.indexOf('aw/v1/loader.min.js'));
     assert.deepEqual(purge.sort(), [
       'aw/v1/core.min.js',
+      'aw/v1/i18n/fr.json',
       'aw/v1/integrity.json',
       'aw/v1/loader.min.js',
     ]);

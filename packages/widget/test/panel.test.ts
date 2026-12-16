@@ -18,8 +18,12 @@ import { loadState, saveState } from '../src/state.js';
 import { createDefaultState } from '../src/shared/state.js';
 import { ttsActive, ttsStop } from '../src/features/tts.js';
 import { stubSpeech, type SpeechStub } from './speech-stub.js';
+import { preloadPacks } from './packs.js';
 import { t } from '../src/i18n/index.js';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
+
+// Locale behaviour with every pack in memory; the loading is locale-packs.test.ts.
+preloadPacks();
 
 const STORAGE = 'aw-panel-test';
 

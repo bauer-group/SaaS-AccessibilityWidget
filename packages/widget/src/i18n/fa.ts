@@ -5,6 +5,7 @@ export const fa: Translation = {
   close: 'بستن',
   reset: 'بازنشانی همهٔ تنظیمات',
   resetDone: 'تنظیمات بازنشانی شد.',
+  loading: 'در حال بارگذاری…',
   profiles: {
     h: 'پروفایل‌ها',
     visionImpaired: 'کم‌بینا',

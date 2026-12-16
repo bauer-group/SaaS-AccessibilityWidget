@@ -5,6 +5,7 @@ export const id: Translation = {
   close: 'Tutup',
   reset: 'Atur ulang semua pengaturan',
   resetDone: 'Pengaturan diatur ulang.',
+  loading: 'Memuat…',
   profiles: {
     h: 'Profil',
     visionImpaired: 'Tunanetra sebagian',

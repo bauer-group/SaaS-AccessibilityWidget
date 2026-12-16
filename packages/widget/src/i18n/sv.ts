@@ -5,6 +5,7 @@ export const sv: Translation = {
   close: 'Stäng',
   reset: 'Återställ alla inställningar',
   resetDone: 'Inställningar återställda.',
+  loading: 'Laddar…',
   profiles: {
     h: 'Profiler',
     visionImpaired: 'Synskadad',

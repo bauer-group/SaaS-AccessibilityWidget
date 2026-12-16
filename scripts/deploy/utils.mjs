@@ -2,7 +2,7 @@
 // every provider walks, parallelises and maps content-types the same way.
 
 import { readdir } from 'node:fs/promises';
-import { extname, join, posix, sep } from 'node:path';
+import { extname, join, posix, relative, sep } from 'node:path';
 
 export const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,6 +36,27 @@ export function contentTypeFor(file) {
 
 export function toPosix(relativePath) {
   return relativePath.split(sep).join(posix.sep);
+}
+
+// The upload allowlist of a zone (`config.include`) as a predicate on the
+// files found under `source`; everything passes without one. An entry
+// matches by SUFFIX (`.min.js`, `integrity.json`), so `.min.js.map` can be
+// kept while `.d.ts.map` is not. An entry with `*` is a pattern for the
+// whole path below `source` instead, `*` matching within one directory:
+// `i18n/*.json` takes the locale packs but not the .d.ts files next to them.
+export function includeFilter(source, include) {
+  if (!Array.isArray(include) || include.length === 0) return () => true;
+  const tests = include.map((entry) => {
+    const pattern = entry.toLowerCase();
+    if (!pattern.includes('*')) return (rel) => rel.endsWith(pattern);
+    const escaped = pattern.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
+    const re = new RegExp(`^${escaped.join('[^/]*')}$`);
+    return (rel) => re.test(rel);
+  });
+  return (file) => {
+    const rel = toPosix(relative(source, file)).toLowerCase();
+    return tests.some((test) => test(rel));
+  };
 }
 
 export async function walk(dir) {

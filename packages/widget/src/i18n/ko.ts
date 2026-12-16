@@ -5,6 +5,7 @@ export const ko: Translation = {
   close: '닫기',
   reset: '모든 설정 초기화',
   resetDone: '설정이 초기화되었습니다.',
+  loading: '불러오는 중…',
   profiles: {
     h: '프로필',
     visionImpaired: '시각 장애',

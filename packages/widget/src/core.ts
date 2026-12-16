@@ -24,6 +24,7 @@ import { safeUrl } from './util/url.js';
 import { ttsActive } from './features/tts.js';
 import { savePanelPosition } from './panel/drag.js';
 import { readGlobalConfig } from './util/global-config.js';
+import { loadLocale } from './i18n/load.js';
 
 export interface CoreOpenOptions {
   trigger?: HTMLElement;
@@ -197,7 +198,10 @@ function setLocale(next: string): boolean {
   if (state.locale === next) return true;
   const updated: WidgetState = { ...state, locale: next };
   saveState(cfg.storageKey, updated);
-  panel?.setLocale(next);
+  // The open panel loads the locale's pack itself; for a closed one it is
+  // fetched now, so that the panel opens in it (ARCH-09).
+  if (panel) panel.setLocale(next);
+  else void loadLocale(next);
   dispatchWidgetEvent('localeChanged', { locale: next });
   dispatchWidgetEvent('stateChange', { state: updated });
   return true;

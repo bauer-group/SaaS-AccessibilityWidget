@@ -5,6 +5,7 @@ export const lv: Translation = {
   close: 'Aizvērt',
   reset: 'Atiestatīt visus iestatījumus',
   resetDone: 'Iestatījumi atiestatīti.',
+  loading: 'Notiek ielāde…',
   profiles: {
     h: 'Profili',
     visionImpaired: 'Redzes traucējumi',

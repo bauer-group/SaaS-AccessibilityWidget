@@ -5,6 +5,7 @@ export const ar: Translation = {
   close: 'إغلاق',
   reset: 'إعادة تعيين جميع الإعدادات',
   resetDone: 'تمت إعادة التعيين.',
+  loading: 'جارٍ التحميل…',
   profiles: {
     h: 'ملفات التعريف',
     visionImpaired: 'ضعف البصر',

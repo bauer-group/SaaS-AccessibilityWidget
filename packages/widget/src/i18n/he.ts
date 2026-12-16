@@ -5,6 +5,7 @@ export const he: Translation = {
   close: 'סגור',
   reset: 'אפס את כל ההגדרות',
   resetDone: 'ההגדרות אופסו.',
+  loading: 'טוען…',
   profiles: {
     h: 'פרופילים',
     visionImpaired: 'לקות ראייה',

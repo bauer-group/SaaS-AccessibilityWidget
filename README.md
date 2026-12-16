@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — they complement, never replace, the accessibility of your website.
-> Lazy-loading, CDN-ready, zero-tracking. Loader ~7 KB gzip, Core ~34 KB gzip (29 locales embedded). No cookies, no DOM/ARIA overrides of the host page.
+> Lazy-loading, CDN-ready, zero-tracking. Loader ~7 KB gzip, Core ~18 KB gzip (German and English embedded, 27 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
 
 > [!IMPORTANT]
 > Embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
@@ -34,7 +34,7 @@ It is an **addition** to an accessible website, not a substitute for one: the si
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Role**                 | User settings that complement the site's accessibility — no auto-fix                                                              |
 | **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                                                                                        |
-| **Bundle sizes**         | Loader ~7 KB · Core ~34 KB · CSS ~3.5 KB (gzip)                                                                                   |
+| **Bundle sizes**         | Loader ~7 KB · Core ~18 KB · CSS ~3.5 KB (gzip), plus a ~1–2 KB pack for a language other than German and English                 |
 | **Locales**              | 29 — all languages with ≥ 8 M speakers, plus community-contributed exceptions (currently: Latvian) + RTL support (ar, fa, ur, he) |
 | **Runtime dependencies** | 0                                                                                                                                 |
 | **Tracking**             | none — no cookies, no requests beyond loading its own files ([privacy](./docs/privacy.md))                                        |
@@ -171,7 +171,7 @@ Details: [LICENSING.md](./LICENSING.md). Contributions require a signed [CLA](./
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für Ihre Besucher:innen** — ergänzt die Barrierefreiheit Ihrer Website, ersetzt sie nicht.
-> Lazy-loading, CDN-ready, tracking-frei. Loader ~7 KB gzip, Core ~34 KB gzip (29 Locales eingebettet). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Lazy-loading, CDN-ready, tracking-frei. Loader ~7 KB gzip, Core ~18 KB gzip (Deutsch und Englisch eingebettet, 27 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > [!IMPORTANT]
 > Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
@@ -202,7 +202,7 @@ Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Web
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix                                                          |
 | **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                                                                                     |
-| **Bundle-Größen**        | Loader ~7 KB · Core ~34 KB · CSS ~3.5 KB (gzip)                                                                                              |
+| **Bundle-Größen**        | Loader ~7 KB · Core ~18 KB · CSS ~3.5 KB (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                      |
 | **Locales**              | 29 — alle Sprachen mit ≥ 8 Mio. Sprechern, plus von der Community beigesteuerte Ausnahmen (aktuell: Lettisch) + RTL-Support (ar, fa, ur, he) |
 | **Runtime-Dependencies** | 0                                                                                                                                            |
 | **Tracking**             | keines — kein Cookie, keine Requests außer zum Laden der eigenen Dateien ([Datenschutz](./docs/privacy.md#-deutsch))                         |

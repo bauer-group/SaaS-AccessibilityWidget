@@ -90,7 +90,10 @@ export interface Host {
   liveText(): string;
   /** Locator for any element of the host page, for real clicks / hover. */
   locate(el: Element): Locator;
-  /** Click the FAB and wait until the panel is open and widget.css applies. */
+  /**
+   * Click the FAB and wait until the panel is open, widget.css applies and
+   * the panel's language pack, if it needs one, has loaded (ARCH-09).
+   */
   openPanel(): Promise<HTMLElement>;
   setViewport(vp: Viewport): Promise<void>;
 }
@@ -191,6 +194,9 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
       await expect
         .poll(() => win.getComputedStyle(panel).position, { timeout: 10_000 })
         .toBe('fixed');
+      await expect
+        .poll(() => panel.querySelector('[aria-busy="true"]'), { timeout: 10_000 })
+        .toBeNull();
       return panel;
     },
     async setViewport(vp) {

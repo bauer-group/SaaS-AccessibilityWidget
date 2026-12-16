@@ -5,6 +5,7 @@ export const pt: Translation = {
   close: 'Fechar',
   reset: 'Repor todas as definições',
   resetDone: 'Definições repostas.',
+  loading: 'A carregar…',
   profiles: {
     h: 'Perfis',
     visionImpaired: 'Baixa visão',

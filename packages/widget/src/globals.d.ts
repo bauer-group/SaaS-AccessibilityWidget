@@ -21,6 +21,12 @@ declare global {
    */
   const __AW_CORE_SRI__: string;
   const __AW_CSS_SRI__: string;
+  /**
+   * SRI digest (`sha384-…`) of each locale pack, `dist/i18n/<code>.json`,
+   * built in the same run, baked into the core (ARCH-09). Empty in watch
+   * builds.
+   */
+  const __AW_LOCALE_SRI__: Readonly<Record<string, string>>;
 
   interface Window {
     /** Public API — set by the loader. */

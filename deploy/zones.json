@@ -19,7 +19,8 @@
           ".min.css",
           ".min.css.map",
           "integrity.txt",
-          "integrity.json"
+          "integrity.json",
+          "i18n/*.json"
         ],
         "accessKeyIdEnv": "R2_ACCESS_KEY_ID",
         "secretAccessKeyEnv": "R2_SECRET_ACCESS_KEY",

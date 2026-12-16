@@ -1,0 +1,379 @@
+/**
+ * Locale packs (ARCH-09): the core embeds de and en and fetches every other
+ * locale from i18n/<code>.json next to its own script. Here fetch is a stub;
+ * the browser project loads the real packs, SRI digests included.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { loadLocale } from '../src/i18n/load.js';
+import { translations } from '../src/i18n/index.js';
+import { ALL_TRANSLATIONS } from '../src/i18n/all.js';
+import { openPanel, type PanelHandle } from '../src/panel/panel.js';
+import { resolveConfig } from '../src/config.js';
+import { loadState } from '../src/state.js';
+import { createDefaultState } from '../src/shared/state.js';
+import { onWidgetEvent, type WidgetEventMap } from '../src/util/events.js';
+import type { Locale } from '../src/types/index.js';
+
+import '../src/core.js';
+
+const STORAGE = 'aw-packs-test';
+const DEFAULT_BASE = 'http://localhost/accessibility-widget/i18n/';
+
+/** A fetch stub whose responses the test settles, one per request. */
+function stubFetch(): {
+  fetch: ReturnType<typeof vi.fn>;
+  respond(body: string, status?: number): void;
+  fail(): void;
+} {
+  const queue: { resolve(r: Response): void; reject(e: Error): void }[] = [];
+  const fetch = vi.fn(
+    () => new Promise<Response>((resolve, reject) => queue.push({ resolve, reject })),
+  );
+  vi.stubGlobal('fetch', fetch);
+  return {
+    fetch,
+    respond: (body, status = 200) => queue.shift()!.resolve(new Response(body, { status })),
+    fail: () => queue.shift()!.reject(new TypeError('Failed to fetch')),
+  };
+}
+
+const pack = (locale: Locale): string => JSON.stringify(ALL_TRANSLATIONS[locale]);
+
+/** Settle pending promise callbacks (fetch → json → render). */
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** The `error` events of each test in the calling describe block. */
+function errors(): WidgetEventMap['error'][] {
+  const seen: WidgetEventMap['error'][] = [];
+  let off = (): void => {};
+  beforeEach(() => {
+    seen.length = 0;
+    off = onWidgetEvent('error', (d) => seen.push(d));
+  });
+  afterEach(() => off());
+  return seen;
+}
+
+beforeEach(() => {
+  document.body.replaceChildren();
+  localStorage.clear();
+  window.AccessibilityWidgetConfig = { storageKey: STORAGE };
+  // A fresh memory: de and en only.
+  for (const code of Object.keys(translations)) {
+    if (code !== 'de' && code !== 'en') delete translations[code as Locale];
+  }
+});
+
+afterEach(() => {
+  window.AccessibilityWidgetCore?.close();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  delete (Object.prototype as Record<string, unknown>).corePath;
+});
+
+describe('loadLocale', () => {
+  it('answers de and en from memory', async () => {
+    const { fetch } = stubFetch();
+    expect(await loadLocale('de')).toBe(ALL_TRANSLATIONS.de);
+    expect(await loadLocale('en')).toBe(ALL_TRANSLATIONS.en);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('fetches a pack once, as CORS without credentials, next to the default core', async () => {
+    const net = stubFetch();
+    const first = loadLocale('fr');
+    const second = loadLocale('fr');
+    expect(net.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = net.fetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${DEFAULT_BASE}fr.json`);
+    expect(init).toMatchObject({ mode: 'cors', credentials: 'omit' });
+    // The build's digest of the pack (none in the unit tests' define).
+    expect(init.integrity).toBe(__AW_LOCALE_SRI__.fr);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    net.respond(pack('fr'));
+    expect((await first).title).toBe('Accessibilité');
+    expect(await second).toBe(await first);
+    expect(translations.fr).toBe(await first);
+    expect(await loadLocale('fr')).toBe(await first);
+    expect(net.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves the pack next to a configured corePath', async () => {
+    window.AccessibilityWidgetConfig = { corePath: 'https://cdn.example/aw/core.js?v=3#x' };
+    const net = stubFetch();
+    const loaded = loadLocale('ja');
+    expect(net.fetch.mock.calls[0]?.[0]).toBe('https://cdn.example/aw/i18n/ja.json');
+    net.respond(pack('ja'));
+    await loaded;
+  });
+
+  it('resolves a relative corePath against the page', async () => {
+    window.AccessibilityWidgetConfig = { corePath: 'assets/core.js' };
+    const net = stubFetch();
+    const loaded = loadLocale('it');
+    expect(net.fetch.mock.calls[0]?.[0]).toBe('http://localhost/assets/i18n/it.json');
+    net.respond(pack('it'));
+    await loaded;
+  });
+
+  it('takes no corePath from a polluted Object.prototype (SEC-02)', async () => {
+    (Object.prototype as Record<string, unknown>).corePath = 'https://evil.example/x.js';
+    const net = stubFetch();
+    const loaded = loadLocale('es');
+    expect(net.fetch.mock.calls[0]?.[0]).toBe(`${DEFAULT_BASE}es.json`);
+    net.respond(pack('es'));
+    await loaded;
+  });
+
+  describe('falls back to English for the rest of the page', () => {
+    const seen = errors();
+
+    it('when the request fails (offline)', async () => {
+      const net = stubFetch();
+      const loaded = loadLocale('pl');
+      net.fail();
+      expect(await loaded).toBe(ALL_TRANSLATIONS.en);
+      expect(translations.pl).toBe(ALL_TRANSLATIONS.en);
+      expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}pl.json` }]);
+      // Reported once: no second request, no second event.
+      expect(await loadLocale('pl')).toBe(ALL_TRANSLATIONS.en);
+      expect(net.fetch).toHaveBeenCalledTimes(1);
+      expect(seen).toHaveLength(1);
+    });
+
+    it('on an HTTP error', async () => {
+      const net = stubFetch();
+      const loaded = loadLocale('tr');
+      net.respond('Not found', 404);
+      expect(await loaded).toBe(ALL_TRANSLATIONS.en);
+      expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}tr.json` }]);
+    });
+
+    it('on a body that is no JSON, or no pack', async () => {
+      const net = stubFetch();
+      const broken = loadLocale('nl');
+      net.respond('{"title":');
+      expect(await broken).toBe(ALL_TRANSLATIONS.en);
+      const empty = loadLocale('sv');
+      net.respond('null');
+      expect(await empty).toBe(ALL_TRANSLATIONS.en);
+      const other = loadLocale('cs');
+      net.respond('{"x":1}');
+      expect(await other).toBe(ALL_TRANSLATIONS.en);
+      expect(seen.map((e) => e.url)).toEqual(
+        ['nl', 'sv', 'cs'].map((code) => `${DEFAULT_BASE}${code}.json`),
+      );
+    });
+
+    it('when the corePath cannot be a base URL', async () => {
+      window.AccessibilityWidgetConfig = { corePath: 'data:text/plain,x' };
+      const net = stubFetch();
+      expect(await loadLocale('ro')).toBe(ALL_TRANSLATIONS.en);
+      expect(net.fetch).not.toHaveBeenCalled();
+      expect(seen).toEqual([{ phase: 'locale-load', url: '' }]);
+    });
+
+    it('when the request hangs for 10 s', async () => {
+      vi.useFakeTimers();
+      try {
+        // A fetch that only ends when its signal aborts.
+        const fetch = vi.fn(
+          (_url: string, init: RequestInit) =>
+            new Promise<Response>((_resolve, reject) =>
+              init.signal!.addEventListener('abort', () =>
+                reject(new DOMException('', 'AbortError')),
+              ),
+            ),
+        );
+        vi.stubGlobal('fetch', fetch);
+        const loaded = loadLocale('hu');
+        await vi.advanceTimersByTimeAsync(9_999);
+        expect(seen).toEqual([]);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(await loaded).toBe(ALL_TRANSLATIONS.en);
+        expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}hu.json` }]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('with a debug warning', async () => {
+      window.AccessibilityWidgetConfig = { debug: true };
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const net = stubFetch();
+      const loaded = loadLocale('el');
+      net.fail();
+      await loaded;
+      expect(String(warn.mock.calls[0]?.[0])).toContain('"el"');
+    });
+  });
+});
+
+describe('the core script URL (SEC-02)', () => {
+  // The URL is read once, when load.ts runs: a fresh module per case.
+  async function loadWith(current: unknown): Promise<typeof import('../src/i18n/load.js')> {
+    vi.resetModules();
+    const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'currentScript')!;
+    Object.defineProperty(Document.prototype, 'currentScript', {
+      configurable: true,
+      get: () => current,
+    });
+    try {
+      return await import('../src/i18n/load.js');
+    } finally {
+      Object.defineProperty(Document.prototype, 'currentScript', desc);
+    }
+  }
+  const script = (src: string): HTMLScriptElement => {
+    const s = document.createElement('script');
+    s.src = src;
+    return s;
+  };
+  const urlOf = async (current: unknown): Promise<unknown> => {
+    const { loadLocale: load } = await loadWith(current);
+    const net = stubFetch();
+    void load('ko');
+    return net.fetch.mock.calls[0]?.[0];
+  };
+
+  it('puts the packs next to the core script that runs', async () => {
+    expect(
+      await urlOf(script('https://cdn.example/aw/1.7.0/accessibility-widget-core.min.js?x=1')),
+    ).toBe('https://cdn.example/aw/1.7.0/i18n/ko.json');
+  });
+
+  it('uses corePath for a core bundled into another script', async () => {
+    window.AccessibilityWidgetConfig = { corePath: '/assets/aw/core.js' };
+    expect(await urlOf(script('https://site.example/app.bundle.js'))).toBe(
+      'http://localhost/assets/aw/i18n/ko.json',
+    );
+  });
+
+  it('takes no URL from an element that is not a <script>', async () => {
+    const img = document.createElement('img');
+    img.setAttribute('src', 'https://evil.example/accessibility-widget-core.min.js');
+    expect(await urlOf(img)).toBe(`${DEFAULT_BASE}ko.json`);
+  });
+});
+
+describe('the panel while a pack loads', () => {
+  const config = resolveConfig({ storageKey: STORAGE }, 'en-US');
+  let panel: PanelHandle | null = null;
+  const open = (locale: Locale): PanelHandle =>
+    (panel = openPanel({
+      config,
+      locale,
+      state: createDefaultState(),
+      onClose: () => {},
+      onStateChange: () => {},
+    }));
+  const title = (): string | null | undefined =>
+    document.querySelector('#aw-panel-title')?.textContent;
+  const live = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
+  const busy = (root: HTMLElement): boolean =>
+    !!root.querySelector('.aw-live ~ div[aria-busy="true"]');
+  const seen = errors();
+
+  afterEach(() => {
+    panel?.destroy();
+    panel = null;
+  });
+
+  it('opens in English, busy, and switches once the pack has loaded', async () => {
+    const net = stubFetch();
+    const { root } = open('fr');
+    expect(root.lang).toBe('en');
+    expect(title()).toBe('Accessibility');
+    expect(busy(root)).toBe(true);
+    // The language select names the choice at once.
+    expect(root.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Loading…');
+
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    expect(title()).toBe('Accessibilité');
+    expect(busy(root)).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Français');
+  });
+
+  it('keeps the shown language while a chosen one loads, then switches', async () => {
+    const net = stubFetch();
+    const { root } = open('de');
+    const select = root.querySelector<HTMLSelectElement>('select.aw-lang')!;
+    select.value = 'ar';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    // Stored at once; German, marked as such, until the pack is there.
+    expect(loadState(STORAGE).locale).toBe('ar');
+    expect([root.lang, root.dir, title()]).toEqual(['de', 'ltr', 'Barrierefreiheit']);
+    expect(busy(root)).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Wird geladen …');
+
+    net.respond(pack('ar'));
+    await settle();
+    expect([root.lang, root.dir, title()]).toEqual(['ar', 'rtl', ALL_TRANSLATIONS.ar.title]);
+    expect(select.value).toBe('ar');
+  });
+
+  it('shows English, marked as such, when the pack fails', async () => {
+    const net = stubFetch();
+    const { root } = open('he');
+    net.fail();
+    await settle();
+    expect([root.lang, root.dir, title()]).toEqual(['en', 'ltr', 'Accessibility']);
+    expect(busy(root)).toBe(false);
+    // The choice stays: the select and the stored state keep it.
+    expect(root.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('he');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('English');
+    expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}he.json` }]);
+  });
+
+  it('shows the last choice when an earlier pack arrives late', async () => {
+    const net = stubFetch();
+    const handle = open('en');
+    handle.setLocale('vi');
+    handle.setLocale('de');
+    expect([handle.root.lang, title()]).toEqual(['de', 'Barrierefreiheit']);
+    expect(busy(handle.root)).toBe(false);
+    net.respond(pack('vi'));
+    await settle();
+    expect([handle.root.lang, title()]).toEqual(['de', 'Barrierefreiheit']);
+  });
+
+  it('renders nothing after it was closed', async () => {
+    const net = stubFetch();
+    const { root } = open('uk');
+    panel!.destroy();
+    panel = null;
+    net.respond(pack('uk'));
+    await settle();
+    expect(root.isConnected).toBe(false);
+    expect(root.lang).toBe('en');
+  });
+});
+
+describe('core.setLocale', () => {
+  it('fetches the pack while the panel is closed, so the panel opens in it', async () => {
+    const net = stubFetch();
+    expect(window.AccessibilityWidgetCore!.setLocale('zh')).toBe(true);
+    expect(net.fetch.mock.calls[0]?.[0]).toBe(`${DEFAULT_BASE}zh.json`);
+    net.respond(pack('zh'));
+    await settle();
+    window.AccessibilityWidgetCore!.open({});
+    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('zh');
+  });
+
+  it('lets the open panel load it', async () => {
+    const net = stubFetch();
+    window.AccessibilityWidgetCore!.open({ locale: 'en' });
+    window.AccessibilityWidgetCore!.setLocale('bn');
+    expect(net.fetch).toHaveBeenCalledTimes(1);
+    net.respond(pack('bn'));
+    await settle();
+    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('bn');
+  });
+});

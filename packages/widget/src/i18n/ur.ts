@@ -5,6 +5,7 @@ export const ur: Translation = {
   close: 'بند کریں',
   reset: 'تمام ترتیبات ری سیٹ کریں',
   resetDone: 'ترتیبات ری سیٹ ہو گئیں۔',
+  loading: 'لوڈ ہو رہا ہے…',
   profiles: {
     h: 'پروفائلز',
     visionImpaired: 'کمزور بینائی',

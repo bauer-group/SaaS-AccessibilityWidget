@@ -5,6 +5,7 @@ export const uk: Translation = {
   close: 'Закрити',
   reset: 'Скинути всі налаштування',
   resetDone: 'Налаштування скинуто.',
+  loading: 'Завантаження…',
   profiles: {
     h: 'Профілі',
     visionImpaired: 'Слабозорі',

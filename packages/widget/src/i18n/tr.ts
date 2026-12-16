@@ -5,6 +5,7 @@ export const tr: Translation = {
   close: 'Kapat',
   reset: 'Tüm ayarları sıfırla',
   resetDone: 'Ayarlar sıfırlandı.',
+  loading: 'Yükleniyor…',
   profiles: {
     h: 'Profiller',
     visionImpaired: 'Görme engelli',

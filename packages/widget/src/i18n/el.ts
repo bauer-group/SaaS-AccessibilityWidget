@@ -5,6 +5,7 @@ export const el: Translation = {
   close: 'Κλείσιμο',
   reset: 'Επαναφορά όλων των ρυθμίσεων',
   resetDone: 'Οι ρυθμίσεις επαναφέρθηκαν.',
+  loading: 'Φόρτωση…',
   profiles: {
     h: 'Προφίλ',
     visionImpaired: 'Προβλήματα όρασης',

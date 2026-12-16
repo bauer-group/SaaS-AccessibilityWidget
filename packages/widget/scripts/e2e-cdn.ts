@@ -31,6 +31,11 @@
  * can: the panel must open styled when it arrives within 3 s, and open
  * anyway (unstyled) when it hangs longer.
  *
+ * Scenarios with a `locale` open the panel in a language from a locale pack
+ * (ARCH-09): the core must fetch i18n/<code>.json from its own directory,
+ * cross-origin and checked against the digest baked into the core, under
+ * the documented CSP recipes too.
+ *
  * The prepaint-* scenarios add the prepaint script (ARCH-03) to <head> for a
  * returning visitor: an inline script after it must see the stored settings
  * applied, before the body is parsed, and the loader must add only the FAB
@@ -100,6 +105,8 @@ interface Scenario {
    * `css-delay-<ms>/`, which serves it that late.
    */
   cssDelay?: number;
+  /** Panel language from a locale pack (config.locale), loaded from assetDir/i18n/. */
+  locale?: string;
 }
 
 const NONCE = 'e2eN0nce';
@@ -124,7 +131,7 @@ function listen(server: Server): Promise<string> {
 function cdnServer(version: string): Server {
   const roots = new Set(['v1', version]);
   return createServer(async (req, res) => {
-    const m = /^\/accessibility-widget\/([^/]+)\/([\w.-]+)$/.exec(req.url ?? '');
+    const m = /^\/accessibility-widget\/([^/]+)\/((?:i18n\/)?[\w.-]+)$/.exec(req.url ?? '');
     const type = m && TYPES[extname(m[2]!)];
     const delay = m && /^css-delay-(\d+)$/.exec(m[1]!)?.[1];
     if (!m || !(roots.has(m[1]!) || delay) || !type) {
@@ -166,7 +173,10 @@ function hostServer(scenarios: Scenario[]): Server {
       .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...s.headers })
       .end(
         `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${s.name}</title>` +
-          inline(s.config && `window.AccessibilityWidgetConfig=${JSON.stringify(s.config)}`) +
+          inline(
+            (s.config || s.locale) &&
+              `window.AccessibilityWidgetConfig=${JSON.stringify({ ...s.config, locale: s.locale })}`,
+          ) +
           inline(s.headScript) +
           (prepaint || '') +
           `</head><body><main><h1>Host page</h1><p>Content.</p></main>${tag}</body></html>`,
@@ -275,6 +285,14 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
         problems.push(
           `expected SRI ${s.pinned ? 'on' : 'off'} for core + CSS, got ${JSON.stringify(pins)}`,
         );
+      }
+      if (s.locale) {
+        await page.waitForFunction(
+          (locale) => document.getElementById('aw-panel')!.lang === locale,
+          s.locale,
+        );
+        const pack = `${s.assetDir}i18n/${s.locale}.json`;
+        if (!loaded.has(pack)) problems.push(`locale pack not loaded from ${pack}`);
       }
       if (s.styling) problems.push(...(await checkStyling(page, s)));
       if (s.prepaintUrl) problems.push(...(await checkPrepaint(page, s, loaded)));
@@ -402,12 +420,14 @@ async function main(): Promise<void> {
       loaderAttrs: ` integrity="${integrity[LOADER]}" crossorigin="anonymous"`,
       assetDir: `${cdnOrigin}${PREFIX}/${version}/`,
       pinned: false,
+      locale: 'ar',
     },
     {
       name: 'official-floating',
       loaderUrl: `${OFFICIAL_CDN}${PREFIX}/v1/${LOADER}`,
       assetDir: `${OFFICIAL_CDN}${PREFIX}/${version}/`,
       pinned: true,
+      locale: 'fr',
     },
     {
       name: 'official-tampered-core',
@@ -427,10 +447,11 @@ async function main(): Promise<void> {
       headers: {
         'Content-Security-Policy':
           `default-src 'self'; script-src 'nonce-${NONCE}' ${cdnOrigin}; ` +
-          `style-src 'self' ${cdnOrigin} 'nonce-${NONCE}'; ` +
+          `style-src 'self' ${cdnOrigin} 'nonce-${NONCE}'; connect-src 'self' ${cdnOrigin}; ` +
           `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
       },
       styling: { fabColor: 'rgb(200, 0, 0)', fabInset: '40px' },
+      locale: 'ja',
     },
     {
       // Nonces only: core and stylesheet are trusted via the loader's nonce.
@@ -442,10 +463,11 @@ async function main(): Promise<void> {
       headers: {
         'Content-Security-Policy':
           `default-src 'none'; script-src 'nonce-${NONCE}' 'strict-dynamic'; ` +
-          `style-src 'nonce-${NONCE}'; base-uri 'none'; ` +
+          `style-src 'nonce-${NONCE}'; connect-src ${cdnOrigin}; base-uri 'none'; ` +
           `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
       },
       styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
+      locale: 'he',
     },
     {
       // Without a nonce and constructable stylesheets: the <style> fallback,

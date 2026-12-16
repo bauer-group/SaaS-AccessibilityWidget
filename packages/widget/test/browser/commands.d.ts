@@ -9,5 +9,7 @@ declare module 'vitest/browser' {
       media?: 'print' | 'screen' | null;
       reducedMotion?: 'reduce' | 'no-preference' | null;
     }) => Promise<void>;
+    /** Tamper with, fail or delay the locale pack requests; null ends it. */
+    routePacks: (mode: 'tamper' | 'offline' | 'slow' | null) => Promise<void>;
   }
 }

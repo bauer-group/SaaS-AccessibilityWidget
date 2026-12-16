@@ -12,7 +12,7 @@ The widget has a solid technical foundation. In **three areas** your hands-on kn
 
 ## 🟢 Contribution 1 — Native review for new i18n locales or additional locales
 
-**File**: `packages/widget/src/i18n/` (one file per locale, then import in `index.ts`)
+**File**: `packages/widget/src/i18n/` (one file per locale, then import in `all.ts`)
 
 **Currently supported** (29, incl. the community-contributed exception `lv`): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
@@ -37,7 +37,7 @@ export const nl: Translation = {
 };
 ```
 
-Register in `i18n/index.ts`, test case in `test/i18n.test.ts`.
+Register in `i18n/all.ts`, test case in `test/i18n.test.ts`.
 
 **Trade-offs**: The initial translations for the 20 new locales were created without native review — technical terms preserve meaning but are not guaranteed to be idiomatic. This is exactly where your contribution helps the most.
 
@@ -141,7 +141,7 @@ Das Widget hat eine solide technische Basis. An **drei Stellen** macht Ihr Praxi
 
 ### 🟢 Beitrag 1 — Native-Review für neue i18n-Locales oder zusätzliche Locales
 
-**Datei**: `packages/widget/src/i18n/` (pro Locale eine Datei, dann Import in `index.ts`)
+**Datei**: `packages/widget/src/i18n/` (pro Locale eine Datei, dann Import in `all.ts`)
 
 **Aktuell unterstützt** (29, inkl. der von der Community beigesteuerten Ausnahme `lv`): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
 
@@ -166,7 +166,7 @@ export const nl: Translation = {
 };
 ```
 
-Registrieren in `i18n/index.ts`, Test-Case in `test/i18n.test.ts`.
+Registrieren in `i18n/all.ts`, Test-Case in `test/i18n.test.ts`.
 
 **Trade-offs**: Die initialen Translations für die 20 neuen Locales entstanden ohne Native-Review — Fachtermini sind sinnerhaltend, aber nicht garantiert idiomatisch. Genau hier hilft Ihr Beitrag am meisten.
 

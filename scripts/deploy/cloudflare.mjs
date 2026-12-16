@@ -46,7 +46,7 @@ import {
   readObjectText,
   writeManifest,
 } from './s3-sync.mjs';
-import { contentTypeFor, mapLimit, requireEnv, toPosix, walk } from './utils.mjs';
+import { contentTypeFor, includeFilter, mapLimit, requireEnv, toPosix, walk } from './utils.mjs';
 
 // Cloudflare's purge-by-URL endpoint accepts up to 30 URLs per call
 // on Free / Pro / Business plans (500 on Enterprise). Batch accordingly.
@@ -257,18 +257,15 @@ export async function deploy({ source, config, dryRun, logger = console }) {
     credentials: { accessKeyId, secretAccessKey },
   });
 
-  // CDN artifacts only: an optional suffix allowlist keeps npm-only files
-  // (e.g. .d.ts declarations and their .d.ts.map sourcemaps) out of the public
-  // CDN tree. Matched by SUFFIX, not extension, so `.min.js.map` is kept while
-  // `.d.ts.map` is not (path.extname can't tell them apart — both are ".map").
-  const suffixes =
-    Array.isArray(include) && include.length > 0 ? include.map((s) => s.toLowerCase()) : null;
-  const files = (await walk(source)).filter(
-    (f) => !suffixes || suffixes.some((s) => f.toLowerCase().endsWith(s))
-  );
+  // CDN artifacts only: an optional allowlist keeps npm-only files (e.g.
+  // .d.ts declarations and their .d.ts.map sourcemaps) out of the public CDN
+  // tree. Entries match by SUFFIX, not extension, so `.min.js.map` is kept
+  // while `.d.ts.map` is not (path.extname can't tell them apart — both are
+  // ".map"); entries with `*` match the path below source (utils.mjs).
+  const files = (await walk(source)).filter(includeFilter(source, include));
   if (files.length === 0) {
     throw new Error(
-      `cloudflare: no files found under ${source}${suffixes ? ' (after include filter)' : ''}`
+      `cloudflare: no files found under ${source}${include?.length ? ' (after include filter)' : ''}`
     );
   }
 

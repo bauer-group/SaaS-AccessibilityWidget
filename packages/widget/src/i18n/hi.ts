@@ -5,6 +5,7 @@ export const hi: Translation = {
   close: 'बंद करें',
   reset: 'सभी सेटिंग्स रीसेट करें',
   resetDone: 'सेटिंग्स रीसेट हो गईं।',
+  loading: 'लोड हो रहा है…',
   profiles: {
     h: 'प्रोफ़ाइल',
     visionImpaired: 'दृष्टिबाधित',

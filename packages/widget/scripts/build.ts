@@ -5,6 +5,8 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CRITICAL_CSS } from '../src/styles/critical.js';
+import { ALL_TRANSLATIONS } from '../src/i18n/all.js';
+import { translations as EMBEDDED } from '../src/i18n/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -22,8 +24,15 @@ const LOADER_FILE = 'accessibility-widget-loader.min.js';
 const CORE_FILE = 'accessibility-widget-core.min.js';
 const CSS_FILE = 'accessibility-widget.min.css';
 const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
+/**
+ * The locale packs (ARCH-09): every locale the core does not embed, as
+ * JSON in dist/i18n/, which the core fetches next to its own URL.
+ */
+const PACKS = Object.keys(ALL_TRANSLATIONS)
+  .filter((code) => !(code in EMBEDDED))
+  .map((code) => ({ code, file: `i18n/${code}.json` }));
 /** Every shipped artifact, for integrity.* and size.json. */
-const FILES = [LOADER_FILE, CORE_FILE, CSS_FILE, PREPAINT_FILE];
+const FILES = [LOADER_FILE, CORE_FILE, CSS_FILE, PREPAINT_FILE, ...PACKS.map((p) => p.file)];
 
 interface BundleSpec {
   entry: string;
@@ -91,6 +100,23 @@ function buildCss(): Promise<void> {
     sourcemap: true,
     loader: { '.css': 'css' },
   });
+}
+
+/**
+ * Write the locale packs: each translation as compact JSON, the form the
+ * core reads with fetch() and Response.json() (UTF-8 whatever the server
+ * says). Watch builds write them once at start.
+ */
+async function writePacks(): Promise<void> {
+  await mkdir(resolve(dist, 'i18n'), { recursive: true });
+  await Promise.all(
+    PACKS.map(({ code, file }) =>
+      writeFile(
+        resolve(dist, file),
+        JSON.stringify(ALL_TRANSLATIONS[code as keyof typeof ALL_TRANSLATIONS]),
+      ),
+    ),
+  );
 }
 
 /** sha384 SRI digest of a built artifact, exactly as browsers verify it. */
@@ -186,12 +212,19 @@ async function main(): Promise<void> {
   const versionDefine = { __AW_VERSION__: JSON.stringify(version) };
 
   await mkdir(dist, { recursive: true });
+  // The packs before the core, which bakes their SRI digests: the browser
+  // rejects a pack that is not of this build. Watch builds bake none, like
+  // the loader below.
+  await writePacks();
+  const localeSri: Record<string, string> = {};
+  if (!watch) for (const { code, file } of PACKS) localeSri[code] = await sri(file);
+  const coreDefine = { ...versionDefine, __AW_LOCALE_SRI__: JSON.stringify(localeSri) };
   // Core + CSS first: the loader bakes their SRI digests so the default
   // (sibling / immutable CDN) core and CSS URLs are integrity-pinned to this
   // exact build. Watch builds rebuild core/CSS independently of the loader,
   // so they bake no SRI (a stale digest would block every reload).
   // The prepaint script needs only the version (its flag for the loader).
-  await Promise.all([buildOne(CORE, versionDefine), buildCss(), buildOne(PREPAINT, versionDefine)]);
+  await Promise.all([buildOne(CORE, coreDefine), buildCss(), buildOne(PREPAINT, versionDefine)]);
   const coreSri = watch ? '' : await sri(CORE_FILE);
   const cssSri = watch ? '' : await sri(CSS_FILE);
   await buildOne(LOADER, {

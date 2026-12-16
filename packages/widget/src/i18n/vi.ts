@@ -5,6 +5,7 @@ export const vi: Translation = {
   close: 'Đóng',
   reset: 'Đặt lại tất cả cài đặt',
   resetDone: 'Đã đặt lại cài đặt.',
+  loading: 'Đang tải…',
   profiles: {
     h: 'Hồ sơ',
     visionImpaired: 'Khiếm thị',

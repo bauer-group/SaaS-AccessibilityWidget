@@ -77,7 +77,8 @@ The root scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) run a
 The widget has **hard size budgets** (gzip, enforced by `scripts/measure-size.ts`). Current sizes:
 
 - Loader: ~7 KB gzip
-- Core: ~34 KB gzip (29 locales embedded — `accessibility-widget-core.min.js`)
+- Core: ~18 KB gzip (`de` and `en` embedded — `accessibility-widget-core.min.js`)
+- Locale packs: ~1–2 KB gzip each, at most 2.5 KB (`i18n/<code>.json`, one per further locale)
 - CSS: ~3.5 KB gzip
 
 Every build prints the sizes at the end (`scripts/measure-size.ts`) and writes them to `packages/widget/dist/size.json`. Sizes quoted in README, docs or the demo must stay within 15 % of that file; `pnpm docs:check` (CI) fails otherwise. If you make a feature PR that exceeds the budget, a discussion is due **before** any code is merged.
@@ -93,7 +94,7 @@ Add a new locale:
 
 1. `packages/widget/src/types/locale.ts` — add the locale code to `SUPPORTED_LOCALES`
 2. `packages/widget/src/i18n/` — new file `<code>.ts` following the pattern of `de.ts`
-3. `packages/widget/src/i18n/index.ts` — register it
+3. `packages/widget/src/i18n/all.ts` — register it; the build writes its pack `dist/i18n/<code>.json` (only `de` and `en` are embedded in the core, `index.ts`)
 4. Test in `packages/widget/test/i18n.test.ts`
 
 ## Accessibility self-test
@@ -208,7 +209,8 @@ Die Root-Scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) laufe
 Das Widget hat **harte Größenbudgets** (gzip, erzwungen von `scripts/measure-size.ts`). Aktuelle Größen:
 
 - Loader: ~7 KB gzip
-- Core: ~34 KB gzip (29 Locales eingebettet — `accessibility-widget-core.min.js`)
+- Core: ~18 KB gzip (`de` und `en` eingebettet — `accessibility-widget-core.min.js`)
+- Sprachpakete: je ~1–2 KB gzip, höchstens 2,5 KB (`i18n/<code>.json`, eines je weiterer Locale)
 - CSS: ~3,5 KB gzip
 
 Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`) und schreibt sie nach `packages/widget/dist/size.json`. In README, Doku oder Demo genannte Größen dürfen höchstens 15 % davon abweichen; sonst schlägt `pnpm docs:check` (CI) fehl. Wenn Sie einen Feature-PR machen, der das Budget überschreitet, ist eine Diskussion fällig, **bevor** Code gemergt wird.
@@ -224,7 +226,7 @@ Neue Locale hinzufügen:
 
 1. `packages/widget/src/types/locale.ts` — Locale-Code in `SUPPORTED_LOCALES` aufnehmen
 2. `packages/widget/src/i18n/` — neue Datei `<code>.ts` nach dem Muster von `de.ts`
-3. `packages/widget/src/i18n/index.ts` — registrieren
+3. `packages/widget/src/i18n/all.ts` — registrieren; der Build schreibt sein Paket `dist/i18n/<code>.json` (nur `de` und `en` stecken im Core, `index.ts`)
 4. Test in `packages/widget/test/i18n.test.ts`
 
 ### Accessibility-Eigentest

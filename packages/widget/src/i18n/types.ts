@@ -9,6 +9,11 @@ export interface Translation {
   close: string;
   reset: string;
   resetDone: string;
+  /**
+   * Announced while a locale pack loads (ARCH-09), in the language the panel
+   * shows until it has: the one before, or English.
+   */
+  loading: string;
   profiles: { h: string } & Record<PanelProfileId, string>;
   features: { h: string } & Record<FeatureId, string>;
   /**

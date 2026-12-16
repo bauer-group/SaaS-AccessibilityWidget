@@ -5,6 +5,7 @@ export const hu: Translation = {
   close: 'Bezárás',
   reset: 'Minden beállítás visszaállítása',
   resetDone: 'A beállítások visszaállítva.',
+  loading: 'Betöltés…',
   profiles: {
     h: 'Profilok',
     visionImpaired: 'Látássérült',

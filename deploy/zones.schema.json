@@ -37,7 +37,7 @@
         },
         "config": {
           "type": "object",
-          "description": "Provider-specific configuration. Secrets are referenced via *Env fields that name an environment variable. The cloudflare adapter supports `dualPath` (write-once immutable <version>/ + floating v<major>/; needs integrity.json in the upload set) and an `include` suffix allowlist."
+          "description": "Provider-specific configuration. Secrets are referenced via *Env fields that name an environment variable. The cloudflare adapter supports `dualPath` (write-once immutable <version>/ + floating v<major>/; needs integrity.json in the upload set) and an `include` allowlist: entries match the end of a file's path (`.min.js`), entries with `*` the whole path below `source` (`i18n/*.json`, `*` within one directory)."
         }
       }
     }
