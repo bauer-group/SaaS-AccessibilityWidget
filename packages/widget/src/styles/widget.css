@@ -240,8 +240,10 @@
   grid-template-columns: repeat(3, 1fr);
   /* Every row is locked to the same height so cards look identical
      regardless of label length / language. 142px fits 3-line labels plus
-     icon, stage-dots and status badge across every supported translation. */
-  grid-auto-rows: 142px;
+     icon, stage-dots and status badge across every supported translation.
+     A row grows only when its text needs more, e.g. under a visitor's text
+     spacing (WCAG 1.4.12, FEAT-11), instead of cutting the text off. */
+  grid-auto-rows: minmax(142px, auto);
   gap: 8px;
 }
 .aw-feat {
@@ -291,6 +293,8 @@ button.aw-feat:hover,
 }
 .aw-seg {
   width: 100%;
+  /* Modes that no longer fit side by side (spaced text, 320 px) wrap. */
+  flex-wrap: wrap;
 }
 .aw-seg .aw-btn {
   flex: 1;

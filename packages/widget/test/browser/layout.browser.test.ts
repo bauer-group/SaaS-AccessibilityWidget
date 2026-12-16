@@ -185,3 +185,51 @@ describe('panel side and insets', () => {
     }
   });
 });
+
+/**
+ * WCAG 1.4.12 for the widget's own UI (FEAT-11): a visitor's user style
+ * sheet or bookmarklet sets the four text-spacing values on every element,
+ * the panel included (the widget's own textSpacing feature spares it).
+ * No text of the panel may be cut off.
+ */
+const SPACING =
+  '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}' +
+  'p{margin-bottom:2em!important}';
+
+/** Elements of the panel whose text overflows a box that clips it. */
+function clipped(host: Host, panel: HTMLElement): string[] {
+  const out: string[] = [];
+  for (const el of panel.querySelectorAll<HTMLElement>('*')) {
+    const cs = host.win.getComputedStyle(el);
+    if (cs.display === 'none' || el.closest('[hidden]')) continue;
+    const clips = cs.overflow !== 'visible' && el !== panel;
+    if (clips && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+      out.push(
+        `${el.className || el.tagName} ${el.scrollWidth}x${el.scrollHeight} > ${el.clientWidth}x${el.clientHeight}`,
+      );
+    }
+  }
+  return out;
+}
+
+describe('panel under user text spacing (WCAG 1.4.12)', () => {
+  for (const [name, opts] of [
+    ['default', {}],
+    ['XL', { state: { oversized: true } }],
+    ['German', { config: { locale: 'de' as const }, lang: 'de' }],
+    ['narrow sheet', { viewport: { width: 320, height: 568 } }],
+    [
+      'German, narrow sheet',
+      { config: { locale: 'de' as const }, lang: 'de', viewport: { width: 320, height: 568 } },
+    ],
+  ] as const) {
+    it(`cuts off no text: ${name}`, async () => {
+      const host = await mountWidget({ ...opts, head: `<style>${SPACING}</style>` });
+      const panel = await host.openPanel();
+      expect(
+        host.win.getComputedStyle(panel.querySelector('.aw-feat-label')!).letterSpacing,
+      ).not.toBe('normal');
+      expect(clipped(host, panel)).toEqual([]);
+    });
+  }
+});
