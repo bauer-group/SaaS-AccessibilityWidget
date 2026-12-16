@@ -20,13 +20,13 @@
 
 Everything lives in the visitor's `localStorage` on their own device. Nothing is transmitted.
 
-| Key                                                    | Contents                                                                                                                                                                                                       |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accessibility-widget` (configurable via `storageKey`) | JSON with the chosen settings: features on/off, font-size / line-height / letter-spacing level, contrast mode, enlarged controls, FAB position (only after dragging), chosen widget language, read-aloud speed |
-| `accessibility-widget-pos` (`<storageKey>-pos`)        | Panel position (x/y) — only after the visitor dragged the panel                                                                                                                                                |
+| Key                                                    | Contents                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessibility-widget` (configurable via `storageKey`) | JSON with the chosen settings: features on/off, font-size / line-height / letter-spacing level, contrast mode, enlarged controls, FAB position (only after dragging) or the FAB corner chosen in the panel, chosen widget language, read-aloud speed, and per applied profile its ID with the values it replaced (`profileUndo`) |
+| `accessibility-widget-pos` (`<storageKey>-pos`)        | Panel position (x/y) — only after the visitor dragged the panel                                                                                                                                                                                                                                                                  |
 
 - No expiry: the entries persist until the visitor resets the widget (panel reset or `AccessibilityWidget.reset()`) or clears the site data in the browser.
-- The name of an applied profile is **not** stored, only the resulting features.
+- **Applied profiles are stored:** the ID of each applied profile (e.g. `seizureSafe`) with the values its activation replaced (`profileUndo`), so that pressing the profile again takes it back. The record goes when the profile is taken back or the widget is reset. Like the feature combination itself, the IDs allow inferences about health (see the warning below); they stay on the device.
 - **`initialFeatures`** apply without anything being stored: the entry is written only when the visitor changes a setting.
 - Read aloud and structure navigation are not stored: they are off again after a reload.
 
@@ -52,7 +52,7 @@ The read-aloud feature uses the browser's built-in [Web Speech API](https://deve
 The runtime API (`AccessibilityWidget.on(…)`, `accessibility-widget:*` events, `getState()`) exists so your page can **react locally** — e.g. move a chat bubble while the panel is open.
 
 > [!WARNING]
-> **Do not send profile IDs, feature state or other widget events to analytics.** Profile IDs such as `blind`, `visionImpaired` or `seizureSafe` — and even feature combinations — allow inferences about a visitor's health or disability. Such data is special-category data under Art. 9 GDPR, which the CJEU interprets broadly (judgment of 4 October 2024, C-21/23, _Lindenapotheke_). Do not process it without an explicit legal basis under Art. 9(2) GDPR.
+> **Do not send profile IDs, feature state or other widget events to analytics.** Profile IDs such as `blind`, `visionImpaired` or `seizureSafe` — also those in `getState().profileUndo` — and even feature combinations allow inferences about a visitor's health or disability. Such data is special-category data under Art. 9 GDPR, which the CJEU interprets broadly (judgment of 4 October 2024, C-21/23, _Lindenapotheke_). Do not process it without an explicit legal basis under Art. 9(2) GDPR.
 
 ## Consent
 
@@ -86,13 +86,13 @@ A German model text (_Mustertext_) for the host's privacy policy is in the [Germ
 
 Alles liegt im `localStorage` auf dem eigenen Gerät der Besucher:innen. Nichts wird übertragen.
 
-| Schlüssel                                                 | Inhalt                                                                                                                                                                                                                                |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accessibility-widget` (konfigurierbar über `storageKey`) | JSON mit den gewählten Einstellungen: Features an/aus, Stufe für Schriftgröße / Zeilenabstand / Zeichenabstand, Kontrastmodus, vergrößerte Bedienelemente, FAB-Position (nur nach Verschieben), gewählte Widget-Sprache, Vorlesetempo |
-| `accessibility-widget-pos` (`<storageKey>-pos`)           | Panel-Position (x/y) — nur nachdem das Panel verschoben wurde                                                                                                                                                                         |
+| Schlüssel                                                 | Inhalt                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessibility-widget` (konfigurierbar über `storageKey`) | JSON mit den gewählten Einstellungen: Features an/aus, Stufe für Schriftgröße / Zeilenabstand / Zeichenabstand, Kontrastmodus, vergrößerte Bedienelemente, FAB-Position (nur nach Verschieben) oder die im Panel gewählte FAB-Ecke, gewählte Widget-Sprache, Vorlesetempo und je angewendetem Profil dessen ID mit den Werten, die es ersetzt hat (`profileUndo`) |
+| `accessibility-widget-pos` (`<storageKey>-pos`)           | Panel-Position (x/y) — nur nachdem das Panel verschoben wurde                                                                                                                                                                                                                                                                                                     |
 
 - Kein Ablaufdatum: Die Einträge bleiben, bis das Widget zurückgesetzt wird (Reset im Panel oder `AccessibilityWidget.reset()`) oder die Websitedaten im Browser gelöscht werden.
-- Der Name eines angewendeten Profils wird **nicht** gespeichert, nur die daraus resultierenden Features.
+- **Angewendete Profile werden gespeichert:** die ID jedes angewendeten Profils (z. B. `seizureSafe`) mit den Werten, die seine Aktivierung ersetzt hat (`profileUndo`), damit ein erneuter Klick das Profil zurücknimmt. Der Eintrag verschwindet, wenn das Profil zurückgenommen oder das Widget zurückgesetzt wird. Wie die Feature-Kombination selbst lassen die IDs Rückschlüsse auf die Gesundheit zu (siehe Warnhinweis unten); sie bleiben auf dem Gerät.
 - **`initialFeatures`** wirken, ohne dass etwas gespeichert wird: Der Eintrag entsteht erst, wenn Besucher:innen eine Einstellung ändern.
 - Vorlesen und Strukturnavigation werden nicht gespeichert: Nach einem Neuladen sind sie wieder aus.
 
@@ -118,7 +118,7 @@ Die Vorlesefunktion nutzt die eingebaute [Web Speech API](https://developer.mozi
 Die Runtime-API (`AccessibilityWidget.on(…)`, `accessibility-widget:*`-Events, `getState()`) ist dafür da, dass deine Seite **lokal reagieren** kann — z. B. eine Chat-Bubble verschieben, solange das Panel offen ist.
 
 > [!WARNING]
-> **Profil-IDs, Feature-Zustände oder andere Widget-Events nicht an Analytics senden.** Profil-IDs wie `blind`, `visionImpaired` oder `seizureSafe` — und schon Kombinationen von Features — lassen Rückschlüsse auf Gesundheit bzw. Behinderung der Besucher:innen zu. Das sind besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, die der EuGH weit auslegt (Urteil vom 4. Oktober 2024, C-21/23, _Lindenapotheke_). Ohne ausdrückliche Rechtsgrundlage nach Art. 9 Abs. 2 DSGVO dürfen sie nicht verarbeitet werden.
+> **Profil-IDs, Feature-Zustände oder andere Widget-Events nicht an Analytics senden.** Profil-IDs wie `blind`, `visionImpaired` oder `seizureSafe` — auch die in `getState().profileUndo` — und schon Kombinationen von Features lassen Rückschlüsse auf Gesundheit bzw. Behinderung der Besucher:innen zu. Das sind besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, die der EuGH weit auslegt (Urteil vom 4. Oktober 2024, C-21/23, _Lindenapotheke_). Ohne ausdrückliche Rechtsgrundlage nach Art. 9 Abs. 2 DSGVO dürfen sie nicht verarbeitet werden.
 
 ### Einwilligung
 
@@ -136,14 +136,15 @@ an Ihre Bedürfnisse anpassen können (z. B. Schriftgröße, Kontrast,
 Zeilenabstand, Lesehilfen, Vorlesefunktion). Das Widget setzt keine
 Cookies und führt kein Tracking durch.
 
-Speicherung auf Ihrem Endgerät: Die von Ihnen gewählten Einstellungen
-werden ausschließlich lokal im Speicher Ihres Browsers (localStorage,
-Schlüssel „[accessibility-widget]") abgelegt, damit sie beim nächsten
-Besuch wieder angewendet werden. Diese Daten werden weder an uns noch an
-Dritte übermittelt. Die Speicherung ist unbedingt erforderlich, um die
-von Ihnen ausdrücklich gewünschte Funktion bereitzustellen (§ 25 Abs. 2
-Nr. 2 TDDDG). Sie können die Einstellungen jederzeit über „Zurücksetzen"
-im Widget oder durch Löschen der Websitedaten in Ihrem Browser entfernen.
+Speicherung auf Ihrem Endgerät: Die von Ihnen gewählten Einstellungen,
+auch angewendete Profile, werden ausschließlich lokal im Speicher Ihres
+Browsers (localStorage, Schlüssel „[accessibility-widget]") abgelegt,
+damit sie beim nächsten Besuch wieder angewendet werden. Diese Daten
+werden weder an uns noch an Dritte übermittelt. Die Speicherung ist
+unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschte
+Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können die
+Einstellungen jederzeit über „Zurücksetzen" im Widget oder durch
+Löschen der Websitedaten in Ihrem Browser entfernen.
 
 Auslieferung der Widget-Dateien: Die Programmdateien des Widgets werden
 von widgets.professional-hosting.com geladen und über das
