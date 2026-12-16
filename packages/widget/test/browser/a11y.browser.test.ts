@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AxeResults } from 'axe-core';
 import { CONTRAST_MODES, type WidgetState } from '../../src/types/index.js';
-import { emulateMedia, mountWidget, runAxe, stubSpeech, type Host } from './helpers.js';
+import { emulateMedia, mountWidget, nextFrame, runAxe, stubSpeech, type Host } from './helpers.js';
 
 /**
  * FEAT-11: axe-core as a hard gate on the widget's own UI (FAB and open
- * panel) in every state the panel can show, in all three engines. Rules run:
+ * panel) in the states below, in all three engines. Rules run:
  * the WCAG 2.0–2.2 A/AA and EN 301 549 tags (helpers.ts, AXE_TAGS); no rule
  * is disabled. A failure lists rule id, target and axe's summary per node.
  */
@@ -15,10 +15,25 @@ function report(r: AxeResults): string[] {
   );
 }
 
-/** Run axe on the FAB and the open panel together. */
+/**
+ * Run axe on the FAB and the open panel together. axe checks colour
+ * contrast only for text in view, and the panel scrolls: after the full run
+ * at the top, colour contrast runs again on every further screen of the
+ * panel (the top-only run missed the dark-mode statement link in the footer).
+ */
 async function expectClean(host: Host, panel: HTMLElement): Promise<void> {
-  const result = await runAxe(host, { include: [host.fab, panel] });
-  expect(report(result)).toEqual([]);
+  const context = { include: [host.fab, panel] };
+  panel.scrollTop = 0;
+  const result = await runAxe(host, context);
+  const found = new Set(report(result));
+  while (panel.scrollTop + panel.clientHeight < panel.scrollHeight) {
+    const before = panel.scrollTop;
+    panel.scrollTop += panel.clientHeight;
+    if (panel.scrollTop === before) break;
+    await nextFrame(host.win);
+    for (const line of report(await runAxe(host, context, ['color-contrast']))) found.add(line);
+  }
+  expect([...found]).toEqual([]);
   // axe really ran on the widget: it passed rules on these elements.
   expect(result.passes.length).toBeGreaterThan(0);
 }
@@ -175,12 +190,15 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
     await expectClean(host, panel);
   });
 
-  it('a host statement link and disclaimer in the footer', async () => {
-    const host = await mountWidget({
-      config: { statementUrl: '/accessibility', disclaimer: 'Feedback: a11y@example.com' },
+  for (const colorScheme of ['light', 'dark'] as const) {
+    it(`a host statement link and disclaimer in the footer, ${colorScheme} mode`, async () => {
+      await emulateMedia({ colorScheme });
+      const host = await mountWidget({
+        config: { statementUrl: '/accessibility', disclaimer: 'Feedback: a11y@example.com' },
+      });
+      await expectClean(host, await host.openPanel());
     });
-    await expectClean(host, await host.openPanel());
-  });
+  }
 
   describe('full-screen sheet on narrow and short viewports', () => {
     for (const viewport of [

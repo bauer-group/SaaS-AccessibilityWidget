@@ -169,12 +169,17 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
 
 /**
  * Run axe-core inside the host page on `context` (an element, or axe's
- * `{ include: [...] }`), restricted to AXE_TAGS. axe is injected into the
- * host window because it audits its own document. It audits settled styles:
- * running transitions finish first, else a control that widget.css has just
- * styled is measured in a colour halfway from the browser default.
+ * `{ include: [...] }`), restricted to AXE_TAGS, or to the axe `rules`
+ * given. axe is injected into the host window because it audits its own
+ * document. It audits settled styles: running transitions finish first, else
+ * a control that widget.css has just styled is measured in a colour halfway
+ * from the browser default.
  */
-export async function runAxe(host: Host, context: ElementContext): Promise<AxeResults> {
+export async function runAxe(
+  host: Host,
+  context: ElementContext,
+  rules?: string[],
+): Promise<AxeResults> {
   await Promise.all(host.doc.getAnimations().map((a) => a.finished.catch(() => undefined)));
   if (!host.win.axe) {
     const script = host.doc.createElement('script');
@@ -182,7 +187,7 @@ export async function runAxe(host: Host, context: ElementContext): Promise<AxeRe
     host.doc.head.appendChild(script);
   }
   return host.win.axe!.run(context, {
-    runOnly: { type: 'tag', values: AXE_TAGS },
+    runOnly: rules ? { type: 'rule', values: rules } : { type: 'tag', values: AXE_TAGS },
     resultTypes: ['violations'],
   });
 }
