@@ -283,7 +283,12 @@ export interface WidgetConfig {
    * ```
    */
   keyboardShortcut?: string | false;
-  /** When true, features that add motion respect `prefers-reduced-motion`. Default: `true`. */
+  /**
+   * @deprecated Never read, so it has no effect; 2.0 removes it. The widget
+   * follows `prefers-reduced-motion` without it: the FAB and the panel's
+   * tiles and buttons lose their transitions, and structure navigation
+   * jumps instead of scrolling smoothly.
+   */
   respectReducedMotion?: boolean;
   /** When true, the FAB is hidden in print media (`@media print`). Default: `true`. */
   hideOnPrint?: boolean;

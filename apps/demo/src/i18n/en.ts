@@ -378,10 +378,6 @@ export const en = {
         l: 'Keyboard shortcut',
         d: 'Combo to open the panel, e.g. alt+shift+k, f2. Empty string disables it.',
       },
-      respectReducedMotion: {
-        l: 'Respect reduced motion',
-        d: 'Honor prefers-reduced-motion for motion features.',
-      },
       hideOnPrint: { l: 'Hide on print', d: 'Hide the FAB in @media print.' },
       debug: { l: 'Debug', d: 'console.warn normally-silent failures.' },
     },

@@ -11,7 +11,6 @@ describe('resolveConfig — defaults', () => {
     expect(cfg.zIndex).toBe(2_147_483_646);
     expect(cfg.primaryColor).toBe('#0058a3');
     expect(cfg.storageKey).toBe('accessibility-widget');
-    expect(cfg.respectReducedMotion).toBe(true);
     expect(cfg.hideOnPrint).toBe(true);
     expect(cfg.debug).toBe(false);
     expect(cfg.locale).toBe('en');

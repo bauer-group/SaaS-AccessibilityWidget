@@ -375,10 +375,6 @@ export const de: Dict = {
         l: 'Tastenkürzel',
         d: 'Kombination zum Öffnen des Panels, z. B. alt+shift+k, f2. Leerer String deaktiviert es.',
       },
-      respectReducedMotion: {
-        l: 'Reduzierte Bewegung beachten',
-        d: 'Berücksichtigt prefers-reduced-motion für Bewegungs-Features.',
-      },
       hideOnPrint: { l: 'Im Druck ausblenden', d: 'Blendet den FAB in @media print aus.' },
       debug: { l: 'Debug', d: 'console.warn für sonst stille Fehler.' },
     },

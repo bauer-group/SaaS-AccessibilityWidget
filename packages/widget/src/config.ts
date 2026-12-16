@@ -33,7 +33,6 @@ export interface ResolvedConfig {
   disclaimer: string | null;
   hidePoweredBy: boolean;
   draggableFab: boolean;
-  respectReducedMotion: boolean;
   hideOnPrint: boolean;
   debug: boolean;
 }
@@ -45,7 +44,6 @@ const DEFAULTS = {
   zIndex: 2_147_483_646,
   primaryColor: '#0058a3',
   draggableFab: false,
-  respectReducedMotion: true,
   hideOnPrint: true,
   debug: false,
 } as const;
@@ -78,7 +76,6 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
     disclaimer: resolveDisclaimer(cfg.disclaimer),
     hidePoweredBy: Boolean(cfg.hidePoweredBy),
     draggableFab: cfg.draggableFab ?? DEFAULTS.draggableFab,
-    respectReducedMotion: cfg.respectReducedMotion ?? DEFAULTS.respectReducedMotion,
     hideOnPrint: cfg.hideOnPrint ?? DEFAULTS.hideOnPrint,
     debug,
   };
