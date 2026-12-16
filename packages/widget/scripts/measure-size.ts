@@ -59,8 +59,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +8 B for FEAT-04 (a profile pressed again keeps the values its first
   // press replaced, so the next press takes all of them back). +28 B for
   // FEAT-04 (a profile whose features the host all disabled is left out of
-  // the panel and never counts as applied).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4284 },
+  // the panel and never counts as applied). +25 B for A11Y-04 and ARCH-04
+  // (the contrast radiogroup and status show the mode in force after an API
+  // change; set('contrastMode') switches the feature with the mode).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4309 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

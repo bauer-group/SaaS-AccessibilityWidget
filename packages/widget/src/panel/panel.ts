@@ -68,10 +68,17 @@ function stepIndex(id: LevelFeature, state: WidgetState): number {
   return state.features[id] ? Math.max(0, (steps as readonly number[]).indexOf(state[key])) : 0;
 }
 
+/**
+ * The contrast mode in force: "off" while the feature is off, whatever mode
+ * is stored (`set('contrast', false)` keeps it for the next switch-on).
+ */
+const contrastOf = (state: WidgetState): ContrastMode =>
+  state.features.contrast ? state.contrastMode : 'off';
+
 /** The value a feature shows: its level, its contrast mode, or On / Off. */
 function valueText(id: FeatureId, state: WidgetState, T: Translation): string {
   const level = levelOf(id);
-  if (id === 'contrast') return T.contrastLabels[state.contrastMode];
+  if (id === 'contrast') return T.contrastLabels[contrastOf(state)];
   if (level && state.features[id]) return String(state[level[0]]);
   return onOff(state.features[id], T);
 }
@@ -698,7 +705,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     });
 
     syncs.push(() => {
-      if (radios) return check(options, state.contrastMode);
+      if (radios) return check(options, contrastOf(state));
       if (opens) return;
       // Read aloud is on while it reads, whatever an API call stored.
       const on = id === 'tts' ? ttsActive() : Boolean(state.features[id]);

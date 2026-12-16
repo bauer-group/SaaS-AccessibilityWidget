@@ -128,14 +128,15 @@ function set(id: string, value: unknown): void {
     control = id as FeatureId;
     state.features[control] = Boolean(value);
   } else if (id === 'contrastMode') {
+    // A mode, like a level, applies only while its feature is on, so the
+    // mode and level setters switch the feature like the panel does: on
+    // with a mode, above the base step; off with "off", at it.
     control = 'contrast';
     state.contrastMode = coerceContrastMode(value, state.contrastMode);
+    state.features.contrast = state.contrastMode !== 'off';
   } else if (id === 'fontSizeLevel') {
     control = 'fontSize';
     state.fontSizeLevel = coerceStep(value, STEPS.fontSize, state.fontSizeLevel);
-    // A level is applied only while its feature is on (applyHostEffects), so
-    // the level setters switch the feature like the panel stepper does: on
-    // above the base step, off at it.
     state.features.fontSize = state.fontSizeLevel !== STEPS.fontSize[0];
   } else if (id === 'lineHeightLevel') {
     control = 'lineHeight';

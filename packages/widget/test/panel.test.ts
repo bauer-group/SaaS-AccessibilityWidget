@@ -700,7 +700,13 @@ describe('reset button', () => {
   it('clears all features + cycle levels + locale and announces', () => {
     const seed: WidgetState = {
       ...createDefaultState(),
-      features: { ...createDefaultState().features, grayscale: true, bigCursor: true },
+      features: {
+        ...createDefaultState().features,
+        grayscale: true,
+        bigCursor: true,
+        fontSize: true,
+        contrast: true,
+      },
       fontSizeLevel: 1.4,
       contrastMode: 'high',
       locale: 'ja',

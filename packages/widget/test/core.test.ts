@@ -215,6 +215,16 @@ describe('core.set', () => {
     expect(html.hasAttribute('data-aw-line-height')).toBe(false);
   });
 
+  it('switches contrast with its mode, like the panel radiogroup', () => {
+    const html = document.documentElement;
+    api().set('contrastMode', 'dark');
+    expect(loadState(STORAGE).features.contrast).toBe(true);
+    expect(html.getAttribute('data-aw-contrast')).toBe('dark');
+    api().set('contrastMode', 'off');
+    expect(loadState(STORAGE).features.contrast).toBe(false);
+    expect(html.hasAttribute('data-aw-contrast')).toBe(false);
+  });
+
   it('accepts the pre-1.6 letter spacing 0.1 as the 0.12 em top step', () => {
     api().set('letterSpacingLevel', 0.1);
     expect(loadState(STORAGE).letterSpacingLevel).toBe(0.12);
@@ -386,6 +396,27 @@ describe('API changes while the panel is open', () => {
     const saved = loadState(STORAGE);
     expect(saved.contrastMode).toBe('dark');
     expect(saved.oversized).toBe(true);
+  });
+
+  it("set('contrast', false) checks the Off mode and announces it", () => {
+    // Regression: the radiogroup and the status read the stored contrastMode
+    // only, so "Dark" stayed checked and was announced on a page without
+    // contrast.
+    api().open({ locale: 'en' });
+    control('[data-feature="contrast"] [data-v="dark"]').click();
+    api().set('contrast', false);
+    const checked = document.querySelector('[data-feature="contrast"] [aria-checked="true"]');
+    expect(checked?.getAttribute('data-v')).toBe('off');
+    vi.advanceTimersByTime(150);
+    expect(liveText()).toBe(`${en.features.contrast}: ${en.contrastLabels.off}`);
+    expect(document.documentElement.hasAttribute('data-aw-contrast')).toBe(false);
+    // The stored mode comes back with set('contrast', true).
+    api().set('contrast', true);
+    expect(
+      document
+        .querySelector('[data-feature="contrast"] [aria-checked="true"]')
+        ?.getAttribute('data-v'),
+    ).toBe('dark');
   });
 
   it('applyProfile() shows the profile and survives the next in-panel toggle', () => {
