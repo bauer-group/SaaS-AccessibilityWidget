@@ -18,6 +18,10 @@ Before first paint the loader now applies only checked values as well. A hand-ed
 
 The loader now resolves both as the core always did: `storageKey` trimmed, a blank one replaced by the default; a `position` that is not one of the four corners replaced by `bottom-right`. Before, the loader read such a key as it was, so it missed the settings the core had stored under the trimmed or default key, and gave the FAB the class of an unknown corner, which no style places.
 
+### The loader applies stored settings as soon as it runs
+
+The loader used to wait for `DOMContentLoaded` before it did anything. It now applies the critical CSS and the stored settings as soon as it runs and renders the button at `DOMContentLoaded`. With the recommended `defer` tag the timing stays the same, because a deferred script runs after the document is parsed. A loader tag without `defer` in `<head>` now applies the settings before the body is parsed, so before first paint.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -43,6 +47,10 @@ Vor dem ersten Paint wendet der Loader nun ebenfalls nur geprüfte Werte an. Ein
 #### `storageKey` und `position` wie im Core aufgelöst
 
 Der Loader löst beide nun auf, wie es der Core schon immer tat: `storageKey` getrimmt, ein leerer durch den Standard ersetzt; eine `position`, die keine der vier Ecken ist, durch `bottom-right`. Bisher las der Loader einen solchen Schlüssel unverändert und übersah so die Einstellungen, die der Core unter dem getrimmten oder dem Standard-Schlüssel gespeichert hatte, und gab dem FAB die Klasse einer unbekannten Ecke, die kein Stil platziert.
+
+#### Der Loader wendet gespeicherte Einstellungen an, sobald er läuft
+
+Der Loader wartete bisher auf `DOMContentLoaded`, bevor er etwas tat. Jetzt wendet er das kritische CSS und die gespeicherten Einstellungen an, sobald er läuft, und rendert den Button bei `DOMContentLoaded`. Mit dem empfohlenen `defer`-Tag bleibt der Zeitpunkt gleich, weil ein Script mit `defer` erst nach dem Parsen des Dokuments läuft. Ein Loader-Tag ohne `defer` im `<head>` wendet die Einstellungen jetzt an, bevor der Body geparst ist, also vor dem ersten Paint.
 
 #### `respectReducedMotion` veraltet
 

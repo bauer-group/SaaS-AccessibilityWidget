@@ -36,24 +36,7 @@ async function bootLoader(
   loaderSrc?: string,
   loaderNonce?: string,
 ): Promise<HTMLButtonElement> {
-  document.body.replaceChildren();
-  document.head.querySelectorAll('[data-aw-css], script').forEach((n) => n.remove());
-  document.getElementById('aw-critical-css')?.remove();
-  document.adoptedStyleSheets = [];
-  document.documentElement.removeAttribute('style');
-  document.documentElement.removeAttribute('data-aw-instant');
-  for (const a of Array.from(document.documentElement.attributes)) {
-    if (a.name.startsWith('data-aw-')) document.documentElement.removeAttribute(a.name);
-  }
-  localStorage.clear();
-  if (initialState) {
-    localStorage.setItem(
-      'accessibility-widget',
-      typeof initialState === 'string' ? initialState : JSON.stringify(initialState),
-    );
-  }
-  window.__accessibilityWidgetLoaded = false;
-  window.AccessibilityWidgetConfig = config;
+  resetPage(config, initialState);
   // The loader reads currentScript through the Document.prototype getter
   // (markup cannot shadow it), so the mock replaces that getter.
   const realCurrentScript = Object.getOwnPropertyDescriptor(Document.prototype, 'currentScript')!;
@@ -75,6 +58,28 @@ async function bootLoader(
   const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
   if (!fab) throw new Error('FAB was not rendered by loader');
   return fab;
+}
+
+/** A fresh page: no widget DOM, styles, attributes or storage; `config` set. */
+function resetPage(config?: WidgetConfig, initialState?: WidgetState | string): void {
+  document.body.replaceChildren();
+  document.head.querySelectorAll('[data-aw-css], script').forEach((n) => n.remove());
+  document.getElementById('aw-critical-css')?.remove();
+  document.adoptedStyleSheets = [];
+  document.documentElement.removeAttribute('style');
+  document.documentElement.removeAttribute('data-aw-instant');
+  for (const a of Array.from(document.documentElement.attributes)) {
+    if (a.name.startsWith('data-aw-')) document.documentElement.removeAttribute(a.name);
+  }
+  localStorage.clear();
+  if (initialState) {
+    localStorage.setItem(
+      'accessibility-widget',
+      typeof initialState === 'string' ? initialState : JSON.stringify(initialState),
+    );
+  }
+  window.__accessibilityWidgetLoaded = false;
+  window.AccessibilityWidgetConfig = config;
 }
 
 afterEach(() => {
@@ -694,6 +699,29 @@ describe('core warm-up in idle time', () => {
       document.querySelector('script[src$="accessibility-widget-core.min.js"]'),
     ).not.toBeNull();
     expect(document.querySelector('link[data-aw-css]')).not.toBeNull();
+  });
+});
+
+// ARCH-03: a loader that runs in <head> applies the settings before the
+// body is parsed, so before first paint; the FAB needs the body.
+describe('boot while the document is still loading', () => {
+  it('applies the stored settings at once and renders the FAB at DOMContentLoaded', async () => {
+    resetPage(undefined, savedByCore({ grayscale: true }));
+    Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
+    try {
+      vi.resetModules();
+      await import('../src/loader.js');
+    } finally {
+      Reflect.deleteProperty(document, 'readyState');
+    }
+    expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
+    expect(document.adoptedStyleSheets).toHaveLength(1);
+    expect(document.querySelector('[data-aw-fab]')).toBeNull();
+
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    // Applied once, not again with the FAB.
+    expect(document.adoptedStyleSheets).toHaveLength(1);
   });
 });
 

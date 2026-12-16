@@ -60,7 +60,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // field checks. Net of what that paid back: the FAB labels as an array in
   // the order of the locale list it now ships (~55 B), host effects without
   // range checks of their own.
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 501 },
+  // +9 B for ARCH-03 (boot in two steps: critical CSS and stored settings as
+  // soon as the loader runs, the FAB at DOMContentLoaded; the 8 B slack stays).
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 510 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

@@ -6,9 +6,10 @@
 /*
  * (Regular comment, not part of the shipped `/*!` license banner.)
  * Responsibilities:
- *   1. Read persisted preferences and apply them BEFORE first paint (no FOUAC).
+ *   1. Read persisted preferences and apply them as soon as it runs (before
+ *      first paint when it runs in <head>).
  *   2. Inject critical CSS for data-attribute based features.
- *   3. Render the FAB (Floating Action Button).
+ *   3. Render the FAB (Floating Action Button) once <body> is parsed.
  *   4. Lazy-load the core bundle on first user intent (click / keyboard shortcut).
  *
  * Imports only tiny modules shared with the core (critical CSS, src/shared/,
@@ -225,34 +226,42 @@ const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
 const isFirstCopy = window.__accessibilityWidgetLoaded !== true;
 if (isFirstCopy) {
   window.__accessibilityWidgetLoaded = true;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
-  }
+  boot();
 }
 
+/**
+ * Two steps (ARCH-03). The critical CSS and the stored state's effects need
+ * only <html>, so they apply as soon as the loader runs: in <head>, that is
+ * before first paint. The FAB needs <body>: it renders at DOMContentLoaded,
+ * or at once when the document is already parsed (a deferred loader).
+ */
 function boot(): void {
   injectCriticalCSS();
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
   const state = stateOf(stored);
-  // Persisted preferences before first paint: validated and projected like
-  // the core does (src/shared/).
+  // Validated and projected like the core does (src/shared/).
   if (state) applyHostEffects(state);
-  renderFab(state);
-  // Saved by the core, which always writes `oversized` with the features
-  // (V1-03).
-  if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
-    onceIdle(() => {
-      loadCore().catch(() => {
-        /* silent — user can click FAB to retry */
+  const show = (): void => {
+    renderFab(state);
+    // Saved by the core, which always writes `oversized` with the features
+    // (V1-03).
+    if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
+      onceIdle(() => {
+        loadCore().catch(() => {
+          /* silent — user can click FAB to retry */
+        });
       });
-    });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', show, { once: true });
+  } else {
+    show();
   }
 }
 
-// Function declarations, not consts: boot() may run before the module body
-// below it has (DOMContentLoaded already passed).
+// Function declarations, not consts: boot() runs before the module body
+// below it has.
 function readFailed(err: unknown): void {
   warn('loader.readState failed', err);
 }
