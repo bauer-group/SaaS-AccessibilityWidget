@@ -83,6 +83,14 @@ function buildOne(spec: BundleSpec, define: Record<string, string>): Promise<voi
     minify: true,
     sourcemap: true,
     legalComments: 'inline',
+    // ASCII output, esbuild's default made explicit: other characters as
+    // \u escapes. ARCH-09 suggested 'utf8' (23 % smaller raw with all
+    // locales embedded). Measured after the locale split it saves 374 B raw
+    // on the core but costs 68 B gzip (109 B on the loader), and a server
+    // that sends .js without a charset makes a windows-1252 page decode the
+    // UTF-8 strings as mojibake (Chromium, Firefox and WebKit alike). The
+    // locale packs are JSON, which Response.json() always reads as UTF-8.
+    charset: 'ascii',
     logLevel: 'info',
     treeShaking: true,
     platform: 'browser',
