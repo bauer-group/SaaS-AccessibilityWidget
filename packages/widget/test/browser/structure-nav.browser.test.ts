@@ -1,6 +1,6 @@
 /**
  * Structure navigation (PLAT-10) in real engines: the view inside the
- * dialog under its focus trap, and a jump that scrolls the target into view
+ * dialog, and a jump that scrolls the target into view
  * and moves focus there through a temporary tabindex — no IDs, no hash.
  */
 import { describe, expect, it } from 'vitest';
@@ -43,12 +43,13 @@ describe('structure navigation view (PLAT-10)', () => {
     expect(host.doc.activeElement).toBe(panel.querySelector('.aw-nav button'));
   });
 
-  it('keeps focus inside the dialog and returns with Escape', async () => {
+  it('walks the list with Tab and returns with Escape', async () => {
     const host = await mountWidget({ body: BODY });
     const panel = await openView(host);
-    for (let i = 0; i < 12; i++) {
+    const entries = panel.querySelectorAll('.aw-nav button');
+    for (const entry of Array.from(entries).slice(1)) {
       await userEvent.keyboard('{Tab}');
-      expect(panel.contains(host.doc.activeElement)).toBe(true);
+      expect(host.doc.activeElement).toBe(entry);
     }
     await userEvent.keyboard('{Escape}');
     expect(host.panel()).not.toBeNull();

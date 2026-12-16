@@ -20,6 +20,12 @@
 
 .aw-panel {
   position: fixed;
+  /* PLAT-06: a popover in the top layer, above every z-index of the page;
+     the z-index serves browsers without the popover API. inset, margin and
+     border undo the browser's popover style (centred, framed). */
+  inset: auto;
+  margin: 0;
+  border: 0;
   z-index: 2147483647;
   width: 420px;
   /* WCAG 1.4.10: never wider or taller than the viewport; the panel scrolls
@@ -743,6 +749,8 @@ html[data-aw-reading] [aria-hidden='true'] * {
   .aw-panel {
     inset: 0 !important;
     width: auto;
+    /* Not the popover's fit-content: the sheet fills the viewport. */
+    height: auto;
     max-width: none;
     max-height: none;
     border-radius: 0;

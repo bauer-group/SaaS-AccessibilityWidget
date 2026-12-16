@@ -46,8 +46,8 @@ async function expectRingsAroundPanel(host: Host, panel: HTMLElement): Promise<v
   for (let i = 0; i < 60; i++) {
     await userEvent.keyboard('{Tab}');
     const el = host.doc.activeElement!;
-    // WebKit's Tab skips links, so focus can leave the trap at the last
-    // button; the focus trap has its own tests.
+    // Tab leaves the non-modal panel after its last control (WebKit's Tab
+    // skips links, so after its last button).
     if (seen.has(el) || !panel.contains(el)) break;
     seen.add(el);
     // The language <select> draws its ring on the surrounding toolbar label.

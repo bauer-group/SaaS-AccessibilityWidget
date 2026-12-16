@@ -318,6 +318,29 @@ describe('core.open / close', () => {
     expect(first).toBe(second); // same node, not re-created
   });
 
+  // PLAT-06: non-modal, so close() does not pull focus away from the page.
+  it('returns focus to the trigger only when it was in the panel or nowhere', () => {
+    const trigger = document.createElement('button');
+    const input = document.createElement('input');
+    document.body.append(trigger, input);
+    const panel = (): HTMLElement => document.getElementById('aw-panel')!;
+
+    api().open({ trigger });
+    expect(panel().contains(document.activeElement)).toBe(true);
+    api().close();
+    expect(document.activeElement).toBe(trigger);
+
+    api().open({ trigger });
+    (document.activeElement as HTMLElement).blur();
+    api().close();
+    expect(document.activeElement).toBe(trigger);
+
+    api().open({ trigger });
+    input.focus();
+    api().close();
+    expect(document.activeElement).toBe(input);
+  });
+
   it('dispatches the open event with the trigger element attached to detail', () => {
     const trigger = document.createElement('button');
     const handler = vi.fn();

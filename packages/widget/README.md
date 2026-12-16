@@ -88,13 +88,13 @@ RTL: `ar`, `fa`, `ur`, `he`.
 
 ### UI / branding
 
-| Field          | Type                                                           | Default            | Purpose                                                                     |
-| -------------- | -------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------- |
-| `position`     | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`   | FAB anchor corner; the panel opens beside it (also on RTL pages)            |
-| `offset`       | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }` | FAB + panel offset from the corner (plus safe area); room for a chat widget |
-| `zIndex`       | `number`                                                       | `2147483646`       | FAB z-index. Lower it so in-page dialogs stack above                        |
-| `primaryColor` | `string`                                                       | `#0058a3`          | FAB background (any valid CSS color: hex, rgb(), hsl(), oklch(), named)     |
-| `buttonLabel`  | `string \| null`                                               | `null`             | Overrides the FAB `aria-label`. `null` → localized default                  |
+| Field          | Type                                                           | Default            | Purpose                                                                                                   |
+| -------------- | -------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `position`     | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`   | FAB anchor corner; the panel opens beside it (also on RTL pages)                                          |
+| `offset`       | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }` | FAB + panel offset from the corner (plus safe area); room for a chat widget                               |
+| `zIndex`       | `number`                                                       | `2147483646`       | FAB z-index. Lower it so in-page dialogs stack above; the panel opens in the top layer, above any z-index |
+| `primaryColor` | `string`                                                       | `#0058a3`          | FAB background (any valid CSS color: hex, rgb(), hsl(), oklch(), named)                                   |
+| `buttonLabel`  | `string \| null`                                               | `null`             | Overrides the FAB `aria-label`. `null` → localized default                                                |
 
 ### Persistence
 
@@ -271,7 +271,7 @@ document.addEventListener('accessibility-widget:open', () => {
 ## Architecture
 
 - `loader.ts` — IIFE, ~7 KB gzip, injects critical CSS, renders the FAB, loads the core on click
-- `core.ts` — panel UI, features, focus trap, TTS; loaded on demand only
+- `core.ts` — panel UI, features, TTS; loaded on demand only
 - `i18n/*` — one file per locale; the core embeds `de` and `en`, the build writes the others as packs (`dist/i18n/<code>.json`) that `i18n/load.ts` fetches next to the core and checks against their SRI digests
 - `config.ts` — config resolution with runtime validation (`resolveConfig`)
 - `state.ts` — localStorage persistence with debug-aware catches
@@ -381,13 +381,13 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### UI / Branding
 
-| Feld           | Typ                                                            | Default            | Zweck                                                                           |
-| -------------- | -------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `position`     | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`   | FAB-Ankerecke; das Panel öffnet daneben (auch auf RTL-Seiten)                   |
-| `offset`       | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }` | Abstand von FAB + Panel zur Ecke (plus Safe Area); Platz für ein Chat-Widget    |
-| `zIndex`       | `number`                                                       | `2147483646`       | FAB-z-index. Senken, damit In-Page-Dialoge drüber stacken                       |
-| `primaryColor` | `string`                                                       | `#0058a3`          | FAB-Hintergrund (jeder gültige CSS-Farbwert: Hex, rgb(), hsl(), oklch(), Named) |
-| `buttonLabel`  | `string \| null`                                               | `null`             | Überschreibt FAB-`aria-label`. `null` → lokalisierter Default                   |
+| Feld           | Typ                                                            | Default            | Zweck                                                                                                        |
+| -------------- | -------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `position`     | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`   | FAB-Ankerecke; das Panel öffnet daneben (auch auf RTL-Seiten)                                                |
+| `offset`       | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }` | Abstand von FAB + Panel zur Ecke (plus Safe Area); Platz für ein Chat-Widget                                 |
+| `zIndex`       | `number`                                                       | `2147483646`       | FAB-z-index. Senken, damit In-Page-Dialoge drüber stacken; das Panel öffnet im Top Layer, über jedem z-index |
+| `primaryColor` | `string`                                                       | `#0058a3`          | FAB-Hintergrund (jeder gültige CSS-Farbwert: Hex, rgb(), hsl(), oklch(), Named)                              |
+| `buttonLabel`  | `string \| null`                                               | `null`             | Überschreibt FAB-`aria-label`. `null` → lokalisierter Default                                                |
 
 #### Persistenz
 
@@ -564,7 +564,7 @@ document.addEventListener('accessibility-widget:open', () => {
 ### Architektur
 
 - `loader.ts` — IIFE, ~7 KB gzip, injiziert Critical-CSS, rendert FAB, lädt Core bei Klick
-- `core.ts` — Panel-UI, Features, Focus-Trap, TTS; erst on-demand geladen
+- `core.ts` — Panel-UI, Features, TTS; erst on-demand geladen
 - `i18n/*` — 1 Datei pro Locale; der Core enthält `de` und `en`, der Build schreibt die übrigen als Pakete (`dist/i18n/<code>.json`), die `i18n/load.ts` neben dem Core lädt und gegen ihre SRI-Digests prüft
 - `config.ts` — Config-Resolution mit Runtime-Validation (`resolveConfig`)
 - `state.ts` — localStorage-Persistenz mit debug-aware catches

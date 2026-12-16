@@ -38,6 +38,14 @@ The core used to embed all 29 panel languages; it now embeds German and English 
 - **Self-hosted:** copy the new `i18n/` folder of `dist/` next to the core, best the whole `dist/` directory ([usage.md](./usage.md#2-npm--self-hosted)). From another origin, serve it with CORS headers.
 - **A pack that cannot be loaded** — missing, blocked, or not matching its digest — leaves the panel in English for that page view, with `lang="en"` on the panel, and dispatches `accessibility-widget:error` with the new `phase: 'locale-load'`. The visitor's choice of language stays stored.
 
+### The panel is non-modal
+
+The panel was marked as a modal dialog (`aria-modal="true"`) and kept keyboard focus inside with a focus trap, although the page behind it stayed clickable. It is now a non-modal dialog: visitors see the effect of each setting on the page and can keep using the page while the panel is open.
+
+- Where the browser supports the popover API, the panel is a manual popover in the top layer: above every element of the page whatever its `z-index`, and it stays open when the visitor clicks the page. Without the popover API it is positioned as before, with `z-index: 2147483647`. `zIndex` still sets the button's z-index only.
+- The panel follows the button in the focus order: Tab from the button enters the panel, Shift+Tab from its first control returns to the button, Tab after its last control goes on into the page. The panel element now comes right after the button in the DOM, not at the end of `<body>`.
+- Escape still closes the panel wherever focus is, but no longer when a page control has already handled the key (`preventDefault()`). Focus returns to the button only from inside the panel; focus on the page stays where it is instead of moving to the button. The same applies to `AccessibilityWidget.close()`.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -83,6 +91,14 @@ Der Core enthielt alle 29 Panel-Sprachen; jetzt enthält er Deutsch und Englisch
 - **CDN-Einbindung:** nichts zu tun, außer deine CSP beschränkt `connect-src` (oder `default-src` ohne `connect-src`): dort den CDN-Origin erlauben, siehe [csp.md](./csp.md#-deutsch).
 - **Self-Hosting:** den neuen Ordner `i18n/` aus `dist/` neben den Core kopieren, am besten das ganze `dist/`-Verzeichnis ([usage.md](./usage.md#-deutsch)). Von einem fremden Origin mit CORS-Headern ausliefern.
 - **Ein Paket, das nicht geladen werden kann** — fehlend, blockiert oder mit abweichendem Digest —, lässt das Panel für diesen Seitenaufruf englisch, mit `lang="en"` am Panel, und dispatcht `accessibility-widget:error` mit der neuen `phase: 'locale-load'`. Die gewählte Sprache bleibt gespeichert.
+
+#### Das Panel ist nicht modal
+
+Das Panel war als modaler Dialog ausgezeichnet (`aria-modal="true"`) und hielt den Tastaturfokus mit einer Fokusfalle fest, obwohl die Seite dahinter klickbar blieb. Jetzt ist es ein nicht-modaler Dialog: Besucher:innen sehen die Wirkung jeder Einstellung auf der Seite und können die Seite weiter bedienen, während das Panel offen ist.
+
+- Wo der Browser die Popover-API unterstützt, ist das Panel ein manuelles Popover im Top Layer: über jedem Element der Seite, gleich welcher `z-index`, und es bleibt offen, wenn auf die Seite geklickt wird. Ohne Popover-API ist es wie bisher positioniert, mit `z-index: 2147483647`. `zIndex` setzt weiterhin nur den z-index des Buttons.
+- Das Panel folgt dem Button in der Fokusreihenfolge: Tab vom Button führt ins Panel, Umschalt+Tab vom ersten Bedienelement zurück zum Button, Tab nach dem letzten geht auf der Seite weiter. Das Panel-Element steht jetzt im DOM direkt nach dem Button, nicht am Ende von `<body>`.
+- Escape schließt das Panel weiterhin, wo auch immer der Fokus steht, aber nicht mehr, wenn ein Bedienelement der Seite die Taste schon behandelt hat (`preventDefault()`). Der Fokus kehrt nur aus dem Panel zum Button zurück; ein Fokus auf der Seite bleibt, wo er ist, statt zum Button zu springen. Dasselbe gilt für `AccessibilityWidget.close()`.
 
 #### `respectReducedMotion` veraltet
 

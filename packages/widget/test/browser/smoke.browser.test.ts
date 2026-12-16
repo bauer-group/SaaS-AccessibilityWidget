@@ -27,13 +27,13 @@ describe('loader + core in a real browser', () => {
     expect(host.doc.activeElement?.getAttribute('data-aw-action')).toBe('close');
   });
 
-  it('keeps Tab and Shift+Tab inside the panel (focus trap)', async () => {
+  // PLAT-06: non-modal, no focus trap; the panel follows the FAB.
+  it('follows the FAB in the focus order', async () => {
     const host = await mountWidget();
-    const panel = await host.openPanel();
+    await host.openPanel();
     const close = host.doc.activeElement;
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(panel.contains(host.doc.activeElement)).toBe(true);
-    expect(host.doc.activeElement).not.toBe(close);
+    expect(host.doc.activeElement).toBe(host.fab);
     await userEvent.keyboard('{Tab}');
     expect(host.doc.activeElement).toBe(close);
   });

@@ -213,12 +213,13 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
     };
     w.__awErrors = [];
     w.__csp = [];
-    // The panel's position when it is added, before it is painted: 'fixed'
-    // once widget.css applies, 'static' while it is unstyled.
+    // The panel's box sizing when it is added, before it is painted:
+    // 'border-box' once widget.css applies, 'content-box' while it is
+    // unstyled (not its position: the browser's popover style fixes it).
     new MutationObserver((_, observer) => {
       const panel = document.getElementById('aw-panel');
       if (!panel) return;
-      w.__awPanelFirst = getComputedStyle(panel).position;
+      w.__awPanelFirst = getComputedStyle(panel).boxSizing;
       observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
     document.addEventListener('accessibility-widget:error', (e) =>
@@ -269,7 +270,7 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
       const panel = page.locator('#aw-panel');
       await panel.waitFor({ state: 'visible', timeout: 10_000 });
       await page.waitForFunction(
-        () => getComputedStyle(document.getElementById('aw-panel')!).position === 'fixed',
+        () => getComputedStyle(document.getElementById('aw-panel')!).boxSizing === 'border-box',
       );
       for (const file of [CORE, CSS]) {
         if (!loaded.has(s.assetDir + file)) problems.push(`${file} not loaded from ${s.assetDir}`);
@@ -301,8 +302,9 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
           () => (window as unknown as { __awPanelFirst?: string }).__awPanelFirst,
         );
         // Within 3 s the panel waits for its stylesheet, past 3 s it opens.
-        const want = s.cssDelay < 3000 ? 'fixed' : 'static';
-        if (first !== want) problems.push(`panel position when added: ${first}, expected ${want}`);
+        const want = s.cssDelay < 3000 ? 'border-box' : 'content-box';
+        if (first !== want)
+          problems.push(`panel box sizing when added: ${first}, expected ${want}`);
       }
       const phases = ((await errors()) as { phase: string }[]).map((d) => d.phase);
       const expected = s.expectErrors ?? [];

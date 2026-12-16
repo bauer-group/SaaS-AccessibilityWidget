@@ -190,10 +190,11 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
       await expect.poll(() => host.panel(), { timeout: 10_000 }).not.toBeNull();
       const panel = host.panel()!;
       // The loader opens the panel once widget.css has loaded, or after 3 s
-      // without it; wait until it applies.
+      // without it; wait until it applies (not `position: fixed`, which the
+      // browser's own popover style sets too).
       await expect
-        .poll(() => win.getComputedStyle(panel).position, { timeout: 10_000 })
-        .toBe('fixed');
+        .poll(() => win.getComputedStyle(panel).boxSizing, { timeout: 10_000 })
+        .toBe('border-box');
       await expect
         .poll(() => panel.querySelector('[aria-busy="true"]'), { timeout: 10_000 })
         .toBeNull();

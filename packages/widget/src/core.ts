@@ -99,9 +99,14 @@ function open(options?: CoreOpenOptions): void {
 }
 
 function close(): void {
+  // Focus returns to the trigger from inside the panel, or when it is
+  // nowhere. The panel is non-modal (PLAT-06): focus the visitor moved on
+  // to the page stays there.
+  const active = document.activeElement;
+  const refocus = !active || active === document.body || !!panel?.root.contains(active);
   panel?.destroy();
   panel = null;
-  lastTrigger?.focus();
+  if (refocus) lastTrigger?.focus();
   lastTrigger = null;
   dispatchWidgetEvent('close', {});
 }

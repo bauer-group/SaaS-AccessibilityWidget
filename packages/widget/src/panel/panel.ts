@@ -14,7 +14,6 @@ import {
   type WidgetState,
 } from '../types/index.js';
 import type { ResolvedConfig } from '../config.js';
-import { createFocusTrap } from '../focus-trap.js';
 import { make, prefersReducedMotion } from '../util/dom.js';
 import { safeUrl } from '../util/url.js';
 import { buildIcon, ICON_CLOSE } from '../util/svg.js';
@@ -217,6 +216,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // Follow a moved FAB to its nearest corner so the panel opens next to its
   // trigger, not at the configured default corner.
   const anchor = resolvePanelAnchor(state.fabCorner ?? ctx.config.position);
+  const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
+  // PLAT-06: a non-modal dialog, so the page stays usable and every effect
+  // stays in view while the panel is open. A manual popover where the
+  // browser has the API: in the top layer, above any z-index, and never
+  // closed by a click on the page (light dismiss), only by the visitor.
+  const popover = 'showPopover' in HTMLElement.prototype;
 
   // Status messages (WCAG 4.1.3). The root's first child, visually hidden.
   const liveEl = make('div', {
@@ -229,9 +234,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     attrs: {
       id: 'aw-panel',
       role: 'dialog',
-      'aria-modal': 'true',
       'aria-labelledby': 'aw-panel-title',
       'data-aw-panel': '1',
+      popover: popover && 'manual',
+      // No Tab stop of its own: Firefox makes the scrolling panel one,
+      // between the FAB and the close button, now no focus trap skips it.
+      tabindex: -1,
     },
     children: [liveEl],
   });
@@ -492,7 +500,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   });
 
   // Structure navigation (PLAT-10): a second view of this dialog, so its
-  // focus trap, Escape handling and name cover the list too.
+  // Escape handling, focus order and name cover the list too.
   const backBtn = make('button', {
     class: 'aw-btn aw-back',
     attrs: { type: 'button', 'data-aw-action': 'back' },
@@ -799,7 +807,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     const c = corner ?? ctx.config.position;
     drag.reset();
     root.className = root.className.replace(/aw-panel--(top|bottom)-\w+/, `aw-panel--${c}`);
-    const fab = document.querySelector<HTMLElement>('[data-aw-fab]');
     if (!fab) return;
     fab.removeAttribute('data-aw-fab-pos');
     fab.style.removeProperty('--aw-fab-x');
@@ -895,16 +902,19 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // WCAG 1.4.13: Escape first dismisses an open tooltip, leaving pointer and
   // focus where they are, and closes the panel only when none is open. XL
   // mode shows the descriptions as text, not as tooltips. In the structure
-  // view it returns to the settings.
+  // view it returns to the settings. With focus on the page (the panel is
+  // non-modal, PLAT-06) it closes the panel and leaves focus there, so a
+  // page control the panel covers comes back into view (WCAG 2.4.11); not
+  // when a page control has already handled the key.
   document.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Escape') return;
-      if (!navView.hidden) return showNav(false);
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       const tip = state.oversized
         ? null
         : root.querySelector('.aw-feat-wrap:not(.is-tip-off):is(:hover,:focus-within)');
       if (tip) tip.classList.add('is-tip-off');
+      else if (!navView.hidden && root.contains(document.activeElement)) showNav(false);
       else ctx.onClose();
     },
     { signal },
@@ -942,9 +952,31 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   root.addEventListener('pointerover', rearm, { signal });
   root.addEventListener('focusin', rearm, { signal });
 
-  document.body.appendChild(root);
-  const trap = createFocusTrap(root);
-  trap.activate();
+  // Right after the FAB in the document and shown with the FAB as its
+  // source (HTML: the popover's trigger), so the panel follows the FAB in
+  // the focus order: Tab from the FAB enters it, Shift+Tab from its first
+  // control returns to the FAB, Tab after its last goes on into the page.
+  // Either one does it alone; the document order also serves browsers
+  // without the `source` option or the popover API. (A popovertarget link
+  // from the FAB would not: it orders focus only for a popover the FAB's
+  // own click shows, and the loader handles that click itself.)
+  if (fab) fab.after(root);
+  else document.body.appendChild(root);
+  if (popover) {
+    root.showPopover(fab ? { source: fab } : undefined);
+    // Hidden by anything but destroy() (a script hiding every popover):
+    // close properly, so the FAB and the open state stay in step.
+    root.addEventListener(
+      'toggle',
+      (e) => {
+        if (e.newState === 'closed') ctx.onClose();
+      },
+      { signal },
+    );
+  }
+  // Focus on the first control, the close button, as the APG dialog pattern
+  // advises in general: it sits at the top, so the panel's start stays in
+  // view, and the dialog's name is announced as focus enters it.
   closeBtn.focus({ preventScroll: true });
   const drag = makeDraggable({ root, handle: header, storageKey: ctx.config.storageKey });
 
@@ -991,7 +1023,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       // keeps reading after the only UI to stop it is gone.
       ttsStop();
       clearTimeout(liveTimer);
-      trap.deactivate();
       drag.destroy();
       ac.abort();
       root.remove();

@@ -72,7 +72,8 @@ describe('openPanel — DOM output', () => {
     const root = document.querySelector('[data-aw-panel]');
     expect(root).not.toBeNull();
     expect(root?.getAttribute('role')).toBe('dialog');
-    expect(root?.getAttribute('aria-modal')).toBe('true');
+    // Non-modal (PLAT-06): the page stays usable while it is open.
+    expect(root?.hasAttribute('aria-modal')).toBe(false);
     expect(root?.getAttribute('lang')).toBe('en');
   });
 
@@ -799,6 +800,103 @@ describe('close button', () => {
     mounted = handle;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+// PLAT-06: a non-modal dialog, a manual popover where the browser has the
+// API (jsdom has not: stubbed here, real in test/browser/).
+describe('non-modal panel', () => {
+  const escape = (target: EventTarget, init: KeyboardEventInit = {}): boolean =>
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init }),
+    );
+
+  /** The FAB the loader renders, and a page control after it. */
+  function installPage(): { fab: HTMLButtonElement; input: HTMLInputElement } {
+    const fab = document.createElement('button');
+    fab.setAttribute('data-aw-fab', '1');
+    const input = document.createElement('input');
+    document.body.append(fab, input);
+    return { fab, input };
+  }
+
+  describe('with the popover API', () => {
+    const showPopover = vi.fn();
+    beforeEach(() => {
+      showPopover.mockClear();
+      HTMLElement.prototype.showPopover = showPopover;
+    });
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
+    });
+
+    it('is a manual popover right after the FAB, shown with it as source', () => {
+      const { fab } = installPage();
+      mounted = mount().handle;
+      const { root } = mounted;
+      expect(root.getAttribute('popover')).toBe('manual');
+      expect(root.previousElementSibling).toBe(fab);
+      expect(showPopover).toHaveBeenCalledTimes(1);
+      expect(showPopover.mock.contexts[0]).toBe(root);
+      expect(showPopover).toHaveBeenCalledWith({ source: fab });
+    });
+
+    it('has no source and goes to the end of the body without a FAB', () => {
+      document.body.append(document.createElement('main'));
+      mounted = mount().handle;
+      expect(document.body.lastElementChild).toBe(mounted.root);
+      expect(showPopover).toHaveBeenCalledWith(undefined);
+    });
+
+    it('closes properly when something else hides it', () => {
+      installPage();
+      const { handle, onClose } = mount();
+      mounted = handle;
+      const toggle = (newState: string): void => {
+        handle.root.dispatchEvent(Object.assign(new Event('toggle'), { newState }));
+      };
+      toggle('open');
+      expect(onClose).not.toHaveBeenCalled();
+      toggle('closed');
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('is a plain fixed dialog after the FAB without the popover API', () => {
+    const { fab } = installPage();
+    mounted = mount().handle;
+    expect(mounted.root.hasAttribute('popover')).toBe(false);
+    expect(mounted.root.previousElementSibling).toBe(fab);
+  });
+
+  it('Escape with focus on the page closes it and leaves focus there', () => {
+    const { input } = installPage();
+    const { handle, onClose } = mount();
+    mounted = handle;
+    input.focus();
+    escape(input);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('Escape on the page closes the structure view too, not only the view', () => {
+    const { input } = installPage();
+    const { handle, onClose } = mount();
+    mounted = handle;
+    handle.root.querySelector<HTMLElement>('[data-feature="structureNav"]')!.click();
+    input.focus();
+    escape(input);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves an Escape that a page control handled to the page', () => {
+    const { input } = installPage();
+    const { handle, onClose } = mount();
+    mounted = handle;
+    input.addEventListener('keydown', (e) => e.preventDefault());
+    input.focus();
+    escape(input);
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 
