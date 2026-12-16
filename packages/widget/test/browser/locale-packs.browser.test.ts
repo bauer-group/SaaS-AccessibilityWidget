@@ -16,12 +16,20 @@ function errors(host: Host): { phase: string; url: string }[] {
   return seen;
 }
 
-/** The locale packs the host page requested. */
-const packRequests = (host: Host): string[] =>
-  host.win.performance
-    .getEntriesByType('resource')
-    .map((e) => e.name)
-    .filter((name) => /\/i18n\/\w+\.json$/.test(name));
+/**
+ * The URLs the host page fetches from now on, recorded on the way to the
+ * real fetch(). (Resource timing did not list the pack requests in WebKit
+ * on Linux.)
+ */
+function fetches(host: Host): string[] {
+  const urls: string[] = [];
+  const real = host.win.fetch.bind(host.win);
+  host.win.fetch = (input, init) => {
+    urls.push(String(input));
+    return real(input, init);
+  };
+  return urls;
+}
 
 async function route(mode: 'tamper' | 'offline' | 'slow'): Promise<void> {
   await commands.routePacks(mode);
@@ -35,10 +43,11 @@ describe('locale packs (ARCH-09)', () => {
   it('opens in a locale from a pack, fetched next to the core', async () => {
     const host = await mountWidget({ config: { locale: 'fr' } });
     const seen = errors(host);
+    const urls = fetches(host);
     const panel = await host.openPanel();
     expect(panel.getAttribute('lang')).toBe('fr');
     expect(title(panel)).toBe('Accessibilité');
-    expect(packRequests(host)).toEqual([new URL('/i18n/fr.json', location.origin).href]);
+    expect(urls).toEqual([new URL('/i18n/fr.json', location.origin).href]);
     expect(seen).toEqual([]);
   });
 
@@ -90,6 +99,7 @@ describe('locale packs (ARCH-09)', () => {
 
   it('switches to a locale from a pack, then to another and to an embedded one', async () => {
     const host = await mountWidget();
+    const urls = fetches(host);
     const panel = await host.openPanel();
     const select = panel.querySelector<HTMLSelectElement>('select.aw-lang')!;
     select.focus();
@@ -109,7 +119,7 @@ describe('locale packs (ARCH-09)', () => {
     await host.locate(select).selectOptions('de');
     expect([panel.lang, title(panel)]).toEqual(['de', 'Barrierefreiheit']);
     expect(host.doc.activeElement).toBe(select);
-    expect(packRequests(host).map((url) => url.slice(-7))).toEqual(['he.json', 'pl.json']);
+    expect(urls.map((url) => url.slice(-7))).toEqual(['he.json', 'pl.json']);
   });
 
   it('takes no pack URL from an injected currentScript (SEC-02)', async () => {
@@ -120,9 +130,10 @@ describe('locale packs (ARCH-09)', () => {
       body: `<img name="currentScript" alt="" src="${evil}"><main><h1>Host page</h1></main>`,
     });
     const seen = errors(host);
+    const urls = fetches(host);
     const panel = await host.openPanel();
     expect(panel.lang).toBe('nl');
-    expect(packRequests(host)).toEqual([new URL('/i18n/nl.json', location.origin).href]);
+    expect(urls).toEqual([new URL('/i18n/nl.json', location.origin).href]);
     expect(seen).toEqual([]);
   });
 });
