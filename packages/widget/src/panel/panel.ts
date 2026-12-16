@@ -35,7 +35,6 @@ import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, presetOf, revertProfile } from '../features/profile.js';
 import {
   readableText,
-  TTS_RATES,
   ttsActive,
   ttsPause,
   ttsPaused,
@@ -45,7 +44,8 @@ import {
   ttsSupported,
 } from '../features/tts.js';
 import { jumpTo, pageStructure, type StructureEntry } from '../features/structure-nav.js';
-import { createDefaultState, saveState, STEPS } from '../state.js';
+import { saveState } from '../state.js';
+import { createDefaultState, STEPS, TTS_RATES } from '../shared/state.js';
 
 /**
  * Multi-level features: the state field of their level and its steps. The

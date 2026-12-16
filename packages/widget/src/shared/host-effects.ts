@@ -1,15 +1,10 @@
 import type { FeatureId, WidgetState } from '../types/index.js';
+import { migrateLetterSpacing } from './state.js';
 
 /** Persisted state as read from localStorage — untrusted, possibly partial. */
 export type StoredState = Partial<Omit<WidgetState, 'features'>> & {
   features?: Partial<Record<FeatureId, unknown>>;
 };
-
-/**
- * The top letter-spacing step was 0.1 em before 1.6 and is 0.12 em (WCAG
- * 1.4.12) since; a stored or scripted 0.1 means that top step.
- */
-export const migrateLetterSpacing = (v: unknown): unknown => (v === 0.1 ? 0.12 : v);
 
 /** A stored level inside [min, max], else 0. localStorage is same-origin writable. */
 const level = (v: unknown, min: number, max: number): number =>

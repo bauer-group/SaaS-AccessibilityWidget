@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyProfile, isProfileApplied, revertProfile } from '../src/features/profile.js';
-import { createDefaultState } from '../src/state.js';
+import { createDefaultState } from '../src/shared/state.js';
 import type { WidgetState } from '../src/types/index.js';
 
 describe('applyProfile', () => {

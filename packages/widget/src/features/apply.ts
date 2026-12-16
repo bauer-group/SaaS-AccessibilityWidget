@@ -1,5 +1,5 @@
 import type { WidgetState } from '../types/index.js';
-import { applyHostEffects } from './host-effects.js';
+import { applyHostEffects } from '../shared/host-effects.js';
 import { motionApply } from './motion.js';
 import { readingMaskApply } from './reading-mask.js';
 import { readingGuideApply } from './reading-guide.js';

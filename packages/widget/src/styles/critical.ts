@@ -1,7 +1,7 @@
 /**
  * Critical CSS inlined by the loader. Kept minimal: it ships in the loader.
  * Every host rule is keyed on a `data-aw-*` attribute on <html> that
- * applyHostEffects() (features/host-effects.ts) sets only while its effect is
+ * applyHostEffects() (shared/host-effects.ts) sets only while its effect is
  * active — with all features off no rule matches the host page.
  *
  * STATIC (SEC-02): no runtime value is interpolated, so one string serves

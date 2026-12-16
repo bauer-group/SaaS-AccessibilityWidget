@@ -10,9 +10,6 @@
  * when no local voice exists for it (docs/privacy.md).
  */
 
-/** Selectable speeds, `SpeechSynthesisUtterance.rate` values. */
-export const TTS_RATES = [0.75, 1, 1.25, 1.5] as const;
-
 let queue: string[] = [];
 let index = 0;
 let lang = '';

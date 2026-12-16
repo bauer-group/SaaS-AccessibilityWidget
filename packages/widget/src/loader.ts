@@ -16,14 +16,14 @@
  */
 import type { WidgetConfig, WidgetState, Locale } from './types/index.js';
 import { CRITICAL_CSS } from './styles/critical.js';
-import { applyHostEffects } from './features/host-effects.js';
+import { applyHostEffects } from './shared/host-effects.js';
 import {
   dispatchWidgetEvent,
   onWidgetEvent,
   type WidgetEventMap,
   type WidgetEventName,
 } from './util/events.js';
-import { detectLocale } from './util/locale.js';
+import { detectLocale } from './shared/locale.js';
 import { readGlobalConfig } from './util/global-config.js';
 
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;

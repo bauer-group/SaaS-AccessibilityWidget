@@ -7,7 +7,7 @@ import {
 } from './types/widget.js';
 import type { Locale } from './types/locale.js';
 import { isLocale } from './types/index.js';
-import { detectLocale } from './util/locale.js';
+import { detectLocale } from './shared/locale.js';
 import { warnIfDebug } from './util/debug.js';
 import { safeUrl } from './util/url.js';
 

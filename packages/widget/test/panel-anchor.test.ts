@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { cornerForPoint, openPanel, type PanelHandle } from '../src/panel/panel.js';
 import { resolveConfig } from '../src/config.js';
-import { DEFAULT_STATE, type Position } from '../src/types/index.js';
+import type { Position } from '../src/types/index.js';
+import { createDefaultState } from '../src/shared/state.js';
 
 describe('cornerForPoint', () => {
   // 1000×800 viewport ⇒ midpoints at x=500, y=400.
@@ -51,7 +52,7 @@ describe('panel anchor follows a moved FAB', () => {
     handle = openPanel({
       config,
       locale: 'en',
-      state: structuredClone(DEFAULT_STATE),
+      state: createDefaultState(),
       onClose: () => {},
       onStateChange: () => {},
     });

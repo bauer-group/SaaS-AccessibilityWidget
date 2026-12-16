@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyState } from '../src/features/apply.js';
-import { applyHostEffects } from '../src/features/host-effects.js';
-import { createDefaultState } from '../src/state.js';
+import { applyHostEffects } from '../src/shared/host-effects.js';
+import { createDefaultState } from '../src/shared/state.js';
 import type { WidgetState } from '../src/types/index.js';
 
 const html = document.documentElement;

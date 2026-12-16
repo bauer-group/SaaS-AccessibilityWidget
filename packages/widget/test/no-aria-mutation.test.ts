@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyState } from '../src/features/apply.js';
-import { createDefaultState } from '../src/state.js';
+import { createDefaultState } from '../src/shared/state.js';
 
 /**
  * ADR-0003 guarantee: the widget must NOT touch host ARIA/semantic attrs.

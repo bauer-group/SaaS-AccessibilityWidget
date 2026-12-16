@@ -1,0 +1,141 @@
+/**
+ * The state model the loader and the core share (ARCH-11): the steps of
+ * every level, the defaults, and the validation and migration of the state
+ * stored in localStorage. The loader applies the stored state before first
+ * paint, the core on every change; both read it with readStored() and
+ * sanitizeState(), so a stored state means the same in both bundles.
+ *
+ * Ships in the loader: keep it small, and free of object spread (ES2018,
+ * which esbuild lowers to helpers for the loader's ES2017 target).
+ */
+import {
+  CONTRAST_MODES,
+  FEATURE_IDS,
+  POSITIONS,
+  PROFILE_IDS,
+  type WidgetState,
+} from '../types/widget.js';
+import { SUPPORTED_LOCALES } from '../types/locale.js';
+
+const FONT_SIZE = [1, 1.2, 1.4, 1.6] as const;
+const LINE_HEIGHT = [1.5, 1.8, 2.0] as const;
+// Top step 0.12 em = WCAG 1.4.12 (was 0.1 em before 1.6; see migrateLetterSpacing).
+const LETTER_SPACING = [0, 0.05, 0.12] as const;
+
+/** The steps of each level setting; the first is the default. */
+export const STEPS = {
+  fontSize: FONT_SIZE,
+  lineHeight: LINE_HEIGHT,
+  letterSpacing: LETTER_SPACING,
+  contrast: CONTRAST_MODES,
+};
+
+/** Selectable read-aloud speeds (PLAT-09), `SpeechSynthesisUtterance.rate` values. */
+export const TTS_RATES = [0.75, 1, 1.25, 1.5] as const;
+
+/**
+ * The fields with a fixed set of values: first the four levels, whose first
+ * value is the default, then the optional fields, absent unless valid.
+ */
+const FIELDS: [string, readonly unknown[]][] = [
+  ['fontSizeLevel', FONT_SIZE],
+  ['lineHeightLevel', LINE_HEIGHT],
+  ['letterSpacingLevel', LETTER_SPACING],
+  ['contrastMode', CONTRAST_MODES],
+  ['locale', SUPPORTED_LOCALES],
+  ['fabCorner', POSITIONS],
+  ['ttsRate', TTS_RATES],
+];
+
+/**
+ * The top letter-spacing step was 0.1 em before 1.6 and is 0.12 em (WCAG
+ * 1.4.12) since; a stored or scripted 0.1 means that top step.
+ */
+export const migrateLetterSpacing = (v: unknown): unknown => (v === 0.1 ? 0.12 : v);
+
+/** `value` if it is one of `steps`, else `fallback`. */
+export const coerceStep = <T>(value: unknown, steps: readonly T[], fallback: T): T =>
+  steps.includes(value as T) ? (value as T) : fallback;
+
+/**
+ * JSON replacer and reviver that turn the session-only toggles off (ARCH-06):
+ * read aloud is on while it reads, and structure navigation is a view of
+ * the open panel. Neither is a stored preference: the core stores them off,
+ * and readStored() drops an `on` stored by 1.5 or earlier.
+ */
+export const sessionOff = (key: string, value: unknown): unknown =>
+  key === 'tts' || key === 'structureNav' ? false : value;
+
+type Rec = Record<string, unknown>;
+
+/** `v` if it is an object, else an empty one: stored JSON can be anything. */
+const obj = (v: unknown): Rec => (v && typeof v === 'object' ? v : {}) as Rec;
+
+/**
+ * The JSON stored under `key`, with the session-only toggles off; null when
+ * nothing is stored, undefined when it cannot be read or parsed (`onError`
+ * gets why). Untrusted: pass it through sanitizeState().
+ */
+export function readStored(key: string, onError: (err: unknown) => void): unknown {
+  try {
+    // Nothing stored: getItem() returns null, which parses as null.
+    return JSON.parse(localStorage.getItem(key) as string, sessionOff);
+  } catch (err) {
+    onError(err);
+  }
+}
+
+/**
+ * Copy the valid values of the first `n` FIELDS from `src` to `out`. `fill`
+ * puts the default in place of an invalid level.
+ */
+function copyFields(src: Rec, out: Rec, n: number, fill?: boolean): void {
+  FIELDS.slice(0, n).forEach(([key, values], i) => {
+    const v = migrateLetterSpacing(src[key]);
+    if (values.includes(v)) out[key] = v;
+    else if (fill && i < 4) out[key] = values[0];
+  });
+}
+
+/**
+ * A valid state from stored JSON. localStorage is same-origin writable, so
+ * every field is checked against its domain before it reaches a `data-aw-*`
+ * attribute, a custom property or a class name: features only by known id
+ * and as booleans, levels only as one of their steps (else the default),
+ * locale, corner and read-aloud speed only from their lists, the FAB
+ * position only as finite numbers. Anything else is dropped.
+ *
+ * Without stored features (a first visit, or only a FAB position stored)
+ * the host's `initial` features are in force (V1-03).
+ */
+export function sanitizeState(raw: unknown, initial?: unknown): WidgetState {
+  const p = obj(raw);
+  const features = obj(p.features || initial);
+  const s = { features: {} } as Rec & WidgetState;
+  for (const id of FEATURE_IDS) s.features[id] = !!features[id];
+  copyFields(p, s, FIELDS.length, true);
+  // Off by default, so an absent flag reads as off.
+  s.oversized = !!p.oversized;
+  const pos = obj(p.fabPosition);
+  if (Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+    s.fabPosition = { x: pos.x as number, y: pos.y as number };
+  }
+  // FEAT-04: the values a profile replaced flow back into the state when it
+  // is taken back, so they get the same checks: known profiles, known
+  // features and levels, valid values.
+  const undo = p.profileUndo as Rec;
+  if (undo && typeof undo === 'object') {
+    const out: Record<string, Rec> = (s.profileUndo = {});
+    for (const id of PROFILE_IDS) {
+      const src = undo[id] as Rec;
+      if (!src || typeof src !== 'object') continue;
+      const snap: Rec = (out[id] = {});
+      for (const f of FEATURE_IDS) if (f in src) snap[f] = !!src[f];
+      copyFields(src, snap, 4);
+    }
+  }
+  return s;
+}
+
+/** The state of a first visit: every feature off, every level at its default. */
+export const createDefaultState = (): WidgetState => sanitizeState(null);

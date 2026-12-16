@@ -47,5 +47,5 @@ export function isRtl(locale: Locale): boolean {
 }
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+  return (SUPPORTED_LOCALES as readonly unknown[]).includes(value);
 }

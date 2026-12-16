@@ -272,6 +272,7 @@ document.addEventListener('accessibility-widget:open', () => {
 - `core.ts` — panel UI, features, focus trap, TTS; loaded on demand only
 - `config.ts` — config resolution with runtime validation (`resolveConfig`)
 - `state.ts` — localStorage persistence with debug-aware catches
+- `shared/*` — what loader and core must agree on, imported by both and tree-shaken per bundle: the stored state's defaults, validation and migrations, the UI language rule, and the projection of a state onto `<html>`
 - `features/*` — one file per feature, tree-shakeable
 - `panel/panel.ts` — pure DOM composition, no framework dependency
 
@@ -561,6 +562,7 @@ document.addEventListener('accessibility-widget:open', () => {
 - `core.ts` — Panel-UI, Features, Focus-Trap, TTS; erst on-demand geladen
 - `config.ts` — Config-Resolution mit Runtime-Validation (`resolveConfig`)
 - `state.ts` — localStorage-Persistenz mit debug-aware catches
+- `shared/*` — worin Loader und Core übereinstimmen müssen, von beiden importiert und je Bundle per Tree-Shaking gekürzt: Standardwerte, Prüfung und Migration des gespeicherten States, die Regel für die UI-Sprache sowie die Projektion eines States auf `<html>`
 - `features/*` — 1 Datei pro Feature, tree-shakeable
 - `panel/panel.ts` — reine DOM-Komposition, keine Framework-Dep
 

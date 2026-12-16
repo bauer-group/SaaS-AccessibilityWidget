@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createDefaultState, loadState, saveState, hasAnyFeatureOn } from '../src/state.js';
+import { loadState, saveState, hasAnyFeatureOn } from '../src/state.js';
+import { createDefaultState } from '../src/shared/state.js';
 import type { WidgetState } from '../src/types/index.js';
 
 describe('state module', () => {
@@ -219,6 +220,31 @@ describe('state module', () => {
     it('omits profileUndo when none was stored', () => {
       localStorage.setItem('aw-ok', JSON.stringify({ profileUndo: null }));
       expect('profileUndo' in loadState('aw-ok')).toBe(false);
+    });
+
+    // A key naming an Object.prototype member used to throw in the check,
+    // which dropped the whole stored state for the defaults.
+    it('drops a profileUndo key such as "constructor" and keeps the rest', () => {
+      localStorage.setItem(
+        'aw-poison',
+        JSON.stringify({
+          features: { grayscale: true },
+          profileUndo: { motor: { constructor: 1, bigCursor: true, letterSpacingLevel: 0.1 } },
+        }),
+      );
+      const loaded = loadState('aw-poison');
+      expect(loaded.features.grayscale).toBe(true);
+      expect(loaded.profileUndo).toEqual({
+        motor: { bigCursor: true, letterSpacingLevel: 0.12 },
+      });
+    });
+
+    // JSON.parse reads 1e999 as Infinity.
+    it('keeps a FAB position only with finite coordinates', () => {
+      localStorage.setItem('aw-poison', '{"fabPosition":{"x":1e999,"y":2}}');
+      expect('fabPosition' in loadState('aw-poison')).toBe(false);
+      localStorage.setItem('aw-poison', '{"fabPosition":{"x":"1","y":2}}');
+      expect('fabPosition' in loadState('aw-poison')).toBe(false);
     });
   });
 });

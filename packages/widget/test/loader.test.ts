@@ -184,7 +184,7 @@ describe('locale detection', () => {
     expect(fab.getAttribute('aria-label')).toContain('Barrierefreiheit');
   });
 
-  // PLAT-09: one rule with the core (util/locale.ts).
+  // PLAT-09: one rule with the core (shared/locale.ts).
   describe('auto', () => {
     afterEach(() => {
       document.documentElement.removeAttribute('lang');

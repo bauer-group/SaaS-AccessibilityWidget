@@ -305,22 +305,6 @@ export interface ProfilePreset {
   contrastMode?: ContrastMode;
 }
 
-export const DEFAULT_STATE: WidgetState = {
-  features: FEATURE_IDS.reduce(
-    (acc, id) => {
-      acc[id] = false;
-      return acc;
-    },
-    {} as Record<FeatureId, boolean>,
-  ),
-  fontSizeLevel: 1,
-  lineHeightLevel: 1.5,
-  letterSpacingLevel: 0,
-  contrastMode: 'off',
-  oversized: false,
-  fabPosition: null,
-};
-
 export const PROFILES: Record<ProfileId, ProfilePreset> = {
   visionImpaired: {
     features: {

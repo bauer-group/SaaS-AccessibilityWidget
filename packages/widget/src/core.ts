@@ -16,18 +16,11 @@ import {
 import { resolveConfig, type ResolvedConfig } from './config.js';
 import { applyState } from './features/apply.js';
 import { applyProfile } from './features/profile.js';
-import {
-  loadState,
-  saveState,
-  clearState,
-  coerceStep,
-  coerceContrastMode,
-  STEPS,
-} from './state.js';
+import { loadState, saveState, clearState } from './state.js';
+import { coerceStep, migrateLetterSpacing, STEPS } from './shared/state.js';
 import { openPanel, settingStatus, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
 import { safeUrl } from './util/url.js';
-import { migrateLetterSpacing } from './features/host-effects.js';
 import { ttsActive } from './features/tts.js';
 import { savePanelPosition } from './panel/drag.js';
 import { readGlobalConfig } from './util/global-config.js';
@@ -132,19 +125,19 @@ function set(id: string, value: unknown): void {
     // mode and level setters switch the feature like the panel does: on
     // with a mode, above the base step; off with "off", at it.
     control = 'contrast';
-    state.contrastMode = coerceContrastMode(value, state.contrastMode);
+    state.contrastMode = coerceStep(value, STEPS.contrast, state.contrastMode);
     state.features.contrast = state.contrastMode !== 'off';
   } else if (id === 'fontSizeLevel') {
     control = 'fontSize';
-    state.fontSizeLevel = coerceStep(value, STEPS.fontSize, state.fontSizeLevel);
+    state.fontSizeLevel = coerceStep<number>(value, STEPS.fontSize, state.fontSizeLevel);
     state.features.fontSize = state.fontSizeLevel !== STEPS.fontSize[0];
   } else if (id === 'lineHeightLevel') {
     control = 'lineHeight';
-    state.lineHeightLevel = coerceStep(value, STEPS.lineHeight, state.lineHeightLevel);
+    state.lineHeightLevel = coerceStep<number>(value, STEPS.lineHeight, state.lineHeightLevel);
     state.features.lineHeight = state.lineHeightLevel !== STEPS.lineHeight[0];
   } else if (id === 'letterSpacingLevel') {
     control = 'letterSpacing';
-    state.letterSpacingLevel = coerceStep(
+    state.letterSpacingLevel = coerceStep<number>(
       migrateLetterSpacing(value),
       STEPS.letterSpacing,
       state.letterSpacingLevel,

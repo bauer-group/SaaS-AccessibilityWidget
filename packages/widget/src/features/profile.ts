@@ -1,5 +1,4 @@
 import {
-  DEFAULT_STATE,
   PROFILE_IDS,
   PROFILES,
   type FeatureId,
@@ -7,6 +6,7 @@ import {
   type ProfileSnapshot,
   type WidgetState,
 } from '../types/index.js';
+import { createDefaultState } from '../shared/state.js';
 
 type Setting = keyof ProfileSnapshot;
 type Value = boolean | number | string;
@@ -106,8 +106,9 @@ export function revertProfile(
     }
   }
   const restore: [Setting, Value][] = [];
+  const defaults = createDefaultState();
   for (const [key] of presetOf(id, disabled)) {
-    const value = before ? before[key] : read(DEFAULT_STATE, key);
+    const value = before ? before[key] : read(defaults, key);
     if (value !== undefined && !kept.has(key)) restore.push([key, value]);
   }
   const next = write(state, restore);
