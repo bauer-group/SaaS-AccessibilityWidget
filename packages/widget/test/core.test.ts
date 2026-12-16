@@ -566,6 +566,29 @@ describe('core.destroy (PLAT-11)', () => {
   });
 });
 
+describe('core.mount (PLAT-11)', () => {
+  it('puts the open panel and the reading aids back into an emptied <body>', () => {
+    const fab = document.createElement('button');
+    fab.setAttribute('data-aw-fab', '1');
+    document.body.append(fab);
+    api().open({ trigger: fab });
+    api().set('readingMask', true);
+    api().set('readingGuide', true);
+    const panel = document.getElementById('aw-panel')!;
+    const aids = Array.from(document.querySelectorAll('.aw-reading-mask, .aw-reading-guide'));
+    expect(aids).toHaveLength(2);
+    document.body.replaceChildren(fab);
+    api().mount();
+    expect(fab.nextSibling).toBe(panel);
+    for (const aid of aids) expect(aid.parentNode).toBe(document.body);
+    // In place: nothing moves.
+    api().mount();
+    expect(fab.nextSibling).toBe(panel);
+    api().set('readingMask', false);
+    api().set('readingGuide', false);
+  });
+});
+
 // ARCH-06: reading mask and guide exist only in the core. Last in this file:
 // it evaluates a second core instance, which window.AccessibilityWidgetCore
 // then points to.

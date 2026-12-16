@@ -264,6 +264,15 @@ let core: CoreApi | undefined;
 let coreScript: HTMLScriptElement | undefined;
 /** Whether the stored state's effects are on <html>: the prepaint script's, at first. */
 let effectsShown = prepainted;
+/**
+ * Watches <html> and <body> for the host replacing or emptying <body>
+ * (PLAT-11); attach() runs in the next frame, once for any number of
+ * changes.
+ */
+let frame = 0;
+const observer = new MutationObserver(() => {
+  frame ||= requestAnimationFrame(attach);
+});
 
 if (isFirstCopy) {
   window.__accessibilityWidgetLoaded = true;
@@ -275,11 +284,12 @@ if (isFirstCopy) {
  * state's effects need only <html>, so they apply as soon as the loader
  * runs: in <head>, that is before first paint. The FAB needs <body>: it
  * renders at DOMContentLoaded, or at once when the document is already
- * parsed (a deferred loader). Does nothing while mounted; after destroy()
- * it mounts the widget again, with the settings stored by then.
+ * parsed (a deferred loader). While mounted it only puts back what the
+ * host removed (attach()); after destroy() it mounts the widget again,
+ * with the settings stored by then.
  */
 function mount(): void {
-  if (mounted) return;
+  if (mounted) return attach();
   const { signal } = (mounted = new AbortController());
   injectCriticalCSS(prepainted ? FAB_CSS : CRITICAL_CSS);
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
@@ -289,6 +299,7 @@ function mount(): void {
   effectsShown = false;
   const show = (): void => {
     renderFab(state, signal);
+    watch();
     // Saved by the core, which always writes `oversized` with the features
     // (V1-03).
     if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
@@ -319,6 +330,9 @@ function destroy(): void {
   if (!mounted) return;
   mounted.abort();
   mounted = null;
+  observer.disconnect();
+  cancelAnimationFrame(frame);
+  frame = 0;
   if (core) core.destroy();
   // A core <script> still loading runs anyway: its onload removes it.
   const script = core && coreScript;
@@ -335,6 +349,42 @@ function destroy(): void {
   // unread left a style="" behind.
   const html = document.documentElement;
   if (html.getAttribute('style') === '') html.removeAttribute('style');
+}
+
+/** Observe the childList of <html> and of the <body> in place now, no subtree. */
+function watch(): void {
+  observer.disconnect();
+  observer.observe(document.documentElement, { childList: true });
+  observer.observe(document.body, { childList: true });
+}
+
+/**
+ * Put back what the host removed (PLAT-11). SPA navigation replaces or
+ * empties <body> (Turbo, htmx), which took the FAB, the panel and the
+ * reading aids with it; Astro's view transitions also reset the
+ * attributes of <html> and drop the <head> elements the next page lacks.
+ * Idempotent: with the FAB in place it only lets the core check its own
+ * nodes. The records of its own insertions are dropped, so it never
+ * triggers itself.
+ */
+function attach(): void {
+  frame = 0;
+  const body = document.body;
+  if (!fab || !body) return;
+  if (!fab.isConnected) {
+    body.appendChild(fab);
+    watch();
+    setProps(true);
+    const s = readState();
+    if (s) applyHostEffects(s);
+    if (criticalCss instanceof Element && !criticalCss.isConnected) {
+      document.head.appendChild(criticalCss);
+    }
+    // Adds the stylesheet again when it is gone; the core stays loaded.
+    if (core) void loadCore();
+  }
+  if (core) core.mount();
+  observer.takeRecords();
 }
 
 // Function declarations, not consts: mount() runs before the module body

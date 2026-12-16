@@ -54,6 +54,10 @@ Where the browser supports CSS anchor positioning, the panel is tethered to the 
 
 New: `AccessibilityWidget.destroy()` removes the widget from the page and leaves no trace of it there; the stored settings stay. `AccessibilityWidget.mount()` brings it back. Nothing changes unless you call them. After `destroy()`, a call of `open()`, `set()`, `applyProfile()` or `setLocale()` mounts the widget again first, and so does the loader script when it runs again; it used to do nothing on a page where the loader had run. Details: [package README](../packages/widget/README.md#runtime-api).
 
+### The widget comes back after single-page navigation
+
+When a single-page app replaced or emptied `<body>` (Turbo Drive, htmx, Astro view transitions), the button, an open panel and the reading aids went with it until the next full page load, and Astro's swap also removed the visitor's settings from `<html>`. The loader now watches the children of `<html>` and `<body>` and, in the next animation frame, puts back the button, the open panel, the reading aids, its attributes and custom properties on `<html>` and its stylesheet. If your page removes the button on purpose, call `AccessibilityWidget.destroy()` instead.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -115,6 +119,10 @@ Wo der Browser CSS Anchor Positioning unterstützt, hängt das Panel am Button: 
 #### `destroy()` und `mount()`
 
 Neu: `AccessibilityWidget.destroy()` entfernt das Widget von der Seite und hinterlässt dort keine Spur; die gespeicherten Einstellungen bleiben. `AccessibilityWidget.mount()` bringt es zurück. Solange du sie nicht aufrufst, ändert sich nichts. Nach `destroy()` bindet ein Aufruf von `open()`, `set()`, `applyProfile()` oder `setLocale()` das Widget zuerst wieder ein, ebenso das Loader-Skript, wenn es erneut läuft; bisher tat es auf einer Seite, auf der der Loader schon gelaufen war, nichts. Details: [Package-README](../packages/widget/README.md#runtime-api).
+
+#### Das Widget kommt nach Single-Page-Navigation zurück
+
+Ersetzte oder leerte eine Single-Page-App den `<body>` (Turbo Drive, htmx, Astro View Transitions), verschwanden der Button, ein offenes Panel und die Lesehilfen bis zum nächsten vollständigen Seitenaufruf, und Astros Swap entfernte zudem die Einstellungen der Besucher:innen von `<html>`. Der Loader beobachtet jetzt die Kinder von `<html>` und `<body>` und setzt im nächsten Animation Frame den Button, das offene Panel, die Lesehilfen, seine Attribute und Custom Properties auf `<html>` und sein Stylesheet wieder ein. Entfernt deine Seite den Button absichtlich, ruf stattdessen `AccessibilityWidget.destroy()` auf.
 
 #### `respectReducedMotion` veraltet
 

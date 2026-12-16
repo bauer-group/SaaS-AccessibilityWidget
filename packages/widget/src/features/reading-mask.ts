@@ -35,3 +35,8 @@ export function readingMaskApply(on: boolean): void {
     maskEl = null;
   }
 }
+
+/** Put the mask back into <body> after the host replaced or emptied it (PLAT-11). */
+export function readingMaskMount(): void {
+  if (maskEl && !maskEl.isConnected) document.body.appendChild(maskEl);
+}

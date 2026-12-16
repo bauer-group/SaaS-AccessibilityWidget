@@ -35,3 +35,8 @@ export function readingGuideApply(on: boolean): void {
     guideEl = null;
   }
 }
+
+/** Put the guide back into <body> after the host replaced or emptied it (PLAT-11). */
+export function readingGuideMount(): void {
+  if (guideEl && !guideEl.isConnected) document.body.appendChild(guideEl);
+}

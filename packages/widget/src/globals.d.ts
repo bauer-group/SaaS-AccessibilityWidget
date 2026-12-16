@@ -85,6 +85,8 @@ declare global {
       setLocale(locale: string): boolean;
       reset(): void;
       getState(): WidgetState;
+      /** Put the panel and the reading aids back where the host removed them. */
+      mount(): void;
       /** Close the panel and undo every effect on the page (the loader's destroy()). */
       destroy(): void;
       version: string;

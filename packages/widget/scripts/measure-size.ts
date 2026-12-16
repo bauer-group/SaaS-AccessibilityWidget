@@ -75,7 +75,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // custom properties it set on <html> removed, calls and a core that
   // arrive after destroy() left without effect, a second loader copy that
   // mounts the first. The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 923 },
+  // +187 B for PLAT-11 (the widget back after single-page navigation): a
+  // MutationObserver on the childList of <html> and <body> whose frame
+  // puts the FAB back, the attributes and custom properties on <html> and
+  // the stylesheet Astro's view transitions drop, and asks the core for
+  // the panel and reading aids.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 86 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

@@ -87,6 +87,8 @@ function resetPage(config?: WidgetConfig, initialState?: WidgetState | string): 
 type AwApi = NonNullable<Window['AccessibilityWidget']>;
 
 afterEach(() => {
+  // Its observer would put the FAB back into the next test's <body>.
+  window.AccessibilityWidget?.destroy();
   document.body.replaceChildren();
   window.__accessibilityWidgetLoaded = false;
 });
@@ -1625,5 +1627,140 @@ describe('destroy() and mount() (PLAT-11)', () => {
     } finally {
       if (adopted) Object.defineProperty(Document.prototype, 'adoptedStyleSheets', adopted);
     }
+  });
+});
+
+describe('re-attached after the host replaces <body> (PLAT-11)', () => {
+  const html = document.documentElement;
+
+  /** Queue animation frames: `run()` runs the due ones, `count()` tells how many were asked for. */
+  function stubFrames(): { run(): void; count(): number } {
+    const queue = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      queue.set(++id, cb);
+      return id;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (handle: number) => queue.delete(handle));
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    return {
+      run() {
+        const due = [...queue.values()];
+        queue.clear();
+        due.forEach((cb) => cb(0));
+      },
+      count: () => id,
+    };
+  }
+
+  /** The observer's records, then the frame it asked for, then any records that left. */
+  async function nextFrame(frames: { run(): void }): Promise<void> {
+    await flush();
+    frames.run();
+    await flush();
+  }
+
+  /** A new <body> in place of the current one, as Turbo Drive does. */
+  function replaceBody(): HTMLElement {
+    const body = document.createElement('body');
+    body.append(Object.assign(document.createElement('main'), { textContent: 'Next page' }));
+    document.body.replaceWith(body);
+    return body;
+  }
+
+  it('puts the same FAB into a new <body>, once for many changes, without triggering itself', async () => {
+    const frames = stubFrames();
+    const fab = await bootLoader();
+    replaceBody();
+    const body = replaceBody();
+    expect(fab.isConnected).toBe(false);
+    await nextFrame(frames);
+    expect(body.lastChild).toBe(fab);
+    expect(frames.count()).toBe(1);
+    // Watching the new <body>: emptied as htmx swaps it.
+    body.replaceChildren();
+    await nextFrame(frames);
+    expect(body.lastChild).toBe(fab);
+    expect(frames.count()).toBe(2);
+  });
+
+  it('changes nothing while the FAB is in place', async () => {
+    const frames = stubFrames();
+    const fab = await bootLoader();
+    document.body.append(document.createElement('div'));
+    await nextFrame(frames);
+    expect(frames.count()).toBe(1);
+    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(fab.isConnected).toBe(true);
+  });
+
+  it("puts back what Astro's swap resets on <html> and drops from <head>", async () => {
+    const frames = stubFrames();
+    const fab = await bootLoader(
+      { primaryColor: '#123456' },
+      savedByCore({ grayscale: true, readingMask: true }),
+    );
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('load'));
+    cssLink()!.dispatchEvent(new Event('load'));
+    await flush();
+    const panel = document.getElementById('aw-panel')!;
+    const mask = document.querySelector('.aw-reading-mask')!;
+    expect(panel).not.toBeNull();
+
+    // swapRootAttributes, swapHeadElements, swapBodyElement.
+    for (const a of Array.from(html.attributes)) html.removeAttribute(a.name);
+    html.setAttribute('lang', 'en');
+    document.head.replaceChildren();
+    const body = replaceBody();
+    await nextFrame(frames);
+    expect(fab.parentNode).toBe(body);
+    expect(fab.nextSibling).toBe(panel);
+    expect(mask.parentNode).toBe(body);
+    expect(html.getAttribute('data-aw-grayscale')).toBe('1');
+    expect(html.style.getPropertyValue('--aw-primary')).toBe('#123456');
+    expect(cssLink()).not.toBeNull();
+    expect(document.adoptedStyleSheets).toHaveLength(1);
+    expect(frames.count()).toBe(1);
+  });
+
+  it('puts the <style> fallback back into <head>', async () => {
+    resetPage();
+    const frames = stubFrames();
+    const adopted = Object.getOwnPropertyDescriptor(Document.prototype, 'adoptedStyleSheets');
+    Object.defineProperty(Document.prototype, 'adoptedStyleSheets', {
+      configurable: true,
+      get: () => undefined,
+    });
+    try {
+      await bootLoader();
+      const style = document.getElementById('aw-critical-css')!;
+      document.head.replaceChildren();
+      replaceBody();
+      await nextFrame(frames);
+      expect(style.parentNode).toBe(document.head);
+      window.AccessibilityWidget!.destroy();
+    } finally {
+      if (adopted) Object.defineProperty(Document.prototype, 'adoptedStyleSheets', adopted);
+    }
+  });
+
+  it('leaves a destroyed widget out', async () => {
+    const frames = stubFrames();
+    await bootLoader();
+    window.AccessibilityWidget!.destroy();
+    replaceBody();
+    await nextFrame(frames);
+    expect(frames.count()).toBe(0);
+    expect(document.querySelector('[data-aw-fab]')).toBeNull();
+  });
+
+  it('mount() puts back what the host removed at once', async () => {
+    const fab = await bootLoader();
+    const body = replaceBody();
+    window.AccessibilityWidget!.mount();
+    expect(body.lastChild).toBe(fab);
   });
 });

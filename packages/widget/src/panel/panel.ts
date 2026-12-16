@@ -136,6 +136,11 @@ export interface PanelHandle {
    */
   update(next: WidgetState, message: (T: Translation) => string): void;
   /**
+   * Put the panel back next to the FAB and show it again, after the host
+   * replaced or emptied <body> (PLAT-11). No-op while it is in the page.
+   */
+  attach(): void;
+  /**
    * Swap the active locale while the panel stays open. Silently no-ops
    * when the locale is already active or not supported.
    */
@@ -962,11 +967,17 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // Either one does it alone; the document order also serves browsers
   // without the `source` option or the popover API. (A popovertarget link
   // from the FAB would not: it orders focus only for a popover the FAB's
-  // own click shows, and the loader handles that click itself.)
-  if (fab) fab.after(root);
-  else document.body.appendChild(root);
+  // own click shows, and the loader handles that click itself.) Again
+  // when the host removed it (PLAT-11): leaving the document hid it
+  // without a toggle event.
+  function attach(): void {
+    if (root.isConnected) return;
+    if (fab?.isConnected) fab.after(root);
+    else document.body.appendChild(root);
+    if (popover) root.showPopover(fab ? { source: fab } : undefined);
+  }
+  attach();
   if (popover) {
-    root.showPopover(fab ? { source: fab } : undefined);
     // Hidden by anything but destroy() (a script hiding every popover):
     // close properly, so the FAB and the open state stay in step.
     root.addEventListener(
@@ -1040,5 +1051,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       announce(message(T));
     },
     setLocale: setActiveLocale,
+    attach,
   };
 }

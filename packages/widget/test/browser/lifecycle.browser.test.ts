@@ -1,11 +1,12 @@
 /**
- * The widget's lifecycle on pages that outlive it (PLAT-11): destroy()
+ * The widget's lifecycle on pages that outlive it (PLAT-11): it comes back
+ * when single-page navigation replaces or empties <body>, destroy()
  * removes every trace of it, and mount() or the loader script run again
  * brings it back with the settings stored by then.
  */
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountWidget, stubSpeech, type Host } from './helpers.js';
+import { mountWidget, nextFrame, stubSpeech, type Host } from './helpers.js';
 
 /** Everything the widget puts into <body>. */
 const WIDGET_UI = '[data-aw-fab],[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
@@ -91,5 +92,80 @@ describe('destroy() (PLAT-11)', () => {
     expect(host.win.AccessibilityWidget).toBe(api);
     expect(host.doc.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
     expect(filterOf(host)).toContain('invert(1)');
+  });
+});
+
+/** A new <body> in place of the current one, as Turbo Drive swaps it. */
+function replaceBody(host: Host): HTMLElement {
+  const body = host.doc.createElement('body');
+  const main = body.appendChild(host.doc.createElement('main'));
+  main.textContent = 'Next page';
+  host.doc.body.replaceWith(body);
+  return body;
+}
+
+/**
+ * Astro's view transition swap (swapRootAttributes, swapHeadElements,
+ * swapBodyElement in its swap-functions.ts): every attribute of <html>
+ * replaced by the next page's, the <head> elements that page lacks removed
+ * (the widget's), then <body> replaced.
+ */
+function astroSwap(host: Host): HTMLElement {
+  const html = host.doc.documentElement;
+  for (const a of Array.from(html.attributes)) html.removeAttribute(a.name);
+  html.lang = 'en';
+  for (const el of host.doc.head.querySelectorAll('link[data-aw-css], script[src*="-core"]')) {
+    el.remove();
+  }
+  return replaceBody(host);
+}
+
+describe('single-page navigation (PLAT-11)', () => {
+  it('brings back the FAB and the open panel when the host replaces <body>', async () => {
+    const host = await mountWidget({ state: { features: { grayscale: true } as never } });
+    const panel = await host.openPanel();
+    const body = replaceBody(host);
+    await expect.poll(() => host.fab.parentNode).toBe(body);
+    expect(host.fab.nextSibling).toBe(panel);
+    expect(panel.matches(':popover-open')).toBe(true);
+    expect(host.win.getComputedStyle(panel).display).not.toBe('none');
+    // Still the panel it was: its controls work.
+    await host.locate(panel.querySelector('.aw-close')!).click();
+    await expect.poll(() => host.panel()).toBeNull();
+    expect(host.fab.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it("puts back what Astro's swap resets on <html> and drops from <head>", async () => {
+    const host = await mountWidget({
+      config: { primaryColor: '#123456' },
+      state: { features: { grayscale: true, readingMask: true } as never },
+    });
+    const panel = await host.openPanel();
+    const html = host.doc.documentElement;
+    const body = astroSwap(host);
+    expect(filterOf(host)).toBe('none');
+    await expect.poll(() => host.fab.parentNode).toBe(body);
+    expect(filterOf(host)).toContain('grayscale(1)');
+    expect(html.style.getPropertyValue('--aw-primary')).toBe('#123456');
+    expect(host.win.getComputedStyle(host.fab).backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(host.doc.querySelector('.aw-reading-mask')!.parentNode).toBe(body);
+    expect(panel.matches(':popover-open')).toBe(true);
+    // The stylesheet <head> lost, requested again.
+    await expect
+      .poll(() => host.win.getComputedStyle(panel).boxSizing, { timeout: 10_000 })
+      .toBe('border-box');
+  });
+
+  it('puts the FAB back into an emptied <body> once, and then rests', async () => {
+    const host = await mountWidget();
+    let inserted = 0;
+    new host.win.MutationObserver((records) => {
+      for (const r of records) for (const n of r.addedNodes) if (n === host.fab) inserted += 1;
+    }).observe(host.doc.body, { childList: true });
+    // As htmx swaps a boosted page: the children of <body> replaced.
+    host.doc.body.replaceChildren(host.doc.createElement('main'));
+    for (let i = 0; i < 5; i++) await nextFrame(host.win);
+    expect(inserted).toBe(1);
+    expect(host.fab.parentNode).toBe(host.doc.body);
   });
 });

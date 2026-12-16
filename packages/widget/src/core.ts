@@ -25,6 +25,8 @@ import { ttsActive } from './features/tts.js';
 import { savePanelPosition } from './panel/drag.js';
 import { readGlobalConfig } from './util/global-config.js';
 import { loadLocale } from './i18n/load.js';
+import { readingMaskMount } from './features/reading-mask.js';
+import { readingGuideMount } from './features/reading-guide.js';
 
 export interface CoreOpenOptions {
   trigger?: HTMLElement;
@@ -230,6 +232,16 @@ function getState(): WidgetState {
 }
 
 /**
+ * The core's part of the loader's attach() (PLAT-11): put the open panel
+ * and the reading aids back after the host replaced or emptied <body>.
+ */
+function mount(): void {
+  panel?.attach();
+  readingMaskMount();
+  readingGuideMount();
+}
+
+/**
  * The core's part of the loader's destroy() (PLAT-11): close the panel,
  * which stops speech, and undo every effect on the page — attributes on
  * <html>, reading aids, paused animations and media. The stored settings
@@ -248,6 +260,7 @@ const api = {
   setLocale,
   reset,
   getState,
+  mount,
   destroy,
   version: __AW_VERSION__,
 };

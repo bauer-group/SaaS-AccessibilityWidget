@@ -36,6 +36,8 @@ function serialised(css: string): string {
  * (also `undefined`) as the config global; by default under KEY, configured.
  */
 function reset(stored: string | null, opts: { config?: unknown; key?: string } = {}): void {
+  // The previous test's loader, whose observer would react to this page.
+  window.AccessibilityWidget?.destroy();
   document.body.replaceChildren();
   document.adoptedStyleSheets = [];
   for (const name of Object.keys(dataAttrs())) html.removeAttribute(name);
