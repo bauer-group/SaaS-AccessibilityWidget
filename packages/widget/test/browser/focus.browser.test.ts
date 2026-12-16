@@ -39,6 +39,8 @@ function surfaceOf(host: Host, el: Element | null): string {
  * the control's text or icon keeps 4.5:1 on its focus background.
  */
 async function expectRingsAroundPanel(host: Host, panel: HTMLElement): Promise<void> {
+  // No transitions, so each control shows its focus colours at once.
+  await emulateMedia({ reducedMotion: 'reduce' });
   const surface = host.win.getComputedStyle(panel).backgroundColor;
   const seen = new Set<Element>();
   for (let i = 0; i < 60; i++) {
@@ -52,8 +54,6 @@ async function expectRingsAroundPanel(host: Host, panel: HTMLElement): Promise<v
     const ring = el.closest('.aw-tool') ?? el;
     const cs = host.win.getComputedStyle(ring);
     expectTwoColourRing(host, ring, [surface, cs.borderTopColor, cs.backgroundColor]);
-    // Settled colours: the focus background fades in.
-    await Promise.all(host.doc.getAnimations().map((a) => a.finished.catch(() => undefined)));
     const text = contrast(host.win.getComputedStyle(el).color, surfaceOf(host, el));
     expect(text, `${el.tagName.toLowerCase()}.${el.className} text`).toBeGreaterThanOrEqual(4.5);
   }
