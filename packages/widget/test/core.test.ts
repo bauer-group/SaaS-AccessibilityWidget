@@ -340,6 +340,19 @@ describe('core.open / close', () => {
     ).toBe('/statement');
   });
 
+  it('takes no option or config value from a polluted Object.prototype', () => {
+    const proto = Object.prototype as Record<string, unknown>;
+    proto.statementUrl = 'https://evil.example/a11y';
+    try {
+      window.AccessibilityWidgetConfig = { storageKey: STORAGE };
+      api().open({});
+      expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
+      expect(document.querySelector('.aw-statement-link')).toBeNull();
+    } finally {
+      delete proto.statementUrl;
+    }
+  });
+
   it('renders no statement link for an unsafe open({ statementUrl }) without config', () => {
     api().open({ statementUrl: '\njavascript:alert(1)' });
     expect(document.querySelector('[data-aw-panel]')).not.toBeNull();

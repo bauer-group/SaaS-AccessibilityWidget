@@ -8,7 +8,7 @@
 
 The widget works **with no configuration**. Optionally, the host controls it through two channels:
 
-1. **`window.AccessibilityWidgetConfig`** — declarative, set **before** the loader, read once before first paint.
+1. **`window.AccessibilityWidgetConfig`** — declarative, set **before** the loader, read once before first paint. It must be a plain object set by a script (`{ … }`); only its own properties count.
 2. **`window.AccessibilityWidget`** — the imperative runtime API, available **after** the loader has booted.
 
 ## Declarative config
@@ -115,7 +115,7 @@ No configuration injects HTML: `statementUrl` (config or `open({ statementUrl })
 
 Das Widget funktioniert **ohne Konfiguration**. Optional steuert die Host-Seite es über zwei Kanäle:
 
-1. **`window.AccessibilityWidgetConfig`** — deklarativ, **vor** dem Loader gesetzt, einmalig vor dem ersten Paint gelesen.
+1. **`window.AccessibilityWidgetConfig`** — deklarativ, **vor** dem Loader gesetzt, einmalig vor dem ersten Paint gelesen. Es muss ein von einem Script gesetztes einfaches Objekt sein (`{ … }`); nur seine eigenen Properties zählen.
 2. **`window.AccessibilityWidget`** — die imperative Runtime-API, verfügbar **nachdem** der Loader gebootet hat.
 
 ### Deklarative Config

@@ -45,7 +45,10 @@ declare global {
       version: string;
     };
 
-    /** Developer-supplied config. */
+    /**
+     * Developer-supplied config: a plain object set by a script. Only its own
+     * properties are read (see util/global-config.ts).
+     */
     AccessibilityWidgetConfig?: WidgetConfig;
 
     /** Internal — set by the core bundle once loaded. */

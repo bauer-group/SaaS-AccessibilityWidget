@@ -44,7 +44,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // that the core script URL passes, with its error event and a retry path
   // for a synchronous failure. Dropping an unused config field and no-op
   // script flags and sharing one debug-warning helper paid back ~45 B.
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 },
+  // +67 B over that cap for SEC-02, closing the ways injected markup or a
+  // polluted Object.prototype could pick the URL that gets the nonce: the
+  // config read as own properties of a script-set object, currentScript
+  // read through Document.prototype.
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 67 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
@@ -65,8 +69,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // for A11Y-11 and PLAT-13 (corner buttons in their own corners right to
   // left; the full-screen sheet does not name the move keys it ignores).
   // +9 B for SEC-02 (the config global counts only when a script set it to
-  // an object, not when injected markup clobbers it).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4363 },
+  // an object, not when injected markup clobbers it). +24 B for SEC-02
+  // (config and open() options read as own properties only).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4387 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

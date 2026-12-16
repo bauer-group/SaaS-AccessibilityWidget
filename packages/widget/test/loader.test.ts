@@ -48,18 +48,23 @@ async function bootLoader(
   if (initialState) localStorage.setItem('accessibility-widget', JSON.stringify(initialState));
   window.__accessibilityWidgetLoaded = false;
   window.AccessibilityWidgetConfig = config;
+  // The loader reads currentScript through the Document.prototype getter
+  // (markup cannot shadow it), so the mock replaces that getter.
+  const realCurrentScript = Object.getOwnPropertyDescriptor(Document.prototype, 'currentScript')!;
   if (loaderSrc !== undefined || loaderNonce !== undefined) {
     const current = document.createElement('script');
     if (loaderSrc !== undefined) current.src = loaderSrc;
     if (loaderNonce !== undefined) current.nonce = loaderNonce;
-    Object.defineProperty(document, 'currentScript', { configurable: true, get: () => current });
+    Object.defineProperty(Document.prototype, 'currentScript', {
+      configurable: true,
+      get: () => current,
+    });
   }
   try {
     vi.resetModules();
     await import('../src/loader.js');
   } finally {
-    // Drop the own-property mock → the prototype getter (null) applies again.
-    Reflect.deleteProperty(document, 'currentScript');
+    Object.defineProperty(Document.prototype, 'currentScript', realCurrentScript);
   }
   const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
   if (!fab) throw new Error('FAB was not rendered by loader');
@@ -1090,6 +1095,47 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
       '/accessibility-widget/accessibility-widget-core.min.js',
     ]);
     expect(coreScripts()[0]!.nonce).toBe('r4nd0m');
+  });
+
+  // An injected <img name="currentScript"> shadows document.currentScript
+  // (document named properties override built-ins); the loader must not
+  // derive its asset directory from that element's src.
+  it('ignores a clobbered document.currentScript when deriving the core URL', async () => {
+    const img = document.createElement('img');
+    img.src = 'https://evil.example/accessibility-widget-loader.min.js';
+    Object.defineProperty(document, 'currentScript', { configurable: true, get: () => img });
+    try {
+      const fab = await bootLoader(undefined, undefined, undefined, undefined);
+      fab.click();
+    } finally {
+      Reflect.deleteProperty(document, 'currentScript');
+    }
+    expect(coreScripts().map((s) => s.getAttribute('src'))).toEqual([
+      '/accessibility-widget/accessibility-widget-core.min.js',
+    ]);
+  });
+
+  // A prototype-pollution bug elsewhere on the page must not supply the URL
+  // that receives the nonce: only own properties of the config count.
+  it('ignores config values inherited from a polluted Object.prototype', async () => {
+    const proto = Object.prototype as Record<string, unknown>;
+    proto.corePath = 'https://evil.example/x.js';
+    proto.cssPath = 'https://evil.example/x.css';
+    let fab: HTMLButtonElement;
+    try {
+      fab = await bootLoader({ position: 'top-left' }, undefined, undefined, 'r4nd0m');
+    } finally {
+      delete proto.corePath;
+      delete proto.cssPath;
+    }
+    fab.click();
+    expect(coreScripts()[0]!.getAttribute('src')).toBe(
+      '/accessibility-widget/accessibility-widget-core.min.js',
+    );
+    expect(cssLink()!.getAttribute('href')).toBe(
+      '/accessibility-widget/accessibility-widget.min.css',
+    );
+    expect(fab.className).toContain('aw-fab--top-left');
   });
 });
 

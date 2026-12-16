@@ -63,7 +63,10 @@ Content-Security-Policy:
   trusted-types accessibility-widget
 ```
 
-The loader passes its nonce only to the URLs it reads from `corePath` / `cssPath` (or derives itself). It reads `AccessibilityWidgetConfig` only when a script set it to an object: markup that merely carries the name — e.g. injected `<a id="AccessibilityWidgetConfig">` elements (DOM clobbering) — is ignored, so injected HTML cannot pick the URL that gets your nonce.
+The loader passes its nonce (and its Trusted Types policy) only to the core and stylesheet URLs from `corePath` / `cssPath` or derived from its own `<script>` tag, and neither source can be supplied by injected HTML or a prototype-pollution bug:
+
+- `AccessibilityWidgetConfig` counts only when a script set it to a plain object, and only its own properties are read. Markup that merely carries the name — e.g. injected `<a id="AccessibilityWidgetConfig">` elements (DOM clobbering) — is ignored, and so is a value inherited from a polluted `Object.prototype`.
+- The loader finds its own tag through `Document.prototype`, which an injected `<img name="currentScript">` cannot shadow.
 
 ## Recipe 2 — self-hosted (npm)
 
@@ -191,7 +194,10 @@ Content-Security-Policy:
   trusted-types accessibility-widget
 ```
 
-Der Loader überträgt seine Nonce nur auf die URLs aus `corePath` / `cssPath` (oder die selbst abgeleiteten). `AccessibilityWidgetConfig` liest er nur, wenn ein Script es als Objekt gesetzt hat: Markup, das nur den Namen trägt — z. B. eingeschleuste `<a id="AccessibilityWidgetConfig">`-Elemente (DOM Clobbering) —, wird ignoriert. Eingeschleustes HTML kann so nicht bestimmen, welche URL deine Nonce erhält.
+Der Loader überträgt seine Nonce (und seine Trusted-Types-Policy) nur auf die Core- und Stylesheet-URLs aus `corePath` / `cssPath` oder die aus seinem eigenen `<script>`-Tag abgeleiteten. Keine der beiden Quellen lässt sich durch eingeschleustes HTML oder einen Prototype-Pollution-Fehler vorgeben:
+
+- `AccessibilityWidgetConfig` zählt nur, wenn ein Script es als einfaches Objekt gesetzt hat, und nur seine eigenen Properties werden gelesen. Markup, das nur den Namen trägt — z. B. eingeschleuste `<a id="AccessibilityWidgetConfig">`-Elemente (DOM Clobbering) —, wird ignoriert, ebenso ein von einem manipulierten `Object.prototype` geerbter Wert.
+- Der Loader findet sein eigenes Tag über `Document.prototype`; ein eingeschleustes `<img name="currentScript">` kann das nicht überdecken.
 
 ### Rezept 2 — Self-Hosted (npm)
 

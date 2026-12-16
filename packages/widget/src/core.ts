@@ -69,13 +69,18 @@ function resolveActiveLocale(
   return config.locale;
 }
 
-function open(opts: CoreOpenOptions = {}): void {
+function open(options?: CoreOpenOptions): void {
   if (panel) return;
-  const mergedInput: WidgetConfig = {
-    ...readGlobalConfig(),
-    ...(opts.config ?? {}),
-    ...(opts.locale && opts.locale !== 'auto' ? { locale: opts.locale } : {}),
-  };
+  // Own properties only, on a null prototype like readGlobalConfig(): a
+  // polluted Object.prototype must not supply an option or config value
+  // such as statementUrl (SEC-02).
+  const opts = Object.assign(Object.create(null) as CoreOpenOptions, options);
+  const mergedInput: WidgetConfig = Object.assign(
+    Object.create(null) as WidgetConfig,
+    readGlobalConfig(),
+    opts.config,
+    opts.locale && opts.locale !== 'auto' ? { locale: opts.locale } : null,
+  );
   const config: ResolvedConfig = resolveConfig(mergedInput, navigator.language);
   const state = current(config);
   const locale: Locale = resolveActiveLocale(config, state, opts.locale);

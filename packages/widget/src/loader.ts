@@ -33,13 +33,19 @@ const userCfg: WidgetConfig = readGlobalConfig();
 /**
  * The script element running this loader. Only set during the initial,
  * synchronous execution of a classic script, so it is read at top level.
+ * Read through the Document.prototype getter (SEC-02): document named
+ * properties shadow built-ins, so an injected <img name="currentScript">
+ * would otherwise stand in for it, and its src would pick the core URL.
+ * Only a real HTML <script> counts (not an SVG one either).
  */
-const me = document.currentScript as HTMLScriptElement | null;
+const csDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'currentScript');
+const cs: unknown = csDesc && csDesc.get ? csDesc.get.call(document) : document.currentScript;
+const me = cs instanceof HTMLScriptElement ? cs : null;
 /**
  * CSP nonce of the loader tag (SEC-02), passed on to the elements the loader
  * adds: the core <script>, the stylesheet <link> and the critical-CSS <style>
  * fallback. `.nonce` still returns it after the browser hid the attribute.
- * '' (no nonce) for an SVG script or when the loader was bundled without one.
+ * '' (no nonce) when there is no loader <script>, e.g. in a bundle.
  */
 const nonce = (me && me.nonce) || '';
 
@@ -58,7 +64,7 @@ const nonce = (me && me.nonce) || '';
  * the core + CSS of its own build (and the SRI baked into it).
  */
 function loaderBase(): string | undefined {
-  // `.src` is the resolved absolute URL; undefined for an SVG <script>.
+  // `.src` is the resolved absolute URL.
   const src = me && me.src;
   let dir = src && /^([^?#]*\/)accessibility-widget-loader(\.min)?\.js([?#]|$)/.exec(src)?.[1];
   const alias = '/v' + __AW_VERSION__.split('.')[0] + '/';

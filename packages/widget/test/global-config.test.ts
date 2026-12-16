@@ -25,16 +25,31 @@ afterEach(() => {
 });
 
 describe('readGlobalConfig', () => {
-  it('returns the object a script assigned', () => {
+  it('returns the own properties of the object a script assigned', () => {
     const cfg: WidgetConfig = { corePath: '/a11y/core.js', debug: true };
     setGlobal(cfg);
-    expect(readGlobalConfig()).toBe(cfg);
+    const read = readGlobalConfig();
+    expect(read).toEqual(cfg);
+    expect(Object.getPrototypeOf(read)).toBeNull();
   });
 
   it('accepts an object without prototype', () => {
     const cfg = Object.assign(Object.create(null) as WidgetConfig, { position: 'top-left' });
     setGlobal(cfg);
-    expect(readGlobalConfig()).toBe(cfg);
+    expect(readGlobalConfig()).toEqual({ position: 'top-left' });
+  });
+
+  it('never reads a value from a polluted Object.prototype', () => {
+    const proto = Object.prototype as Record<string, unknown>;
+    proto.corePath = 'https://evil.example/x.js';
+    try {
+      setGlobal({ position: 'top-left' });
+      expect(readGlobalConfig().corePath).toBeUndefined();
+      setGlobal(undefined);
+      expect(readGlobalConfig().corePath).toBeUndefined();
+    } finally {
+      delete proto.corePath;
+    }
   });
 
   it.each([
