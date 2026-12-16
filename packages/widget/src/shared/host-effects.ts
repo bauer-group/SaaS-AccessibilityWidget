@@ -1,14 +1,4 @@
 import type { FeatureId, WidgetState } from '../types/index.js';
-import { migrateLetterSpacing } from './state.js';
-
-/** Persisted state as read from localStorage — untrusted, possibly partial. */
-export type StoredState = Partial<Omit<WidgetState, 'features'>> & {
-  features?: Partial<Record<FeatureId, unknown>>;
-};
-
-/** A stored level inside [min, max], else 0. localStorage is same-origin writable. */
-const level = (v: unknown, min: number, max: number): number =>
-  typeof v === 'number' && v >= min && v <= max ? v : 0;
 
 /**
  * Project a state onto `<html>`: one `data-aw-*` attribute per ACTIVE effect,
@@ -17,29 +7,27 @@ const level = (v: unknown, min: number, max: number): number =>
  * the host page carries no widget attribute and no widget rule matches.
  *
  * The single source of truth for the loader (persisted state before first
- * paint) and the core (every state change): both bundles import it.
+ * paint) and the core (every state change): both bundles import it. `s`
+ * must be valid (shared/state.ts): its values go into attributes and
+ * custom properties as they are.
  */
-export function applyHostEffects(s: StoredState | null | undefined): void {
+export function applyHostEffects(s: WidgetState): void {
   const html = document.documentElement;
-  const f = (s && s.features) || {};
-  const font = f.fontSize ? level(s!.fontSizeLevel, 1, 2) : 0;
+  const f = s.features;
+  const font = f.fontSize ? s.fontSizeLevel : 0;
   // The textSpacing preset guarantees the WCAG 1.4.12 values (line height
   // 1.5, letter 0.12 em; word and paragraph spacing in CSS); a larger
   // individual level wins.
-  const ts = !!f.textSpacing;
-  const lineHeight = Math.max(f.lineHeight ? level(s!.lineHeightLevel, 1, 3) : 0, ts ? 1.5 : 0);
-  const letterSpacing = Math.max(
-    f.letterSpacing ? level(migrateLetterSpacing(s!.letterSpacingLevel), 0, 0.5) : 0,
-    ts ? 0.12 : 0,
-  );
-  const mode = s && s.contrastMode;
-  const contrast =
-    !!f.contrast && (mode === 'high' || mode === 'dark' || mode === 'invert') && mode;
-  const on = (id: FeatureId): string | false => !!f[id] && '1';
+  const ts = f.textSpacing;
+  const lineHeight = Math.max(f.lineHeight ? s.lineHeightLevel : 0, ts ? 1.5 : 0);
+  const letterSpacing = Math.max(f.letterSpacing ? s.letterSpacingLevel : 0, ts ? 0.12 : 0);
+  const mode = s.contrastMode;
+  const contrast = f.contrast && mode !== 'off' && mode;
+  const on = (id: FeatureId): string | false => f[id] && '1';
   // Colour features share ONE filter chain (critical CSS); "invert" marks a
   // chain that inverts, so media gets re-inverted only then.
-  const inverted = !!f.invertColors || contrast === 'dark' || contrast === 'invert';
-  const filter = inverted ? 'invert' : (!!contrast || !!f.grayscale) && '1';
+  const inverted = f.invertColors || contrast === 'dark' || contrast === 'invert';
+  const filter = inverted ? 'invert' : (!!contrast || f.grayscale) && '1';
 
   // [attribute / property suffix, value or false]. The first three also set
   // the custom property of the same name.

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyState } from '../src/features/apply.js';
 import { applyHostEffects } from '../src/shared/host-effects.js';
-import { createDefaultState } from '../src/shared/state.js';
+import { createDefaultState, sanitizeState } from '../src/shared/state.js';
 import type { WidgetState } from '../src/types/index.js';
 
 const html = document.documentElement;
@@ -140,35 +140,39 @@ describe('applyState', () => {
   });
 });
 
-describe('applyHostEffects with untrusted persisted input', () => {
+// applyHostEffects() projects a valid state as it is; stored input reaches
+// it only through sanitizeState() (shared/state.ts), in loader and core.
+describe('applyHostEffects with stored input, validated by sanitizeState', () => {
   beforeEach(() => {
     for (const name of Object.keys(awAttrs())) html.removeAttribute(name);
     html.removeAttribute('style');
   });
 
-  it('ignores null, non-objects and missing features', () => {
-    applyHostEffects(null);
-    applyHostEffects(undefined);
-    applyHostEffects(42 as never);
-    applyHostEffects({ fontSizeLevel: 1.4 });
+  it('applies nothing for null, non-objects and missing features', () => {
+    for (const raw of [null, undefined, 42, 'x', [], { fontSizeLevel: 1.4 }]) {
+      applyHostEffects(sanitizeState(raw));
+    }
     expect(awAttrs()).toEqual({});
   });
 
-  it('reads a pre-1.6 letter spacing of 0.1 as 0.12 em before the core migrates it', () => {
-    applyHostEffects({ features: { letterSpacing: true }, letterSpacingLevel: 0.1 });
+  it('reads a pre-1.6 letter spacing of 0.1 as 0.12 em', () => {
+    applyHostEffects(sanitizeState({ features: { letterSpacing: true }, letterSpacingLevel: 0.1 }));
     expect(html.getAttribute('data-aw-letter-spacing')).toBe('0.12em');
   });
 
   it('drops out-of-range levels and unknown contrast modes', () => {
-    applyHostEffects({
-      features: { fontSize: true, lineHeight: true, letterSpacing: true, contrast: true },
-      fontSizeLevel: 9999,
-      lineHeightLevel: Number.NaN,
-      letterSpacingLevel: '1em' as never,
-      contrastMode: 'off',
-    });
-    expect(awAttrs()).toEqual({});
-    applyHostEffects({ features: { contrast: true }, contrastMode: '"]{}' as never });
+    applyHostEffects(
+      sanitizeState({
+        features: { fontSize: true, lineHeight: true, letterSpacing: true, contrast: true },
+        fontSizeLevel: 9999,
+        lineHeightLevel: 'NaN',
+        letterSpacingLevel: '1em',
+        contrastMode: 'off',
+      }),
+    );
+    // The default steps: line height 1.5 is the one level that is active at its base.
+    expect(awAttrs()).toEqual({ 'data-aw-line-height': '1.5' });
+    applyHostEffects(sanitizeState({ features: { contrast: true }, contrastMode: '"]{}' }));
     expect(awAttrs()).toEqual({});
   });
 });

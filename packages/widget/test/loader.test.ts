@@ -8,7 +8,7 @@
  * needs to call it.
  */
 import { describe, it, expect, vi, afterEach, onTestFinished } from 'vitest';
-import type { WidgetConfig, WidgetState } from '../src/types/index.js';
+import { SUPPORTED_LOCALES, type WidgetConfig, type WidgetState } from '../src/types/index.js';
 import { CRITICAL_CSS } from '../src/styles/critical.js';
 
 import '../src/core.js';
@@ -24,14 +24,15 @@ declare global {
 }
 
 /**
- * Boot a fresh loader instance. `loaderSrc` simulates the `<script src>` the
- * loader was executed from (`document.currentScript`), `loaderNonce` its CSP
- * nonce; both omitted, currentScript stays null like in a bundled / module
+ * Boot a fresh loader instance. `initialState` is stored under the default
+ * key, a string as it is (JSON text). `loaderSrc` simulates the `<script src>`
+ * the loader was executed from (`document.currentScript`), `loaderNonce` its
+ * CSP nonce; both omitted, currentScript stays null like in a bundled / module
  * context.
  */
 async function bootLoader(
   config?: WidgetConfig,
-  initialState?: WidgetState,
+  initialState?: WidgetState | string,
   loaderSrc?: string,
   loaderNonce?: string,
 ): Promise<HTMLButtonElement> {
@@ -45,7 +46,12 @@ async function bootLoader(
     if (a.name.startsWith('data-aw-')) document.documentElement.removeAttribute(a.name);
   }
   localStorage.clear();
-  if (initialState) localStorage.setItem('accessibility-widget', JSON.stringify(initialState));
+  if (initialState) {
+    localStorage.setItem(
+      'accessibility-widget',
+      typeof initialState === 'string' ? initialState : JSON.stringify(initialState),
+    );
+  }
   window.__accessibilityWidgetLoaded = false;
   window.AccessibilityWidgetConfig = config;
   // The loader reads currentScript through the Document.prototype getter
@@ -182,6 +188,49 @@ describe('locale detection', () => {
     } as unknown as WidgetState);
     // "xx" is not a supported locale — fall through to config.locale (de).
     expect(fab.getAttribute('aria-label')).toContain('Barrierefreiheit');
+  });
+
+  // The labels are an array in the order of SUPPORTED_LOCALES: check each.
+  const FAB_LABELS: Record<string, string> = {
+    de: 'Barrierefreiheit einstellen',
+    en: 'Accessibility settings',
+    fr: 'Réglages d’accessibilité',
+    es: 'Ajustes de accesibilidad',
+    it: 'Impostazioni di accessibilità',
+    pl: 'Ustawienia dostępności',
+    tr: 'Erişilebilirlik ayarları',
+    ar: 'إعدادات إمكانية الوصول',
+    zh: '无障碍设置',
+    hi: 'सुगम्यता सेटिंग्स',
+    pt: 'Definições de acessibilidade',
+    bn: 'অ্যাক্সেসযোগ্যতা সেটিংস',
+    ru: 'Настройки доступности',
+    ja: 'アクセシビリティ設定',
+    ko: '접근성 설정',
+    vi: 'Cài đặt trợ năng',
+    fa: 'تنظیمات دسترس‌پذیری',
+    ur: 'رسائی کی ترتیبات',
+    th: 'การตั้งค่าการเข้าถึง',
+    id: 'Pengaturan aksesibilitas',
+    he: 'הגדרות נגישות',
+    nl: 'Toegankelijkheidsinstellingen',
+    sv: 'Tillgänglighetsinställningar',
+    cs: 'Nastavení přístupnosti',
+    el: 'Ρυθμίσεις προσβασιμότητας',
+    hu: 'Akadálymentességi beállítások',
+    ro: 'Setări de accesibilitate',
+    uk: 'Налаштування доступності',
+    lv: 'Pieejamības iestatījumi',
+  };
+
+  it('has a FAB name for every supported locale', () => {
+    expect(Object.keys(FAB_LABELS)).toEqual([...SUPPORTED_LOCALES]);
+  });
+
+  it.each(Object.entries(FAB_LABELS))('names the FAB in %s', async (locale, label) => {
+    const fab = await bootLoader({ locale: locale as never });
+    expect(fab.getAttribute('aria-label')).toBe(label);
+    expect(fab.lang).toBe(locale);
   });
 
   // PLAT-09: one rule with the core (shared/locale.ts).
@@ -687,6 +736,50 @@ describe('applyPersistedPreferences — early-paint DOM attrs', () => {
     const html = document.documentElement;
     expect(Array.from(html.attributes).filter((a) => a.name.startsWith('data-aw-'))).toEqual([]);
     expect(html.style.getPropertyValue('--aw-font-scale')).toBe('');
+  });
+});
+
+// ARCH-11: the loader checks the stored state with the core's code
+// (shared/state.ts) before it applies anything or hands it out.
+describe('stored state, validated like the core', () => {
+  const dataAttrs = (): string[] =>
+    Array.from(document.documentElement.attributes, (a) => a.name).filter((n) =>
+      n.startsWith('data-aw-'),
+    );
+
+  it('applies no level or contrast mode outside its steps', async () => {
+    await bootLoader(undefined, {
+      features: { fontSize: true, letterSpacing: true, contrast: true },
+      fontSizeLevel: 1.3,
+      letterSpacingLevel: 0.3,
+      contrastMode: 'sepia',
+    } as unknown as WidgetState);
+    expect(dataAttrs()).toEqual([]);
+    expect(document.documentElement.hasAttribute('style')).toBe(false);
+  });
+
+  it('renders the FAB and applies nothing for stored JSON that does not parse', async () => {
+    const fab = await bootLoader(undefined, '{not json');
+    expect(fab.isConnected).toBe(true);
+    expect(dataAttrs()).toEqual([]);
+    expect(window.AccessibilityWidget!.getState()).toBeNull();
+  });
+
+  it('getState() returns the state the core reads, not the stored JSON', async () => {
+    await bootLoader(undefined, {
+      features: { grayscale: 1, tts: true, bogus: true },
+      fontSizeLevel: '1.2',
+      letterSpacingLevel: 0.1,
+      locale: 'xx',
+      fabCorner: 'middle',
+      injected: '<img>',
+    } as unknown as WidgetState);
+    const state = window.AccessibilityWidget!.getState()!;
+    expect(state).toEqual(window.AccessibilityWidgetCore!.getState());
+    expect(state.features).toMatchObject({ grayscale: true, tts: false });
+    expect(state.features).not.toHaveProperty('bogus');
+    expect(state).toMatchObject({ fontSizeLevel: 1, letterSpacingLevel: 0.12 });
+    for (const key of ['locale', 'fabCorner', 'injected']) expect(state).not.toHaveProperty(key);
   });
 });
 

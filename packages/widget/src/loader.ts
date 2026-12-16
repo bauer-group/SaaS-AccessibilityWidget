@@ -11,19 +11,26 @@
  *   3. Render the FAB (Floating Action Button).
  *   4. Lazy-load the core bundle on first user intent (click / keyboard shortcut).
  *
- * Imports only tiny modules shared with the core (critical CSS, host effects,
- * events) — never the panel, i18n or state code, to keep the bundle small.
+ * Imports only tiny modules shared with the core (critical CSS, src/shared/,
+ * events) — never the panel or i18n code, to keep the bundle small.
  */
-import type { WidgetConfig, WidgetState, Locale } from './types/index.js';
+import {
+  SUPPORTED_LOCALES,
+  isLocale,
+  type Locale,
+  type WidgetConfig,
+  type WidgetState,
+} from './types/index.js';
 import { CRITICAL_CSS } from './styles/critical.js';
 import { applyHostEffects } from './shared/host-effects.js';
+import { readStored, sanitizeState } from './shared/state.js';
+import { detectLocale } from './shared/locale.js';
 import {
   dispatchWidgetEvent,
   onWidgetEvent,
   type WidgetEventMap,
   type WidgetEventName,
 } from './util/events.js';
-import { detectLocale } from './shared/locale.js';
 import { readGlobalConfig } from './util/global-config.js';
 
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;
@@ -168,37 +175,44 @@ function matchesShortcut(e: KeyboardEvent, s: ShortcutSpec): boolean {
   );
 }
 
-const LABELS: Record<Locale, string> = {
-  de: 'Barrierefreiheit einstellen',
-  en: 'Accessibility settings',
-  fr: 'Réglages d’accessibilité',
-  es: 'Ajustes de accesibilidad',
-  it: 'Impostazioni di accessibilità',
-  pl: 'Ustawienia dostępności',
-  tr: 'Erişilebilirlik ayarları',
-  ar: 'إعدادات إمكانية الوصول',
-  zh: '无障碍设置',
-  hi: 'सुगम्यता सेटिंग्स',
-  pt: 'Definições de acessibilidade',
-  bn: 'অ্যাক্সেসযোগ্যতা সেটিংস',
-  ru: 'Настройки доступности',
-  ja: 'アクセシビリティ設定',
-  ko: '접근성 설정',
-  vi: 'Cài đặt trợ năng',
-  fa: 'تنظیمات دسترس‌پذیری',
-  ur: 'رسائی کی ترتیبات',
-  th: 'การตั้งค่าการเข้าถึง',
-  id: 'Pengaturan aksesibilitas',
-  he: 'הגדרות נגישות',
-  nl: 'Toegankelijkheidsinstellingen',
-  sv: 'Tillgänglighetsinställningar',
-  cs: 'Nastavení přístupnosti',
-  el: 'Ρυθμίσεις προσβασιμότητας',
-  hu: 'Akadálymentességi beállítások',
-  ro: 'Setări de accesibilitate',
-  uk: 'Налаштування доступності',
-  lv: 'Pieejamības iestatījumi',
-};
+/** One string per entry of tuple `T`. */
+type StringPer<T extends readonly unknown[]> = { [I in keyof T]: string };
+
+/**
+ * The FAB's built-in name per locale, in the order of SUPPORTED_LOCALES (an
+ * array: the locale list ships in the loader anyway, for the state checks).
+ */
+const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
+  'Barrierefreiheit einstellen', // de
+  'Accessibility settings', // en
+  'Réglages d’accessibilité', // fr
+  'Ajustes de accesibilidad', // es
+  'Impostazioni di accessibilità', // it
+  'Ustawienia dostępności', // pl
+  'Erişilebilirlik ayarları', // tr
+  'إعدادات إمكانية الوصول', // ar
+  '无障碍设置', // zh
+  'सुगम्यता सेटिंग्स', // hi
+  'Definições de acessibilidade', // pt
+  'অ্যাক্সেসযোগ্যতা সেটিংস', // bn
+  'Настройки доступности', // ru
+  'アクセシビリティ設定', // ja
+  '접근성 설정', // ko
+  'Cài đặt trợ năng', // vi
+  'تنظیمات دسترس‌پذیری', // fa
+  'رسائی کی ترتیبات', // ur
+  'การตั้งค่าการเข้าถึง', // th
+  'Pengaturan aksesibilitas', // id
+  'הגדרות נגישות', // he
+  'Toegankelijkheidsinstellingen', // nl
+  'Tillgänglighetsinställningar', // sv
+  'Nastavení přístupnosti', // cs
+  'Ρυθμίσεις προσβασιμότητας', // el
+  'Akadálymentességi beállítások', // hu
+  'Setări de accesibilitate', // ro
+  'Налаштування доступності', // uk
+  'Pieejamības iestatījumi', // lv
+];
 
 /**
  * A second loader tag on the page is a no-op: it neither boots nor replaces
@@ -218,11 +232,15 @@ if (isFirstCopy) {
 
 function boot(): void {
   injectCriticalCSS();
-  const state = readState();
-  // Persisted preferences before first paint — same projection as the core.
-  applyHostEffects(state);
-  renderFab();
-  if (warmCore(state)) {
+  const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
+  const state = stateOf(stored);
+  // Persisted preferences before first paint: validated and projected like
+  // the core does (src/shared/).
+  if (state) applyHostEffects(state);
+  renderFab(state);
+  // Saved by the core, which always writes `oversized` with the features
+  // (V1-03).
+  if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
     const idle = (cb: () => void) => {
       const w = window as unknown as {
         requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
@@ -238,44 +256,24 @@ function boot(): void {
   }
 }
 
-function uiLocale(): Locale {
-  // Runtime override wins: setLocale() persists the user choice to
-  // state.locale and we must honor it here so the FAB aria-label matches
-  // the language the panel will render in.
-  const stateLocale = readState()?.locale;
-  if (typeof stateLocale === 'string' && isSupportedLocale(stateLocale)) return stateLocale;
-  // An unsupported configured locale falls back to detection, like the core.
-  if (isSupportedLocale(cfg.locale)) return cfg.locale;
-  // The core's rule too (PLAT-09).
-  return detectLocale(isSupportedLocale);
-}
-
-function isSupportedLocale(x: string): x is Locale {
-  // Own keys only: a stored "constructor" must not count as a locale.
-  return Object.prototype.hasOwnProperty.call(LABELS, x);
+// Function declarations, not consts: boot() may run before the module body
+// below it has (DOMContentLoaded already passed).
+function readFailed(err: unknown): void {
+  warn('loader.readState failed', err);
 }
 
 /**
- * The stored state. Without stored features, the host's `initialFeatures`
- * as the state of a first visit: in memory only, the loader stores nothing
- * (V1-03). The first change in the panel or by the API stores them.
+ * The state in force, validated by the core's rules (shared/state.ts): the
+ * stored one; without stored features the host's `initialFeatures`, as the
+ * state of a first visit, in memory only: the loader stores nothing (V1-03).
+ * null when there is neither.
  */
+function stateOf(stored: unknown): WidgetState | null {
+  return stored || cfg.initialFeatures ? sanitizeState(stored, cfg.initialFeatures) : null;
+}
+
 function readState(): WidgetState | null {
-  let s: WidgetState | null = null;
-  try {
-    // Nothing stored: getItem() returns null, which parses as null.
-    s = JSON.parse(localStorage.getItem(cfg.storageKey) as string) as WidgetState | null;
-  } catch (err) {
-    warn('loader.readState failed', err);
-  }
-  // Object.assign: object spread is ES2018, which esbuild lowers to helpers.
-  return (s && s.features) || !cfg.initialFeatures
-    ? s
-    : Object.assign(
-        { fontSizeLevel: 1, lineHeightLevel: 1.5, letterSpacingLevel: 0, contrastMode: 'off' },
-        s,
-        { features: cfg.initialFeatures },
-      );
+  return stateOf(readStored(cfg.storageKey, readFailed));
 }
 
 /**
@@ -283,18 +281,18 @@ function readState(): WidgetState | null {
  * core applies — reading mask, reading guide, the script part of pause
  * animations — so it comes back after a reload without the panel (ARCH-06),
  * also from initialFeatures; and, so that the panel opens at once, when the
- * visitor saved settings with a feature on. Only the core saves features,
- * and it always writes `oversized` with them; neither the initialFeatures
+ * visitor `saved` settings with a feature on. Neither the initialFeatures
  * (in memory) nor the seed a loader up to 1.5 stored count as saved
- * (V1-03), nor the session-only read aloud and structure navigation 1.5
- * stored. CSS-only features need no core: the loader applies them.
+ * (V1-03); the session-only read aloud and structure navigation 1.5 stored
+ * are off once validated. CSS-only features need no core: the loader
+ * applies them.
  */
-function warmCore(s: WidgetState | null): boolean {
-  return Object.entries((s && s.features) || {}).some(
-    ([id, on]) =>
-      on &&
-      (/^(readingMask|readingGuide|pauseAnimations)$/.test(id) ||
-        ('oversized' in s! && !/^(tts|structureNav)$/.test(id))),
+function warmCore(s: WidgetState | null, saved: boolean): boolean {
+  return (
+    !!s &&
+    Object.entries(s.features).some(
+      ([id, on]) => on && (saved || /^(readingMask|readingGuide|pauseAnimations)$/.test(id)),
+    )
   );
 }
 
@@ -333,18 +331,20 @@ function injectCriticalCSS(): void {
   set('oy', offset.y, Number.isFinite(offset.y));
 }
 
-function renderFab(): void {
-  const locale = uiLocale();
-  const label = userCfg.buttonLabel ?? LABELS[locale];
+function renderFab(s: WidgetState | null): void {
+  // Runtime override wins: setLocale() persists the visitor's choice to
+  // state.locale, so the FAB label matches the language the panel will
+  // render in. Then a supported configured locale, else detection: the
+  // core's rule (PLAT-09).
+  const locale = ((s && s.locale) ||
+    (isLocale(cfg.locale) ? cfg.locale : detectLocale(isLocale))) as Locale;
+  const label = userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(locale)]!;
 
   const btn = document.createElement('button');
   btn.type = 'button';
   // A corner chosen in the panel's position control (A11Y-11) wins over the
-  // configured one; validated, it ends up in a class name.
-  const corner = readState()?.fabCorner;
-  btn.className = `aw-fab aw-fab--${
-    corner && /^(top|bottom)-(left|right)$/.test(corner) ? corner : cfg.position
-  }`;
+  // configured one. Both are validated: they end up in a class name.
+  btn.className = 'aw-fab aw-fab--' + ((s && s.fabCorner) || cfg.position);
   btn.setAttribute('aria-label', label);
   // WCAG 3.1.2: the built-in name is in the widget's language, which a
   // configured locale or a visitor's choice can set apart from the page's.
@@ -434,7 +434,8 @@ function renderFab(): void {
 
   if (cfg.draggableFab) {
     attachDragHandlers(btn);
-    applyPersistedFabPosition(btn);
+    const p = s && s.fabPosition;
+    if (p) setFabPos(btn, p.x, p.y);
     keys += (keys && ', ') + 'Shift+←↑→↓';
   }
   if (keys) btn.title = keys;
@@ -444,11 +445,6 @@ function renderFab(): void {
 
 // ─── FAB drag (opt-in via config.draggableFab) ─────────────────────
 // Shift+Arrow moves in 10 px steps (WCAG 2.1.1 — no pointer-only interactions).
-
-function applyPersistedFabPosition(btn: HTMLButtonElement): void {
-  const p = readState()?.fabPosition;
-  if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) setFabPos(btn, p.x, p.y);
-}
 
 function setFabPos(btn: HTMLButtonElement, x: number, y: number): void {
   const size = 48;

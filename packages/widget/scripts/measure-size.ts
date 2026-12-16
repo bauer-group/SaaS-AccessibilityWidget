@@ -53,7 +53,14 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +8 B slack: the loader bakes the SRI digests of core and CSS, whose
   // gzip size shifts by a few bytes with every core or CSS build, so a
   // budget at the exact size failed on unrelated CSS changes.
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 89 },
+  // +412 B for ARCH-11 (the loader grew 409 B, the 8 B slack stays): it
+  // applied the stored state unchecked and now checks it with the core's
+  // code (src/shared/state.ts) before it applies it or getState() returns
+  // it: the feature, profile, locale and corner lists, the steps and the
+  // field checks. Net of what that paid back: the FAB labels as an array in
+  // the order of the locale list it now ships (~55 B), host effects without
+  // range checks of their own.
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 501 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
