@@ -91,7 +91,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 ## Manual checks before a release
 
-Automation covers opening the panel, Escape with focus return, the focus trap, the live region, the reading aids, the viewport matrix and axe on the widget UI. Still manual:
+Automation covers opening the panel, Escape with focus return, the focus order of the non-modal panel and use of the page while it is open, its anchoring to the FAB, the live region, the reading aids, the viewport matrix and axe on the widget UI. Still manual:
 
 - [ ] Walk through the panel with NVDA and VoiceOver — are all controls and status messages announced?
 - [ ] Is `prefers-reduced-motion` respected?
@@ -194,7 +194,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 ### Manuelle Prüfungen vor einem Release
 
-Automatisiert sind das Öffnen des Panels, Escape mit Fokus-Rückgabe, die Fokusfalle, die Live-Region, die Lesehilfen, die Viewport-Matrix und axe auf der Widget-UI. Weiterhin manuell:
+Automatisiert sind das Öffnen des Panels, Escape mit Fokus-Rückgabe, die Fokusreihenfolge des nicht-modalen Panels und die Bedienung der Seite, während es offen ist, seine Verankerung am FAB, die Live-Region, die Lesehilfen, die Viewport-Matrix und axe auf der Widget-UI. Weiterhin manuell:
 
 - [ ] Panel mit NVDA und VoiceOver durchgehen — werden alle Bedienelemente und Statusmeldungen angesagt?
 - [ ] Wird `prefers-reduced-motion` respektiert?
