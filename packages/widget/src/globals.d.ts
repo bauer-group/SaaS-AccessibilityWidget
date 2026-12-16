@@ -44,6 +44,20 @@ declare global {
       setLocale(locale: string): Promise<boolean>;
       setPosition(pos: { x: number; y: number } | null): void;
       getState(): WidgetState | null;
+      /**
+       * Mount the widget again after `destroy()`, with the settings stored
+       * by then. Idempotent: while the widget is mounted it changes
+       * nothing. `open()`, `set()`, `applyProfile()` and `setLocale()`
+       * mount it too.
+       */
+      mount(): void;
+      /**
+       * Remove the widget from the page: the button, the panel, the reading
+       * aids and speech, its styles and its attributes on `<html>`, and its
+       * listeners. Stored settings and `on()` subscriptions stay; `mount()`
+       * or running the loader script again brings it back.
+       */
+      destroy(): void;
       on<K extends WidgetEventName>(
         name: K,
         handler: (detail: WidgetEventMap[K]) => void,
@@ -71,6 +85,8 @@ declare global {
       setLocale(locale: string): boolean;
       reset(): void;
       getState(): WidgetState;
+      /** Close the panel and undo every effect on the page (the loader's destroy()). */
+      destroy(): void;
       version: string;
     };
 

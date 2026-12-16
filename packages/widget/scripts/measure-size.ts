@@ -69,7 +69,13 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // loaded or failed, at the latest after 3 s. The core and the stylesheet
   // load in parallel, and a core that arrived first showed the panel
   // unstyled until the stylesheet came.
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 614 },
+  // +309 B for PLAT-11 (destroy() and mount() for single-page apps): the
+  // loader's listeners on one AbortController, the FAB, critical CSS and
+  // core <script> kept so destroy() can remove them, the attributes and
+  // custom properties it set on <html> removed, calls and a core that
+  // arrive after destroy() left without effect, a second loader copy that
+  // mounts the first. The 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 923 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

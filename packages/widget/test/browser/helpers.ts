@@ -72,6 +72,10 @@ export interface HeadProbe {
   attrs: string[];
   /** Computed `filter` of <html>. */
   filter: string;
+  /** Every attribute of <html>, as `name=value`. */
+  root: string[];
+  /** The markup of <head>, which is complete by then. */
+  head: string;
 }
 
 export interface Host {
@@ -103,10 +107,11 @@ const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
 
 /** Records host.headProbe; the last element of every mount's <head>. */
 const HEAD_PROBE =
-  '<script>(function(h){window.__awHeadProbe={body:!!document.body,' +
+  '<script>(function(h){function f(a){return a.name+"="+a.value}' +
+  'window.__awHeadProbe={body:!!document.body,' +
   "attrs:[].filter.call(h.attributes,function(a){return a.name.indexOf('data-aw-')===0})" +
-  ".map(function(a){return a.name+'='+a.value}),filter:getComputedStyle(h).filter}})" +
-  '(document.documentElement)</script>';
+  '.map(f),filter:getComputedStyle(h).filter,root:[].map.call(h.attributes,f),' +
+  'head:document.head.innerHTML}})(document.documentElement)</script>';
 
 let seq = 0;
 /**

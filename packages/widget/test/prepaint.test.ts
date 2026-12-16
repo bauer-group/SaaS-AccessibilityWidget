@@ -171,6 +171,21 @@ describe('loader after the prepaint script', () => {
     expect(window.AccessibilityWidget!.getState()?.features.grayscale).toBe(true);
   });
 
+  // PLAT-11: the prepaint script's sheet stays after destroy(), inert without
+  // the attributes; a later mount() applies the settings itself.
+  it('applies the settings itself when mounted again after destroy()', async () => {
+    reset(saved({ features: { grayscale: true } as never }));
+    await runPrepaint();
+    await runLoader();
+    window.AccessibilityWidget!.destroy();
+    expect(sheets()).toEqual([serialised(HOST_CSS)]);
+    expect(dataAttrs()).toEqual({});
+    window.AccessibilityWidget!.mount();
+    expect(sheets()).toEqual([serialised(HOST_CSS), serialised(FAB_CSS)]);
+    expect(html.getAttribute('data-aw-grayscale')).toBe('1');
+    window.AccessibilityWidget!.destroy();
+  });
+
   it.each([
     ['another build', '0.9.0'],
     ['markup (DOM clobbering)', document.createElement('img')],

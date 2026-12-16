@@ -62,6 +62,8 @@ async function bootLoader(
 
 /** A fresh page: no widget DOM, styles, attributes or storage; `config` set. */
 function resetPage(config?: WidgetConfig, initialState?: WidgetState | string): void {
+  // The previous test's loader: its listeners would react to this one's page.
+  window.AccessibilityWidget?.destroy();
   document.body.replaceChildren();
   document.head.querySelectorAll('[data-aw-css], script').forEach((n) => n.remove());
   document.getElementById('aw-critical-css')?.remove();
@@ -81,6 +83,8 @@ function resetPage(config?: WidgetConfig, initialState?: WidgetState | string): 
   window.__accessibilityWidgetLoaded = false;
   window.AccessibilityWidgetConfig = config;
 }
+
+type AwApi = NonNullable<Window['AccessibilityWidget']>;
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -1473,6 +1477,153 @@ describe('Trusted Types (SEC-02)', () => {
       expect(fab.hasAttribute('aria-busy')).toBe(false);
     } finally {
       Object.defineProperty(proto, 'src', src);
+    }
+  });
+});
+
+describe('destroy() and mount() (PLAT-11)', () => {
+  const html = document.documentElement;
+  /** What the widget can leave behind: <html>, <head>, <body>, adopted sheets. */
+  const snapshot = (): unknown => ({
+    html: Array.from(html.attributes, (a) => `${a.name}=${a.value}`),
+    head: document.head.innerHTML,
+    body: document.body.innerHTML,
+    sheets: document.adoptedStyleSheets.length,
+  });
+  const CONFIG: WidgetConfig = {
+    primaryColor: '#123456',
+    zIndex: 7,
+    offset: { x: 3, y: 4 },
+    hideOnPrint: false,
+  };
+  const STATE = {
+    ...savedByCore({ grayscale: true, fontSize: true, readingMask: true }),
+    fontSizeLevel: 1.4,
+  };
+
+  /** Load the core and the stylesheet the loader requested. */
+  async function arrive(): Promise<void> {
+    coreScripts()[0]?.dispatchEvent(new Event('load'));
+    cssLink()?.dispatchEvent(new Event('load'));
+    await flush();
+  }
+
+  it('leaves the page as it was before the loader ran', async () => {
+    resetPage(CONFIG, STATE);
+    document.body.append(Object.assign(document.createElement('main'), { textContent: 'Host' }));
+    const before = snapshot();
+    vi.resetModules();
+    await import('../src/loader.js');
+    const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]')!;
+    fab.click();
+    await arrive();
+    expect(document.getElementById('aw-panel')).not.toBeNull();
+    expect(document.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(snapshot()).not.toEqual(before);
+
+    const closed = vi.fn();
+    const off = window.AccessibilityWidget!.on('close', closed);
+    window.AccessibilityWidget!.destroy();
+    off();
+    expect(snapshot()).toEqual(before);
+    expect(closed).toHaveBeenCalledTimes(1);
+    // The settings stay stored.
+    expect(window.AccessibilityWidget!.getState()?.features.grayscale).toBe(true);
+  });
+
+  it('removes its listeners: the shortcut opens nothing any more', async () => {
+    await bootLoader();
+    window.AccessibilityWidget!.destroy();
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'K', code: 'KeyK', altKey: true, shiftKey: true }),
+    );
+    expect(coreScripts()).toHaveLength(0);
+    expect(document.querySelector('[data-aw-fab]')).toBeNull();
+  });
+
+  it('mounts again with the settings stored by then, once however often it is called', async () => {
+    await bootLoader(CONFIG, STATE);
+    const api = window.AccessibilityWidget!;
+    api.destroy();
+    api.destroy();
+    localStorage.setItem(
+      'accessibility-widget',
+      JSON.stringify(savedByCore({ invertColors: true })),
+    );
+    api.mount();
+    api.mount();
+    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(document.adoptedStyleSheets).toHaveLength(1);
+    expect(html.getAttribute('data-aw-invert')).toBe('1');
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+    expect(html.style.getPropertyValue('--aw-primary')).toBe('#123456');
+  });
+
+  it('mounts again when the loader script runs once more', async () => {
+    await bootLoader();
+    const api = window.AccessibilityWidget!;
+    api.destroy();
+    vi.resetModules();
+    await import('../src/loader.js');
+    expect(window.AccessibilityWidget).toBe(api);
+    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+  });
+
+  it.each([
+    ['open', (api: AwApi) => api.open()],
+    ['set', (api: AwApi) => api.set('grayscale', true)],
+    ['applyProfile', (api: AwApi) => api.applyProfile('motor')],
+    ['setLocale', (api: AwApi) => api.setLocale('fr')],
+  ])('%s() mounts a destroyed widget first', async (_name, call) => {
+    await bootLoader();
+    const api = window.AccessibilityWidget!;
+    api.destroy();
+    const done = call(api);
+    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    await arrive();
+    await done;
+  });
+
+  it('has a core that arrives after destroy() undo its effects and open nothing', async () => {
+    const fab = await bootLoader(undefined, STATE);
+    const core = window.AccessibilityWidgetCore!;
+    const open = vi.spyOn(core, 'open');
+    const set = vi.spyOn(core, 'set');
+    const destroy = vi.spyOn(core, 'destroy');
+    const api = window.AccessibilityWidget!;
+    fab.click();
+    const opened = api.open();
+    const changed = api.set('invertColors', true);
+    const script = coreScripts()[0]!;
+    api.destroy();
+    // Still loading: a removed script would run anyway, so its onload removes it.
+    expect(script.isConnected).toBe(true);
+    script.dispatchEvent(new Event('load'));
+    await Promise.all([opened, changed]);
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
+    expect(script.isConnected).toBe(false);
+    expect(await api.applyProfile('motor').then(() => 'mounted')).toBe('mounted');
+    open.mockRestore();
+    set.mockRestore();
+    destroy.mockRestore();
+  });
+
+  it('removes the <style> fallback where constructable sheets are missing', async () => {
+    resetPage(); // destroys the previous test's loader while it can
+    const adopted = Object.getOwnPropertyDescriptor(Document.prototype, 'adoptedStyleSheets');
+    Object.defineProperty(Document.prototype, 'adoptedStyleSheets', {
+      configurable: true,
+      get: () => undefined,
+    });
+    try {
+      await bootLoader();
+      expect(document.getElementById('aw-critical-css')).not.toBeNull();
+      window.AccessibilityWidget!.destroy();
+      expect(document.getElementById('aw-critical-css')).toBeNull();
+    } finally {
+      if (adopted) Object.defineProperty(Document.prototype, 'adoptedStyleSheets', adopted);
     }
   });
 });

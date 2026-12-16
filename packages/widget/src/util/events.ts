@@ -43,7 +43,8 @@ export function dispatchWidgetEvent<K extends WidgetEventName>(
 }
 
 /**
- * Subscribe to a widget event. Returns an unsubscribe function.
+ * Subscribe to a widget event. Returns an unsubscribe function; aborting
+ * `signal` unsubscribes too.
  *
  * @example
  * ```ts
@@ -57,11 +58,12 @@ export function dispatchWidgetEvent<K extends WidgetEventName>(
 export function onWidgetEvent<K extends WidgetEventName>(
   name: K,
   handler: (detail: WidgetEventMap[K]) => void,
+  signal?: AbortSignal,
 ): () => void {
   if (typeof document === 'undefined') return () => {};
   const listener = (e: Event): void => {
     handler((e as CustomEvent<WidgetEventMap[K]>).detail);
   };
-  document.addEventListener(PREFIX + name, listener);
+  document.addEventListener(PREFIX + name, listener, { signal });
   return () => document.removeEventListener(PREFIX + name, listener);
 }

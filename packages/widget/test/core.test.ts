@@ -541,6 +541,31 @@ describe('API changes while the panel is open', () => {
   });
 });
 
+describe('core.destroy (PLAT-11)', () => {
+  it('closes the panel and undoes every effect on the page, keeping the settings', () => {
+    const html = document.documentElement;
+    api().open({});
+    for (const id of ['grayscale', 'readingMask', 'readingGuide', 'pauseAnimations']) {
+      api().set(id, true);
+    }
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(true);
+    const closed = vi.fn();
+    const off = onWidgetEvent('close', closed);
+    api().destroy();
+    off();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(document.getElementById('aw-panel')).toBeNull();
+    expect(document.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(
+      Array.from(html.attributes, (a) => a.name).filter((n) => n.startsWith('data-aw-')),
+    ).toEqual([]);
+    expect(loadState(STORAGE).features).toMatchObject({ grayscale: true, readingMask: true });
+    // Nothing open: a second call has nothing to close.
+    api().destroy();
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+});
+
 // ARCH-06: reading mask and guide exist only in the core. Last in this file:
 // it evaluates a second core instance, which window.AccessibilityWidgetCore
 // then points to.

@@ -116,6 +116,21 @@ const cfg = {
     userCfg.keyboardShortcut === undefined ? 'alt+shift+k' : userCfg.keyboardShortcut,
 };
 
+const { primaryColor, zIndex } = userCfg;
+const offset = userCfg.offset || {};
+/**
+ * The configured custom properties the critical CSS reads: [name, value,
+ * whether it is set]. Only configured ones, so a default embed leaves
+ * <html> alone.
+ */
+const PROPS: [string, unknown, boolean][] = [
+  ['primary', primaryColor, !!primaryColor],
+  ['print', 'flex', userCfg.hideOnPrint === false],
+  ['z', zIndex, Number.isFinite(zIndex)],
+  ['ox', offset.x, Number.isFinite(offset.x)],
+  ['oy', offset.y, Number.isFinite(offset.y)],
+];
+
 /** Debug-only console warning, prefixed `[aw]`. */
 const warn = (msg: string, ...details: unknown[]): unknown =>
   cfg.debug && console.warn('[aw] ' + msg, ...details);
@@ -219,10 +234,11 @@ const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
 ];
 
 /**
- * A second loader tag on the page is a no-op: it neither boots nor replaces
- * the public API (whose own core promise and Trusted Types policy would
- * collide with the first copy's). `=== true`, as markup can define the
- * global too (DOM clobbering) and an element is no flag.
+ * A second loader tag on the page boots nothing and leaves the public API
+ * alone (its own core promise and Trusted Types policy would collide with
+ * the first copy's); it only asks the first copy to mount(), which changes
+ * nothing while the widget is mounted. `=== true`, as markup can define
+ * the global too (DOM clobbering) and an element is no flag.
  */
 const isFirstCopy = window.__accessibilityWidgetLoaded !== true;
 /**
@@ -233,43 +249,95 @@ const isFirstCopy = window.__accessibilityWidgetLoaded !== true;
  * injected other rules.
  */
 const prepainted = window.__accessibilityWidgetPrepaint === __AW_VERSION__;
+
+/**
+ * Owns every listener the loader adds outside the FAB while the widget is
+ * mounted (PLAT-11): destroy() aborts it. null while it is not mounted.
+ */
+let mounted: AbortController | null = null;
+/** The FAB while it is rendered. */
+let fab: HTMLButtonElement | null = null;
+/** The critical CSS as added: an adopted sheet, or the <style> fallback. */
+let criticalCss: CSSStyleSheet | HTMLStyleElement | undefined;
+/** The core once loaded, and the <script> that loaded it. */
+let core: CoreApi | undefined;
+let coreScript: HTMLScriptElement | undefined;
+/** Whether the stored state's effects are on <html>: the prepaint script's, at first. */
+let effectsShown = prepainted;
+
 if (isFirstCopy) {
   window.__accessibilityWidgetLoaded = true;
-  boot();
+  mount();
 }
 
 /**
- * Two steps (ARCH-03). The critical CSS and the stored state's effects need
- * only <html>, so they apply as soon as the loader runs: in <head>, that is
- * before first paint. The FAB needs <body>: it renders at DOMContentLoaded,
- * or at once when the document is already parsed (a deferred loader).
+ * Mount the widget, in two steps (ARCH-03). The critical CSS and the stored
+ * state's effects need only <html>, so they apply as soon as the loader
+ * runs: in <head>, that is before first paint. The FAB needs <body>: it
+ * renders at DOMContentLoaded, or at once when the document is already
+ * parsed (a deferred loader). Does nothing while mounted; after destroy()
+ * it mounts the widget again, with the settings stored by then.
  */
-function boot(): void {
+function mount(): void {
+  if (mounted) return;
+  const { signal } = (mounted = new AbortController());
   injectCriticalCSS(prepainted ? FAB_CSS : CRITICAL_CSS);
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
   const state = stateOf(stored);
   // Validated and projected like the core does (src/shared/).
-  if (state && !prepainted) applyHostEffects(state);
+  if (state && !effectsShown) applyHostEffects(state);
+  effectsShown = false;
   const show = (): void => {
-    renderFab(state);
+    renderFab(state, signal);
     // Saved by the core, which always writes `oversized` with the features
     // (V1-03).
     if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
       onceIdle(() => {
-        loadCore().catch(() => {
-          /* silent — user can click FAB to retry */
-        });
+        if (mounted)
+          loadCore().catch(() => {
+            /* silent — user can click FAB to retry */
+          });
       });
     }
   };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', show, { once: true });
+    document.addEventListener('DOMContentLoaded', show, { once: true, signal });
   } else {
     show();
   }
 }
 
-// Function declarations, not consts: boot() runs before the module body
+/**
+ * Remove the widget from the page (PLAT-11): the FAB, the core's panel,
+ * reading aids and speech, the critical CSS, the stylesheet and core
+ * <script> it added to <head>, every attribute and custom property it set
+ * on <html>, its listeners. The stored settings, the loaded core and the
+ * Trusted Types policy stay, so mount() brings it back. The prepaint
+ * script's sheet stays too: each of its rules needs an attribute on <html>.
+ */
+function destroy(): void {
+  if (!mounted) return;
+  mounted.abort();
+  mounted = null;
+  if (core) core.destroy();
+  // A core <script> still loading runs anyway: its onload removes it.
+  const script = core && coreScript;
+  for (const el of [fab, criticalCss, script, document.querySelector('link[data-aw-css]')]) {
+    if (el instanceof Element) el.remove();
+  }
+  fab = null;
+  if (!(criticalCss instanceof Element)) {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== criticalCss);
+  }
+  applyHostEffects(sanitizeState(null));
+  setProps(false);
+  // Read first: Chromium writes the attribute lazily, and removing it
+  // unread left a style="" behind.
+  const html = document.documentElement;
+  if (html.getAttribute('style') === '') html.removeAttribute('style');
+}
+
+// Function declarations, not consts: mount() runs before the module body
 // below it has.
 function readFailed(err: unknown): void {
   warn('loader.readState failed', err);
@@ -322,38 +390,39 @@ function warmCore(s: WidgetState | null, saved: boolean): boolean {
  * setProperty() drops a malformed value (SEC-07) and the CSS default applies.
  */
 function injectCriticalCSS(css: string): void {
-  const html = document.documentElement;
   try {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
     // Throws where the array is frozen (Chromium < 99): <style> then.
-    document.adoptedStyleSheets.push(sheet);
+    document.adoptedStyleSheets.push((criticalCss = sheet));
   } catch {
-    const style = document.createElement('style');
+    const style = (criticalCss = document.createElement('style'));
     style.id = 'aw-critical-css';
     style.nonce = nonce;
     style.textContent = CRITICAL_CSS;
-    (document.head || html).appendChild(style);
+    (document.head || document.documentElement).appendChild(style);
   }
-  const set = (name: string, value: unknown, ok: unknown): unknown =>
-    ok && html.style.setProperty('--aw-' + name, value as string);
-  const { primaryColor, zIndex } = userCfg;
-  const offset = userCfg.offset || {};
-  set('primary', primaryColor, !!primaryColor);
-  set('print', 'flex', userCfg.hideOnPrint === false);
-  set('z', zIndex, Number.isFinite(zIndex));
-  set('ox', offset.x, Number.isFinite(offset.x));
-  set('oy', offset.y, Number.isFinite(offset.y));
+  setProps(true);
 }
 
-function renderFab(s: WidgetState | null): void {
+/** Set (`on`) or remove the configured custom properties on <html>. */
+function setProps(on: boolean): void {
+  const style = document.documentElement.style;
+  for (const [name, value, ok] of PROPS) {
+    if (!ok) continue;
+    if (on) style.setProperty('--aw-' + name, value as string);
+    else style.removeProperty('--aw-' + name);
+  }
+}
+
+function renderFab(s: WidgetState | null, signal: AbortSignal): void {
   // Runtime override wins: setLocale() persists the visitor's choice to
   // state.locale, so the FAB label matches the language the panel will
   // render in. Then the core's rule (PLAT-09).
   const locale = ((s && s.locale) || resolveLocale(userCfg.locale)) as Locale;
   const label = userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(locale)]!;
 
-  const btn = document.createElement('button');
+  const btn = (fab = document.createElement('button'));
   btn.type = 'button';
   // A corner chosen in the panel's position control (A11Y-11) wins over the
   // configured one. Both are validated: they end up in a class name.
@@ -407,6 +476,8 @@ function renderFab(s: WidgetState | null): void {
     loadPanel()
       .then((core) => {
         setBusy(false);
+        // Not after destroy(), which removed this FAB, while the core loaded.
+        if (fab !== btn) return;
         btn.setAttribute('aria-expanded', 'true');
         // The core reads the config global itself, fresh on every open.
         core.open({ trigger: btn });
@@ -420,12 +491,20 @@ function renderFab(s: WidgetState | null): void {
   // Keep FAB's aria-expanded in sync when the panel closes by any route
   // (ESC key, X button, programmatic close via AccessibilityWidget.close()).
   // Without this, the toggle logic above would think the panel is still open.
-  onWidgetEvent('close', () => {
-    btn.setAttribute('aria-expanded', 'false');
-  });
-  onWidgetEvent('open', () => {
-    btn.setAttribute('aria-expanded', 'true');
-  });
+  onWidgetEvent(
+    'close',
+    () => {
+      btn.setAttribute('aria-expanded', 'false');
+    },
+    signal,
+  );
+  onWidgetEvent(
+    'open',
+    () => {
+      btn.setAttribute('aria-expanded', 'true');
+    },
+    signal,
+  );
 
   const shortcut = parseShortcut(cfg.keyboardShortcut);
   if (!shortcut && cfg.keyboardShortcut !== false) {
@@ -437,12 +516,16 @@ function renderFab(s: WidgetState | null): void {
   if (shortcut) {
     keys = shortcut.aria;
     btn.setAttribute('aria-keyshortcuts', keys);
-    document.addEventListener('keydown', (e) => {
-      if (matchesShortcut(e, shortcut)) {
-        e.preventDefault();
-        btn.click();
-      }
-    });
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (matchesShortcut(e, shortcut)) {
+          e.preventDefault();
+          btn.click();
+        }
+      },
+      { signal },
+    );
   }
 
   if (cfg.draggableFab) {
@@ -638,7 +721,7 @@ function loadCore(): Promise<CoreApi> {
   }
   if (corePromise) return corePromise;
   corePromise = new Promise<CoreApi>((resolve, reject) => {
-    const s = document.createElement('script');
+    const s = (coreScript = document.createElement('script'));
     const fail = (msg: string): void => {
       s.remove();
       reject(new Error(msg));
@@ -652,8 +735,14 @@ function loadCore(): Promise<CoreApi> {
       s.crossOrigin = 'anonymous';
     }
     s.onload = () => {
-      if (window.AccessibilityWidgetCore) resolve(window.AccessibilityWidgetCore);
-      else fail('Core loaded but AccessibilityWidgetCore is undefined');
+      core = window.AccessibilityWidgetCore;
+      if (!core) return fail('Core loaded but AccessibilityWidgetCore is undefined');
+      // Arrived after destroy(): undo what it applied as it ran.
+      if (!mounted) {
+        core.destroy();
+        s.remove();
+      }
+      resolve(core);
     };
     s.onerror = () => fail(`Failed to load ${cfg.corePath}`);
     document.head.appendChild(s);
@@ -669,13 +758,21 @@ function loadCore(): Promise<CoreApi> {
 
 /** The core for opening the panel: loaded, with its stylesheet settled (cssReady). */
 function loadPanel(): Promise<CoreApi> {
-  const core = loadCore(); // first: it adds the stylesheet and sets cssReady
-  return Promise.all([core, cssReady]).then(([c]) => c);
+  const loading = loadCore(); // first: it adds the stylesheet and sets cssReady
+  return Promise.all([loading, cssReady]).then(([c]) => c);
 }
 
+/*
+ * The calls that show or change settings mount a destroyed widget first
+ * (PLAT-11): settings never apply without the FAB that undoes them. After
+ * a destroy() while the core loaded, they have no effect.
+ */
 const publicApi = {
   open(opts?: Parameters<CoreApi['open']>[0]): Promise<void> {
-    return loadPanel().then((c) => c.open(opts ?? {}));
+    mount();
+    return loadPanel().then((c) => {
+      if (mounted) c.open(opts ?? {});
+    });
   },
   close(): void {
     window.AccessibilityWidgetCore?.close();
@@ -691,14 +788,21 @@ const publicApi = {
     location.reload();
   },
   set(id: string, value: unknown): Promise<void> {
-    return loadCore().then((c) => c.set(id, value));
+    mount();
+    return loadCore().then((c) => {
+      if (mounted) c.set(id, value);
+    });
   },
   applyProfile(id: string): Promise<boolean> {
-    return loadCore().then((c) => c.applyProfile(id));
+    mount();
+    return loadCore().then((c) => !!mounted && c.applyProfile(id));
   },
   setLocale(locale: string): Promise<boolean> {
-    return loadCore().then((c) => c.setLocale(locale));
+    mount();
+    return loadCore().then((c) => !!mounted && c.setLocale(locale));
   },
+  mount,
+  destroy,
   /**
    * Programmatically move the FAB to viewport-pixel coords (from top-left)
    * or reset to the config-anchor via `null` (which also drops a corner the
@@ -748,3 +852,6 @@ const publicApi = {
 };
 
 if (isFirstCopy) window.AccessibilityWidget = publicApi;
+// A second copy, e.g. the loader tag run again after destroy(): the first
+// copy mounts. A function comes only from a script, never from markup.
+else if (typeof window.AccessibilityWidget?.mount == 'function') window.AccessibilityWidget.mount();

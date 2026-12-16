@@ -89,8 +89,12 @@ AccessibilityWidget.setPosition({ x: 40, y: 200 }); // position the FAB
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
   console.debug('a11y profile', profile); // react locally only
 });
+AccessibilityWidget.destroy(); // remove the widget from the page, settings stay stored
+AccessibilityWidget.mount(); // bring it back
 AccessibilityWidget.version; // the built version string
 ```
+
+`destroy()` and `mount()` are for single-page apps that remove the widget on some views; see the [package README](../packages/widget/README.md#runtime-api) for what `destroy()` removes.
 
 > [!WARNING]
 > Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [privacy.md](./privacy.md).
@@ -196,8 +200,12 @@ AccessibilityWidget.setPosition({ x: 40, y: 200 }); // FAB positionieren
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
   console.debug('a11y profile', profile); // nur lokal reagieren
 });
+AccessibilityWidget.destroy(); // Widget von der Seite entfernen, Einstellungen bleiben gespeichert
+AccessibilityWidget.mount(); // wieder einbinden
 AccessibilityWidget.version; // der gebaute Versions-String
 ```
+
+`destroy()` und `mount()` sind für Single-Page-Apps, die das Widget in manchen Ansichten entfernen; was `destroy()` entfernt, steht im [Package-README](../packages/widget/README.md#runtime-api).
 
 > [!WARNING]
 > Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [privacy.md](./privacy.md#-deutsch).

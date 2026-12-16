@@ -50,6 +50,10 @@ The panel was marked as a modal dialog (`aria-modal="true"`) and kept keyboard f
 
 Where the browser supports CSS anchor positioning, the panel is tethered to the button: above a button at the bottom, below one at the top, and flipped to the side with more room. A button moved with `draggableFab` or `setPosition()` used to take the panel to the viewport corner nearest to it; now the panel opens right next to the button and follows it while open. A panel the visitor dragged stays where it was put, and the full-screen view on small screens is unchanged. While the panel is open, the button no longer grows on hover or focus. Browsers without anchor positioning keep the placement of 1.6.
 
+### `destroy()` and `mount()`
+
+New: `AccessibilityWidget.destroy()` removes the widget from the page and leaves no trace of it there; the stored settings stay. `AccessibilityWidget.mount()` brings it back. Nothing changes unless you call them. After `destroy()`, a call of `open()`, `set()`, `applyProfile()` or `setLocale()` mounts the widget again first, and so does the loader script when it runs again; it used to do nothing on a page where the loader had run. Details: [package README](../packages/widget/README.md#runtime-api).
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -107,6 +111,10 @@ Das Panel war als modaler Dialog ausgezeichnet (`aria-modal="true"`) und hielt d
 #### Das Panel öffnet neben einem verschobenen Button
 
 Wo der Browser CSS Anchor Positioning unterstützt, hängt das Panel am Button: über einem Button unten, unter einem Button oben, und es wechselt auf die Seite mit mehr Platz. Ein mit `draggableFab` oder `setPosition()` verschobener Button brachte das Panel bisher in die ihm nächste Ecke des Viewports; jetzt öffnet das Panel direkt neben dem Button und folgt ihm, solange es offen ist. Ein von Besucher:innen verschobenes Panel bleibt, wo es abgelegt wurde, und die Vollbildansicht auf kleinen Bildschirmen bleibt unverändert. Solange das Panel offen ist, wird der Button bei Hover oder Fokus nicht mehr größer. Browser ohne Anchor Positioning behalten die Platzierung von 1.6.
+
+#### `destroy()` und `mount()`
+
+Neu: `AccessibilityWidget.destroy()` entfernt das Widget von der Seite und hinterlässt dort keine Spur; die gespeicherten Einstellungen bleiben. `AccessibilityWidget.mount()` bringt es zurück. Solange du sie nicht aufrufst, ändert sich nichts. Nach `destroy()` bindet ein Aufruf von `open()`, `set()`, `applyProfile()` oder `setLocale()` das Widget zuerst wieder ein, ebenso das Loader-Skript, wenn es erneut läuft; bisher tat es auf einer Seite, auf der der Loader schon gelaufen war, nichts. Details: [Package-README](../packages/widget/README.md#runtime-api).
 
 #### `respectReducedMotion` veraltet
 

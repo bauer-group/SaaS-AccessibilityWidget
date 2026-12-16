@@ -22,7 +22,7 @@ const filterOf = (host: Host): string => host.win.getComputedStyle(host.doc.docu
 describe('settings before first paint (ARCH-03)', () => {
   it('are not there yet with only the deferred loader', async () => {
     const host = await mountWidget({ state: STATE });
-    expect(host.headProbe).toEqual({ body: false, attrs: [], filter: 'none' });
+    expect(host.headProbe).toMatchObject({ body: false, attrs: [], filter: 'none' });
     // Applied once the loader ran, after parsing.
     expect(filterOf(host)).toContain('grayscale(1)');
   });

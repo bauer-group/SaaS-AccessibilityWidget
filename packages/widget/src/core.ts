@@ -17,7 +17,7 @@ import { resolveConfig, type ResolvedConfig } from './config.js';
 import { applyState } from './features/apply.js';
 import { applyProfile } from './features/profile.js';
 import { loadState, saveState, clearState } from './state.js';
-import { coerceStep, migrateLetterSpacing, STEPS } from './shared/state.js';
+import { coerceStep, createDefaultState, migrateLetterSpacing, STEPS } from './shared/state.js';
 import { openPanel, settingStatus, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent } from './util/events.js';
 import { safeUrl } from './util/url.js';
@@ -229,6 +229,17 @@ function getState(): WidgetState {
   return current(resolveConfig(readGlobalConfig(), navigator.language));
 }
 
+/**
+ * The core's part of the loader's destroy() (PLAT-11): close the panel,
+ * which stops speech, and undo every effect on the page — attributes on
+ * <html>, reading aids, paused animations and media. The stored settings
+ * stay.
+ */
+function destroy(): void {
+  if (panel) close();
+  applyState(createDefaultState());
+}
+
 const api = {
   open,
   close,
@@ -237,6 +248,7 @@ const api = {
   setLocale,
   reset,
   getState,
+  destroy,
   version: __AW_VERSION__,
 };
 
