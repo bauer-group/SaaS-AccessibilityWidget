@@ -4,6 +4,61 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [1.6.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.5.2...v1.6.0) (2026-12-16)
+
+### 🚀 Features
+
+* **features:** added text spacing preset for WCAG 1.4.12 ([be23898](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/be23898eb69e93e8b5edec8c47db3186fe32ddcc))
+* **loader:** added a Trusted Types policy for the core script ([c7f2ce2](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/c7f2ce2d9d71e35203e1ba179a0b71e62765d2ce))
+* **panel:** added corner buttons as an alternative to dragging ([3a3e121](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/3a3e1213770cfa85f70bcf3e0fb856ca99cd44bf))
+* **panel:** replaced level sliders with steppers and a radiogroup ([5b0e146](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/5b0e146b92c27e0b54147714566fa0d6a9700aa0))
+* **profiles:** made profiles toggles and deprecated the blind profile ([2b9cce9](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/2b9cce99c7d3c2797111085ffde0fd7ae6985356))
+* **tts:** added pause and rate controls to read aloud ([ac54038](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/ac5403864b00b6d4f10407187f1fdb2c261a5533))
+
+### 🐛 Bug Fixes
+
+* **config:** rejected non-string URL values in safeUrl ([8a865dd](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/8a865ddcb1266de552fe2a84e6111f784ba6c01f))
+* **demo:** moved the scanner target to /test/ and fixed demo barriers ([3b62789](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/3b62789fccacccef5781aa88c651721860a8f3f2))
+* **features:** let paused animations reach their end state ([84922d5](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/84922d50f0be75560e0bc15ea992945bf819e079))
+* **features:** turned the dyslexia font into a readable font ([cf7c765](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/cf7c76571a3f5312261f3c3248a5132dd17b1c95))
+* **loader:** ignored a DOM-clobbered AccessibilityWidgetConfig ([2316161](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/2316161f5f9e3e26cda943f5e3a6b18b455684a5))
+* **loader:** kept initialFeatures in memory until the first change ([8f37a63](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/8f37a639aa0f736007bb2ec93f2e4f36b232cfd6))
+* **loader:** kept markup and pollution from choosing the core URL ([ae886e5](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/ae886e5cbbc30272c6de1b5e64746dca3576f34b))
+* **loader:** made a second loader tag a full no-op ([2ea7690](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/2ea76908fd008bf3454cd59984b08e92544c62c8))
+* **loader:** made the critical CSS static and CSP-safe ([9a37d84](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/9a37d8410aef32503dafbe8e5e043e50711849de))
+* **loader:** marked the FAB's built-in name with its language ([1668b2b](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/1668b2b57d633b3f1aace48f02fbe65869f4746d))
+* **loader:** matched the FAB locale to the core's for odd values ([843bfa8](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/843bfa8977e3bc5ddccb8b18f9285a157fc8cbf9))
+* **loader:** moved the default shortcut off VoiceOver's read-all keys ([b94a3a7](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b94a3a7069e3b233087921a4195df7396732c87f))
+* **loader:** restored reading mask and guide after a reload ([c41daed](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/c41daedc4f3328a902182ff7a2cf975c38afe7c2))
+* **loader:** stopped key-less keydown events from opening the panel ([4f32a8c](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/4f32a8cf9a8b3cffb12cc249385c1b690491d2ab))
+* **panel:** kept the panel inside small and short viewports ([e814379](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e814379b6a592360931d7ef6900aa23851913cdb))
+* **panel:** made feature tooltips hoverable and dismissable ([2cd343d](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/2cd343db92332b67ddbf7366dcb43b644b5c729d))
+* **panel:** marked up languages, landmarks and profile states ([08959df](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/08959dfc57adface7d4fce4bd726b84a51bdcaf2))
+* **panel:** opened the panel beside the FAB on RTL pages ([1147c55](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/1147c55f0671cd52beb782f4e9db0cc9e656b408))
+* **panel:** put the corner buttons in their own corners right to left ([68b597d](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/68b597d7290fe1e4c57dec0afadac80df59b6aa6))
+* **panel:** showed contrast as off after set('contrast', false) ([e95e483](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e95e483c361b5c15ea70ff5f7a1d9d9d2dff090c))
+* **panel:** stopped the open panel from undoing API changes ([36cd951](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/36cd951c99b675ee47f2ca5c5265174f1cd2f8f9))
+* **profiles:** kept the undo record of a profile pressed again ([7a9e321](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/7a9e3211c2c1bc0b5096b0afe3d6d718e9f2e6b6))
+* **profiles:** left out profiles whose features the host all disabled ([f7c180a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/f7c180a6efc2998e287ed9be0705c07a5a0abe51))
+* **state:** kept read aloud and structure navigation out of storage ([9718407](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/97184077c49ca3bd33809f7131e76ec95fe01a2a))
+* **structure-nav:** moved structure navigation into the panel dialog ([9367229](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/93672295526cd8b41892c12b678440de3f009783))
+* **styles:** applied host typography only for active features ([ad893ac](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/ad893acc86322387aa97bba9ee98b35649c10d8d))
+* **styles:** combined the colour features into one filter chain ([7703fa0](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/7703fa07a3abf80c2ac3b5861c9cf96951959017)), references [#999](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/999) [#a2a2a2](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/a2a2a2) [#999](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/999) [#767676](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/767676) [#e00000](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/e00000) [#555](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/555) [#222](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/222)
+* **styles:** gave widget controls a two-colour focus ring ([1457365](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/1457365cf9e0dbf90fc898c0fa8c3c0806fd3543)), references [#595959](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/595959)
+* **styles:** kept hand and text cursors with the big cursor ([0182336](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/0182336de5c3114bea9db3d8ad3a88e2b19f90b9))
+* **styles:** kept panel text uncut under a visitor's text spacing ([79fbca3](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/79fbca3192c3808aee41371e6f89578ef7952d6d))
+* **styles:** kept stepper focus rings visible in forced colours ([e9b7cdb](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e9b7cdb81e6e6bbbf15d9dd3092c4f6d10756243))
+* **styles:** kept the feature grid inside the panel in every language ([9ea7a67](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/9ea7a6796547c3c9408e768f362f18c963da0da9))
+* **styles:** kept the panel readable in forced-colours mode ([9b7f3c9](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/9b7f3c9353bcbdbe863a173f53f42a79a4762cf7))
+* **styles:** raised the contrast of dark-mode value badges ([7842b61](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/7842b6106a658939aae47126e5d031b716884b3e)), references [#6ea8e6](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/6ea8e6) [#3b3b3b](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/3b3b3b) [#222](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/222)
+* **styles:** raised the dark-mode contrast of close, link and focus ([ff80784](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/ff807845e51004564f8faa96d77c90d7335763e0)), closes [#444](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/444) [#1b1b1b](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/1b1b1b), references [#ccc](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/ccc) [#0058a3](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/0058a3) [#6ea8e6](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/6ea8e6) [#333](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/333) [#2c2c2c](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/2c2c2c)
+* **tts:** used the page language and turned off when speech ended ([f2cb5aa](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/f2cb5aaeefd23fd49ff53f153c2d5bbd95165fab))
+
+### ♻️ Code Refactoring
+
+* **i18n:** removed translations the panel never shows ([3bd40a5](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/3bd40a55c4daf2152cda6db9cf1946c2b63ad872))
+* **panel:** built the panel once and updated controls in place ([4736730](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/47367303c1aed042f48b50d50d35630aa0508b74))
+
 ## [1.5.2](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.5.1...v1.5.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
