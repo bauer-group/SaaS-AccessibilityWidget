@@ -1,6 +1,6 @@
 import { build, context, type BuildOptions } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -143,6 +143,26 @@ async function writeIntegrity(version: string): Promise<void> {
   console.log(lines.join('\n'));
 }
 
+/**
+ * dist/size.json (QA-12): raw, gzip and brotli bytes of each shipped file,
+ * compressed as scripts/measure-size.ts measures them. The sizes quoted in
+ * README and docs are approximations of these numbers;
+ * scripts/docs/check-sizes.mjs (pnpm docs:check) fails when a quoted size
+ * is more than 15 % off.
+ */
+async function writeSizes(version: string): Promise<void> {
+  const files: Record<string, { raw: number; gzip: number; brotli: number }> = {};
+  for (const f of [LOADER_FILE, CORE_FILE, CSS_FILE]) {
+    const buf = await readFile(resolve(dist, f));
+    files[f] = {
+      raw: buf.length,
+      gzip: gzipSync(buf).length,
+      brotli: brotliCompressSync(buf).length,
+    };
+  }
+  await writeFile(resolve(dist, 'size.json'), JSON.stringify({ version, files }, null, 2) + '\n');
+}
+
 async function main(): Promise<void> {
   // Version source: packages/widget/package.json — semantic-release commits the
   // released version there (pkgRoot + @semantic-release/git), and CI builds the
@@ -169,7 +189,7 @@ async function main(): Promise<void> {
     __AW_CORE_SRI__: JSON.stringify(coreSri),
     __AW_CSS_SRI__: JSON.stringify(cssSri),
   });
-  if (!watch) await writeIntegrity(version);
+  if (!watch) await Promise.all([writeIntegrity(version), writeSizes(version)]);
 }
 
 main().catch((err) => {
