@@ -104,7 +104,7 @@ This widget must **hold itself to its own standards**. Before every release:
 - All features reachable by keyboard
 - FAB + panel meet WCAG 2.1 AA contrast (4.5:1)
 
-CI runs axe-core (WCAG 2.2 A/AA, EN 301 549 tags) on the FAB and the open panel in Chromium, Firefox and WebKit ([TESTING.md](./TESTING.md)). The WCAG scan of the demo site runs outside this repo.
+CI runs axe-core (WCAG 2.2 A/AA, EN 301 549 tags) on the FAB and the open panel in Chromium, Firefox and WebKit, and on every built demo page except the scanner target under `/test/` (`pnpm e2e:demo`); see [TESTING.md](./TESTING.md).
 
 ## Release (semantic-release, Conventional Commits)
 
@@ -235,7 +235,7 @@ Dieses Widget muss sich **an den eigenen Standards messen lassen**. Vor jedem Re
 - Alle Features per Tastatur erreichbar
 - FAB + Panel passen WCAG 2.1 AA Kontrast (4.5:1)
 
-Die CI prüft FAB und geöffnetes Panel mit axe-core (Tags für WCAG 2.2 A/AA und EN 301 549) in Chromium, Firefox und WebKit ([TESTING.md](./TESTING.md#-deutsch)). Der WCAG-Scan der Demo-Seite läuft außerhalb dieses Repos.
+Die CI prüft FAB und geöffnetes Panel mit axe-core (Tags für WCAG 2.2 A/AA und EN 301 549) in Chromium, Firefox und WebKit, dazu jede gebaute Demo-Seite außer dem Scanner-Testziel unter `/test/` (`pnpm e2e:demo`); siehe [TESTING.md](./TESTING.md#-deutsch).
 
 ### Release (semantic-release, Conventional Commits)
 
