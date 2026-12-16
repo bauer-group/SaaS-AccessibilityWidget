@@ -22,6 +22,7 @@ import {
   type WidgetConfig,
   type WidgetState,
 } from './types/index.js';
+import type { AccessibilityWidgetApi } from './types/global.js';
 import { CRITICAL_CSS, FAB_CSS } from './styles/critical.js';
 import { applyHostEffects } from './shared/host-effects.js';
 import { readStored, sanitizeState } from './shared/state.js';
@@ -844,7 +845,7 @@ function loadPanel(): Promise<CoreApi> {
  * (PLAT-11): settings never apply without the FAB that undoes them. After
  * a destroy() while the core loaded, they have no effect.
  */
-const publicApi = {
+const publicApi: AccessibilityWidgetApi = {
   open(opts?: Parameters<CoreApi['open']>[0]): Promise<void> {
     mount();
     return loadPanel().then((c) => {

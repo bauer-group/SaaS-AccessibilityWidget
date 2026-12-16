@@ -62,6 +62,10 @@ When a single-page app replaced or emptied `<body>` (Turbo Drive, htmx, Astro vi
 
 A setting changed in one tab or window showed in the other tabs of your site only after a reload. Now they apply it at once, through the browser's `storage` event: the effects on the page, the button's corner and an open panel, also its language. They dispatch `stateChange` with the new state, so a `stateChange` listener now also runs for changes made in another tab. They store nothing themselves, so two tabs never echo each other's changes.
 
+### Typed `window.AccessibilityWidget` and events
+
+The package's types now declare the page globals: importing any type from `@bauer-group/accessibility-widget` types `window.AccessibilityWidget` as `AccessibilityWidgetApi`, `window.AccessibilityWidgetConfig` as `WidgetConfig` and the `accessibility-widget:*` events in `DocumentEventMap`. If your code declares `AccessibilityWidget` or `AccessibilityWidgetConfig` on `Window` itself with another type, TypeScript now reports error TS2717 ("Subsequent property declarations must have the same type"): remove your declaration and use the package's. Nothing changes at runtime.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -131,6 +135,10 @@ Ersetzte oder leerte eine Single-Page-App den `<body>` (Turbo Drive, htmx, Astro
 #### Einstellungen folgen anderen Tabs
 
 Eine in einem Tab oder Fenster geänderte Einstellung erschien in den anderen Tabs deiner Website erst nach einem Neuladen. Jetzt übernehmen sie sie sofort, über das `storage`-Event des Browsers: die Wirkung auf der Seite, die Ecke des Buttons und ein offenes Panel, auch seine Sprache. Sie senden `stateChange` mit dem neuen State, ein `stateChange`-Listener läuft also nun auch bei Änderungen in einem anderen Tab. Selbst speichern sie nichts, damit sich zwei Tabs nie gegenseitig ihre Änderungen zurückspielen.
+
+#### Typisiertes `window.AccessibilityWidget` und Events
+
+Die Typen des Pakets deklarieren jetzt die Seiten-Globals: Wer einen beliebigen Typ aus `@bauer-group/accessibility-widget` importiert, erhält `window.AccessibilityWidget` als `AccessibilityWidgetApi`, `window.AccessibilityWidgetConfig` als `WidgetConfig` und die `accessibility-widget:*`-Events in `DocumentEventMap` typisiert. Deklariert dein Code `AccessibilityWidget` oder `AccessibilityWidgetConfig` selbst auf `Window` mit einem anderen Typ, meldet TypeScript jetzt den Fehler TS2717 („Subsequent property declarations must have the same type“): die eigene Deklaration entfernen und die des Pakets verwenden. Zur Laufzeit ändert sich nichts.
 
 #### `respectReducedMotion` veraltet
 

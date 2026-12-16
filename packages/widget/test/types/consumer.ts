@@ -1,0 +1,77 @@
+/**
+ * Type-level consumer fixture (DOC-10), compiled by `test:types` (see
+ * tsconfig.json here) and never run: what an app writes against the
+ * published types. A `@ts-expect-error` line must fail to compile, so a
+ * type that turns too loose fails the check too.
+ */
+import type {
+  AccessibilityWidgetApi,
+  Locale,
+  ProfileId,
+  WidgetConfig,
+  WidgetEventMap,
+  WidgetState,
+} from '@bauer-group/accessibility-widget';
+
+// The config global, typed by importing the package's types.
+export const config: WidgetConfig = { locale: 'de', position: 'bottom-left', storageKey: 'shop' };
+window.AccessibilityWidgetConfig = config;
+
+// @ts-expect-error not a corner
+window.AccessibilityWidgetConfig = { position: 'middle' };
+
+/** Every method of the runtime API, the Phase 2 and 3 additions included. */
+export async function useApi(): Promise<WidgetState | null> {
+  const aw: AccessibilityWidgetApi | undefined = window.AccessibilityWidget;
+  if (!aw) return null;
+  await aw.open({ locale: 'auto', statementUrl: '/accessibility', trigger: document.body });
+  aw.close();
+  await aw.set('fontSize', true);
+  await aw.set('contrastMode', 'dark');
+  const applied: boolean = await aw.applyProfile('visionImpaired');
+  const switched: boolean = await aw.setLocale('fr');
+  aw.setPosition({ x: 40, y: 200 });
+  aw.setPosition(null);
+  aw.destroy();
+  aw.mount();
+  const off: () => void = aw.on('stateChange', ({ state }) => {
+    const contrast: boolean = state.features.contrast;
+    return contrast;
+  });
+  off();
+  aw.on('error', ({ phase, url }) => [phase, url]);
+  const version: string = aw.version;
+
+  // @ts-expect-error not a widget event
+  aw.on('changed', () => undefined);
+  // @ts-expect-error not a locale
+  await aw.open({ locale: 'xx' });
+  // @ts-expect-error read-only
+  aw.version = '2.0.0';
+  // @ts-expect-error `reset()` takes no argument
+  aw.reset(true);
+
+  return applied && switched && version ? aw.getState() : null;
+}
+
+// The events on document, with their detail types.
+document.addEventListener('accessibility-widget:profileApplied', (e) => {
+  const profile: ProfileId = e.detail.profile;
+  const state: WidgetState = e.detail.state;
+  return [profile, state];
+});
+document.addEventListener('accessibility-widget:localeChanged', (e) => {
+  const locale: Locale = e.detail.locale;
+  return locale;
+});
+document.addEventListener('accessibility-widget:open', (e) => e.detail.trigger?.focus());
+document.addEventListener('accessibility-widget:error', (e) => {
+  const detail: WidgetEventMap['error'] = e.detail;
+  const phase: 'core-load' | 'css-load' | 'trusted-types' | 'locale-load' = detail.phase;
+  return phase;
+});
+document.addEventListener('accessibility-widget:error', (e) => {
+  // @ts-expect-error `url` is a string
+  const url: number = e.detail.url;
+  return url;
+});

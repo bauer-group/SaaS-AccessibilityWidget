@@ -227,6 +227,8 @@ In the panel a profile is a toggle: pressed (`aria-pressed`) while all its setti
 
 `destroy()` removes everything the widget added: the button, the panel, the reading aids, speech, its styles and the `<script>` and stylesheet it added to `<head>`, every attribute and custom property it set on `<html>`, and its listeners; animations and media it paused play again. The stored settings and your `on()` subscriptions stay. `mount()`, running the loader script again, or a call of `open()`, `set()`, `applyProfile()` or `setLocale()` brings the widget back with the settings stored by then. The loader reads `AccessibilityWidgetConfig` only when it first runs. The stylesheet of the optional prepaint script stays; its rules apply only while the widget's attributes are on `<html>`.
 
+**TypeScript:** importing any type from the package also declares the page globals: `window.AccessibilityWidget` (`AccessibilityWidgetApi`), `window.AccessibilityWidgetConfig` (`WidgetConfig`) and the events on `document` (`DocumentEventMap`), so `document.addEventListener('accessibility-widget:open', (e) => e.detail.trigger)` knows its `detail`. With no type to import, `import type {} from '@bauer-group/accessibility-widget';` is enough. A declaration of these globals of your own is no longer needed ([migration guide](../../docs/migration.md)).
+
 ### Examples
 
 ```js
@@ -523,6 +525,8 @@ Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle
 | `mount()`           | `void`                | Widget nach `destroy()` wieder einbinden; ändert nichts, solange es eingebunden ist                          |
 
 `destroy()` entfernt alles, was das Widget hinzugefügt hat: den Button, das Panel, die Lesehilfen, die Sprachausgabe, seine Styles und das `<script>` und Stylesheet, die es in `<head>` eingefügt hat, jedes Attribut und jede Custom Property, die es auf `<html>` gesetzt hat, und seine Listener; von ihm pausierte Animationen und Medien laufen weiter. Die gespeicherten Einstellungen und deine `on()`-Abonnements bleiben. `mount()`, ein erneuter Lauf des Loader-Skripts oder ein Aufruf von `open()`, `set()`, `applyProfile()` oder `setLocale()` bringt das Widget mit den bis dahin gespeicherten Einstellungen zurück. Der Loader liest `AccessibilityWidgetConfig` nur bei seinem ersten Lauf. Das Stylesheet des optionalen Prepaint-Skripts bleibt; seine Regeln greifen nur, solange die Attribute des Widgets auf `<html>` stehen.
+
+**TypeScript:** Wer einen beliebigen Typ aus dem Paket importiert, erhält auch die Seiten-Globals deklariert: `window.AccessibilityWidget` (`AccessibilityWidgetApi`), `window.AccessibilityWidgetConfig` (`WidgetConfig`) und die Events auf `document` (`DocumentEventMap`), sodass `document.addEventListener('accessibility-widget:open', (e) => e.detail.trigger)` sein `detail` kennt. Ohne Typ zum Importieren genügt `import type {} from '@bauer-group/accessibility-widget';`. Eine eigene Deklaration dieser Globals ist nicht mehr nötig ([Migrationsleitfaden](../../docs/migration.md#-deutsch)).
 
 #### Beispiele
 

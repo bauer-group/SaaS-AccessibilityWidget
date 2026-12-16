@@ -1,0 +1,20 @@
+{
+  // Type-level consumer fixture (DOC-10): `pnpm --filter @bauer-group/accessibility-widget
+  // test:types` after `pnpm build`. Compiles consumer.ts as an app would, against the BUILT
+  // declarations in dist/, which it reaches by the package's own name through the exports map.
+  // Strict, without Node types and with the declarations checked (skipLibCheck off), so a
+  // published .d.ts that needs @types/node or does not compile fails here.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "types": [],
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": false,
+    "noEmit": true
+  },
+  "files": ["consumer.ts"]
+}

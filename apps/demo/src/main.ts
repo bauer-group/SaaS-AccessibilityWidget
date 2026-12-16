@@ -1,25 +1,8 @@
-import type { WidgetConfig, WidgetState } from '@bauer-group/accessibility-widget';
+// The package's types declare window.AccessibilityWidget, its config and events.
+import type {} from '@bauer-group/accessibility-widget';
 import { applyI18n, detectLang, wireLangToggle, t } from './i18n';
 import { renderChrome } from './chrome';
 import { wireConfigPlayground } from './config-playground';
-
-declare global {
-  interface Window {
-    AccessibilityWidget?: {
-      open(opts?: Record<string, unknown>): Promise<void>;
-      close(): void;
-      reset(): void;
-      set(id: string, value: unknown): Promise<void>;
-      applyProfile(id: string): Promise<boolean>;
-      setLocale(locale: string): Promise<boolean>;
-      setPosition(pos: { x: number; y: number } | null): void;
-      getState(): WidgetState | null;
-      on(name: string, handler: (detail: unknown) => void): () => void;
-      version?: string;
-    };
-    AccessibilityWidgetConfig?: WidgetConfig;
-  }
-}
 
 const DEMO_LOCALE_KEY = 'aw-demo-locale';
 const MAX_EVENT_LOG = 30;
