@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 import { cornerForPoint, openPanel, type PanelHandle } from '../src/panel/panel.js';
 import { resolveConfig } from '../src/config.js';
 import type { Position } from '../src/types/index.js';
@@ -93,5 +93,68 @@ describe('panel anchor follows a moved FAB', () => {
   it('uses the configured corner when no FAB is present', () => {
     const { root } = open('top-left');
     expect(root.className).toContain('aw-panel--top-left');
+  });
+});
+
+// PLAT-13: widget.css tethers an .aw-anchored panel to the FAB.
+describe('panel anchoring to the FAB', () => {
+  let handle: PanelHandle | null = null;
+  let supports: MockInstance<typeof CSS.supports>;
+
+  function open(fab: 'rendered' | 'hidden' | 'none'): HTMLElement {
+    if (fab !== 'none') {
+      const el = document.createElement('button');
+      el.setAttribute('data-aw-fab', '1');
+      if (fab === 'rendered') el.getClientRects = () => [new DOMRect(0, 0, 48, 48)] as never;
+      document.body.appendChild(el);
+    }
+    handle = openPanel({
+      config: resolveConfig({}, 'en'),
+      locale: 'en',
+      state: createDefaultState(),
+      onClose: () => {},
+      onStateChange: () => {},
+    });
+    return handle.root;
+  }
+
+  beforeEach(() => {
+    document.body.replaceChildren();
+    supports = vi.spyOn(CSS, 'supports');
+  });
+
+  afterEach(() => {
+    handle?.destroy();
+    handle = null;
+    supports.mockRestore();
+  });
+
+  it('is anchored to a rendered FAB where position-area works', () => {
+    supports.mockReturnValue(true);
+    const root = open('rendered');
+    expect(supports).toHaveBeenCalledWith('position-area', 'top');
+    expect(root.className).toBe('aw-panel aw-panel--bottom-right aw-anchored');
+  });
+
+  it('keeps the corner insets without anchor positioning', () => {
+    supports.mockReturnValue(false);
+    expect(open('rendered').classList.contains('aw-anchored')).toBe(false);
+  });
+
+  it('keeps the corner insets without a FAB or with a hidden one', () => {
+    supports.mockReturnValue(true);
+    expect(open('hidden').classList.contains('aw-anchored')).toBe(false);
+    handle?.destroy();
+    document.body.replaceChildren();
+    expect(open('none').classList.contains('aw-anchored')).toBe(false);
+  });
+
+  it('keeps anchoring when a corner button moves FAB and panel', () => {
+    supports.mockReturnValue(true);
+    const root = open('rendered');
+    root
+      .querySelector<HTMLButtonElement>('[data-aw-action="position"][data-v="top-left"]')!
+      .click();
+    expect(root.className).toBe('aw-panel aw-panel--top-left aw-anchored');
   });
 });

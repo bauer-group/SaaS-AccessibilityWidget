@@ -111,8 +111,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +57 B for ARCH-09 (the panel's loading state while a locale pack loads:
   // dimmed after 0.2 s by a delayed animation, progress cursor).
   // +12 B for PLAT-06 (the panel as a popover: the browser's popover inset,
-  // margin, border and fit-content height undone).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 554 },
+  // margin, border and fit-content height undone). +169 B for PLAT-13 (the
+  // panel tethered to the FAB by CSS anchor positioning: the FAB as anchor,
+  // an area per corner, the flip to the side with more room, gap and height
+  // cap in that area; no FAB zoom while the panel is open, because the
+  // FAB's transform would move the panel).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 723 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical

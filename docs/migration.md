@@ -46,6 +46,10 @@ The panel was marked as a modal dialog (`aria-modal="true"`) and kept keyboard f
 - The panel follows the button in the focus order: Tab from the button enters the panel, Shift+Tab from its first control returns to the button, Tab after its last control goes on into the page. The panel element now comes right after the button in the DOM, not at the end of `<body>`.
 - Escape still closes the panel wherever focus is, but no longer when a page control has already handled the key (`preventDefault()`). Focus returns to the button only from inside the panel; focus on the page stays where it is instead of moving to the button. The same applies to `AccessibilityWidget.close()`.
 
+### The panel opens next to a moved button
+
+Where the browser supports CSS anchor positioning, the panel is tethered to the button: above a button at the bottom, below one at the top, and flipped to the side with more room. A button moved with `draggableFab` or `setPosition()` used to take the panel to the viewport corner nearest to it; now the panel opens right next to the button and follows it while open. A panel the visitor dragged stays where it was put, and the full-screen view on small screens is unchanged. While the panel is open, the button no longer grows on hover or focus. Browsers without anchor positioning keep the placement of 1.6.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -99,6 +103,10 @@ Das Panel war als modaler Dialog ausgezeichnet (`aria-modal="true"`) und hielt d
 - Wo der Browser die Popover-API unterstützt, ist das Panel ein manuelles Popover im Top Layer: über jedem Element der Seite, gleich welcher `z-index`, und es bleibt offen, wenn auf die Seite geklickt wird. Ohne Popover-API ist es wie bisher positioniert, mit `z-index: 2147483647`. `zIndex` setzt weiterhin nur den z-index des Buttons.
 - Das Panel folgt dem Button in der Fokusreihenfolge: Tab vom Button führt ins Panel, Umschalt+Tab vom ersten Bedienelement zurück zum Button, Tab nach dem letzten geht auf der Seite weiter. Das Panel-Element steht jetzt im DOM direkt nach dem Button, nicht am Ende von `<body>`.
 - Escape schließt das Panel weiterhin, wo auch immer der Fokus steht, aber nicht mehr, wenn ein Bedienelement der Seite die Taste schon behandelt hat (`preventDefault()`). Der Fokus kehrt nur aus dem Panel zum Button zurück; ein Fokus auf der Seite bleibt, wo er ist, statt zum Button zu springen. Dasselbe gilt für `AccessibilityWidget.close()`.
+
+#### Das Panel öffnet neben einem verschobenen Button
+
+Wo der Browser CSS Anchor Positioning unterstützt, hängt das Panel am Button: über einem Button unten, unter einem Button oben, und es wechselt auf die Seite mit mehr Platz. Ein mit `draggableFab` oder `setPosition()` verschobener Button brachte das Panel bisher in die ihm nächste Ecke des Viewports; jetzt öffnet das Panel direkt neben dem Button und folgt ihm, solange es offen ist. Ein von Besucher:innen verschobenes Panel bleibt, wo es abgelegt wurde, und die Vollbildansicht auf kleinen Bildschirmen bleibt unverändert. Solange das Panel offen ist, wird der Button bei Hover oder Fokus nicht mehr größer. Browser ohne Anchor Positioning behalten die Platzierung von 1.6.
 
 #### `respectReducedMotion` veraltet
 

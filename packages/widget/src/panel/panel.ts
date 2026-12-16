@@ -222,6 +222,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // browser has the API: in the top layer, above any z-index, and never
   // closed by a click on the page (light dismiss), only by the visitor.
   const popover = 'showPopover' in HTMLElement.prototype;
+  // PLAT-13: tethered to a rendered FAB where CSS anchor positioning works
+  // (widget.css); otherwise at the corner insets.
+  const anchored = !!fab?.getClientRects().length && CSS.supports('position-area', 'top');
 
   // Status messages (WCAG 4.1.3). The root's first child, visually hidden.
   const liveEl = make('div', {
@@ -230,7 +233,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   });
 
   const root = make('div', {
-    class: `aw-panel aw-panel--${anchor}`,
+    class: `aw-panel aw-panel--${anchor}${anchored ? ' aw-anchored' : ''}`,
     attrs: {
       id: 'aw-panel',
       role: 'dialog',

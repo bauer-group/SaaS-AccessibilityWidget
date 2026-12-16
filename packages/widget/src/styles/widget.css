@@ -73,6 +73,51 @@
 .aw-panel--top-left {
   left: var(--aw-l, 20px);
 }
+/* PLAT-13: with CSS anchor positioning (panel.ts adds .aw-anchored) the
+   panel is tethered to the FAB, a dragged one too: above a bottom FAB,
+   below a top one, toward the middle of the viewport, flipped to the side
+   with more room, 12px from the FAB. Percentages now refer to that area,
+   so the panel shrinks to it and keeps the FAB's insets from the far
+   viewport edges (max-width above). A panel the visitor dragged stays
+   where it was put; the full-screen sheet does not move. */
+.aw-fab {
+  anchor-name: --aw-fab;
+}
+/* An anchor's transform moves what is anchored to it, in Chromium and
+   WebKit possibly only at the panel's next layout: no hover or focus zoom
+   of the FAB while its panel is open, and none fading out as it opens.
+   [data-aw-fab] outweighs the zoom rule of the critical CSS. */
+.aw-fab[data-aw-fab][aria-expanded='true'] {
+  transform: none;
+  transition: none;
+}
+@media (width > 520px) and (height > 520px) {
+  .aw-anchored:not([data-aw-moved]) {
+    position-anchor: --aw-fab;
+    inset: auto;
+    position-try: most-height flip-block;
+    &.aw-panel--bottom-right {
+      position-area: top span-left;
+    }
+    &.aw-panel--bottom-left {
+      position-area: top span-right;
+    }
+    &.aw-panel--top-right {
+      position-area: bottom span-left;
+    }
+    &.aw-panel--top-left {
+      position-area: bottom span-right;
+    }
+    &:is(.aw-panel--bottom-right, .aw-panel--bottom-left) {
+      margin-bottom: 12px;
+      max-height: calc(100% - var(--aw-t) - 12px);
+    }
+    &:is(.aw-panel--top-right, .aw-panel--top-left) {
+      margin-top: 12px;
+      max-height: calc(100% - var(--aw-b) - 12px);
+    }
+  }
+}
 
 .aw-header {
   display: flex;
