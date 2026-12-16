@@ -132,6 +132,20 @@ describe('locale detection', () => {
     expect(fab.getAttribute('aria-label')).toContain('Réglages');
   });
 
+  // WCAG 3.1.2 (FEAT-11): the built-in name may differ from the page language.
+  it('marks the built-in FAB name with its language', async () => {
+    document.documentElement.lang = 'en';
+    const fab = await bootLoader({ locale: 'fr' });
+    expect(fab.lang).toBe('fr');
+    document.documentElement.removeAttribute('lang');
+  });
+
+  it('leaves a host buttonLabel in the page language', async () => {
+    const fab = await bootLoader({ locale: 'fr', buttonLabel: 'Accessibility' });
+    expect(fab.getAttribute('aria-label')).toBe('Accessibility');
+    expect(fab.hasAttribute('lang')).toBe(false);
+  });
+
   it('rejects an invalid state.locale rather than trusting it blindly', async () => {
     const fab = await bootLoader({ locale: 'de' }, {
       features: {},

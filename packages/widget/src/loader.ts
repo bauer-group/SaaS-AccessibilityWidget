@@ -331,6 +331,10 @@ function renderFab(): void {
     corner && /^(top|bottom)-(left|right)$/.test(corner) ? corner : cfg.position
   }`;
   btn.setAttribute('aria-label', label);
+  // WCAG 3.1.2: the built-in name is in the widget's language, which a
+  // configured locale or a visitor's choice can set apart from the page's.
+  // A host's own buttonLabel keeps the page language.
+  if (!userCfg.buttonLabel) btn.lang = locale;
   btn.setAttribute('aria-haspopup', 'dialog');
   btn.setAttribute('aria-controls', 'aw-panel');
   btn.setAttribute('aria-expanded', 'false');
