@@ -1,0 +1,8 @@
+# Link check exclusions (DOC-12), one regular expression per line.
+# Only hosts that reject automated clients or are placeholders belong here,
+# never a link that is actually broken.
+
+# npm answers automated clients with 403 Forbidden.
+^https://www\.npmjs\.com/
+# Local preview and dev servers in examples.
+^https?://(localhost|127\.0\.0\.1)(:\d+)?/
