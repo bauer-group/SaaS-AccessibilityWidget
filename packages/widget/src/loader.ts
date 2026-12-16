@@ -200,9 +200,14 @@ const LABELS: Record<Locale, string> = {
   lv: 'Pieejamības iestatījumi',
 };
 
-if (window.__accessibilityWidgetLoaded) {
-  // Idempotent: a second loader tag is a no-op.
-} else {
+/**
+ * A second loader tag on the page is a no-op: it neither boots nor replaces
+ * the public API (whose own core promise and Trusted Types policy would
+ * collide with the first copy's). `=== true`, as markup can define the
+ * global too (DOM clobbering) and an element is no flag.
+ */
+const isFirstCopy = window.__accessibilityWidgetLoaded !== true;
+if (isFirstCopy) {
   window.__accessibilityWidgetLoaded = true;
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });
@@ -711,4 +716,4 @@ const publicApi = {
   version: __AW_VERSION__,
 };
 
-window.AccessibilityWidget = publicApi;
+if (isFirstCopy) window.AccessibilityWidget = publicApi;

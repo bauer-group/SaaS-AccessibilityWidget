@@ -843,6 +843,29 @@ describe('public API — AccessibilityWidget global', () => {
     } as unknown as WidgetState);
     expect(window.AccessibilityWidget!.getState()?.features.grayscale).toBe(true);
   });
+
+  // A second loader tag (CMS plugin + manual snippet) must not replace the
+  // API: its own core promise and Trusted Types policy would collide.
+  it('leaves the first copy in charge when a second loader runs', async () => {
+    await bootLoader();
+    const api = window.AccessibilityWidget;
+    vi.resetModules();
+    await import('../src/loader.js');
+    expect(window.AccessibilityWidget).toBe(api);
+    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+  });
+
+  // Markup can define the load flag too: <a id="__accessibilityWidgetLoaded">.
+  it('boots although markup defines the load flag', async () => {
+    document.body.replaceChildren();
+    window.AccessibilityWidgetConfig = undefined;
+    (window as unknown as Record<string, unknown>).__accessibilityWidgetLoaded =
+      document.createElement('a');
+    vi.resetModules();
+    await import('../src/loader.js');
+    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    expect(window.__accessibilityWidgetLoaded).toBe(true);
+  });
 });
 
 describe('keyboard shortcut (configurable, disableable)', () => {

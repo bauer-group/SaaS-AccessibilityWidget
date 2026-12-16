@@ -47,8 +47,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +67 B over that cap for SEC-02, closing the ways injected markup or a
   // polluted Object.prototype could pick the URL that gets the nonce: the
   // config read as own properties of a script-set object, currentScript
-  // read through Document.prototype.
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 67 },
+  // read through Document.prototype. +11 B for SEC-02 (a second loader tag
+  // is a full no-op; markup cannot set the load flag).
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 78 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
