@@ -957,6 +957,20 @@ describe('keyboard shortcut (configurable, disableable)', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  // Regression: a combo without a letter or digit has no code, and an
+  // autofill event has none either, so undefined === undefined matched and
+  // picking an autofill suggestion opened the panel.
+  it('ignores keydown events without a key for a shortcut without a code', async () => {
+    for (const key of ['F2', 'Escape']) {
+      const fab = await bootLoader({ keyboardShortcut: key.toLowerCase() });
+      const spy = vi.spyOn(fab, 'click');
+      document.dispatchEvent(new Event('keydown', { bubbles: true }));
+      expect(spy, key).not.toHaveBeenCalled();
+      press(key, {}, key);
+      expect(spy, key).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it('disables the shortcut when keyboardShortcut is false', async () => {
     const fab = await bootLoader({ keyboardShortcut: false });
     const spy = vi.spyOn(fab, 'click');

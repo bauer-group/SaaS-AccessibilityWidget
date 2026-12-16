@@ -155,8 +155,9 @@ function parseShortcut(spec: string | false | undefined): ShortcutSpec | null {
 function matchesShortcut(e: KeyboardEvent, s: ShortcutSpec): boolean {
   return (
     modifierMask(e) === s.mods &&
-    // String(): autofill fires keydown events without a key.
-    (String(e.key).toLowerCase() === s.key || ((s.mods & 3) < 3 && e.code === s.code))
+    // String(): autofill fires keydown events without a key or code. A combo
+    // without a letter or digit (F2, Escape) has no code to compare.
+    (String(e.key).toLowerCase() === s.key || (!!s.code && (s.mods & 3) < 3 && e.code === s.code))
   );
 }
 
