@@ -30,24 +30,38 @@ The widget works **with no configuration**. Optionally, the host controls it thr
 ></script>
 ```
 
-### Most-used fields
+### All fields
 
-| Field                            | Purpose                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `locale`                         | Initial locale (otherwise auto-detected). 29 locales, RTL for ar/fa/ur/he |
-| `primaryColor`                   | Accent color (FAB + panel)                                                |
-| `corePath` / `cssPath`           | Core/CSS URLs — for **self-hosting** (see [usage.md](./usage.md))         |
-| `coreIntegrity` / `cssIntegrity` | SRI hashes for core/CSS (`sha384-…`)                                      |
-| `statementUrl`                   | Link to your accessibility statement (rendered in the panel footer)       |
-| `disabledFeatures`               | Feature IDs removed entirely from the panel (e.g. `['tts']`)              |
-| `initialFeatures`                | Features enabled for first-time visitors                                  |
-| `draggableFab`                   | Let users move the FAB via mouse / touch / keyboard                       |
-| `keyboardShortcut`               | Toggle shortcut (default `'alt+shift+k'`; `false` disables it)            |
-| `storageKey`                     | localStorage key (configurable)                                           |
-| `hidePoweredBy`                  | Hide the "Powered by" line (white-label)                                  |
-| `debug`                          | `console.warn` on validation issues                                       |
+Every field is optional; an invalid value falls back to its default (with `debug: true`, a console warning says why). The TypeScript type is `WidgetConfig`, exported by `@bauer-group/accessibility-widget`; this table follows its TSDoc.
 
-> **Full field-by-field reference** (every type, default, and validation rule) lives in the package README: [`packages/widget/README.md`](../packages/widget/README.md#vollständige-config-referenz).
+| Field                  | Type                                                           | Default                  | Purpose                                                                                                                                                                              |
+| ---------------------- | -------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `corePath`             | `string`                                                       | next to the loader¹      | URL of the on-demand core bundle (self-hosting: [usage.md](./usage.md))                                                                                                              |
+| `cssPath`              | `string`                                                       | next to the loader¹      | URL of the widget stylesheet                                                                                                                                                         |
+| `coreIntegrity`        | `string \| null`                                               | the loader's build hash² | SRI hash of the core (`sha384-…`, as in `dist/integrity.txt`)                                                                                                                        |
+| `cssIntegrity`         | `string \| null`                                               | the loader's build hash² | SRI hash of the stylesheet                                                                                                                                                           |
+| `locale`               | `Locale \| 'auto'`                                             | `'auto'`                 | Panel language. `'auto'`: `<html lang>`, else the browser language, else `de`. 29 locales; right to left for `ar`, `fa`, `he`, `ur`                                                  |
+| `position`             | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`         | FAB corner; the panel opens beside it, on RTL pages too                                                                                                                              |
+| `offset`               | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }`       | Distance in px of FAB and panel from the corner, on top of the safe-area inset; makes room for chat widgets or cookie banners                                                        |
+| `zIndex`               | `number`                                                       | `2147483646`             | z-index of the FAB; lower it so page dialogs stack above                                                                                                                             |
+| `primaryColor`         | `string`                                                       | `'#0058a3'`              | FAB background, any valid CSS colour                                                                                                                                                 |
+| `buttonLabel`          | `string \| null`                                               | `null`                   | Accessible name of the FAB; `null`: the localised default                                                                                                                            |
+| `storageKey`           | `string`                                                       | `'accessibility-widget'` | localStorage key of the visitor's settings; one per brand on multi-tenant platforms                                                                                                  |
+| `initialFeatures`      | `Partial<Record<FeatureId, boolean>>`                          | `{}`                     | Features on for a visitor without stored settings. Applied without storing anything; the first change stores them with it, then the stored state wins                                |
+| `disabledFeatures`     | `FeatureId[]`                                                  | `[]`                     | Features hidden from the panel and skipped by profiles, e.g. `['tts']`                                                                                                               |
+| `statementUrl`         | `string`                                                       | —                        | Link to your accessibility statement in the panel footer. Only absolute `http(s)` / `mailto:` URLs (new tab) and relative paths (same tab); any other value renders no link          |
+| `disclaimer`           | `string`                                                       | —                        | Plain-text note in the panel footer above the "Powered by" line, e.g. where to send accessibility feedback. Never rendered as HTML                                                   |
+| `hidePoweredBy`        | `boolean`                                                      | `false`                  | Hide the "Powered by BAUER GROUP Accessibility-Widget" line (white label)                                                                                                            |
+| `draggableFab`         | `boolean`                                                      | `false`                  | Visitors can move the FAB by pointer or Shift+arrow keys; the position is stored under `storageKey`                                                                                  |
+| `keyboardShortcut`     | `string \| false`                                              | `'alt+shift+k'`          | Combo that opens the panel from anywhere, e.g. `'f2'` or `'ctrl+alt+a'` (modifiers `alt`, `ctrl`, `shift`, `meta` plus one key). `false` or an invalid string disables it. See below |
+| `respectReducedMotion` | `boolean`                                                      | `true`                   | Features that add motion respect `prefers-reduced-motion`                                                                                                                            |
+| `hideOnPrint`          | `boolean`                                                      | `true`                   | Hide the FAB when printing                                                                                                                                                           |
+| `debug`                | `boolean`                                                      | `false`                  | Report silent failures (storage quota, malformed stored state, failed loads, invalid config values) with `console.warn`                                                              |
+
+¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of that release). A bundled or inlined loader cannot see its URL and uses `/accessibility-widget/…`.
+² Only for those default URLs when the loader runs from the official CDN; otherwise `null`. Never for an explicit `corePath` / `cssPath`.
+
+The package README carries the same reference for npm readers: [`packages/widget/README.md`](../packages/widget/README.md#full-config-reference). `pnpm docs:check` (CI) fails when a `WidgetConfig` field is missing from either.
 
 ### Keyboard shortcuts
 
@@ -123,24 +137,38 @@ Das Widget funktioniert **ohne Konfiguration**. Optional steuert die Host-Seite 
 ></script>
 ```
 
-#### Meistgenutzte Felder
+#### Alle Felder
 
-| Feld                             | Zweck                                                                        |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| `locale`                         | Initiale Locale (sonst automatisch erkannt). 29 Locales, RTL für ar/fa/ur/he |
-| `primaryColor`                   | Akzentfarbe (FAB + Panel)                                                    |
-| `corePath` / `cssPath`           | Core-/CSS-URLs — für **Self-Hosting** (siehe [usage.md](./usage.md))         |
-| `coreIntegrity` / `cssIntegrity` | SRI-Hashes für Core/CSS (`sha384-…`)                                         |
-| `statementUrl`                   | Link zu deiner Barrierefreiheitserklärung (im Panel-Footer gerendert)        |
-| `disabledFeatures`               | Feature-IDs, die komplett aus dem Panel entfernt werden (z. B. `['tts']`)    |
-| `initialFeatures`                | Features, die für Erstbesucher aktiviert sind                                |
-| `draggableFab`                   | Erlaubt Usern, den FAB per Maus / Touch / Tastatur zu verschieben            |
-| `keyboardShortcut`               | Toggle-Shortcut (Default `'alt+shift+k'`; `false` deaktiviert ihn)           |
-| `storageKey`                     | localStorage-Key (konfigurierbar)                                            |
-| `hidePoweredBy`                  | Blendet die "Powered by"-Zeile aus (White-Label)                             |
-| `debug`                          | `console.warn` bei Validierungsproblemen                                     |
+Jedes Feld ist optional; ein ungültiger Wert fällt auf seinen Default zurück (mit `debug: true` sagt eine Konsolenwarnung, warum). Der TypeScript-Typ ist `WidgetConfig`, exportiert von `@bauer-group/accessibility-widget`; die Tabelle folgt seinem TSDoc.
 
-> **Vollständige Feld-für-Feld-Referenz** (jeder Typ, Default und jede Validierungsregel) liegt im Package-README: [`packages/widget/README.md`](../packages/widget/README.md#vollständige-config-referenz).
+| Feld                   | Typ                                                            | Default                  | Zweck                                                                                                                                                                                                            |
+| ---------------------- | -------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `corePath`             | `string`                                                       | neben dem Loader¹        | URL des On-Demand-Core-Bundles (Self-Hosting: [usage.md](./usage.md))                                                                                                                                            |
+| `cssPath`              | `string`                                                       | neben dem Loader¹        | URL des Widget-Stylesheets                                                                                                                                                                                       |
+| `coreIntegrity`        | `string \| null`                                               | Hash des Loader-Builds²  | SRI-Hash des Core (`sha384-…`, wie in `dist/integrity.txt`)                                                                                                                                                      |
+| `cssIntegrity`         | `string \| null`                                               | Hash des Loader-Builds²  | SRI-Hash des Stylesheets                                                                                                                                                                                         |
+| `locale`               | `Locale \| 'auto'`                                             | `'auto'`                 | Panel-Sprache. `'auto'`: `<html lang>`, sonst die Browsersprache, sonst `de`. 29 Locales; rechts nach links für `ar`, `fa`, `he`, `ur`                                                                           |
+| `position`             | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`         | FAB-Ecke; das Panel öffnet daneben, auch auf RTL-Seiten                                                                                                                                                          |
+| `offset`               | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }`       | Abstand in px von FAB und Panel zur Ecke, zusätzlich zur Safe Area; schafft Platz für Chat-Widgets oder Cookie-Banner                                                                                            |
+| `zIndex`               | `number`                                                       | `2147483646`             | z-index des FAB; senken, damit Dialoge der Seite darüber liegen                                                                                                                                                  |
+| `primaryColor`         | `string`                                                       | `'#0058a3'`              | FAB-Hintergrund, jede gültige CSS-Farbe                                                                                                                                                                          |
+| `buttonLabel`          | `string \| null`                                               | `null`                   | Zugänglicher Name des FAB; `null`: der lokalisierte Default                                                                                                                                                      |
+| `storageKey`           | `string`                                                       | `'accessibility-widget'` | localStorage-Key der Einstellungen; auf Multi-Tenant-Plattformen einer pro Marke                                                                                                                                 |
+| `initialFeatures`      | `Partial<Record<FeatureId, boolean>>`                          | `{}`                     | Features, die für Besucher:innen ohne gespeicherte Einstellungen an sind. Wirken ohne zu speichern; die erste Änderung speichert sie mit, danach gewinnt das Gespeicherte                                        |
+| `disabledFeatures`     | `FeatureId[]`                                                  | `[]`                     | Features, die das Panel nicht zeigt und Profile überspringen, z. B. `['tts']`                                                                                                                                    |
+| `statementUrl`         | `string`                                                       | —                        | Link zu deiner Barrierefreiheitserklärung im Panel-Footer. Nur absolute `http(s)`-/`mailto:`-URLs (neuer Tab) und relative Pfade (gleicher Tab); jeder andere Wert erzeugt keinen Link                           |
+| `disclaimer`           | `string`                                                       | —                        | Hinweis als reiner Text im Panel-Footer über der „Powered by“-Zeile, z. B. wohin Feedback zur Barrierefreiheit geht. Nie als HTML gerendert                                                                      |
+| `hidePoweredBy`        | `boolean`                                                      | `false`                  | Blendet die Zeile „Powered by BAUER GROUP Accessibility-Widget“ aus (White Label)                                                                                                                                |
+| `draggableFab`         | `boolean`                                                      | `false`                  | Besucher:innen können den FAB per Zeiger oder Umschalt+Pfeiltasten verschieben; die Position wird unter `storageKey` gespeichert                                                                                 |
+| `keyboardShortcut`     | `string \| false`                                              | `'alt+shift+k'`          | Tastenkombination, die das Panel von überall öffnet, z. B. `'f2'` oder `'ctrl+alt+a'` (Modifier `alt`, `ctrl`, `shift`, `meta` plus eine Taste). `false` oder ein ungültiger String schaltet sie ab. Siehe unten |
+| `respectReducedMotion` | `boolean`                                                      | `true`                   | Features mit Bewegung respektieren `prefers-reduced-motion`                                                                                                                                                      |
+| `hideOnPrint`          | `boolean`                                                      | `true`                   | FAB beim Drucken ausblenden                                                                                                                                                                                      |
+| `debug`                | `boolean`                                                      | `false`                  | Meldet stille Fehler (Speicherquote, beschädigter gespeicherter Zustand, fehlgeschlagenes Laden, ungültige Config-Werte) per `console.warn`                                                                      |
+
+¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis dieses Releases). Ein gebündelter oder inline eingebetteter Loader kennt seine URL nicht und nutzt `/accessibility-widget/…`.
+² Nur für diese Standard-URLs, wenn der Loader vom offiziellen CDN läuft; sonst `null`. Nie für explizite `corePath` / `cssPath`.
+
+Das Package-README enthält dieselbe Referenz für npm-Leser:innen: [`packages/widget/README.md`](../packages/widget/README.md#vollständige-config-referenz). `pnpm docs:check` (CI) schlägt fehl, wenn dort oder hier ein `WidgetConfig`-Feld fehlt.
 
 #### Tastenkürzel
 
