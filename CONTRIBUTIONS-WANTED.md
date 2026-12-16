@@ -66,7 +66,7 @@ Register in `i18n/index.ts`, test case in `test/i18n.test.ts`.
 | **Hugo** / **Eleventy** / **Jekyll** shortcode | Static-site generators are often overlooked | 20 min                       |
 | **Joomla** / **Craft CMS**                     | Traditional CMS niches                      | 60 min                       |
 
-**Pattern** (JS): React/Vue are identical except for 20 lines — look at `js/react/src/AccessibilityWidget.tsx` in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) and port the pattern.
+**Pattern** (JS): React/Vue are identical except for 20 lines — look at `packages/js/react/src/AccessibilityWidget.tsx` in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) and port the pattern.
 
 **Trade-offs**:
 
@@ -195,7 +195,7 @@ Registrieren in `i18n/index.ts`, Test-Case in `test/i18n.test.ts`.
 | **Hugo** / **Eleventy** / **Jekyll** Shortcode | Static-Site-Generators sind oft übersehen  | 20 min                      |
 | **Joomla** / **Craft CMS**                     | Traditionelle CMS-Nischen                  | 60 min                      |
 
-**Muster** (JS): React/Vue sind identisch bis auf 20 Zeilen — schauen Sie `js/react/src/AccessibilityWidget.tsx` im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) an und portieren Sie das Pattern.
+**Muster** (JS): React/Vue sind identisch bis auf 20 Zeilen — schauen Sie `packages/js/react/src/AccessibilityWidget.tsx` im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) an und portieren Sie das Pattern.
 
 **Trade-offs**:
 

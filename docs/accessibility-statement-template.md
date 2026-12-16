@@ -18,7 +18,7 @@ Vorlage für Betreiber:innen, die das Accessibility Widget einbinden. Sie gliede
 
 ## Erklärung zur Barrierefreiheit
 
-Diese Erklärung gilt für [Name des Angebots, z. B. „den Online-Shop unter https://www.beispiel.de“] der [Firmenname, Rechtsform]. Sie enthält die Informationen nach § 14 BFSG in Verbindung mit Anlage 3 BFSG.
+Diese Erklärung gilt für [Name des Angebots, z. B. „den Online-Shop unter `https://www.beispiel.de`“] der [Firmenname, Rechtsform]. Sie enthält die Informationen nach § 14 BFSG in Verbindung mit Anlage 3 BFSG.
 
 ### Allgemeine Beschreibung der Dienstleistung
 

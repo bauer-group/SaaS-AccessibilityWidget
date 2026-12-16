@@ -38,8 +38,8 @@ Take the matching loader hash from `…/<version>/integrity.json`. See [versioni
 
 The seven JS wrappers in the integrations repo are the canonical pattern — React and Vue are identical bar ~20 lines:
 
-- [`js/react/src/AccessibilityWidget.tsx`](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/js/react/src/AccessibilityWidget.tsx)
-- CMS/shop plugins (PHP/Liquid): `cms/*`, `shops/*` — set `window.AccessibilityWidgetConfig` server-side and render the two tags.
+- [`packages/js/react/src/AccessibilityWidget.tsx`](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/packages/js/react/src/AccessibilityWidget.tsx)
+- CMS/shop plugins (PHP/Liquid): `packages/cms/*`, `packages/shop/*` — set `window.AccessibilityWidgetConfig` server-side and render the two tags.
 
 ## Checklist for a new integration
 
@@ -47,7 +47,7 @@ The seven JS wrappers in the integrations repo are the canonical pattern — Rea
 - [ ] Sets `window.AccessibilityWidgetConfig` before the loader, without overwriting an existing config.
 - [ ] `import type` only from the core; depends on `@bauer-group/accessibility-widget` (dev/peer) at `>=` the current major.
 - [ ] SSR guards (`typeof window`).
-- [ ] A smoke test (inject idempotency, config merge, SRI propagation) — see `js/react/test/`.
+- [ ] A smoke test (inject idempotency, config merge, SRI propagation) — see `packages/js/react/test/`.
 - [ ] Its own README with a usage example.
 - [ ] CLA signed (dual license).
 
@@ -93,8 +93,8 @@ Den passenden Loader-Hash aus `…/<version>/integrity.json` nehmen. Siehe [vers
 
 Die sieben JS-Wrapper im Integrations-Repo sind das kanonische Muster — React und Vue sind bis auf ~20 Zeilen identisch:
 
-- [`js/react/src/AccessibilityWidget.tsx`](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/js/react/src/AccessibilityWidget.tsx)
-- CMS-/Shop-Plugins (PHP/Liquid): `cms/*`, `shops/*` — `window.AccessibilityWidgetConfig` serverseitig setzen und die zwei Tags rendern.
+- [`packages/js/react/src/AccessibilityWidget.tsx`](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/packages/js/react/src/AccessibilityWidget.tsx)
+- CMS-/Shop-Plugins (PHP/Liquid): `packages/cms/*`, `packages/shop/*` — `window.AccessibilityWidgetConfig` serverseitig setzen und die zwei Tags rendern.
 
 ### Checkliste für eine neue Integration
 
@@ -102,6 +102,6 @@ Die sieben JS-Wrapper im Integrations-Repo sind das kanonische Muster — React 
 - [ ] Setzt `window.AccessibilityWidgetConfig` vor dem Loader, ohne eine bestehende Config zu überschreiben.
 - [ ] `import type` nur aus dem Core; hängt von `@bauer-group/accessibility-widget` (dev/peer) bei `>=` dem aktuellen Major ab.
 - [ ] SSR-Guards (`typeof window`).
-- [ ] Ein Smoke-Test (Inject-Idempotenz, Config-Merge, SRI-Propagierung) — siehe `js/react/test/`.
+- [ ] Ein Smoke-Test (Inject-Idempotenz, Config-Merge, SRI-Propagierung) — siehe `packages/js/react/test/`.
 - [ ] Ein eigenes README mit Verwendungsbeispiel.
 - [ ] CLA unterzeichnet (Dual-Lizenz).
