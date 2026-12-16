@@ -8,8 +8,10 @@
 # sub-package) and the CDN deploy have no house reusable and are custom (as in
 # the Banner repo).
 # The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds, the
-# widget size budget, the browser tests, the CDN e2e and the demo axe check),
-# so nothing is released that a PR would reject.
+# widget size budget, the docs check, the browser tests, the CDN e2e and the
+# demo axe check), so nothing is released that a PR would reject, except for
+# the Markdown link check (lychee): it stays PR-only, as it depends on
+# external sites.
 #
 # semantic-release config: .github/config/release/semantic-release.json
 # (pkgRoot: packages/widget, npmPublish: false) bumps + commits the widget
@@ -102,6 +104,9 @@ jobs:
 
       - name: 📏 Widget size budget
         run: pnpm --filter @bauer-group/accessibility-widget size
+
+      - name: 📚 Docs check (config reference, quoted sizes)
+        run: pnpm docs:check
 
       - name: 🎭 Install Playwright browsers
         run: pnpm --filter @bauer-group/accessibility-widget exec playwright install --with-deps chromium firefox webkit
