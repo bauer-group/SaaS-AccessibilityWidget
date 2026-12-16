@@ -96,6 +96,9 @@ export default defineConfig({
         playground: resolve(here, 'playground.html'),
         barrierefreiheit: resolve(here, 'barrierefreiheit.html'),
         impressum: resolve(here, 'impressum.html'),
+        // Scanner test target with deliberate WCAG violations (DOC-07):
+        // dist/test/, noindex, linked from no page.
+        scanner: resolve(here, 'test/scanner-target.html'),
       },
       output: {
         assetFileNames: 'assets/[name]-[hash][extname]',

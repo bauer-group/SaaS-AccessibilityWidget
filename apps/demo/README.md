@@ -10,18 +10,18 @@ Interactive landing page, runtime-API playground, integration showcase and scann
 
 ## What the demo shows
 
-| Section               | Purpose                                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Hero + status card    | 1-line integration + bundle sizes at a glance                                                                            |
-| Profile quick actions | 6 buttons that fire directly on the demo page via `AccessibilityWidget.applyProfile()` — without opening the panel first |
-| Live sample content   | Text, links, animation that react immediately to active features                                                         |
-| Runtime-API explorer  | Interactive buttons for each of the 9 `window.AccessibilityWidget.*` methods with live feedback                          |
-| Event stream          | Live log of the 6 CustomEvent types the widget dispatches (`stateChange`, `profileApplied`, …)                           |
-| Locale switcher       | Dropdown with all 29 locales in their native name; uses the new `setLocale()` API (no reload)                            |
-| Integration tabs      | Copy buttons for HTML, React, Vue, WordPress, Shopify snippets                                                           |
-| Live state panel      | JSON dump of `getState()` with 500 ms polling                                                                            |
-| Compliance cards      | BFSG · EN 301 549 · WCAG 2.2 AA with deep links                                                                          |
-| Scanner test zone     | Collapsible, **deliberately** contains WCAG violations for axe/pa11y/Lighthouse                                          |
+| Section               | Purpose                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Hero + status card    | 1-line integration + bundle sizes at a glance                                                                                |
+| Profile quick actions | 6 buttons that fire directly on the demo page via `AccessibilityWidget.applyProfile()` — without opening the panel first     |
+| Live sample content   | Text, links, animation that react immediately to active features                                                             |
+| Runtime-API explorer  | Interactive buttons for each of the 9 `window.AccessibilityWidget.*` methods with live feedback                              |
+| Event stream          | Live log of the 6 CustomEvent types the widget dispatches (`stateChange`, `profileApplied`, …)                               |
+| Locale switcher       | Dropdown with all 29 locales in their native name; uses the new `setLocale()` API (no reload)                                |
+| Integration tabs      | Copy buttons for HTML, React, Vue, WordPress, Shopify snippets                                                               |
+| Live state panel      | JSON dump of `getState()` with 500 ms polling                                                                                |
+| Compliance cards      | BFSG · EN 301 549 · WCAG 2.2 AA with deep links                                                                              |
+| Scanner test target   | Separate page `/test/scanner-target.html` (noindex, not linked) with **deliberate** WCAG violations for axe/pa11y/Lighthouse |
 
 ## Dev workflow
 
@@ -65,7 +65,7 @@ pnpm demo:preview     # serviert dist/ auf :4173 (strictPort)
 
 ## Scanner test target
 
-The demo **intentionally** contains four WCAG violations as stable test cases:
+The page [`test/scanner-target.html`](./test/scanner-target.html) (`/test/scanner-target.html` on the site) **intentionally** contains four WCAG violations as stable test cases. It carries `<meta name="robots" content="noindex,nofollow">` and no page links to it, so the barriers stay out of the product pages and out of search engines:
 
 - `<img>` without `alt` attribute
 - Link text "hier klicken" (not contextual)
@@ -76,7 +76,7 @@ Run against the built preview:
 
 ```bash
 pnpm demo:build && pnpm demo:preview &
-npx @axe-core/cli http://localhost:4173 --exit
+npx @axe-core/cli http://localhost:4173/test/scanner-target.html
 ```
 
 ## Structure
@@ -84,14 +84,17 @@ npx @axe-core/cli http://localhost:4173 --exit
 ```text
 apps/demo/
 ├── index.html                         Landing-Page (alle Sektionen)
+├── configuration.html, api.html, events.html, playground.html
+├── barrierefreiheit.html              A11y-Erklärung (§ 14 BFSG)
+├── impressum.html
+├── test/
+│   └── scanner-target.html            Scanner-Testziel (noindex, nicht verlinkt)
 ├── src/
 │   ├── main.ts                        Orchestrierung (API-Explorer, Event-Stream, Tabs, Copy)
 │   └── styles.css                     Design-System mit CSS-Variablen, Light/Dark, clamp()
 ├── public/
 │   ├── accessibility-widget-assets/   Demo-spezifische Icons
-│   ├── accessibility-widget/          Wird von prebuild befüllt (gitignored)
-│   ├── barrierefreiheit.html          A11y-Erklärung (§ 14 BFSG)
-│   └── impressum.html
+│   └── accessibility-widget/          Wird von prebuild befüllt (gitignored)
 ├── scripts/
 │   ├── copy-widget.ts                 Kopiert widget/dist → public/ für Prod-Build
 │   └── ensure-widget-built.ts         Idempotenter predev-Guard
@@ -118,18 +121,18 @@ Interaktive Landing-Page, Runtime-API-Playground, Integration-Showcase und Scann
 
 ### Was die Demo zeigt
 
-| Sektion               | Zweck                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Hero + Status-Karte   | 1-Line-Integration + Bundle-Sizes auf einen Blick                                                                        |
-| Profile Quick-Actions | 6 Buttons, die via `AccessibilityWidget.applyProfile()` direkt auf der Demo-Seite feuern — ohne erst das Panel zu öffnen |
-| Live-Beispielinhalt   | Text, Links, Animation, die sofort auf aktive Features reagieren                                                         |
-| Runtime-API-Explorer  | Interaktive Buttons für jede der 9 `window.AccessibilityWidget.*`-Methoden mit Live-Feedback                             |
-| Event-Stream          | Live-Log der 6 CustomEvent-Typen, die das Widget dispatch't (`stateChange`, `profileApplied`, …)                         |
-| Locale-Switcher       | Dropdown mit allen 29 Locales in nativem Namen; nutzt die neue `setLocale()`-API (kein Reload)                           |
-| Integration-Tabs      | Copy-Buttons für HTML, React, Vue, WordPress, Shopify Snippets                                                           |
-| Live-State-Panel      | JSON-Dump von `getState()` mit 500 ms Polling                                                                            |
-| Compliance-Karten     | BFSG · EN 301 549 · WCAG 2.2 AA mit Deep-Links                                                                           |
-| Scanner-Testzone      | Collapsible, enthält **bewusst** WCAG-Violations für axe/pa11y/Lighthouse                                                |
+| Sektion               | Zweck                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Hero + Status-Karte   | 1-Line-Integration + Bundle-Sizes auf einen Blick                                                                             |
+| Profile Quick-Actions | 6 Buttons, die via `AccessibilityWidget.applyProfile()` direkt auf der Demo-Seite feuern — ohne erst das Panel zu öffnen      |
+| Live-Beispielinhalt   | Text, Links, Animation, die sofort auf aktive Features reagieren                                                              |
+| Runtime-API-Explorer  | Interaktive Buttons für jede der 9 `window.AccessibilityWidget.*`-Methoden mit Live-Feedback                                  |
+| Event-Stream          | Live-Log der 6 CustomEvent-Typen, die das Widget dispatch't (`stateChange`, `profileApplied`, …)                              |
+| Locale-Switcher       | Dropdown mit allen 29 Locales in nativem Namen; nutzt die neue `setLocale()`-API (kein Reload)                                |
+| Integration-Tabs      | Copy-Buttons für HTML, React, Vue, WordPress, Shopify Snippets                                                                |
+| Live-State-Panel      | JSON-Dump von `getState()` mit 500 ms Polling                                                                                 |
+| Compliance-Karten     | BFSG · EN 301 549 · WCAG 2.2 AA mit Deep-Links                                                                                |
+| Scanner-Testziel      | Eigene Seite `/test/scanner-target.html` (noindex, nicht verlinkt) mit **bewussten** WCAG-Violations für axe/pa11y/Lighthouse |
 
 ### Dev-Workflow
 
@@ -173,7 +176,7 @@ pnpm demo:preview     # serviert dist/ auf :4173 (strictPort)
 
 ### Scanner-Testziel
 
-Die Demo enthält **absichtlich** vier WCAG-Violations als stabile Testfälle:
+Die Seite [`test/scanner-target.html`](./test/scanner-target.html) (`/test/scanner-target.html` auf der Website) enthält **absichtlich** vier WCAG-Violations als stabile Testfälle. Sie trägt `<meta name="robots" content="noindex,nofollow">`, und keine Seite verlinkt sie: Die Barrieren bleiben so aus den Produktseiten und aus Suchmaschinen heraus:
 
 - `<img>` ohne `alt`-Attribut
 - Link-Text „hier klicken" (nicht kontextbezogen)
@@ -184,7 +187,7 @@ Gegen die gebaute Preview laufen lassen:
 
 ```bash
 pnpm demo:build && pnpm demo:preview &
-npx @axe-core/cli http://localhost:4173 --exit
+npx @axe-core/cli http://localhost:4173/test/scanner-target.html
 ```
 
 ### Struktur
@@ -192,14 +195,17 @@ npx @axe-core/cli http://localhost:4173 --exit
 ```text
 apps/demo/
 ├── index.html                         Landing-Page (alle Sektionen)
+├── configuration.html, api.html, events.html, playground.html
+├── barrierefreiheit.html              A11y-Erklärung (§ 14 BFSG)
+├── impressum.html
+├── test/
+│   └── scanner-target.html            Scanner-Testziel (noindex, nicht verlinkt)
 ├── src/
 │   ├── main.ts                        Orchestrierung (API-Explorer, Event-Stream, Tabs, Copy)
 │   └── styles.css                     Design-System mit CSS-Variablen, Light/Dark, clamp()
 ├── public/
 │   ├── accessibility-widget-assets/   Demo-spezifische Icons
-│   ├── accessibility-widget/          Wird von prebuild befüllt (gitignored)
-│   ├── barrierefreiheit.html          A11y-Erklärung (§ 14 BFSG)
-│   └── impressum.html
+│   └── accessibility-widget/          Wird von prebuild befüllt (gitignored)
 ├── scripts/
 │   ├── copy-widget.ts                 Kopiert widget/dist → public/ für Prod-Build
 │   └── ensure-widget-built.ts         Idempotenter predev-Guard

@@ -39,15 +39,15 @@ function topbarHtml(current: string): string {
     (n) =>
       `<a href="${n.href}"${n.page === current ? ' aria-current="page"' : ''} data-i18n="${n.key}"></a>`,
   ).join('');
-  return `<a class="topbar__brand" href="/" data-i18n-attr="aria-label:nav.home">
+  return `<a class="topbar__brand" href="/">
   ${LOGO_SVG}
   <span class="topbar__title"><strong>Accessibility Widget</strong><em>BAUER GROUP</em></span>
 </a>
 <nav class="topbar__nav" aria-label="Main navigation">${links}</nav>
 <div class="topbar__controls">
   <div class="lang-toggle" role="group" data-i18n-attr="aria-label:nav.langLabel" aria-label="Page language">
-    <button type="button" data-lang="de" aria-pressed="false" data-i18n-attr="aria-label:nav.langDe">DE</button>
-    <button type="button" data-lang="en" aria-pressed="true" data-i18n-attr="aria-label:nav.langEn">EN</button>
+    <button type="button" data-lang="de" lang="de" aria-label="DE (Deutsch)" aria-pressed="false">DE</button>
+    <button type="button" data-lang="en" lang="en" aria-label="EN (English)" aria-pressed="true">EN</button>
   </div>
 </div>`;
 }

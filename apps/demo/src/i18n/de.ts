@@ -6,7 +6,16 @@ import type { Dict } from './index';
  */
 export const de: Dict = {
   meta: {
-    title: 'Accessibility Widget — Barrierefreiheits-Einstellungen für deine Besucher:innen',
+    titles: {
+      home: 'Accessibility Widget — Barrierefreiheits-Einstellungen für deine Besucher:innen',
+      configuration: 'Konfiguration — Accessibility Widget',
+      api: 'Runtime-API — Accessibility Widget',
+      events: 'Events — Accessibility Widget',
+      playground: 'Playground — Accessibility Widget',
+      statement: 'Erklärung zur Barrierefreiheit — Accessibility Widget',
+      impressum: 'Impressum — Accessibility Widget',
+      scanner: 'Scanner-Testziel — Accessibility Widget',
+    },
     description:
       'Barrierefreiheits-Einstellungen für deine Besucher:innen: ein lazy-loading Widget, das die Barrierefreiheit deiner Website ergänzt — nicht ersetzt. 29 Sprachen, ~6 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
   },
@@ -25,8 +34,6 @@ export const de: Dict = {
     events: 'Events',
     playground: 'Playground',
     langLabel: 'Seitensprache',
-    langDe: 'Seite auf Deutsch umschalten',
-    langEn: 'Seite auf Englisch umschalten',
   },
 
   hero: {
@@ -232,14 +239,13 @@ export const de: Dict = {
   },
 
   scanner: {
-    heading: 'Scanner-Testzone',
-    hint: 'Enthält <strong>bewusst</strong> WCAG-Violations',
+    heading: 'Scanner-Testziel',
     lead: 'Diese Seite dient automatisierten Scannern (axe-core, pa11y, Lighthouse, Playwright-AxE) als Ziel. In einem Produktivsystem wären diese Barrieren behoben — hier existieren sie als stabile Testfälle:',
     v1: '<code>&lt;img&gt;</code> ohne <code>alt</code>-Attribut',
     v2: 'Link-Text „hier klicken“ (nicht kontextbezogen)',
     v3: 'Button mit Kontrast &lt; 4.5:1',
     v4: 'Formular-<code>&lt;input&gt;</code> ohne Label',
-    note: 'Preview-Port für den Scanner: <code>http://localhost:4173</code> (nach <code>pnpm demo:build &amp;&amp; pnpm demo:preview</code>).',
+    note: 'Preview-URL für den Scanner: <code>http://localhost:4173/test/scanner-target.html</code> (nach <code>pnpm demo:build &amp;&amp; pnpm demo:preview</code>).',
     imgMore: 'hier klicken',
     imgMoreSuffix: ' für mehr.',
     grayBtn: 'Graue Aktion',
@@ -266,13 +272,13 @@ export const de: Dict = {
       'Die Website stellt das Open-Source-Widget „Accessibility Widget“ vor: eine Live-Demo, Referenzseiten zu Konfiguration, API und Events, einen Playground sowie Rechtstexte. Die Nutzung ist kostenlos und ohne Registrierung möglich; es werden keine Verträge geschlossen und nichts verkauft.',
     useTitle: 'Nutzung der Website',
     useBody:
-      'Alle Inhalte sind direkt im Browser abrufbar. Die Seitensprache lässt sich in der Kopfzeile zwischen Deutsch und Englisch umschalten. Die interaktiven Bereiche (Profile, API-Explorer, Konfiguration, Playground) steuern das Widget nur in deinem Browser — deine Eingaben und Einstellungen bleiben dort. Das Widget öffnest du über den Button unten rechts oder mit <kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd>.',
+      'Alle Inhalte sind direkt im Browser abrufbar. Die Seitensprache lässt sich in der Kopfzeile zwischen Deutsch und Englisch umschalten. Die interaktiven Bereiche (Profile, API-Explorer, Konfiguration, Playground) steuern das Widget nur in deinem Browser — deine Eingaben und Einstellungen bleiben dort. Das Widget öffnest du über den Button unten rechts oder mit <kbd>Alt</kbd> + <kbd>Umschalt</kbd> + <kbd>K</kbd>.',
     requirementsTitle: 'Wie die Barrierefreiheitsanforderungen erfüllt werden',
     requirementsBody:
       '<p>Maßstab sind die WCAG 2.2 Stufe AA, auf denen die Web-Anforderungen der EN 301 549 aufbauen. Umgesetzt sind unter anderem:</p><ul><li>semantisches HTML mit Landmarks, Überschriftenhierarchie und Sprunglink zum Hauptinhalt,</li><li>die Seitensprache ist per <code>lang</code> ausgezeichnet, auch nach dem Umschalten,</li><li>ein sichtbarer Tastaturfokus,</li><li>helles und dunkles Farbschema nach Systemeinstellung sowie Berücksichtigung reduzierter Bewegung.</li></ul><p>Das Widget ist ein <em>zusätzliches</em> Angebot mit individuellen Anzeige- und Lesehilfen. Es ersetzt keine dieser Maßnahmen und macht die Website nicht von sich aus barrierefrei.</p>',
     conformanceTitle: 'Stand der Vereinbarkeit und bekannte Barrieren',
     conformanceBody:
-      '<p>Diese Website ist <strong>teilweise konform</strong> mit den WCAG 2.2 Stufe AA. Bekannte Barrieren:</p><ul><li>Die <a href="/playground.html#scanner">Scanner-Testzone auf der Playground-Seite</a> enthält <em>absichtlich</em> Barrieren als Testziel für automatisierte Prüfwerkzeuge: ein Bild ohne Textalternative, einen nicht aussagekräftigen Linktext („hier klicken“), einen Button mit zu geringem Kontrast (&lt; 4,5:1) und ein Eingabefeld ohne Beschriftung. Sie bleiben bewusst bestehen.</li><li>Die Unterseiten zeigen nach dem Laden denselben Seitentitel wie die Startseite (WCAG 2.4.2).</li></ul>',
+      '<p>Diese Website ist <strong>teilweise konform</strong> mit den WCAG 2.2 Stufe AA. Bekannte Barrieren:</p><ul><li>Die Testseite <code>/test/scanner-target.html</code> enthält <em>absichtlich</em> Barrieren als Testziel für automatisierte Prüfwerkzeuge: ein Bild ohne Textalternative, einen nicht aussagekräftigen Linktext („hier klicken“), einen Button mit zu geringem Kontrast (&lt; 4,5:1) und ein Eingabefeld ohne Beschriftung. Sie bleiben bewusst bestehen. Die Seite ist von dieser Website aus nicht verlinkt und von Suchmaschinen ausgeschlossen.</li></ul>',
     contactTitle: 'Feedback und Kontakt',
     contactBody:
       'Barrieren, Feedback oder Anfragen zur Barrierefreiheit richtest du bitte an:<br /><strong>BAUER GROUP</strong><br />3 Ana Politkovskaia Street<br />Building 6<br />0186 Tbilisi<br />Georgien<br /><br />Telefon: <a href="tel:+995322501220">+995 32 250 12 20</a><br />E-Mail: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a>',
@@ -284,7 +290,7 @@ export const de: Dict = {
       'Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF AöR)<br />Carl-Miller-Straße 6<br />39112 Magdeburg<br />Telefon: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />Web: <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>',
     createdTitle: 'Erstellung dieser Erklärung',
     createdBody:
-      'Erstellt am 21. April 2026. Letzte Bewertung: 21. Juni 2026. Überarbeitet und nach Anlage 3 BFSG gegliedert am 15. Dezember 2026.',
+      'Erstellt am 21. April 2026. Letzte Bewertung: 21. Juni 2026. Überarbeitet und nach Anlage 3 BFSG gegliedert am 15. Dezember 2026. Aktualisiert am 16. Dezember 2026.',
   },
 
   impressum: {

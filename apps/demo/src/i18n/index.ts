@@ -63,9 +63,10 @@ export function t(path: string): string {
 }
 
 /**
- * Apply a language to the whole document: text nodes (`data-i18n`), trusted
- * HTML fragments (`data-i18n-html`), attributes (`data-i18n-attr="attr:key"`),
- * `<title>`, `<html lang>`, the toggle's pressed state, and finally un-cloak.
+ * Apply a language to the whole document: text nodes (`data-i18n`, also each
+ * page's own `<title>`), trusted HTML fragments (`data-i18n-html`), attributes
+ * (`data-i18n-attr="attr:key"`, also `<meta name="description">`),
+ * `<html lang>`, the toggle's pressed state, and finally un-cloak.
  *
  * The dictionary is trusted, build-time content (no user input), so
  * `innerHTML` for `data-i18n-html` is safe here.
@@ -94,8 +95,6 @@ export function applyI18n(lang: PageLang): void {
     }
   }
 
-  const title = resolve(dict, 'meta.title');
-  if (title) document.title = title;
   root.lang = lang;
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-lang]')) {

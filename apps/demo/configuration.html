@@ -20,7 +20,7 @@
       })();
     </script>
 
-    <title>Configuration — Accessibility Widget</title>
+    <title data-i18n="meta.titles.configuration">Configuration — Accessibility Widget</title>
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0058a3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0e14" media="(prefers-color-scheme: dark)" />
@@ -72,7 +72,7 @@
 
     <header class="topbar" role="banner">
       <div class="container topbar__inner">
-        <a class="topbar__brand" href="/" data-i18n-attr="aria-label:nav.home">
+        <a class="topbar__brand" href="/">
           <svg
             class="topbar__logo"
             viewBox="-4 -4 32 32"
@@ -118,16 +118,18 @@
             <button
               type="button"
               data-lang="de"
+              lang="de"
+              aria-label="DE (Deutsch)"
               aria-pressed="false"
-              data-i18n-attr="aria-label:nav.langDe"
             >
               DE
             </button>
             <button
               type="button"
               data-lang="en"
+              lang="en"
+              aria-label="EN (English)"
               aria-pressed="true"
-              data-i18n-attr="aria-label:nav.langEn"
             >
               EN
             </button>
@@ -624,16 +626,8 @@
             <div class="cfg-sticky">
               <h2 class="cfg-aside__title" data-i18n="config.snippetTitle">Your config</h2>
               <div class="code-block">
-                <button
-                  type="button"
-                  class="copy-btn"
-                  data-copy
-                  data-i18n="hero.copy"
-                  aria-label="Copy"
-                >
-                  Copy
-                </button>
-                <pre><code id="cfg-snippet"></code></pre>
+                <button type="button" class="copy-btn" data-copy data-i18n="hero.copy">Copy</button>
+                <pre tabindex="0"><code id="cfg-snippet"></code></pre>
               </div>
               <div class="cfg-actions">
                 <button type="button" id="cfg-preview" class="btn" data-i18n="config.preview">

@@ -20,7 +20,7 @@
       })();
     </script>
 
-    <title>Accessibility statement — Accessibility Widget</title>
+    <title data-i18n="meta.titles.statement">Accessibility statement — Accessibility Widget</title>
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0058a3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0e14" media="(prefers-color-scheme: dark)" />
@@ -55,7 +55,7 @@
 
     <header class="topbar" role="banner">
       <div class="container topbar__inner">
-        <a class="topbar__brand" href="/" data-i18n-attr="aria-label:nav.home">
+        <a class="topbar__brand" href="/">
           <svg
             class="topbar__logo"
             viewBox="-4 -4 32 32"
@@ -95,16 +95,18 @@
             <button
               type="button"
               data-lang="de"
+              lang="de"
+              aria-label="DE (Deutsch)"
               aria-pressed="false"
-              data-i18n-attr="aria-label:nav.langDe"
             >
               DE
             </button>
             <button
               type="button"
               data-lang="en"
+              lang="en"
+              aria-label="EN (English)"
               aria-pressed="true"
-              data-i18n-attr="aria-label:nav.langEn"
             >
               EN
             </button>
@@ -144,39 +146,53 @@
             between German and English in the header. The interactive areas (profiles, API explorer,
             configuration, playground) control the widget only in your browser — your input and
             settings stay there. You open the widget with the button in the bottom-right corner or
-            with <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd>.
+            with <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd>.
           </p>
 
-          <h2 data-i18n="statement.requirementsTitle">How the accessibility requirements are met</h2>
+          <h2 data-i18n="statement.requirementsTitle">
+            How the accessibility requirements are met
+          </h2>
           <div data-i18n-html="statement.requirementsBody">
-            <p>The benchmark is WCAG 2.2 level AA, on which the web requirements of EN 301 549 are
-            based. Measures include:</p>
+            <p>
+              The benchmark is WCAG 2.2 level AA, on which the web requirements of EN 301 549 are
+              based. Measures include:
+            </p>
             <ul>
-            <li>semantic HTML with landmarks, a heading hierarchy and a skip link to the main
-            content,</li>
-            <li>the page language is marked up with <code>lang</code>, also after switching
-            languages,</li>
-            <li>a visible keyboard focus,</li>
-            <li>light and dark colour schemes that follow the system setting, and respect for
-            reduced-motion preferences.</li>
+              <li>
+                semantic HTML with landmarks, a heading hierarchy and a skip link to the main
+                content,
+              </li>
+              <li>
+                the page language is marked up with <code>lang</code>, also after switching
+                languages,
+              </li>
+              <li>a visible keyboard focus,</li>
+              <li>
+                light and dark colour schemes that follow the system setting, and respect for
+                reduced-motion preferences.
+              </li>
             </ul>
-            <p>The widget is an <em>additional</em> offer with individual display and reading aids.
-            It does not replace any of these measures and does not by itself make the website
-            accessible.</p>
+            <p>
+              The widget is an <em>additional</em> offer with individual display and reading aids.
+              It does not replace any of these measures and does not by itself make the website
+              accessible.
+            </p>
           </div>
 
           <h2 data-i18n="statement.conformanceTitle">Conformance status and known barriers</h2>
           <div data-i18n-html="statement.conformanceBody">
-            <p>This website is <strong>partially conformant</strong> with WCAG 2.2 level AA. Known
-            barriers:</p>
+            <p>
+              This website is <strong>partially conformant</strong> with WCAG 2.2 level AA. Known
+              barriers:
+            </p>
             <ul>
-            <li>The <a href="/playground.html#scanner">scanner test zone on the playground page</a>
-            <em>intentionally</em> contains barriers as a target for automated testing tools: an
-            image without a text alternative, non-descriptive link text (“click here”), a button
-            with insufficient contrast (&lt; 4.5:1) and an input without a label. They are kept on
-            purpose.</li>
-            <li>After loading, the sub-pages show the same page title as the home page (WCAG
-            2.4.2).</li>
+              <li>
+                The test page <code>/test/scanner-target.html</code> <em>intentionally</em> contains
+                barriers as a target for automated testing tools: an image without a text
+                alternative, non-descriptive link text (“click here”), a button with insufficient
+                contrast (&lt; 4.5:1) and an input without a label. They are kept on purpose. The
+                page is not linked from this website and is excluded from search engines.
+              </li>
             </ul>
           </div>
 
@@ -195,20 +211,26 @@
 
           <h2 data-i18n="statement.enforcementTitle">Conciliation procedure</h2>
           <div data-i18n-html="statement.enforcementBody">
-            <p>If you believe that this service does not meet the accessibility requirements and we
-            cannot resolve your concern satisfactorily, you can apply for conciliation under § 34
-            BFSG at the conciliation body under § 16 of the German Disability Equality Act
-            (BGG):</p>
-            <p>Schlichtungsstelle nach dem Behindertengleichstellungsgesetz<br />
-            bei dem Beauftragten der Bundesregierung für die Belange von Menschen mit
-            Behinderungen<br />
-            Mauerstraße 53<br />
-            10117 Berlin<br />
-            Phone: <a href="tel:+4930185272805">+49 30 18527-2805</a><br />
-            E-Mail: <a
-            href="mailto:info@schlichtungsstelle-bgg.de">info@schlichtungsstelle-bgg.de</a><br />
-            Web: <a href="https://www.schlichtungsstelle-bgg.de"
-            rel="noopener">www.schlichtungsstelle-bgg.de</a></p>
+            <p>
+              If you believe that this service does not meet the accessibility requirements and we
+              cannot resolve your concern satisfactorily, you can apply for conciliation under § 34
+              BFSG at the conciliation body under § 16 of the German Disability Equality Act (BGG):
+            </p>
+            <p>
+              Schlichtungsstelle nach dem Behindertengleichstellungsgesetz<br />
+              bei dem Beauftragten der Bundesregierung für die Belange von Menschen mit
+              Behinderungen<br />
+              Mauerstraße 53<br />
+              10117 Berlin<br />
+              Phone: <a href="tel:+4930185272805">+49 30 18527-2805</a><br />
+              E-Mail:
+              <a href="mailto:info@schlichtungsstelle-bgg.de">info@schlichtungsstelle-bgg.de</a
+              ><br />
+              Web:
+              <a href="https://www.schlichtungsstelle-bgg.de" rel="noopener"
+                >www.schlichtungsstelle-bgg.de</a
+              >
+            </p>
           </div>
 
           <h2 data-i18n="statement.authorityTitle">Competent market surveillance authority</h2>
@@ -218,16 +240,16 @@
             Carl-Miller-Straße 6<br />
             39112 Magdeburg<br />
             Phone: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />
-            E-Mail: <a
-            href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />
-            Web: <a href="https://www.mlbf-barrierefrei.de"
-            rel="noopener">www.mlbf-barrierefrei.de</a>
+            E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a
+            ><br />
+            Web:
+            <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>
           </p>
 
           <h2 data-i18n="statement.createdTitle">Preparation of this statement</h2>
           <p data-i18n="statement.createdBody">
             Created on 21 April 2026. Last reviewed: 21 June 2026. Revised and restructured along
-            Annex 3 BFSG on 15 December 2026.
+            Annex 3 BFSG on 15 December 2026. Updated on 16 December 2026.
           </p>
 
           <a class="back" href="/" data-i18n="statement.back">← Back to the demo</a>

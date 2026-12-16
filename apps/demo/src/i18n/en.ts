@@ -8,7 +8,17 @@
  */
 export const en = {
   meta: {
-    title: 'Accessibility Widget — accessibility settings for your visitors',
+    // One <title> per page (WCAG 2.4.2), set via data-i18n on its <title>.
+    titles: {
+      home: 'Accessibility Widget — accessibility settings for your visitors',
+      configuration: 'Configuration — Accessibility Widget',
+      api: 'Runtime API — Accessibility Widget',
+      events: 'Events — Accessibility Widget',
+      playground: 'Playground — Accessibility Widget',
+      statement: 'Accessibility statement — Accessibility Widget',
+      impressum: 'Legal notice — Accessibility Widget',
+      scanner: 'Scanner test target — Accessibility Widget',
+    },
     description:
       'Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 29 languages, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
   },
@@ -27,8 +37,6 @@ export const en = {
     events: 'Events',
     playground: 'Playground',
     langLabel: 'Page language',
-    langDe: 'Switch page to German',
-    langEn: 'Switch page to English',
   },
 
   hero: {
@@ -234,14 +242,13 @@ export const en = {
   },
 
   scanner: {
-    heading: 'Scanner test zone',
-    hint: 'Contains <strong>intentional</strong> WCAG violations',
+    heading: 'Scanner test target',
     lead: 'This page serves automated scanners (axe-core, pa11y, Lighthouse, Playwright-AxE) as a target. In a real product these barriers would be fixed — here they exist as stable test cases:',
     v1: '<code>&lt;img&gt;</code> without an <code>alt</code> attribute',
     v2: 'Link text “click here” (not contextual)',
     v3: 'Button with contrast &lt; 4.5:1',
     v4: 'Form <code>&lt;input&gt;</code> without a label',
-    note: 'Preview port for the scanner: <code>http://localhost:4173</code> (after <code>pnpm demo:build &amp;&amp; pnpm demo:preview</code>).',
+    note: 'Preview URL for the scanner: <code>http://localhost:4173/test/scanner-target.html</code> (after <code>pnpm demo:build &amp;&amp; pnpm demo:preview</code>).',
     imgMore: 'click here',
     imgMoreSuffix: ' for more.',
     grayBtn: 'Gray action',
@@ -268,13 +275,13 @@ export const en = {
       'The website presents the open-source Accessibility Widget: a live demo, reference pages for configuration, API and events, a playground, and legal pages. It is free to use without registration; no contracts are concluded and nothing is sold.',
     useTitle: 'How the website is used',
     useBody:
-      'All content is available directly in the browser. The page language can be switched between German and English in the header. The interactive areas (profiles, API explorer, configuration, playground) control the widget only in your browser — your input and settings stay there. You open the widget with the button in the bottom-right corner or with <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd>.',
+      'All content is available directly in the browser. The page language can be switched between German and English in the header. The interactive areas (profiles, API explorer, configuration, playground) control the widget only in your browser — your input and settings stay there. You open the widget with the button in the bottom-right corner or with <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd>.',
     requirementsTitle: 'How the accessibility requirements are met',
     requirementsBody:
       '<p>The benchmark is WCAG 2.2 level AA, on which the web requirements of EN 301 549 are based. Measures include:</p><ul><li>semantic HTML with landmarks, a heading hierarchy and a skip link to the main content,</li><li>the page language is marked up with <code>lang</code>, also after switching languages,</li><li>a visible keyboard focus,</li><li>light and dark colour schemes that follow the system setting, and respect for reduced-motion preferences.</li></ul><p>The widget is an <em>additional</em> offer with individual display and reading aids. It does not replace any of these measures and does not by itself make the website accessible.</p>',
     conformanceTitle: 'Conformance status and known barriers',
     conformanceBody:
-      '<p>This website is <strong>partially conformant</strong> with WCAG 2.2 level AA. Known barriers:</p><ul><li>The <a href="/playground.html#scanner">scanner test zone on the playground page</a> <em>intentionally</em> contains barriers as a target for automated testing tools: an image without a text alternative, non-descriptive link text (“click here”), a button with insufficient contrast (&lt; 4.5:1) and an input without a label. They are kept on purpose.</li><li>After loading, the sub-pages show the same page title as the home page (WCAG 2.4.2).</li></ul>',
+      '<p>This website is <strong>partially conformant</strong> with WCAG 2.2 level AA. Known barriers:</p><ul><li>The test page <code>/test/scanner-target.html</code> <em>intentionally</em> contains barriers as a target for automated testing tools: an image without a text alternative, non-descriptive link text (“click here”), a button with insufficient contrast (&lt; 4.5:1) and an input without a label. They are kept on purpose. The page is not linked from this website and is excluded from search engines.</li></ul>',
     contactTitle: 'Feedback and contact',
     contactBody:
       'Please report barriers, feedback or accessibility requests to:<br /><strong>BAUER GROUP</strong><br />3 Ana Politkovskaia Street<br />Building 6<br />0186 Tbilisi<br />Georgia<br /><br />Phone: <a href="tel:+995322501220">+995 32 250 12 20</a><br />E-Mail: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a>',
@@ -286,7 +293,7 @@ export const en = {
       'Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF AöR)<br />Carl-Miller-Straße 6<br />39112 Magdeburg<br />Phone: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />Web: <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>',
     createdTitle: 'Preparation of this statement',
     createdBody:
-      'Created on 21 April 2026. Last reviewed: 21 June 2026. Revised and restructured along Annex 3 BFSG on 15 December 2026.',
+      'Created on 21 April 2026. Last reviewed: 21 June 2026. Revised and restructured along Annex 3 BFSG on 15 December 2026. Updated on 16 December 2026.',
   },
 
   impressum: {

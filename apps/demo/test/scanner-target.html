@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" class="i18n-cloak">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Test fixture, not a product page (DOC-07): it carries deliberate WCAG
+      violations for external scanners. Kept out of search engines and out of
+      the site navigation; the demo's own axe check (scripts/e2e-a11y.ts)
+      skips /test/.
+    -->
+    <meta name="robots" content="noindex,nofollow" />
+
+    <!-- i18n bootstrap — see index.html for the rationale (English = fallback, German cloaked). -->
+    <script>
+      (() => {
+        let lang = 'en';
+        try {
+          const stored = localStorage.getItem('aw-page-lang');
+          if (stored === 'de' || stored === 'en') lang = stored;
+          else if ((navigator.language || '').toLowerCase().split('-')[0] === 'de') lang = 'de';
+        } catch {
+          /* ignore */
+        }
+        document.documentElement.lang = lang;
+        if (lang === 'en') document.documentElement.classList.remove('i18n-cloak');
+      })();
+    </script>
+
+    <title data-i18n="meta.titles.scanner">Scanner test target — Accessibility Widget</title>
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+
+    <!-- The widget as on every demo page: a scanner sees that it hides no barrier. -->
+    <script>
+      window.AccessibilityWidgetConfig = {
+        locale: 'auto',
+        position: 'bottom-right',
+        primaryColor: '#0058a3',
+        statementUrl: '/barrierefreiheit.html',
+      };
+    </script>
+    <script src="/accessibility-widget/accessibility-widget-loader.min.js" defer></script>
+    <!-- Same entry as the legal pages: shared header, footer and page language. -->
+    <script type="module" src="/src/legal.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+
+    <header class="topbar" role="banner">
+      <div class="container topbar__inner">
+        <a class="topbar__brand" href="/">Accessibility Widget</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="section" aria-labelledby="h-scanner">
+        <div class="container">
+          <header class="section__header">
+            <h1 id="h-scanner" data-i18n="scanner.heading">Scanner test target</h1>
+            <p data-i18n="scanner.lead">
+              This page serves automated scanners (axe-core, pa11y, Lighthouse, Playwright-AxE) as a
+              target. In a real product these barriers would be fixed — here they exist as stable
+              test cases:
+            </p>
+          </header>
+          <ul class="violations-list">
+            <li data-i18n-html="scanner.v1">
+              <code>&lt;img&gt;</code> without an <code>alt</code> attribute
+            </li>
+            <li data-i18n-html="scanner.v2">Link text “click here” (not contextual)</li>
+            <li data-i18n-html="scanner.v3">Button with contrast &lt; 4.5:1</li>
+            <li data-i18n-html="scanner.v4">Form <code>&lt;input&gt;</code> without a label</li>
+          </ul>
+          <div class="violations" aria-label="Intentional WCAG violations — test content only">
+            <img src="/accessibility-widget-assets/sample.svg" />
+            <p>
+              <a href="#" data-i18n="scanner.imgMore">click here</a
+              ><span data-i18n="scanner.imgMoreSuffix"> for more.</span>
+            </p>
+            <button class="low-contrast" type="button" data-i18n="scanner.grayBtn">
+              Gray action
+            </button>
+            <form>
+              <input type="text" data-i18n-attr="placeholder:scanner.inputPh" placeholder="Name" />
+              <button type="submit" data-i18n="scanner.submit">Submit</button>
+            </form>
+          </div>
+          <p class="muted" data-i18n-html="scanner.note">
+            Preview URL for the scanner:
+            <code>http://localhost:4173/test/scanner-target.html</code>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+      <div class="container footer__inner">
+        <p>
+          <a href="/barrierefreiheit.html" data-i18n="footer.statement">Accessibility statement</a>
+          · <a href="/impressum.html" data-i18n="footer.impressum">Legal notice</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

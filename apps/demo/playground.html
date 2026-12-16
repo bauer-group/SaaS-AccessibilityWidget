@@ -20,7 +20,7 @@
       })();
     </script>
 
-    <title>Playground — Accessibility Widget</title>
+    <title data-i18n="meta.titles.playground">Playground — Accessibility Widget</title>
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0058a3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0e14" media="(prefers-color-scheme: dark)" />
@@ -67,7 +67,7 @@
 
     <header class="topbar" role="banner">
       <div class="container topbar__inner">
-        <a class="topbar__brand" href="/" data-i18n-attr="aria-label:nav.home">
+        <a class="topbar__brand" href="/">
           <svg
             class="topbar__logo"
             viewBox="-4 -4 32 32"
@@ -111,16 +111,18 @@
             <button
               type="button"
               data-lang="de"
+              lang="de"
+              aria-label="DE (Deutsch)"
               aria-pressed="false"
-              data-i18n-attr="aria-label:nav.langDe"
             >
               DE
             </button>
             <button
               type="button"
               data-lang="en"
+              lang="en"
+              aria-label="EN (English)"
               aria-pressed="true"
-              data-i18n-attr="aria-label:nav.langEn"
             >
               EN
             </button>
@@ -278,54 +280,6 @@
             </p>
             <div class="pulse" aria-hidden="true"></div>
           </article>
-        </div>
-      </section>
-
-      <!-- SCANNER TEST ZONE -->
-      <section id="scanner" class="section section--alt" aria-labelledby="h-scanner">
-        <div class="container">
-          <details class="scanner-panel">
-            <summary>
-              <h2 id="h-scanner" data-i18n="scanner.heading">Scanner test zone</h2>
-              <span class="scanner-panel__hint" data-i18n-html="scanner.hint"
-                >Contains <strong>intentional</strong> WCAG violations</span
-              >
-            </summary>
-            <p data-i18n="scanner.lead">
-              This page serves automated scanners (axe-core, pa11y, Lighthouse, Playwright-AxE) as a
-              target. In a real product these barriers would be fixed — here they exist as stable
-              test cases:
-            </p>
-            <ul class="violations-list">
-              <li data-i18n-html="scanner.v1">
-                <code>&lt;img&gt;</code> without an <code>alt</code> attribute
-              </li>
-              <li data-i18n-html="scanner.v2">Link text “click here” (not contextual)</li>
-              <li data-i18n-html="scanner.v3">Button with contrast &lt; 4.5:1</li>
-              <li data-i18n-html="scanner.v4">Form <code>&lt;input&gt;</code> without a label</li>
-            </ul>
-            <div class="violations" aria-label="Intentional WCAG violations — test content only">
-              <img src="/accessibility-widget-assets/sample.svg" />
-              <p>
-                <a href="#" data-i18n="scanner.imgMore">click here</a
-                ><span data-i18n="scanner.imgMoreSuffix"> for more.</span>
-              </p>
-              <button class="low-contrast" type="button" data-i18n="scanner.grayBtn">
-                Gray action
-              </button>
-              <form>
-                <input
-                  type="text"
-                  data-i18n-attr="placeholder:scanner.inputPh"
-                  placeholder="Name"
-                />
-                <button type="submit" data-i18n="scanner.submit">Submit</button>
-              </form>
-            </div>
-            <p class="muted" data-i18n-html="scanner.note">
-              Preview port for the scanner: <code>http://localhost:4173</code>.
-            </p>
-          </details>
         </div>
       </section>
     </main>
