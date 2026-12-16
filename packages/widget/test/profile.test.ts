@@ -139,6 +139,13 @@ describe('profile toggles (applyProfile + revertProfile)', () => {
     expect(isProfileApplied(next, 'visionImpaired')).toBe(false);
   });
 
+  it('a profile whose features the host all disabled is never applied', () => {
+    // Regression: every() of no settings is true, so its button showed as
+    // pressed for every visitor and a press only announced "Off".
+    const disabled = new Set(['pauseAnimations', 'grayscale'] as const);
+    expect(isProfileApplied(createDefaultState(), 'seizureSafe', disabled)).toBe(false);
+  });
+
   it('never mutates its input', () => {
     const input = applyProfile(base(), 'cognitive');
     const snapshot = JSON.stringify(input);

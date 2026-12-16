@@ -57,8 +57,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // (read aloud and structure navigation kept out of storage, the API adding
   // whether read aloud is reading, the stored state applied on core load).
   // +8 B for FEAT-04 (a profile pressed again keeps the values its first
-  // press replaced, so the next press takes all of them back).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4256 },
+  // press replaced, so the next press takes all of them back). +28 B for
+  // FEAT-04 (a profile whose features the host all disabled is left out of
+  // the panel and never counts as applied).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4284 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

@@ -32,7 +32,7 @@ import { LANGUAGE_NAMES } from '../util/language-names.js';
 import { makeDraggable } from './drag.js';
 import { t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
 import { applyState } from '../features/apply.js';
-import { applyProfile, isProfileApplied, revertProfile } from '../features/profile.js';
+import { applyProfile, isProfileApplied, presetOf, revertProfile } from '../features/profile.js';
 import {
   readableText,
   TTS_RATES,
@@ -321,6 +321,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   );
 
   // Profiles -------------------------------------------------------
+  // "blind" is deprecated (FEAT-04): API only, not offered here. Nor is a
+  // profile whose features the host all disabled: it would change nothing.
+  const profiles = PROFILE_IDS.filter(
+    (id): id is PanelProfileId =>
+      id !== 'blind' && presetOf(id, ctx.config.disabledFeatures).length > 0,
+  );
   const profDetails = make('details', {
     class: 'aw-section aw-collapsible',
     attrs: { open: true },
@@ -336,8 +342,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         make('div', {
           class: 'aw-profile-grid',
           attrs: { role: 'group' },
-          // "blind" is deprecated (FEAT-04): API only, not offered here.
-          children: PROFILE_IDS.filter((id): id is PanelProfileId => id !== 'blind').map((id) => {
+          children: profiles.map((id) => {
             const button = i18n(
               make('button', {
                 class: 'aw-btn',
@@ -486,7 +491,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     ],
   });
   const mainView = make('div', {
-    children: [toolbar, profDetails, featSection, posSection, footer],
+    children: [toolbar, profiles.length ? profDetails : null, featSection, posSection, footer],
   });
 
   root.append(header, mainView, navView);

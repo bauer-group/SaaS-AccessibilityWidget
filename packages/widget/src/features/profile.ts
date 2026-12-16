@@ -28,7 +28,7 @@ const read = (state: WidgetState, key: Setting): Value =>
  * The settings of profile `id` as [setting, value] pairs, without features
  * the host disabled (and their levels): a preset never re-enables them.
  */
-function presetOf(id: ProfileId, disabled: ReadonlySet<FeatureId>): [Setting, Value][] {
+export function presetOf(id: ProfileId, disabled: ReadonlySet<FeatureId>): [Setting, Value][] {
   const preset = PROFILES[id];
   const out: [Setting, Value][] = [];
   for (const [f, on] of Object.entries(preset.features ?? {})) {
@@ -53,14 +53,16 @@ function write(state: WidgetState, values: [Setting, Value][]): WidgetState {
 
 /**
  * A profile is applied (aria-pressed, A11Y-13) while applying it again would
- * change nothing: all its settings are in force, whatever else is.
+ * change nothing: all its settings are in force, whatever else is. A profile
+ * without a setting the host left enabled is never applied.
  */
 export function isProfileApplied(
   state: WidgetState,
   id: ProfileId,
   disabled: ReadonlySet<FeatureId> = new Set(),
 ): boolean {
-  return presetOf(id, disabled).every(([key, value]) => read(state, key) === value);
+  const preset = presetOf(id, disabled);
+  return preset.length > 0 && preset.every(([key, value]) => read(state, key) === value);
 }
 
 /**

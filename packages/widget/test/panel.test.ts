@@ -93,6 +93,34 @@ describe('openPanel — DOM output', () => {
     );
   });
 
+  it('leaves out a profile whose features the host all disabled', () => {
+    mounted = mount(undefined, { disabledFeatures: ['pauseAnimations', 'grayscale'] }).handle;
+    expect(document.querySelector('[data-profile="seizureSafe"]')).toBeNull();
+    // A profile that keeps one of its features is still offered.
+    expect(document.querySelector('[data-profile="motor"]')).not.toBeNull();
+  });
+
+  it('has no profile section when no profile has a feature left', () => {
+    mounted = mount(undefined, {
+      disabledFeatures: [
+        'fontSize',
+        'contrast',
+        'highlightLinks',
+        'focusOutline',
+        'bigCursor',
+        'pauseAnimations',
+        'dyslexiaFont',
+        'lineHeight',
+        'letterSpacing',
+        'readingGuide',
+        'grayscale',
+        'readingMask',
+      ],
+    }).handle;
+    expect(document.querySelector('.aw-profile-grid [data-profile]')).toBeNull();
+    expect(document.querySelector('details.aw-collapsible')).toBeNull();
+  });
+
   // A11Y-13: no landmarks leak into the host page; the heading names the dialog.
   it('adds no landmark elements and keeps the title heading', () => {
     mounted = mount().handle;
