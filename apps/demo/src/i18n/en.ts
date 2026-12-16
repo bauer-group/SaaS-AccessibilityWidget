@@ -20,7 +20,7 @@ export const en = {
       scanner: 'Scanner test target — Accessibility Widget',
     },
     description:
-      'Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 29 languages, ~6 KB loader, no tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
+      'Accessibility settings for your visitors: a lazy-loading widget that complements — never replaces — the accessibility of your website. 29 languages, ~7 KB loader, no tracking, no DOM/ARIA overrides of the host page. Try the live demo.',
   },
 
   nav: {
@@ -43,7 +43,7 @@ export const en = {
     eyebrow: 'Accessibility settings for your visitors',
     title: 'Complements your site’s accessibility —',
     titleAccent: 'never replaces it',
-    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~6 KB loader, ~28 KB core, <strong>29 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
+    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~7 KB loader, ~34 KB core, <strong>29 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
     codeCaption: 'Embed it with one script tag:',
     copy: 'Copy',
     copied: 'Copied ✓',
@@ -54,10 +54,10 @@ export const en = {
 
   facts: {
     loaderT: 'Loader',
-    loaderV: '≤ 6 KB',
+    loaderV: '~7 KB',
     loaderU: 'gzip',
     coreT: 'Core',
-    coreV: '≤ 30 KB',
+    coreV: '~34 KB',
     coreU: 'gzip',
     localesT: 'Locales',
     localesV: '29',
@@ -87,7 +87,7 @@ export const en = {
       'Six one-click presets (vision, motor, cognitive, seizure-safe, ADHD, screen-reader) bundle the right features for real needs.',
     lightT: 'Lightweight by design',
     lightB:
-      'A ~6 KB loader — smaller than most analytics snippets. The heavier core is lazy-loaded on demand and budget-enforced at build time.',
+      'A ~7 KB loader — smaller than most analytics snippets. The heavier core is lazy-loaded on demand and budget-enforced at build time.',
     explore:
       'Explore the widget: <a href="/configuration.html">Configuration</a> · <a href="/api.html">API</a> · <a href="/events.html">Events</a> · <a href="/playground.html">Playground</a>.',
   },
@@ -232,7 +232,7 @@ export const en = {
     q2: 'Does it change my HTML or ARIA?',
     a2: 'No. The widget never rewrites your DOM or your ARIA attributes. Every preference is applied through its own isolated layer — data attributes on the root element and a scoped stylesheet — so it cannot break an already-accessible page or interfere with assistive technology.',
     q3: 'How big is it really?',
-    a3: 'The loader is ≤ 6 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ≤ 30 KB core is fetched on demand, only once a visitor actually opens the panel. Both budgets are enforced automatically at build time, so they cannot regress unnoticed.',
+    a3: 'The loader is ~7 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~34 KB core is fetched on demand, only once a visitor actually opens the panel. Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
     q4: 'Is there any tracking or cookies?',
     a4: 'No tracking, no analytics, no cookies, no fingerprinting — and the widget itself sends nothing anywhere: preferences are stored only in localStorage on the visitor’s device. One caveat: with the CDN embed, the visitor’s browser loads the widget files from widgets.professional-hosting.com (served via Cloudflare), which — like any web request — transmits the IP address. Self-hosting the files avoids that. Read-aloud uses a voice on the device; only if it has none for the page’s language does it use a network voice, which can send the text to the browser or OS vendor.',
     q5: 'Is it GDPR-compliant? Do I need a consent banner?',

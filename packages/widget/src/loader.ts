@@ -1,5 +1,5 @@
 /*!
- * BAUER GROUP Accessibility Widget — Loader (IIFE, ~4 KB gzip)
+ * BAUER GROUP Accessibility Widget — Loader (IIFE)
  * SPDX-License-Identifier: AGPL-3.0-only · © 2026 BAUER GROUP
  * AGPL-3.0-only or commercial (info@ge.bauer-group.com) — see LICENSE / LICENSING.md
  */

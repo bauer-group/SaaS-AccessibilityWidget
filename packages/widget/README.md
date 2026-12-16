@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — a lazy-loading widget that complements, never replaces, the accessibility of your website.
-> Loader ~6 KB gzip · Core ~28 KB gzip (29 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> Loader ~7 KB gzip · Core ~34 KB gzip (29 locales embedded). No tracking, no cookies, no DOM/ARIA overrides of the host page.
 
 > **Important:** embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
@@ -268,7 +268,7 @@ document.addEventListener('accessibility-widget:open', () => {
 
 ## Architecture
 
-- `loader.ts` — IIFE, ~6 KB gzip, injects critical CSS, renders the FAB, loads the core on click
+- `loader.ts` — IIFE, ~7 KB gzip, injects critical CSS, renders the FAB, loads the core on click
 - `core.ts` — panel UI, features, focus trap, TTS; loaded on demand only
 - `config.ts` — config resolution with runtime validation (`resolveConfig`)
 - `state.ts` — localStorage persistence with debug-aware catches
@@ -300,7 +300,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für deine Besucher:innen** — ein Lazy-Loading-Widget, das die Barrierefreiheit deiner Website ergänzt, nicht ersetzt.
-> Loader ~6 KB gzip · Core ~28 KB gzip (29 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~7 KB gzip · Core ~34 KB gzip (29 Locales eingebettet). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > **Wichtig:** Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
@@ -557,7 +557,7 @@ document.addEventListener('accessibility-widget:open', () => {
 
 ### Architektur
 
-- `loader.ts` — IIFE, ~6 KB gzip, injiziert Critical-CSS, rendert FAB, lädt Core bei Klick
+- `loader.ts` — IIFE, ~7 KB gzip, injiziert Critical-CSS, rendert FAB, lädt Core bei Klick
 - `core.ts` — Panel-UI, Features, Focus-Trap, TTS; erst on-demand geladen
 - `config.ts` — Config-Resolution mit Runtime-Validation (`resolveConfig`)
 - `state.ts` — localStorage-Persistenz mit debug-aware catches
