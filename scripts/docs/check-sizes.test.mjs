@@ -18,6 +18,7 @@ describe('quoted size check', () => {
       'loader 7',
     ]);
     assert.deepEqual(pick('Der ~34 KB große Core'), ['core 34']);
+    assert.deepEqual(pick('render-blocking script, prepaint ~2.4 KB gzip'), ['prepaint 2.4']);
   });
 
   test('gives a number to the keyword after it, not to the one before', () => {

@@ -18,6 +18,10 @@ Before first paint the loader now applies only checked values as well. A hand-ed
 
 The loader now resolves both as the core always did: `storageKey` trimmed, a blank one replaced by the default; a `position` that is not one of the four corners replaced by `bottom-right`. Before, the loader read such a key as it was, so it missed the settings the core had stored under the trimmed or default key, and gave the FAB the class of an unknown corner, which no style places.
 
+### Optional prepaint script
+
+A new, optional file, `accessibility-widget-prepaint.min.js`, applies a returning visitor's stored settings before first paint when you load it synchronously in `<head>`, in front of the deferred loader. Nothing changes unless you add it. If you self-host the widget and want it, copy it next to the loader. Trade-off and snippets: [usage.md](./usage.md#3-settings-before-first-paint-optional-prepaint-script).
+
 ### The loader applies stored settings as soon as it runs
 
 The loader used to wait for `DOMContentLoaded` before it did anything. It now applies the critical CSS and the stored settings as soon as it runs and renders the button at `DOMContentLoaded`. With the recommended `defer` tag the timing stays the same, because a deferred script runs after the document is parsed. A loader tag without `defer` in `<head>` now applies the settings before the body is parsed, so before first paint.
@@ -51,6 +55,10 @@ Vor dem ersten Paint wendet der Loader nun ebenfalls nur geprüfte Werte an. Ein
 #### `storageKey` und `position` wie im Core aufgelöst
 
 Der Loader löst beide nun auf, wie es der Core schon immer tat: `storageKey` getrimmt, ein leerer durch den Standard ersetzt; eine `position`, die keine der vier Ecken ist, durch `bottom-right`. Bisher las der Loader einen solchen Schlüssel unverändert und übersah so die Einstellungen, die der Core unter dem getrimmten oder dem Standard-Schlüssel gespeichert hatte, und gab dem FAB die Klasse einer unbekannten Ecke, die kein Stil platziert.
+
+#### Optionales Prepaint-Skript
+
+Eine neue, optionale Datei, `accessibility-widget-prepaint.min.js`, wendet die gespeicherten Einstellungen wiederkehrender Besucher:innen vor dem ersten Paint an, wenn du sie synchron im `<head>` vor dem deferred Loader lädst. Ohne sie ändert sich nichts. Wer das Widget selbst hostet und sie nutzen will, kopiert sie neben den Loader. Abwägung und Snippets: [usage.md](./usage.md#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript).
 
 #### Der Loader wendet gespeicherte Einstellungen an, sobald er läuft
 

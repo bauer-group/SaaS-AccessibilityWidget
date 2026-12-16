@@ -24,7 +24,7 @@ Built by [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only or commercial (
 
 Most accessibility overlays in the wild either **pretend to fix** inaccessible sites (so called "snake oil", see the [overlay fact sheet](https://overlayfactsheet.com/)) or **mutate** the host's ARIA/semantics and break screen-reader workflows. This one does neither.
 
-It gives **end users** a lightweight preferences panel — font size, contrast, reading helpers, TTS, structure navigation — without touching the host's DOM semantics. Preferences persist in `localStorage`, are applied **before first paint** on return visits, and can be fully controlled by the host via both a declarative config and a runtime API.
+It gives **end users** a lightweight preferences panel — font size, contrast, reading helpers, TTS, structure navigation — without touching the host's DOM semantics. Preferences persist in `localStorage`, are applied on return visits as soon as the loader runs — with the optional [prepaint script](docs/usage.md#3-settings-before-first-paint-optional-prepaint-script) **before first paint** — and can be fully controlled by the host via both a declarative config and a runtime API.
 
 It is an **addition** to an accessible website, not a substitute for one: the site itself still has to meet the BFSG / EN 301 549 / WCAG 2.2 AA requirements that apply to it.
 
@@ -192,7 +192,7 @@ Entwickelt von [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only oder komm
 
 Die meisten Accessibility-Overlays da draußen **täuschen** entweder vor, unzugängliche Seiten zu **reparieren** (sogenanntes „Snake Oil", siehe das [Overlay-Fact-Sheet](https://overlayfactsheet.com/)), oder sie **verändern** ARIA/Semantik der Host-Seite und brechen Screenreader-Workflows. Dieses tut keines von beidem.
 
-Es gibt **End-Usern** ein leichtgewichtiges Präferenz-Panel — Schriftgröße, Kontrast, Lesehilfen, TTS, Struktur-Navigation — ohne die DOM-Semantik der Host-Seite anzufassen. Präferenzen persistieren im `localStorage`, werden bei Folgebesuchen **vor First Paint** angewendet und lassen sich vom Host vollständig über sowohl eine deklarative Config als auch eine Runtime-API steuern.
+Es gibt **End-Usern** ein leichtgewichtiges Präferenz-Panel — Schriftgröße, Kontrast, Lesehilfen, TTS, Struktur-Navigation — ohne die DOM-Semantik der Host-Seite anzufassen. Präferenzen persistieren im `localStorage`, werden bei Folgebesuchen angewendet, sobald der Loader läuft — mit dem optionalen [Prepaint-Skript](docs/usage.md#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript) **vor First Paint** — und lassen sich vom Host vollständig über sowohl eine deklarative Config als auch eine Runtime-API steuern.
 
 Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Website selbst muss die für sie geltenden Anforderungen aus BFSG / EN 301 549 / WCAG 2.2 AA weiterhin erfüllen.
 

@@ -2,8 +2,8 @@
 // within 15 % of the gzip sizes the build writes to
 // packages/widget/dist/size.json. Run after `pnpm build`: pnpm docs:check.
 //
-// A quoted size is a number with KB next to "loader", "core" or "CSS":
-// "Loader ~7 KB", "~34 KB core", "loader-~7%20KB" (badge). 1 KB = 1024 B,
+// A quoted size is a number with KB next to "loader", "core", "CSS" or
+// "prepaint": "Loader ~7 KB", "~34 KB core", "loader-~7%20KB" (badge). 1 KB = 1024 B,
 // as in the size budgets (packages/widget/scripts/measure-size.ts).
 
 import { readFile } from 'node:fs/promises';
@@ -17,6 +17,7 @@ const DOCS = [
   'CONTRIBUTING.md',
   'packages/widget/README.md',
   'packages/widget/package.json',
+  'docs/usage.md',
   'apps/demo/index.html',
   'apps/demo/src/i18n/en.ts',
   'apps/demo/src/i18n/de.ts',
@@ -26,13 +27,20 @@ const FILES = {
   loader: 'accessibility-widget-loader.min.js',
   core: 'accessibility-widget-core.min.js',
   css: 'accessibility-widget.min.css',
+  prepaint: 'accessibility-widget-prepaint.min.js',
 };
 
 const NUM = String.raw`(\d+(?:[.,]\d+)?)(?:\s|%20)?KB`;
 /** "Loader ~7 KB", "Core: ~34 KB", "loader.ts — IIFE, ~7 KB": keyword, then the number. */
-const KEYWORD_FIRST = new RegExp(String.raw`\b(loader|core|css)[^\n\d]{0,16}?${NUM}`, 'giu');
+const KEYWORD_FIRST = new RegExp(
+  String.raw`\b(loader|core|css|prepaint)[^\n\d]{0,16}?${NUM}`,
+  'giu',
+);
 /** "~7 KB loader", "~34 KB große Core": the number, at most one word, the keyword. */
-const NUMBER_FIRST = new RegExp(String.raw`${NUM}\s(?:\p{L}+\s)?(loader|core|css)\b`, 'giu');
+const NUMBER_FIRST = new RegExp(
+  String.raw`${NUM}\s(?:\p{L}+\s)?(loader|core|css|prepaint)\b`,
+  'giu',
+);
 
 /** Size claims in `text`: { part, kb, line }. */
 export function quotedSizes(text) {

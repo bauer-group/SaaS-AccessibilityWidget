@@ -2,7 +2,7 @@
 
 <a id="english"></a>
 
-> Two ways to add the widget to a page — CDN (preferred) or npm / self-hosted.
+> Two ways to add the widget to a page — CDN (preferred) or npm / self-hosted — and the optional prepaint script for settings before first paint.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
@@ -50,11 +50,12 @@ pnpm add @bauer-group/accessibility-widget
 
 The package ships the prebuilt bundles under `dist/` plus TypeScript types:
 
-| Export                                              | File                                      |
-| --------------------------------------------------- | ----------------------------------------- |
-| `@bauer-group/accessibility-widget` (and `/loader`) | `dist/accessibility-widget-loader.min.js` |
-| `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`   |
-| `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`       |
+| Export                                              | File                                                                                                                         |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `@bauer-group/accessibility-widget` (and `/loader`) | `dist/accessibility-widget-loader.min.js`                                                                                    |
+| `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`                                                                                      |
+| `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`                                                                                          |
+| `@bauer-group/accessibility-widget/prepaint`        | `dist/accessibility-widget-prepaint.min.js` (optional, [section 3](#3-settings-before-first-paint-optional-prepaint-script)) |
 
 Copy the three bundles of **one build** into **one** statically served folder (e.g. `public/accessibility-widget/`, keep the file names) and load the loader via a script tag — nothing else to configure:
 
@@ -90,13 +91,70 @@ Copy the three bundles of **one build** into **one** statically served folder (e
 
 See [configuration.md](./configuration.md) for every option.
 
+## 3. Settings before first paint (optional prepaint script)
+
+The loader tags above are deferred: the loader runs once the browser has parsed the page. A returning visitor with saved settings — larger text, a contrast mode, a readable font — can therefore see the page without them for a moment, on a slow connection or a long page, until the loader applies them.
+
+The optional prepaint script closes that gap. Loaded **synchronously in `<head>`**, it applies the stored settings before the browser paints the page. The loader of the same release sees that it ran and adds only the button and its styles.
+
+| Embed                                             | The visitor's stored settings apply                            | Cost                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Loader with `defer` (default)                     | once the page is parsed; the page can paint without them first | nothing that blocks rendering                                        |
+| Prepaint script in `<head>` + loader with `defer` | before first paint                                             | one render-blocking script, prepaint ~2.4 KB gzip, for every visitor |
+
+**The trade-off:** a script without `defer` or `async` in `<head>` blocks rendering until it has loaded and run — for every visitor, also for those who never changed a setting. The prepaint script holds only what first paint needs (the host rules of the critical CSS and the checks of the stored state); it adds no element and loads nothing else. Its versioned URL is cached for a year (`max-age=31536000, immutable`), so repeat views take it from the browser cache. Add it when returning visitors with settings matter more to you than one blocking request; without it, nothing else changes.
+
+```html
+<head>
+  <!-- your AccessibilityWidgetConfig, if any, comes first -->
+  <script src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-prepaint.min.js"></script>
+</head>
+<body>
+  …
+  <script
+    src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+    defer
+  ></script>
+</body>
+```
+
+Production — both tags pinned to one immutable version with SRI:
+
+```html
+<!-- Placeholders: replace 1.x.y with "version" and each sha384-… with the hash of that file from
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<head>
+  <script
+    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-prepaint.min.js"
+    integrity="sha384-…"
+    crossorigin="anonymous"
+  ></script>
+</head>
+<body>
+  …
+  <script
+    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+    integrity="sha384-…"
+    crossorigin="anonymous"
+    defer
+  ></script>
+</body>
+```
+
+- **Both tags from one release.** The loader leaves the work to a prepaint script of its own version only. With another version (e.g. right after the `v1/` alias switched releases) it applies the settings again itself: still correct, only without the saving.
+- **Config first.** The prepaint script reads `storageKey` and `initialFeatures` from `window.AccessibilityWidgetConfig`; set it before the prepaint tag.
+- **Self-hosted:** copy `accessibility-widget-prepaint.min.js` (package export `@bauer-group/accessibility-widget/prepaint`) next to the loader and load it the same way.
+- **CSP:** the tag needs `script-src` like the loader — the CDN origin or `'self'`, or a nonce on the tag. It needs no `style-src` and no Trusted Types policy: its CSS is a constructed stylesheet, and it adds no element (see [csp.md](./csp.md)).
+- **Browsers without constructable stylesheets** (Safari before 16.4, Firefox before 101, Chromium before 99): the script does nothing, and the loader applies the settings as without it.
+- A loader tag **without** `defer` in `<head>` applies the settings before first paint as well, but then the whole loader (~7.6 KB gzip) blocks rendering; the prepaint script is the smaller blocking part.
+
 ---
 
 <a id="-deutsch"></a>
 
 ## 🇩🇪 Deutsch
 
-> Zwei Wege, das Widget in eine Seite einzubinden — CDN (bevorzugt) oder npm / Self-Hosted.
+> Zwei Wege, das Widget in eine Seite einzubinden — CDN (bevorzugt) oder npm / Self-Hosted — und das optionale Prepaint-Skript für Einstellungen vor dem ersten Paint.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
@@ -144,11 +202,12 @@ pnpm add @bauer-group/accessibility-widget
 
 Das Paket liefert die vorgebauten Bundles unter `dist/` plus TypeScript-Typen:
 
-| Export                                              | Datei                                     |
-| --------------------------------------------------- | ----------------------------------------- |
-| `@bauer-group/accessibility-widget` (und `/loader`) | `dist/accessibility-widget-loader.min.js` |
-| `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`   |
-| `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`       |
+| Export                                              | Datei                                                                                                                                   |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bauer-group/accessibility-widget` (und `/loader`) | `dist/accessibility-widget-loader.min.js`                                                                                               |
+| `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`                                                                                                 |
+| `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`                                                                                                     |
+| `@bauer-group/accessibility-widget/prepaint`        | `dist/accessibility-widget-prepaint.min.js` (optional, [Abschnitt 3](#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript)) |
 
 Kopiere die drei Bundles **eines Builds** in **einen** statisch ausgelieferten Ordner (z. B. `public/accessibility-widget/`, Dateinamen beibehalten) und lade den Loader per Script-Tag — sonst ist nichts zu konfigurieren:
 
@@ -183,3 +242,60 @@ Kopiere die drei Bundles **eines Builds** in **einen** statisch ausgelieferten O
 > `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deine `corePath` / `cssPath`) zurück.
 
 Siehe [configuration.md](./configuration.md) für jede Option.
+
+### 3. Einstellungen vor dem ersten Paint (optionales Prepaint-Skript)
+
+Die Loader-Tags oben sind deferred: Der Loader läuft, sobald der Browser die Seite geparst hat. Wiederkehrende Besucher:innen mit gespeicherten Einstellungen — größere Schrift, ein Kontrastmodus, eine gut lesbare Schrift — sehen die Seite daher bei langsamer Verbindung oder langer Seite kurz ohne sie, bis der Loader sie anwendet.
+
+Das optionale Prepaint-Skript schließt diese Lücke. **Synchron im `<head>`** geladen, wendet es die gespeicherten Einstellungen an, bevor der Browser die Seite zeichnet. Der Loader desselben Releases erkennt, dass es gelaufen ist, und fügt nur noch den Button und dessen Stile hinzu.
+
+| Einbindung                                       | Die gespeicherten Einstellungen greifen                                        | Kosten                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Loader mit `defer` (Standard)                    | sobald die Seite geparst ist; die Seite kann vorher ohne sie gezeichnet werden | nichts, was das Rendern blockiert                                                     |
+| Prepaint-Skript im `<head>` + Loader mit `defer` | vor dem ersten Paint                                                           | ein Script, das das Rendern blockiert, Prepaint ~2,4 KB gzip, für alle Besucher:innen |
+
+**Die Abwägung:** Ein Script ohne `defer` oder `async` im `<head>` blockiert das Rendern, bis es geladen ist und gelaufen ist — für alle Besucher:innen, auch für die, die nie etwas eingestellt haben. Das Prepaint-Skript enthält nur, was der erste Paint braucht (die Host-Regeln des kritischen CSS und die Prüfung des gespeicherten States); es fügt kein Element ein und lädt nichts weiter. Seine versionierte URL wird ein Jahr gecacht (`max-age=31536000, immutable`), weitere Aufrufe holen es also aus dem Browser-Cache. Binde es ein, wenn dir wiederkehrende Besucher:innen mit Einstellungen wichtiger sind als ein blockierender Request; ohne es ändert sich sonst nichts.
+
+```html
+<head>
+  <!-- deine AccessibilityWidgetConfig, falls vorhanden, kommt zuerst -->
+  <script src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-prepaint.min.js"></script>
+</head>
+<body>
+  …
+  <script
+    src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+    defer
+  ></script>
+</body>
+```
+
+Produktion — beide Tags auf eine unveränderliche Version gepinnt, mit SRI:
+
+```html
+<!-- Platzhalter: 1.x.y durch "version" und jedes sha384-… durch den Hash der jeweiligen Datei ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<head>
+  <script
+    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-prepaint.min.js"
+    integrity="sha384-…"
+    crossorigin="anonymous"
+  ></script>
+</head>
+<body>
+  …
+  <script
+    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+    integrity="sha384-…"
+    crossorigin="anonymous"
+    defer
+  ></script>
+</body>
+```
+
+- **Beide Tags aus einem Release.** Der Loader überlässt die Arbeit nur einem Prepaint-Skript seiner eigenen Version. Bei einer anderen Version (z. B. direkt nachdem der `v1/`-Alias das Release gewechselt hat) wendet er die Einstellungen selbst noch einmal an: weiterhin korrekt, nur ohne die Ersparnis.
+- **Config zuerst.** Das Prepaint-Skript liest `storageKey` und `initialFeatures` aus `window.AccessibilityWidgetConfig`; setze sie vor dem Prepaint-Tag.
+- **Self-Hosted:** `accessibility-widget-prepaint.min.js` (Paket-Export `@bauer-group/accessibility-widget/prepaint`) neben den Loader kopieren und genauso laden.
+- **CSP:** Das Tag braucht `script-src` wie der Loader — den CDN-Origin oder `'self'`, oder eine Nonce am Tag. Es braucht kein `style-src` und keine Trusted-Types-Policy: Sein CSS ist ein konstruiertes Stylesheet, und es fügt kein Element ein (siehe [csp.md](./csp.md#-deutsch)).
+- **Browser ohne konstruierbare Stylesheets** (Safari vor 16.4, Firefox vor 101, Chromium vor 99): Das Skript tut nichts, und der Loader wendet die Einstellungen an wie ohne es.
+- Ein Loader-Tag **ohne** `defer` im `<head>` wendet die Einstellungen ebenfalls vor dem ersten Paint an, dann blockiert aber der ganze Loader (~7,6 KB gzip) das Rendern; das Prepaint-Skript ist der kleinere blockierende Teil.

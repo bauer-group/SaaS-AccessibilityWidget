@@ -36,6 +36,8 @@ For production, **pin an immutable version** and secure it with Subresource Inte
 
 The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`); the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes.
 
+The deferred loader applies a returning visitor's stored settings once the page is parsed. To apply them before first paint, add the optional prepaint script synchronously in `<head>`; it blocks rendering, so weigh it first: [docs/usage.md](../../docs/usage.md#3-settings-before-first-paint-optional-prepaint-script).
+
 ## Configuration (optional)
 
 When the defaults don't fit — branding, position, custom assets, feature-gating, statement link — set a config object **before** the loader script:
@@ -333,6 +335,8 @@ Für Produktion eine **unveränderliche Version pinnen** und per Subresource Int
 ```
 
 Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`); die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes.
+
+Der deferred Loader wendet die gespeicherten Einstellungen wiederkehrender Besucher:innen an, sobald die Seite geparst ist. Um sie vor dem ersten Paint anzuwenden, binde das optionale Prepaint-Skript synchron im `<head>` ein; es blockiert das Rendern, also vorher abwägen: [docs/usage.md](../../docs/usage.md#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript).
 
 ### Konfiguration (optional)
 
