@@ -68,7 +68,9 @@ export function isProfileApplied(
  * prefs (locale, XL mode, FAB position) survive, and remembers the values it
  * replaced in `state.profileUndo[id]` (FEAT-04), so that `revertProfile()`
  * can take exactly this change back. Applying an applied profile changes
- * nothing and keeps the values it remembered.
+ * nothing and keeps the values it remembered. Applying it again after one of
+ * its settings was changed adds the values it replaces now to that record:
+ * the settings the first press changed still go back with the next press.
  */
 export function applyProfile(
   state: WidgetState,
@@ -79,7 +81,7 @@ export function applyProfile(
   if (!changed.length) return write(state, []);
   const before = Object.fromEntries(changed.map(([key]) => [key, read(state, key)]));
   const next = write(state, changed);
-  next.profileUndo = { ...state.profileUndo, [id]: before };
+  next.profileUndo = { ...state.profileUndo, [id]: { ...state.profileUndo?.[id], ...before } };
   return next;
 }
 

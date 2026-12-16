@@ -90,6 +90,24 @@ describe('profile toggles (applyProfile + revertProfile)', () => {
     expect(twice).not.toBe(once);
   });
 
+  it('a press after one of its settings changed keeps the first record', () => {
+    // Regression: the second press replaced the record with the one setting
+    // it changed, so the next press took back only that setting and left
+    // contrast, link highlighting, focus outline and big cursor on.
+    const start = createDefaultState();
+    const applied = applyProfile(start, 'visionImpaired');
+    const stepped = { ...applied, fontSizeLevel: 1.2 };
+    expect(isProfileApplied(stepped, 'visionImpaired')).toBe(false);
+    const again = applyProfile(stepped, 'visionImpaired');
+    expect(isProfileApplied(again, 'visionImpaired')).toBe(true);
+    const off = revertProfile(again, 'visionImpaired');
+    expect(off.features).toEqual(start.features);
+    expect(off.contrastMode).toBe('off');
+    // The level it replaced on the second press: the visitor's own choice.
+    expect(off.fontSizeLevel).toBe(1.2);
+    expect(isProfileApplied(off, 'visionImpaired')).toBe(false);
+  });
+
   it('keeps the settings another applied profile also uses', () => {
     const both = applyProfile(applyProfile(createDefaultState(), 'visionImpaired'), 'motor');
     const reverted = revertProfile(both, 'visionImpaired');
