@@ -2,31 +2,66 @@
 
 <a id="english"></a>
 
-> How to report a vulnerability in the BAUER GROUP Accessibility Widget, which versions are supported, and the security principles behind the widget, API and scanner.
+> What this repository ships, how to report a vulnerability in it, which versions get fixes, and how to verify that the widget you load is the one we released.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
-## Supported Versions
+## Scope
 
-The latest minor version of the `1.x` line receives security fixes.
+This repository builds and delivers:
+
+| Component                    | What it is                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Widget package               | `@bauer-group/accessibility-widget` on npm: loader, core and stylesheet ([`packages/widget`](./packages/widget))                                             |
+| CDN delivery                 | `https://widgets.professional-hosting.com/accessibility-widget/` — the same files, plus `integrity.json`, built and uploaded by this repo's release workflow |
+| Demo and documentation site  | `https://accessibility.widget.professional-hosting.com` ([`apps/demo`](./apps/demo)), static pages                                                           |
+| Build, release, deploy tools | The GitHub Actions workflows and the scripts under [`scripts/`](./scripts) that publish to npm and the CDN                                                   |
+
+Not in scope here: the framework, CMS and shop integrations (report to [their repository](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations)), the websites that embed the widget, and the deliberate WCAG barriers on the demo's scanner test page `/test/scanner-target.html`, which are test fixtures, not vulnerabilities.
+
+## Supported versions
+
+The latest minor version of the `1.x` line receives security fixes. Older versions stay available on npm and on their immutable CDN paths, unchanged; upgrade to get a fix.
 
 ## Reporting a vulnerability
 
-Do **not** post it as a public issue. Please email **security@bauer-group.com** with:
+Do **not** open a public issue. Report privately, preferably through **[GitHub Private Vulnerability Reporting](https://github.com/bauer-group/SaaS-AccessibilityWidget/security/advisories/new)** (Security tab → "Report a vulnerability"), or by email to **[security@bauer-group.com](mailto:security@bauer-group.com)**. Please include:
 
-- Affected package / app
-- Reproduction (minimal)
-- Expected vs. actual behavior
-- Attack vector / impact
+- the affected component and version (`AccessibilityWidget.version` in the browser console shows it),
+- a minimal reproduction,
+- expected vs. actual behaviour,
+- attack vector and impact.
 
-Response within 5 business days. Public disclosure after fix deployment + 7 days.
+We answer within 5 business days. We disclose publicly after the fix is released, plus 7 days.
 
-## Principles
+## Security properties of the widget
 
-- Widget: no network requests beyond loading its own files (CDN or self-hosted), no tracking, only `localStorage` — see [docs/privacy.md](./docs/privacy.md).
-- API: bearer token (ENV-based in v1, DB-backed from v1.1), rate limiting, strict CORS.
-- Scanner: Playwright sandboxed, no user-data persistence without opt-in.
-- No secrets in commits — `.env` gitignored, `.env.example` documents all variables.
+- No network requests beyond loading its own files (CDN or self-hosted), no tracking, no cookies; settings stay in `localStorage` — see [docs/privacy.md](./docs/privacy.md).
+- No configuration value becomes markup: `statementUrl` accepts only absolute `http(s)` / `mailto:` URLs and relative paths (checked again where the link is rendered), `disclaimer` is plain text, and the panel is built with DOM APIs, never `innerHTML`.
+- Works under a strict Content Security Policy without `'unsafe-inline'` or `'unsafe-eval'`, and under Trusted Types with a policy that allows exactly the core URL — see [docs/csp.md](./docs/csp.md).
+- From the official CDN's versioned paths, the loader loads core and stylesheet with the SRI digests of its own build.
+- No secrets in the repository: `.env` is git-ignored, `.env.example` documents the variables; npm publishing uses OIDC trusted publishing, no npm token.
+
+## Verifying releases
+
+**npm package.** Every release since 1.4.0 is published from this repository's GitHub Actions release workflow via npm trusted publishing, with a signed [SLSA provenance](https://docs.npmjs.com/generating-provenance-statements) attestation that names the workflow run and the commit.
+
+```bash
+# in your project, after installing: registry signatures + provenance attestations
+npm audit signatures
+
+# the provenance of one version
+npm view @bauer-group/accessibility-widget@1.5.2 dist.attestations
+```
+
+**CDN files.** Each release is uploaded to an immutable directory, `…/accessibility-widget/<version>/`. The release deploy writes it once and refuses to overwrite it with a different build; it is served with `Cache-Control: public, max-age=31536000, immutable`. The floating `…/accessibility-widget/v1/` path always serves the latest `1.x` release. For production, pin a version and its SRI digests ([docs/usage.md](./docs/usage.md), [docs/versioning.md](./docs/versioning.md)). The digests are published as `integrity.json` in the version directory and in the npm package (`dist/integrity.json`); both list the same values. To check a file yourself:
+
+```bash
+V=1.5.2
+curl -s https://widgets.professional-hosting.com/accessibility-widget/$V/integrity.json
+curl -s https://widgets.professional-hosting.com/accessibility-widget/$V/accessibility-widget-loader.min.js \
+  | openssl dgst -sha384 -binary | openssl base64 -A   # = the loader's sha384-… without the prefix
+```
 
 ---
 
@@ -34,28 +69,63 @@ Response within 5 business days. Public disclosure after fix deployment + 7 days
 
 ## 🇩🇪 Deutsch
 
-> Wie Sie eine Sicherheitslücke im BAUER GROUP Accessibility Widget melden, welche Versionen unterstützt werden und die Sicherheitsgrundsätze hinter Widget, API und Scanner.
+> Was dieses Repository ausliefert, wie Sie eine Sicherheitslücke darin melden, welche Versionen Fixes erhalten und wie Sie prüfen, dass das geladene Widget das von uns veröffentlichte ist.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
-### Supported Versions
+### Umfang
 
-Die jeweils letzte Minor-Version der `1.x`-Linie erhält Security-Fixes.
+Dieses Repository baut und liefert:
 
-### Vulnerability melden
+| Komponente                        | Was es ist                                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Widget-Paket                      | `@bauer-group/accessibility-widget` auf npm: Loader, Core und Stylesheet ([`packages/widget`](./packages/widget))                                       |
+| CDN-Auslieferung                  | `https://widgets.professional-hosting.com/accessibility-widget/` — dieselben Dateien plus `integrity.json`, gebaut und hochgeladen vom Release-Workflow |
+| Demo- und Dokumentationsseite     | `https://accessibility.widget.professional-hosting.com` ([`apps/demo`](./apps/demo)), statische Seiten                                                  |
+| Build-, Release- und Deploy-Tools | Die GitHub-Actions-Workflows und die Skripte unter [`scripts/`](./scripts), die nach npm und aufs CDN veröffentlichen                                   |
 
-**Nicht** als öffentliches Issue posten. Bitte per E-Mail an **security@bauer-group.com** mit:
+Nicht hier: die Framework-, CMS- und Shop-Integrationen (Meldung an [deren Repository](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations)), die Websites, die das Widget einbinden, und die absichtlichen WCAG-Barrieren der Scanner-Testseite `/test/scanner-target.html` der Demo — Testfälle, keine Schwachstellen.
 
-- Betroffenes Paket / App
-- Reproduktion (minimal)
-- Erwartetes vs. tatsächliches Verhalten
-- Angriffsvektor / Impact
+### Unterstützte Versionen
 
-Antwort innerhalb 5 Werktagen. Public Disclosure nach Fix-Deployment + 7 Tage.
+Die jeweils letzte Minor-Version der `1.x`-Linie erhält Security-Fixes. Ältere Versionen bleiben auf npm und unter ihren unveränderlichen CDN-Pfaden unverändert verfügbar; für einen Fix bitte aktualisieren.
 
-### Grundsätze
+### Sicherheitslücke melden
 
-- Widget: keine Netzanfragen außer zum Laden der eigenen Dateien (CDN oder Self-Hosted), kein Tracking, nur `localStorage` — siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
-- API: Bearer-Token (ENV-basiert in v1, DB-gestützt ab v1.1), Rate-Limiting, CORS strikt.
-- Scanner: Playwright sandboxed, keine User-Data-Persistenz ohne Opt-in.
-- Keine Secrets in Commits — `.env` gitignored, `.env.example` dokumentiert alle Variablen.
+Bitte **kein** öffentliches Issue. Melden Sie vertraulich, bevorzugt über **[GitHub Private Vulnerability Reporting](https://github.com/bauer-group/SaaS-AccessibilityWidget/security/advisories/new)** (Tab „Security“ → „Report a vulnerability“), oder per E-Mail an **[security@bauer-group.com](mailto:security@bauer-group.com)**. Bitte angeben:
+
+- betroffene Komponente und Version (`AccessibilityWidget.version` in der Browser-Konsole zeigt sie),
+- eine minimale Reproduktion,
+- erwartetes vs. tatsächliches Verhalten,
+- Angriffsvektor und Auswirkung.
+
+Antwort innerhalb von 5 Werktagen. Öffentliche Offenlegung nach Veröffentlichung des Fixes plus 7 Tage.
+
+### Sicherheitseigenschaften des Widgets
+
+- Keine Netzanfragen außer zum Laden der eigenen Dateien (CDN oder Self-Hosting), kein Tracking, keine Cookies; Einstellungen bleiben im `localStorage` — siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
+- Kein Konfigurationswert wird zu Markup: `statementUrl` akzeptiert nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade (beim Rendern des Links erneut geprüft), `disclaimer` ist reiner Text, und das Panel entsteht über DOM-APIs, nie über `innerHTML`.
+- Läuft unter einer strikten Content Security Policy ohne `'unsafe-inline'` oder `'unsafe-eval'` und unter Trusted Types mit einer Policy, die genau die Core-URL erlaubt — siehe [docs/csp.md](./docs/csp.md).
+- Von den versionierten Pfaden des offiziellen CDN lädt der Loader Core und Stylesheet mit den SRI-Digests seines eigenen Builds.
+- Keine Secrets im Repository: `.env` ist git-ignoriert, `.env.example` dokumentiert die Variablen; npm-Publishing nutzt OIDC Trusted Publishing, kein npm-Token.
+
+### Releases verifizieren
+
+**npm-Paket.** Jedes Release seit 1.4.0 wird vom Release-Workflow dieses Repositorys über npm Trusted Publishing veröffentlicht, mit einer signierten [SLSA-Provenance](https://docs.npmjs.com/generating-provenance-statements)-Attestation, die Workflow-Lauf und Commit nennt.
+
+```bash
+# im eigenen Projekt, nach der Installation: Registry-Signaturen + Provenance-Attestations
+npm audit signatures
+
+# die Provenance einer Version
+npm view @bauer-group/accessibility-widget@1.5.2 dist.attestations
+```
+
+**CDN-Dateien.** Jedes Release landet in einem unveränderlichen Verzeichnis, `…/accessibility-widget/<version>/`. Der Release-Deploy schreibt es einmal und verweigert das Überschreiben mit einem anderen Build; ausgeliefert wird es mit `Cache-Control: public, max-age=31536000, immutable`. Der floating Pfad `…/accessibility-widget/v1/` liefert immer das neueste `1.x`-Release. Für den Produktivbetrieb eine Version und ihre SRI-Digests pinnen ([docs/usage.md](./docs/usage.md#-deutsch), [docs/versioning.md](./docs/versioning.md#-deutsch)). Die Digests stehen als `integrity.json` im Versionsverzeichnis und im npm-Paket (`dist/integrity.json`); beide nennen dieselben Werte. Eine Datei selbst prüfen:
+
+```bash
+V=1.5.2
+curl -s https://widgets.professional-hosting.com/accessibility-widget/$V/integrity.json
+curl -s https://widgets.professional-hosting.com/accessibility-widget/$V/accessibility-widget-loader.min.js \
+  | openssl dgst -sha384 -binary | openssl base64 -A   # = der sha384-…-Wert des Loaders ohne Präfix
+```
