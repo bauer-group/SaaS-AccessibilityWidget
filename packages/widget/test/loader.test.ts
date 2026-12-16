@@ -1072,6 +1072,27 @@ describe('public API — AccessibilityWidget global', () => {
     expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
   });
 
+  // SEC-02, PLAT-11: a second copy calls the first copy's mount(), read
+  // from the global. Markup can stand in for that global but never makes
+  // a function: <form id="AccessibilityWidget"><input name="mount">.
+  it('leaves a second copy inert when markup stands in for the API', async () => {
+    resetPage();
+    const form = document.createElement('form');
+    form.id = 'AccessibilityWidget';
+    form.append(Object.assign(document.createElement('input'), { name: 'mount' }));
+    document.body.append(form);
+    window.__accessibilityWidgetLoaded = true;
+    (window as unknown as Record<string, unknown>).AccessibilityWidget = form;
+    try {
+      vi.resetModules();
+      await expect(import('../src/loader.js')).resolves.toBeDefined();
+      expect(document.querySelector('[data-aw-fab]')).toBeNull();
+      expect(window.AccessibilityWidget).toBe(form);
+    } finally {
+      Reflect.deleteProperty(window, 'AccessibilityWidget');
+    }
+  });
+
   // Markup can define the load flag too: <a id="__accessibilityWidgetLoaded">.
   it('boots although markup defines the load flag', async () => {
     document.body.replaceChildren();
