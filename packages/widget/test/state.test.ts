@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { loadState, saveState, hasAnyFeatureOn } from '../src/state.js';
+import { loadState, saveState } from '../src/state.js';
 import { createDefaultState } from '../src/shared/state.js';
 import type { WidgetState } from '../src/types/index.js';
 
@@ -10,7 +10,7 @@ describe('state module', () => {
     const s = createDefaultState();
     expect(s.fontSizeLevel).toBe(1);
     expect(s.contrastMode).toBe('off');
-    expect(hasAnyFeatureOn(s)).toBe(false);
+    expect(Object.values(s.features).some(Boolean)).toBe(false);
   });
 
   it('round-trips through localStorage', () => {

@@ -32,6 +32,7 @@ import {
   type WidgetEventName,
 } from './util/events.js';
 import { readGlobalConfig } from './util/global-config.js';
+import { onceIdle } from './util/dom.js';
 
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;
 
@@ -242,14 +243,7 @@ function boot(): void {
   // Saved by the core, which always writes `oversized` with the features
   // (V1-03).
   if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
-    const idle = (cb: () => void) => {
-      const w = window as unknown as {
-        requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      };
-      if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(cb, { timeout: 2000 });
-      else setTimeout(cb, 1000);
-    };
-    idle(() => {
+    onceIdle(() => {
       loadCore().catch(() => {
         /* silent — user can click FAB to retry */
       });

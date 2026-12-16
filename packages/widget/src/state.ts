@@ -37,11 +37,3 @@ export function clearState(storageKey: string): void {
     warnIfDebug(`clearState("${storageKey}") failed`, err);
   }
 }
-
-export function hasAnyFeatureOn(state: WidgetState): boolean {
-  return Object.values(state.features).some(Boolean);
-}
-
-export function setFeature(state: WidgetState, id: FeatureId, on: boolean): WidgetState {
-  return { ...state, features: { ...state.features, [id]: on } };
-}

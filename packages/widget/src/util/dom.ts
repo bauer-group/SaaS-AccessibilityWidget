@@ -40,29 +40,18 @@ export function make<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-export function toggleAttr(
-  el: Element,
-  name: string,
-  value: string | number | null | undefined | false,
-): void {
-  if (value === null || value === undefined || value === false || value === '') {
-    el.removeAttribute(name);
-  } else {
-    el.setAttribute(name, String(value));
-  }
-}
-
 export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function onceIdle(cb: () => void, timeout = 2000): void {
+/**
+ * Run `cb` when the browser is idle, at the latest after 2 s; after 1 s
+ * where requestIdleCallback is missing.
+ */
+export function onceIdle(cb: () => void): void {
   const win = window as unknown as {
     requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
   };
-  if (typeof win.requestIdleCallback === 'function') {
-    win.requestIdleCallback(cb, { timeout });
-  } else {
-    setTimeout(cb, Math.min(timeout, 1000));
-  }
+  if (typeof win.requestIdleCallback === 'function') win.requestIdleCallback(cb, { timeout: 2000 });
+  else setTimeout(cb, 1000);
 }
