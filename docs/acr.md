@@ -33,7 +33,7 @@ BAUER GROUP — [info@ge.bauer-group.com](mailto:info@ge.bauer-group.com) · iss
 
 - **Screen-reader testing is pending.** No test with NVDA, JAWS or VoiceOver has been carried out for this version. Criteria whose result depends on how assistive technology announces the UI are therefore rated **Partially Supports**, even where the automated checks and the code review found no failure.
 - The demo and documentation site is checked by its own automated axe run in CI (`apps/demo/scripts/e2e-a11y.ts`); its accessibility statement lists its known barriers.
-- Text size scales the host page with CSS `zoom` on `<body>`, like browser zoom. Host scripts that place their own elements from `getBoundingClientRect()` or pointer coordinates are then off by the zoom factor unless they divide by `currentCSSZoom` ([package README](../packages/widget/README.md#features), footnote 1); hosts can turn text size off with `disabledFeatures: ['fontSize']`.
+- Text size scales the host page with CSS `zoom` on `<body>`, like browser zoom. Host scripts that place their own elements from `getBoundingClientRect()` or pointer coordinates are then off by the zoom factor unless they divide by it; overlay libraries such as Popper 2 and Floating UI up to 1.8.0 do not ([package README](../packages/widget/README.md#features), footnote 1). Hosts can turn text size off with `disabledFeatures: ['fontSize']`; browser zoom remains the WCAG 1.4.4 mechanism.
 - The widget runs inside pages it does not control. A host stylesheet with high-specificity or `!important` rules for buttons, a lower `zIndex` than page overlays, or a host-set `buttonLabel` can change what is described here; the evaluation used a neutral host page.
 
 ## Evaluation methods used
