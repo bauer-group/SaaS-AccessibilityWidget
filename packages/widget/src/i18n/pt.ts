@@ -33,6 +33,25 @@ export const pt: Translation = {
     tts: 'Ler em voz alta (TTS)',
     structureNav: 'Navegação por estrutura',
   },
+  featureDescriptions: {
+    fontSize: 'Aumenta o texto da página em três níveis.',
+    lineHeight: 'Aumenta o espaço vertical entre as linhas.',
+    letterSpacing: 'Acrescenta espaço entre as letras para facilitar a leitura.',
+    textSpacing:
+      'Define o espaçamento de linhas, parágrafos, letras e palavras segundo a WCAG 1.4.12.',
+    contrast: 'Alterna entre contraste normal, alto, escuro e invertido.',
+    grayscale: 'Remove a cor — útil em caso de sensibilidade à luz.',
+    invertColors: 'Inverte todas as cores da página.',
+    dyslexiaFont: 'Mostra o texto num tipo de letra muito legível.',
+    highlightLinks: 'Sublinha e realça todas as ligações.',
+    pauseAnimations: 'Para animações e transições.',
+    bigCursor: 'Substitui o cursor por uma versão maior.',
+    focusOutline: 'Desenha um contorno espesso à volta do elemento com foco.',
+    readingMask: 'Escurece a página, exceto uma faixa horizontal de leitura.',
+    readingGuide: 'Uma barra horizontal acompanha o rato para guiar a leitura.',
+    tts: 'Lê em voz alta o texto selecionado ou a página, no respetivo idioma.',
+    structureNav: 'Lista os títulos e pontos de referência para onde saltar.',
+  },
   values: { off: 'Desl.', on: 'Ligado' },
   contrastLabels: { off: 'Normal', high: 'Alto', dark: 'Escuro', invert: 'Invertido' },
   aria: {
@@ -64,4 +83,5 @@ export const pt: Translation = {
     form: 'Formulário',
     search: 'Pesquisa',
   },
+  structureNavEmpty: 'Não foram encontrados títulos nem pontos de referência nesta página.',
 };

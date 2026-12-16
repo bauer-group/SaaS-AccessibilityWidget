@@ -33,6 +33,25 @@ export const pl: Translation = {
     tts: 'Czytaj na głos',
     structureNav: 'Nawigacja po strukturze',
   },
+  featureDescriptions: {
+    fontSize: 'Powiększa tekst strony w trzech krokach.',
+    lineHeight: 'Zwiększa odstęp między wierszami.',
+    letterSpacing: 'Dodaje odstęp między literami, co ułatwia czytanie.',
+    textSpacing:
+      'Ustawia odstępy między wierszami, akapitami, literami i słowami zgodnie z WCAG 1.4.12.',
+    contrast: 'Przełącza między kontrastem normalnym, wysokim, ciemnym i odwróconym.',
+    grayscale: 'Usuwa kolory — pomaga przy nadwrażliwości na światło.',
+    invertColors: 'Odwraca wszystkie kolory na stronie.',
+    dyslexiaFont: 'Wyświetla tekst bardzo czytelną czcionką.',
+    highlightLinks: 'Podkreśla i wyróżnia każdy link.',
+    pauseAnimations: 'Zatrzymuje animacje i przejścia.',
+    bigCursor: 'Zastępuje kursor większą wersją.',
+    focusOutline: 'Rysuje grubą ramkę wokół elementu z fokusem.',
+    readingMask: 'Przyciemnia stronę poza poziomym paskiem do czytania.',
+    readingGuide: 'Poziomy pasek podąża za myszą i prowadzi wzrok.',
+    tts: 'Czyta na głos zaznaczony tekst lub stronę w jej języku.',
+    structureNav: 'Wyświetla nagłówki i punkty orientacyjne, do których można przejść.',
+  },
   values: { off: 'Wył.', on: 'Wł.' },
   contrastLabels: { off: 'Normalny', high: 'Wysoki', dark: 'Ciemny', invert: 'Odwrócony' },
   aria: {
@@ -64,4 +83,5 @@ export const pl: Translation = {
     form: 'Formularz',
     search: 'Wyszukiwanie',
   },
+  structureNavEmpty: 'Na tej stronie nie znaleziono nagłówków ani punktów orientacyjnych.',
 };

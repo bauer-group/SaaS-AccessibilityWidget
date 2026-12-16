@@ -33,6 +33,25 @@ export const ro: Translation = {
     tts: 'Citește cu voce (TTS)',
     structureNav: 'Navigare pe structură',
   },
+  featureDescriptions: {
+    fontSize: 'Mărește textul paginii în trei trepte.',
+    lineHeight: 'Mărește spațiul vertical dintre rânduri.',
+    letterSpacing: 'Adaugă spațiu între litere pentru o citire mai ușoară.',
+    textSpacing:
+      'Setează spațierea rândurilor, paragrafelor, literelor și cuvintelor conform WCAG 1.4.12.',
+    contrast: 'Comută între contrast normal, ridicat, întunecat și inversat.',
+    grayscale: 'Elimină culorile — util în caz de sensibilitate la lumină.',
+    invertColors: 'Inversează toate culorile paginii.',
+    dyslexiaFont: 'Afișează textul într-un font foarte lizibil.',
+    highlightLinks: 'Subliniază și evidențiază fiecare link.',
+    pauseAnimations: 'Oprește animațiile și tranzițiile.',
+    bigCursor: 'Înlocuiește cursorul cu o versiune mai mare.',
+    focusOutline: 'Desenează un contur gros în jurul elementului focalizat.',
+    readingMask: 'Întunecă pagina, cu excepția unei benzi orizontale de citire.',
+    readingGuide: 'O bară de ghidare orizontală urmărește mouse-ul.',
+    tts: 'Citește cu voce tare textul selectat sau pagina, în limba ei.',
+    structureNav: 'Listează titlurile și reperele paginii, pentru a sări la ele.',
+  },
   values: { off: 'Oprit', on: 'Pornit' },
   contrastLabels: { off: 'Normal', high: 'Ridicat', dark: 'Întunecat', invert: 'Inversat' },
   aria: {
@@ -64,4 +83,5 @@ export const ro: Translation = {
     form: 'Formular',
     search: 'Căutare',
   },
+  structureNavEmpty: 'Nu au fost găsite titluri sau repere pe această pagină.',
 };

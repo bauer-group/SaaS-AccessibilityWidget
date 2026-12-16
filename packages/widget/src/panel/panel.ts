@@ -90,10 +90,6 @@ const CORNERS = [...POSITIONS].reverse();
 /** The keyboard path of the drag handle (panel/drag.ts). */
 const MOVE_KEYS = 'Ctrl+Shift+←↑→↓';
 
-function featureDescription(id: FeatureId, T: Translation): string {
-  return T.featureDescriptions?.[id] ?? en.featureDescriptions?.[id] ?? '';
-}
-
 function onOff(on: boolean | undefined, T: Translation): string {
   return on ? T.values.on : T.values.off;
 }
@@ -577,10 +573,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     if (!on) return tileOf('structureNav')?.focus();
     const entries = pageStructure();
     navList.replaceChildren(
-      ...(entries.length
-        ? entries.map(navEntry)
-        : // `en` is the complete reference locale, so its string always exists.
-          [make('li', { text: T.structureNavEmpty ?? en.structureNavEmpty! })]),
+      ...(entries.length ? entries.map(navEntry) : [make('li', { text: T.structureNavEmpty })]),
     );
     (navList.querySelector('button') ?? backBtn).focus();
   }
@@ -646,7 +639,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     const labelId = `aw-lbl-${id}`;
     const valueId = `aw-val-${id}`;
     const descId = `aw-desc-${id}`;
-    const hasDescription = featureDescription(id, T) !== '';
     const badge = make('span', { class: 'aw-feat-badge', attrs: { id: valueId } });
     const dots = level ? level[1].map(() => make('span', { class: 'aw-stage-dot' })) : [];
     const stepButton = (step: number, glyph: string): HTMLButtonElement =>
@@ -679,17 +671,15 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         role: level ? 'group' : radios ? 'radiogroup' : !opens && 'switch',
         'data-feature': id,
         'aria-labelledby': labelId,
-        'aria-describedby': hasDescription && descId,
+        'aria-describedby': descId,
       },
       children: [
         // Decorative: the description itself is the tile's aria-describedby.
-        hasDescription
-          ? make('span', {
-              class: 'aw-feat-info',
-              attrs: { 'aria-hidden': 'true' },
-              children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
-            })
-          : null,
+        make('span', {
+          class: 'aw-feat-info',
+          attrs: { 'aria-hidden': 'true' },
+          children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
+        }),
         make('span', {
           class: 'aw-feat-icon',
           children: [buildIcon({ ...FEATURE_ICONS[id], width: 28, height: 28 })],
@@ -742,18 +732,16 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       dots.forEach((dot, n) => dot.classList.toggle('is-filled', i > 0 && n <= i));
     });
 
-    const item = hasDescription
-      ? make('div', {
-          class: 'aw-feat-wrap',
-          children: [
-            tile,
-            i18n(
-              make('span', { class: 'aw-feat-tooltip', attrs: { id: descId, role: 'tooltip' } }),
-              (T) => featureDescription(id, T),
-            ),
-          ],
-        })
-      : tile;
+    const item = make('div', {
+      class: 'aw-feat-wrap',
+      children: [
+        tile,
+        i18n(
+          make('span', { class: 'aw-feat-tooltip', attrs: { id: descId, role: 'tooltip' } }),
+          (T) => T.featureDescriptions[id],
+        ),
+      ],
+    });
     // The contrast modes take a whole row of the grid.
     if (radios) item.classList.add('aw-wide');
     return item;

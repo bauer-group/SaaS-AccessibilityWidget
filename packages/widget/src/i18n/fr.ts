@@ -33,7 +33,26 @@ export const fr: Translation = {
     tts: 'Lecture à voix haute',
     structureNav: 'Navigation par structure',
   },
-  values: { off: 'Off', on: 'On' },
+  featureDescriptions: {
+    fontSize: 'Agrandit le texte de la page en trois paliers.',
+    lineHeight: 'Augmente l’espace vertical entre les lignes.',
+    letterSpacing: 'Ajoute de l’espace entre les lettres pour faciliter la lecture.',
+    textSpacing:
+      'Règle l’espacement des lignes, des paragraphes, des lettres et des mots selon WCAG 1.4.12.',
+    contrast: 'Passe d’un contraste normal à élevé, sombre ou inversé.',
+    grayscale: 'Retire les couleurs — utile en cas de sensibilité à la lumière.',
+    invertColors: 'Inverse toutes les couleurs de la page.',
+    dyslexiaFont: 'Affiche le texte dans une police très lisible.',
+    highlightLinks: 'Souligne et met en évidence chaque lien.',
+    pauseAnimations: 'Arrête les animations et les transitions.',
+    bigCursor: 'Remplace le curseur par une version plus grande.',
+    focusOutline: 'Trace un contour épais autour de l’élément qui a le focus.',
+    readingMask: 'Assombrit la page, sauf une bande de lecture horizontale.',
+    readingGuide: 'Une barre horizontale suit la souris pour guider la lecture.',
+    tts: 'Lit à voix haute le texte sélectionné ou la page, dans sa langue.',
+    structureNav: 'Liste les titres et les repères de la page pour y accéder directement.',
+  },
+  values: { off: 'Désactivé', on: 'Activé' },
   contrastLabels: { off: 'Normal', high: 'Élevé', dark: 'Sombre', invert: 'Inversé' },
   aria: {
     dialog: 'Réglages d’accessibilité',
@@ -64,4 +83,5 @@ export const fr: Translation = {
     form: 'Formulaire',
     search: 'Recherche',
   },
+  structureNavEmpty: 'Aucun titre ni repère trouvé sur cette page.',
 };

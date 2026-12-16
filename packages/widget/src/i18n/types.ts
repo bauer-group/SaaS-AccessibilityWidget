@@ -17,12 +17,11 @@ export interface Translation {
   profiles: { h: string } & Record<PanelProfileId, string>;
   features: { h: string } & Record<FeatureId, string>;
   /**
-   * Optional per-feature descriptions shown as tooltip / aria-describedby.
-   * Not all locales must fully translate these; consumers fall back to
-   * English when a key is missing. Keeping this decoupled from `features`
-   * avoids forcing 17×29 brand-new translations on every locale.
+   * Per-feature descriptions, shown as tooltip and aria-describedby (as
+   * text in XL mode). Every locale has all of them (FEAT-10): an English
+   * one in another language's panel was shown without lang markup.
    */
-  featureDescriptions?: Partial<Record<FeatureId, string>>;
+  featureDescriptions: Record<FeatureId, string>;
   values: { off: string; on: string };
   contrastLabels: Record<ContrastMode, string>;
   aria: {
@@ -59,8 +58,7 @@ export interface Translation {
   landmarks: Record<Landmark, string>;
   /**
    * Shown in the structure navigation view when the page exposes no
-   * headings or landmarks. Optional like {@link featureDescriptions}:
-   * locales that omit it fall back to the English string.
+   * headings or landmarks.
    */
-  structureNavEmpty?: string;
+  structureNavEmpty: string;
 }

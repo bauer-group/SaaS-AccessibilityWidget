@@ -518,6 +518,27 @@ describe('locale switching', () => {
     expect(document.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('de');
   });
 
+  // FEAT-10: 26 of the locales showed the English descriptions, without
+  // lang markup, inside a panel marked as their language.
+  it('describes every tile in the panel language', () => {
+    const { handle } = mount(undefined, {}, 'en');
+    mounted = handle;
+    const descriptions = (): (string | null)[] =>
+      Array.from(handle.root.querySelectorAll('.aw-feat-tooltip'), (tip) => tip.textContent);
+    const english = descriptions();
+    for (const locale of ['fr', 'ja', 'ar', 'lv'] as const) {
+      handle.setLocale(locale);
+      expect(handle.root.lang).toBe(locale);
+      const shown = descriptions();
+      expect(shown).toHaveLength(english.length);
+      expect(shown.filter((text, i) => text === english[i])).toEqual([]);
+      for (const tip of handle.root.querySelectorAll('.aw-feat-tooltip')) {
+        // The panel's lang covers it: nothing inside sets another.
+        expect(tip.closest('[lang]')).toBe(handle.root);
+      }
+    }
+  });
+
   it('the language select keeps focus after choosing a language', () => {
     const { handle } = mount(undefined, {}, 'en');
     mounted = handle;

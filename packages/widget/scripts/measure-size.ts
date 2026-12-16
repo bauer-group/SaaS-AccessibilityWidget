@@ -122,9 +122,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
 
 /**
  * ARCH-09: a locale pack, dist/i18n/<code>.json, is fetched once when the
- * panel shows its language. The largest weighs 1399 B gzip (lv, so far the
- * only pack with the feature descriptions); 2.5 KB leaves room for the
- * descriptions FEAT-10 adds to the other 26.
+ * panel shows its language. The largest weighed 1399 B gzip (lv, then the
+ * only pack with the feature descriptions); with the descriptions FEAT-10
+ * added to the other 26 it is el at 1818 B.
  */
 const PACK_BUDGET = { gzip: 2 * 1024 + 512 };
 for (const name of await readdir(resolve(dist, 'i18n'))) {
