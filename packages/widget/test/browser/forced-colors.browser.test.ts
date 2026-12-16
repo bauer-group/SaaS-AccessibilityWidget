@@ -54,6 +54,27 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     }
   });
 
+  it('draws ring and edge of a stepper button on an on tile in HighlightText', async () => {
+    // Regression: the CanvasText ring sat on the tile's Highlight fill
+    // (1.39:1 in a Windows theme), and the buttons kept their authored
+    // light border. HighlightText is the theme's own pair with Highlight.
+    // No "Focus outline" feature here: its ring is two-coloured anyway.
+    await emulateMedia({ forcedColors: 'active' });
+    const host = await mountWidget({
+      state: { features: { fontSize: true } as WidgetState['features'], fontSizeLevel: 1.2 },
+    });
+    const panel = await host.openPanel();
+    const tile = panel.querySelector('[data-feature="fontSize"]')!;
+    const [down, up] = tile.querySelectorAll<HTMLElement>('.aw-btn');
+    down!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.doc.activeElement).toBe(up);
+    expect(style(host, tile).backgroundColor).toBe(system(host, 'Highlight'));
+    const highlightText = system(host, 'HighlightText');
+    expect(style(host, up!).outlineColor).toBe(highlightText);
+    expect(style(host, up!).borderTopColor).toBe(highlightText);
+  });
+
   it('shows on and pressed states in Highlight, with their content readable', async () => {
     const { host, panel } = await open();
     const highlight = system(host, 'Highlight');

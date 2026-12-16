@@ -853,7 +853,8 @@ html[data-aw-reading] [aria-hidden='true'] * {
    around a filled one. On / pressed controls are filled with Highlight
    and opt out of forcing: Chromium would paint a Canvas backplate behind
    their HighlightText. Everything inside them follows (!important beats the
-   per-state colours of label, badge, check and dots). */
+   per-state colours of label, badge, check and dots), edges and focus
+   rings of the stepper buttons included. */
 @media (forced-colors: active) {
   .aw-panel {
     border: 2px solid CanvasText;
@@ -876,6 +877,11 @@ html[data-aw-reading] [aria-hidden='true'] * {
   .aw-panel :is(.is-on, [aria-pressed='true'], [aria-checked='true']) * {
     color: inherit !important;
     background: transparent !important;
+    border-color: HighlightText;
+  }
+  /* A stepper button's ring sits on its on tile's Highlight fill. */
+  .aw-panel .is-on :focus-visible {
+    outline-color: HighlightText;
   }
   .aw-panel .aw-stage-dot {
     background: ButtonText !important;
