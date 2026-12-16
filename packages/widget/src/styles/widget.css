@@ -114,7 +114,7 @@
 }
 .aw-close:hover,
 .aw-close:focus-visible {
-  background: #f0f0f0;
+  background: var(--aw-hover, #f0f0f0);
 }
 .aw-close svg {
   width: 20px;
@@ -219,7 +219,7 @@
 }
 .aw-btn:hover,
 .aw-btn:focus-visible {
-  background: #e5efff;
+  background: var(--aw-hover, #e5efff);
   border-color: #0058a3;
 }
 /* An applied profile (aria-pressed, A11Y-13) and the chosen contrast mode
@@ -272,7 +272,7 @@ button.aw-feat {
 }
 button.aw-feat:hover,
 .aw-feat:focus-visible {
-  background: #eaf1f9;
+  background: var(--aw-feat-hover, #eaf1f9);
   border-color: #0058a3;
 }
 /* A11Y-04: stepper (decrease, value, increase) and contrast modes. */
@@ -733,12 +733,22 @@ html[data-aw-reading] [aria-hidden='true'] * {
 }
 
 @media (prefers-color-scheme: dark) {
+  /* Hover and focus backgrounds of the light rules. Their light values
+     held dark-mode text at 1.02:1 (focused tiles) and 2.16:1 (focused
+     buttons); a focused pressed button keeps its fill. */
   .aw-panel {
     background: #1b1b1b;
     color: #eee;
+    --aw-hover: #333;
+    --aw-feat-hover: #2c2c2c;
   }
-  .aw-title {
+  .aw-title,
+  .aw-statement-link {
     color: #6ea8e6;
+  }
+  /* The close icon: 10.7:1; #444 reached 1.77:1 (WCAG 1.4.11). */
+  .aw-close {
+    color: #ccc;
   }
   .aw-h3 {
     color: #bbb;
@@ -748,16 +758,10 @@ html[data-aw-reading] [aria-hidden='true'] * {
     color: #6ea8e6;
     border-color: #3b3b3b;
   }
-  .aw-btn:hover {
-    background: #333;
-  }
   .aw-feat {
     background: #222;
     color: #eee;
     border-color: #3b3b3b;
-  }
-  button.aw-feat:hover {
-    background: #2c2c2c;
   }
   .aw-feat.is-on {
     background: #0f2d4c;

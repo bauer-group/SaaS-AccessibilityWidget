@@ -25,7 +25,19 @@ function expectTwoColourRing(host: Host, el: Element, adjacent: string[]): void 
   }
 }
 
-/** Tab once around the open panel and check the ring on every stop. */
+/** The first opaque background behind `el`, from itself up. */
+function surfaceOf(host: Host, el: Element | null): string {
+  for (; el; el = el.parentElement) {
+    const bg = host.win.getComputedStyle(el).backgroundColor;
+    if (!TRANSPARENT.test(bg)) return bg;
+  }
+  return WHITE;
+}
+
+/**
+ * Tab once around the open panel and check the ring on every stop, and that
+ * the control's text or icon keeps 4.5:1 on its focus background.
+ */
 async function expectRingsAroundPanel(host: Host, panel: HTMLElement): Promise<void> {
   const surface = host.win.getComputedStyle(panel).backgroundColor;
   const seen = new Set<Element>();
@@ -40,6 +52,10 @@ async function expectRingsAroundPanel(host: Host, panel: HTMLElement): Promise<v
     const ring = el.closest('.aw-tool') ?? el;
     const cs = host.win.getComputedStyle(ring);
     expectTwoColourRing(host, ring, [surface, cs.borderTopColor, cs.backgroundColor]);
+    // Settled colours: the focus background fades in.
+    await Promise.all(host.doc.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    const text = contrast(host.win.getComputedStyle(el).color, surfaceOf(host, el));
+    expect(text, `${el.tagName.toLowerCase()}.${el.className} text`).toBeGreaterThanOrEqual(4.5);
   }
   // Every control was reached: close, language, XL, profiles, tiles, reset …
   expect(seen.size).toBeGreaterThan(20);
@@ -60,9 +76,16 @@ describe('focus indicator of the widget controls (A11Y-07)', () => {
 
   it('is two-coloured with at least 3:1 in dark mode', async () => {
     await emulateMedia({ colorScheme: 'dark' });
-    const host = await mountWidget();
+    const host = await mountWidget({ config: { statementUrl: '/accessibility' } });
     const panel = await host.openPanel();
-    expect(host.win.getComputedStyle(panel).backgroundColor).toBe('rgb(27, 27, 27)');
+    const surface = host.win.getComputedStyle(panel).backgroundColor;
+    expect(surface).toBe('rgb(27, 27, 27)');
+    // Regression: the close icon stayed #444 (1.77:1, WCAG 1.4.11) and the
+    // statement link #0058a3 (2.39:1, WCAG 1.4.3) on the dark panel.
+    const close = panel.querySelector('.aw-close svg')!;
+    expect(contrast(host.win.getComputedStyle(close).stroke, surface)).toBeGreaterThanOrEqual(3);
+    const link = panel.querySelector('.aw-statement-link')!;
+    expect(contrast(host.win.getComputedStyle(link).color, surface)).toBeGreaterThanOrEqual(4.5);
     await expectRingsAroundPanel(host, panel);
   });
 
