@@ -404,7 +404,7 @@ function renderFab(s: WidgetState | null): void {
       return;
     }
     setBusy(true);
-    loadCore()
+    loadPanel()
       .then((core) => {
         setBusy(false);
         btn.setAttribute('aria-expanded', 'true');
@@ -597,6 +597,15 @@ function coreScriptUrl(): string {
 }
 
 /**
+ * Settles when the stylesheet has loaded or failed, at the latest 3 s after
+ * it was added. The core and the stylesheet load in parallel, and the core
+ * can arrive first (a cold CDN edge cache): the panel waits for this so it
+ * does not show unstyled, but a hanging stylesheet request never keeps it
+ * closed.
+ */
+let cssReady: Promise<unknown> = Promise.resolve();
+
+/**
  * Load the core bundle (+ stylesheet) once. A failed attempt is fully undone
  * — failed elements removed, promise cache cleared — so the next click or
  * API call retries instead of replaying the cached rejection forever.
@@ -616,10 +625,15 @@ function loadCore(): Promise<CoreApi> {
       link.integrity = cfg.cssIntegrity;
       link.crossOrigin = 'anonymous';
     }
-    link.onerror = () => {
-      link.remove(); // lets the next attempt re-add it
-      dispatchWidgetEvent('error', { phase: 'css-load', url: cfg.cssPath });
-    };
+    cssReady = new Promise((settle) => {
+      link.onload = settle;
+      link.onerror = () => {
+        link.remove(); // lets the next attempt re-add it
+        dispatchWidgetEvent('error', { phase: 'css-load', url: cfg.cssPath });
+        settle(0);
+      };
+      setTimeout(settle, 3000);
+    });
     document.head.appendChild(link);
   }
   if (corePromise) return corePromise;
@@ -653,9 +667,15 @@ function loadCore(): Promise<CoreApi> {
   return corePromise;
 }
 
+/** The core for opening the panel: loaded, with its stylesheet settled (cssReady). */
+function loadPanel(): Promise<CoreApi> {
+  const core = loadCore(); // first: it adds the stylesheet and sets cssReady
+  return Promise.all([core, cssReady]).then(([c]) => c);
+}
+
 const publicApi = {
   open(opts?: Parameters<CoreApi['open']>[0]): Promise<void> {
-    return loadCore().then((c) => c.open(opts ?? {}));
+    return loadPanel().then((c) => c.open(opts ?? {}));
   },
   close(): void {
     window.AccessibilityWidgetCore?.close();

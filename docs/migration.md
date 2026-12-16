@@ -22,6 +22,10 @@ The loader now resolves both as the core always did: `storageKey` trimmed, a bla
 
 The loader used to wait for `DOMContentLoaded` before it did anything. It now applies the critical CSS and the stored settings as soon as it runs and renders the button at `DOMContentLoaded`. With the recommended `defer` tag the timing stays the same, because a deferred script runs after the document is parsed. A loader tag without `defer` in `<head>` now applies the settings before the body is parsed, so before first paint.
 
+### The panel opens once its stylesheet has loaded
+
+The loader loads the core and the stylesheet in parallel and used to open the panel as soon as the core had loaded, so a core that arrived first showed the panel unstyled for a moment. Now the panel opens once the stylesheet has loaded or failed, at the latest 3 s after the loader requested it. A click on the button and `AccessibilityWidget.open()` can therefore take up to 3 s longer while the stylesheet is slow; the promise `open()` returns still resolves when the panel opens. A failed stylesheet is still requested again on the next attempt.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -51,6 +55,10 @@ Der Loader löst beide nun auf, wie es der Core schon immer tat: `storageKey` ge
 #### Der Loader wendet gespeicherte Einstellungen an, sobald er läuft
 
 Der Loader wartete bisher auf `DOMContentLoaded`, bevor er etwas tat. Jetzt wendet er das kritische CSS und die gespeicherten Einstellungen an, sobald er läuft, und rendert den Button bei `DOMContentLoaded`. Mit dem empfohlenen `defer`-Tag bleibt der Zeitpunkt gleich, weil ein Script mit `defer` erst nach dem Parsen des Dokuments läuft. Ein Loader-Tag ohne `defer` im `<head>` wendet die Einstellungen jetzt an, bevor der Body geparst ist, also vor dem ersten Paint.
+
+#### Das Panel öffnet, sobald sein Stylesheet geladen ist
+
+Der Loader lädt Core und Stylesheet parallel und öffnete das Panel bisher, sobald der Core geladen war; kam der Core zuerst an, erschien das Panel kurz ohne Stile. Jetzt öffnet das Panel, sobald das Stylesheet geladen oder fehlgeschlagen ist, spätestens 3 s, nachdem der Loader es angefordert hat. Ein Klick auf den Button und `AccessibilityWidget.open()` können daher bis zu 3 s länger dauern, solange das Stylesheet langsam ist; das Promise von `open()` erfüllt sich weiterhin, wenn das Panel öffnet. Ein fehlgeschlagenes Stylesheet wird beim nächsten Versuch weiterhin erneut angefordert.
 
 #### `respectReducedMotion` veraltet
 

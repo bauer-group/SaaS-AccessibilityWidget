@@ -65,7 +65,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +36 B for ARCH-03 (after the prepaint script of its build the loader
   // adds only the FAB rules and leaves the stored settings applied: the
   // flag check, the critical CSS as host + FAB rules).
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 546 },
+  // +68 B, not an audit item: the panel opens only once its stylesheet has
+  // loaded or failed, at the latest after 3 s. The core and the stylesheet
+  // load in parallel, and a core that arrived first showed the panel
+  // unstyled until the stylesheet came.
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 614 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

@@ -27,6 +27,10 @@
  * trusted-types directive refuses the widget's policy but whose default
  * policy accepts the core URL.
  *
+ * The *-css scenarios serve the stylesheet late, as a cold CDN edge cache
+ * can: the panel must open styled when it arrives within 3 s, and open
+ * anyway (unstyled) when it hangs longer.
+ *
  * The prepaint-* scenarios add the prepaint script (ARCH-03) to <head> for a
  * returning visitor: an inline script after it must see the stored settings
  * applied, before the body is parsed, and the loader must add only the FAB
@@ -91,6 +95,11 @@ interface Scenario {
   styling?: { fabColor: string; fabInset: string };
   /** Expected `accessibility-widget:error` phases (and their CSP reports). */
   expectErrors?: string[];
+  /**
+   * The stylesheet's delay in ms; the loader must come from the CDN root
+   * `css-delay-<ms>/`, which serves it that late.
+   */
+  cssDelay?: number;
 }
 
 const NONCE = 'e2eN0nce';
@@ -108,16 +117,21 @@ function listen(server: Server): Promise<string> {
   });
 }
 
-/** CDN stand-in: dist/ files under <PREFIX>/<root>/, CORS open like R2. */
+/**
+ * CDN stand-in: dist/ files under <PREFIX>/<root>/, CORS open like R2. The
+ * root `css-delay-<ms>/` serves the stylesheet <ms> late.
+ */
 function cdnServer(version: string): Server {
   const roots = new Set(['v1', version]);
   return createServer(async (req, res) => {
     const m = /^\/accessibility-widget\/([^/]+)\/([\w.-]+)$/.exec(req.url ?? '');
     const type = m && TYPES[extname(m[2]!)];
-    if (!m || !roots.has(m[1]!) || !type) {
+    const delay = m && /^css-delay-(\d+)$/.exec(m[1]!)?.[1];
+    if (!m || !(roots.has(m[1]!) || delay) || !type) {
       res.writeHead(404).end();
       return;
     }
+    if (delay && m[2] === CSS) await new Promise((done) => setTimeout(done, Number(delay)));
     try {
       const body = await readFile(resolve(dist, m[2]!));
       res.writeHead(200, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*' }).end(body);
@@ -182,9 +196,21 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
     );
   }
   await context.addInitScript((legacyStyles) => {
-    const w = window as unknown as { __awErrors: unknown[]; __csp: string[] };
+    const w = window as unknown as {
+      __awErrors: unknown[];
+      __csp: string[];
+      __awPanelFirst?: string;
+    };
     w.__awErrors = [];
     w.__csp = [];
+    // The panel's position when it is added, before it is painted: 'fixed'
+    // once widget.css applies, 'static' while it is unstyled.
+    new MutationObserver((_, observer) => {
+      const panel = document.getElementById('aw-panel');
+      if (!panel) return;
+      w.__awPanelFirst = getComputedStyle(panel).position;
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
     document.addEventListener('accessibility-widget:error', (e) =>
       w.__awErrors.push((e as CustomEvent).detail),
     );
@@ -252,6 +278,14 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
       }
       if (s.styling) problems.push(...(await checkStyling(page, s)));
       if (s.prepaintUrl) problems.push(...(await checkPrepaint(page, s, loaded)));
+      if (s.cssDelay) {
+        const first = await page.evaluate(
+          () => (window as unknown as { __awPanelFirst?: string }).__awPanelFirst,
+        );
+        // Within 3 s the panel waits for its stylesheet, past 3 s it opens.
+        const want = s.cssDelay < 3000 ? 'fixed' : 'static';
+        if (first !== want) problems.push(`panel position when added: ${first}, expected ${want}`);
+      }
       const phases = ((await errors()) as { phase: string }[]).map((d) => d.phase);
       const expected = s.expectErrors ?? [];
       if (JSON.stringify(phases) !== JSON.stringify(expected))
@@ -449,6 +483,22 @@ async function main(): Promise<void> {
       },
       styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
       expectErrors: ['trusted-types'],
+    },
+    {
+      // The core arrives first: the panel waits until widget.css applies.
+      name: 'slow-css',
+      loaderUrl: `${cdnOrigin}${PREFIX}/css-delay-1500/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/css-delay-1500/`,
+      pinned: false,
+      cssDelay: 1500,
+    },
+    {
+      // A stylesheet that takes longer than 3 s does not keep the panel closed.
+      name: 'hanging-css',
+      loaderUrl: `${cdnOrigin}${PREFIX}/css-delay-5000/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/css-delay-5000/`,
+      pinned: false,
+      cssDelay: 5000,
     },
     {
       // docs/usage.md: both tags of one immutable version, SRI-pinned.

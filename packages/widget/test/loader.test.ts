@@ -299,16 +299,68 @@ describe('FAB click — open path', () => {
     expect(coreScripts()).toHaveLength(1);
   });
 
-  it('clears the busy state and opens the panel once the core has loaded', async () => {
+  it('clears the busy state and opens the panel once core and stylesheet have loaded', async () => {
     const fab = await bootLoader();
     const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
     fab.click();
     coreScripts()[0]!.dispatchEvent(new Event('load'));
+    cssLink()!.dispatchEvent(new Event('load'));
     await flush();
     expect(fab.hasAttribute('aria-busy')).toBe(false);
     expect(fab.hasAttribute('aria-disabled')).toBe(false);
     expect(fab.getAttribute('aria-expanded')).toBe('true');
     expect(openSpy).toHaveBeenCalledWith(expect.objectContaining({ trigger: fab }));
+    openSpy.mockRestore();
+  });
+
+  // The core can arrive before the stylesheet (a cold CDN edge cache): the
+  // panel must not show unstyled meanwhile.
+  it('waits for the stylesheet when the core arrives first', async () => {
+    const fab = await bootLoader();
+    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('load'));
+    await flush();
+    expect(openSpy).not.toHaveBeenCalled();
+    expect(fab.getAttribute('aria-busy')).toBe('true');
+
+    cssLink()!.dispatchEvent(new Event('load'));
+    await flush();
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(fab.hasAttribute('aria-busy')).toBe(false);
+    openSpy.mockRestore();
+  });
+
+  it('opens unstyled when the stylesheet fails, and retries it next time', async () => {
+    const fab = await bootLoader();
+    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('load'));
+    cssLink()!.dispatchEvent(new Event('error'));
+    await flush();
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(cssLink()).toBeNull();
+    openSpy.mockRestore();
+  });
+
+  it('opens after 3 s when the stylesheet request hangs', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const fab = await bootLoader();
+    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
+    const opened = window.AccessibilityWidget!.open();
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('load'));
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(openSpy).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await opened;
+    // The API call and the click, each once.
+    expect(openSpy).toHaveBeenCalledTimes(2);
+    // The stylesheet stays: it may still arrive.
+    expect(cssLink()).not.toBeNull();
     openSpy.mockRestore();
   });
 });
@@ -517,9 +569,11 @@ describe('core load failure → retry (ARCH-05)', () => {
     expect(coreScripts()).toHaveLength(1);
 
     retried!.dispatchEvent(new Event('error'));
-    await window.AccessibilityWidget!.open();
+    const opened = window.AccessibilityWidget!.open();
     expect(cssLink()).not.toBeNull();
     expect(document.head.querySelectorAll('link[data-aw-css]')).toHaveLength(1);
+    cssLink()!.dispatchEvent(new Event('load'));
+    await opened;
     openSpy.mockRestore();
   });
 

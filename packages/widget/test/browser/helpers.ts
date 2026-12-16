@@ -186,7 +186,8 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
       await host.locate(fab).click();
       await expect.poll(() => host.panel(), { timeout: 10_000 }).not.toBeNull();
       const panel = host.panel()!;
-      // widget.css loads in parallel with the core; wait until it applies.
+      // The loader opens the panel once widget.css has loaded, or after 3 s
+      // without it; wait until it applies.
       await expect
         .poll(() => win.getComputedStyle(panel).position, { timeout: 10_000 })
         .toBe('fixed');
