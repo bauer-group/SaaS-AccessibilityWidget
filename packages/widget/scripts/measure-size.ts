@@ -64,7 +64,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // change; set('contrastMode') switches the feature with the mode). +45 B
   // for A11Y-11 and PLAT-13 (corner buttons in their own corners right to
   // left; the full-screen sheet does not name the move keys it ignores).
-  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4354 },
+  // +9 B for SEC-02 (the config global counts only when a script set it to
+  // an object, not when injected markup clobbers it).
+  'accessibility-widget-core.min.js': { gzip: 30 * 1024 + 4363 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

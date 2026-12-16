@@ -1072,6 +1072,25 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     fab.click();
     expect(coreScripts()[0]!.nonce).toBe('');
   });
+
+  // DOM clobbering: two <a id="AccessibilityWidgetConfig"> make the global an
+  // HTMLCollection; its named item corePath stringifies to the injected href.
+  it('ignores a clobbered config instead of loading its corePath with the nonce', async () => {
+    const box = document.createElement('div');
+    box.innerHTML =
+      '<a id="AccessibilityWidgetConfig"></a>' +
+      '<a id="corePath" href="https://evil.example/x.js"></a>' +
+      '<a id="cssPath" href="https://evil.example/x.css"></a>';
+    const clobbered = box.getElementsByTagName('a') as unknown as WidgetConfig;
+    const fab = await bootLoader(clobbered, undefined, undefined, 'r4nd0m');
+    fab.click();
+    const added = Array.from(document.head.querySelectorAll('script[src], link[href]'));
+    expect(added.map((n) => n.getAttribute('src') ?? n.getAttribute('href'))).toEqual([
+      '/accessibility-widget/accessibility-widget.min.css',
+      '/accessibility-widget/accessibility-widget-core.min.js',
+    ]);
+    expect(coreScripts()[0]!.nonce).toBe('r4nd0m');
+  });
 });
 
 describe('Trusted Types (SEC-02)', () => {

@@ -24,10 +24,11 @@ import {
   type WidgetEventName,
 } from './util/events.js';
 import { detectLocale } from './util/locale.js';
+import { readGlobalConfig } from './util/global-config.js';
 
 type CoreApi = NonNullable<Window['AccessibilityWidgetCore']>;
 
-const userCfg: WidgetConfig = window.AccessibilityWidgetConfig ?? {};
+const userCfg: WidgetConfig = readGlobalConfig();
 
 /**
  * The script element running this loader. Only set during the initial,
@@ -381,10 +382,8 @@ function renderFab(): void {
       .then((core) => {
         setBusy(false);
         btn.setAttribute('aria-expanded', 'true');
-        core.open({
-          trigger: btn,
-          config: window.AccessibilityWidgetConfig,
-        });
+        // The core reads the config global itself, fresh on every open.
+        core.open({ trigger: btn });
       })
       .catch((err) => {
         setBusy(false);

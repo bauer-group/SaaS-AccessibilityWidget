@@ -30,6 +30,7 @@ import { safeUrl } from './util/url.js';
 import { migrateLetterSpacing } from './features/host-effects.js';
 import { ttsActive } from './features/tts.js';
 import { savePanelPosition } from './panel/drag.js';
+import { readGlobalConfig } from './util/global-config.js';
 
 export interface CoreOpenOptions {
   trigger?: HTMLElement;
@@ -42,15 +43,9 @@ let panel: PanelHandle | null = null;
 let lastTrigger: HTMLElement | null = null;
 let warnedBlind = false;
 
-/**
- * Read the host-supplied config from window every time (over reading it
- * once at module load) so late mutations — e.g. SPA navigation that rewrites
- * AccessibilityWidgetConfig — are honored.
- */
-function readUserConfig(): WidgetConfig {
-  if (typeof window === 'undefined') return {};
-  return window.AccessibilityWidgetConfig ?? {};
-}
+// The host config is read from window on every call (readGlobalConfig),
+// not once at module load, so late mutations — e.g. SPA navigation that
+// rewrites AccessibilityWidgetConfig — are honored.
 
 /**
  * The state in force: the stored preferences (else the host's
@@ -77,7 +72,7 @@ function resolveActiveLocale(
 function open(opts: CoreOpenOptions = {}): void {
   if (panel) return;
   const mergedInput: WidgetConfig = {
-    ...readUserConfig(),
+    ...readGlobalConfig(),
     ...(opts.config ?? {}),
     ...(opts.locale && opts.locale !== 'auto' ? { locale: opts.locale } : {}),
   };
@@ -113,7 +108,7 @@ function close(): void {
 }
 
 function set(id: string, value: unknown): void {
-  const cfg = resolveConfig(readUserConfig(), navigator.language);
+  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
   if (cfg.disabledFeatures.has(id as never)) {
     if (cfg.debug) console.warn(`[aw] core.set: feature "${id}" is disabled by config; ignoring`);
     return;
@@ -164,7 +159,7 @@ function set(id: string, value: unknown): void {
 }
 
 function applyProfileById(id: string): boolean {
-  const cfg = resolveConfig(readUserConfig(), navigator.language);
+  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
   if (!(PROFILE_IDS as readonly string[]).includes(id)) {
     if (cfg.debug) console.warn(`[aw] core.applyProfile: unknown profile "${id}"; ignoring`);
     return false;
@@ -194,7 +189,7 @@ function applyProfileById(id: string): boolean {
 }
 
 function setLocale(next: string): boolean {
-  const cfg = resolveConfig(readUserConfig(), navigator.language);
+  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
   if (!isLocale(next)) {
     if (cfg.debug)
       console.warn(`[aw] core.setLocale: "${next}" is not a supported locale; ignoring`);
@@ -211,7 +206,7 @@ function setLocale(next: string): boolean {
 }
 
 function reset(): void {
-  const cfg = resolveConfig(readUserConfig(), navigator.language);
+  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
   clearState(cfg.storageKey);
   // The dragged panel position is a setting too (A11Y-11).
   savePanelPosition(cfg.storageKey, null);
@@ -224,7 +219,7 @@ function reset(): void {
 }
 
 function getState(): WidgetState {
-  return current(resolveConfig(readUserConfig(), navigator.language));
+  return current(resolveConfig(readGlobalConfig(), navigator.language));
 }
 
 const api = {

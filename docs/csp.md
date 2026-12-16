@@ -63,6 +63,8 @@ Content-Security-Policy:
   trusted-types accessibility-widget
 ```
 
+The loader passes its nonce only to the URLs it reads from `corePath` / `cssPath` (or derives itself). It reads `AccessibilityWidgetConfig` only when a script set it to an object: markup that merely carries the name — e.g. injected `<a id="AccessibilityWidgetConfig">` elements (DOM clobbering) — is ignored, so injected HTML cannot pick the URL that gets your nonce.
+
 ## Recipe 2 — self-hosted (npm)
 
 With the three bundles in one folder on your own origin (see [usage.md](./usage.md)), `'self'` covers loader, core and stylesheet:
@@ -188,6 +190,8 @@ Content-Security-Policy:
   require-trusted-types-for 'script';
   trusted-types accessibility-widget
 ```
+
+Der Loader überträgt seine Nonce nur auf die URLs aus `corePath` / `cssPath` (oder die selbst abgeleiteten). `AccessibilityWidgetConfig` liest er nur, wenn ein Script es als Objekt gesetzt hat: Markup, das nur den Namen trägt — z. B. eingeschleuste `<a id="AccessibilityWidgetConfig">`-Elemente (DOM Clobbering) —, wird ignoriert. Eingeschleustes HTML kann so nicht bestimmen, welche URL deine Nonce erhält.
 
 ### Rezept 2 — Self-Hosted (npm)
 

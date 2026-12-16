@@ -1,3 +1,5 @@
+import { readGlobalConfig } from './global-config.js';
+
 /**
  * Emits a console warning only when debug mode is enabled on
  * `window.AccessibilityWidgetConfig.debug`. Silent by default so production
@@ -5,8 +7,7 @@
  * developer opts in.
  */
 export function warnIfDebug(message: string, error?: unknown): void {
-  if (typeof window === 'undefined') return;
-  if (!window.AccessibilityWidgetConfig?.debug) return;
+  if (!readGlobalConfig().debug) return;
 
   console.warn(`[aw] ${message}`, error);
 }
