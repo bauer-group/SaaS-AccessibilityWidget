@@ -50,7 +50,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // read through Document.prototype. +11 B for SEC-02 (a second loader tag
   // is a full no-op; markup cannot set the load flag). +3 B for PLAT-09
   // (FAB locale: own keys only, unsupported config locale → detection).
-  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 81 },
+  // +8 B slack: the loader bakes the SRI digests of core and CSS, whose
+  // gzip size shifts by a few bytes with every core or CSS build, so a
+  // budget at the exact size failed on unrelated CSS changes.
+  'accessibility-widget-loader.min.js': { gzip: 7 * 1024 + 89 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
