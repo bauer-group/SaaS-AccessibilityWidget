@@ -97,6 +97,7 @@ apps/demo/
 │   └── accessibility-widget/          Wird von prebuild befüllt (gitignored)
 ├── scripts/
 │   ├── copy-widget.ts                 Kopiert widget/dist → public/ für Prod-Build
+│   ├── e2e-a11y.ts                    axe über alle gebauten Seiten außer /test/ (CI)
 │   └── ensure-widget-built.ts         Idempotenter predev-Guard
 ├── vite.config.ts                     Dev-Middleware + Build-Config
 ├── tsconfig.json                      TS-Config (strict, node + vite/client)
@@ -208,6 +209,7 @@ apps/demo/
 │   └── accessibility-widget/          Wird von prebuild befüllt (gitignored)
 ├── scripts/
 │   ├── copy-widget.ts                 Kopiert widget/dist → public/ für Prod-Build
+│   ├── e2e-a11y.ts                    axe über alle gebauten Seiten außer /test/ (CI)
 │   └── ensure-widget-built.ts         Idempotenter predev-Guard
 ├── vite.config.ts                     Dev-Middleware + Build-Config
 ├── tsconfig.json                      TS-Config (strict, node + vite/client)

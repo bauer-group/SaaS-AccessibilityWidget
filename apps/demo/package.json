@@ -17,13 +17,16 @@
     "build": "pnpm typecheck && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "clean": "rimraf dist .vite public/accessibility-widget"
+    "clean": "rimraf dist .vite public/accessibility-widget",
+    "e2e:a11y": "tsx scripts/e2e-a11y.ts"
   },
   "dependencies": {
     "@bauer-group/accessibility-widget": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.0",
     "rimraf": "^6.1.4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",

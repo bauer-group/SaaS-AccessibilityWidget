@@ -8,8 +8,8 @@
 # sub-package) and the CDN deploy have no house reusable and are custom (as in
 # the Banner repo).
 # The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds, the
-# widget size budget, the browser tests and the CDN e2e), so nothing is
-# released that a PR would reject.
+# widget size budget, the browser tests, the CDN e2e and the demo axe check),
+# so nothing is released that a PR would reject.
 #
 # semantic-release config: .github/config/release/semantic-release.json
 # (pkgRoot: packages/widget, npmPublish: false) bumps + commits the widget
@@ -111,6 +111,9 @@ jobs:
 
       - name: 🔗 Cross-origin CDN e2e
         run: pnpm e2e:cdn
+
+      - name: ♿ Demo pages axe check
+        run: pnpm e2e:demo
 
   release:
     name: 📦 Create Semantic Release

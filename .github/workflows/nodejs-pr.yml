@@ -10,9 +10,10 @@
 #
 # Gates: lint, format, typecheck, build, tests WITH the coverage thresholds
 # (packages/widget/vitest.config.ts), the widget size budget, the real-browser
-# tests (Chromium, Firefox, WebKit) and the cross-origin CDN e2e
-# (packages/widget/scripts/e2e-cdn.ts). A new push to the same PR cancels the
-# run still in progress for the old head.
+# tests (Chromium, Firefox, WebKit), the cross-origin CDN e2e
+# (packages/widget/scripts/e2e-cdn.ts) and axe over the built demo pages
+# (apps/demo/scripts/e2e-a11y.ts). A new push to the same PR cancels the run
+# still in progress for the old head.
 # =============================================================================
 
 name: 🔍 PR Validation
@@ -77,3 +78,6 @@ jobs:
 
       - name: 🔗 Cross-origin CDN e2e
         run: pnpm e2e:cdn
+
+      - name: ♿ Demo pages axe check
+        run: pnpm e2e:demo

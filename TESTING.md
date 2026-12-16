@@ -14,9 +14,10 @@
 | Unit + coverage | same, with the v8 coverage thresholds                         | `test/*.test.ts`                 | `pnpm test:coverage` |
 | Real browser    | Vitest project `browser`, Playwright: Chromium/Firefox/WebKit | `test/browser/*.browser.test.ts` | `pnpm test:browser`  |
 | CDN end-to-end  | Playwright Chromium + two local HTTP servers                  | `scripts/e2e-cdn.ts`             | `pnpm e2e:cdn`       |
+| Demo pages axe  | Playwright Chromium + axe-core, built `apps/demo/dist`        | `apps/demo/scripts/e2e-a11y.ts`  | `pnpm e2e:demo`      |
 | Deploy scripts  | `node:test`                                                   | `scripts/**/*.test.mjs` (root)   | `pnpm test:scripts`  |
 
-All commands run from the repo root. Both Vitest projects live in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). `apps/demo` has no automated tests of its own: it deliberately contains WCAG violations as a target for external scanners (see [apps/demo/README.md](apps/demo/README.md)). The framework and CMS integrations are tested in their [own repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations).
+All commands run from the repo root. Both Vitest projects live in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). The demo has one check of its own, `e2e:demo` (below); its scanner target `/test/scanner-target.html` deliberately contains WCAG violations for external scanners (see [apps/demo/README.md](apps/demo/README.md)). The framework and CMS integrations are tested in their [own repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations).
 
 ## Unit project (jsdom)
 
@@ -56,6 +57,10 @@ Failure screenshots land in `packages/widget/.vitest/` (git-ignored).
 
 [`scripts/e2e-cdn.ts`](packages/widget/scripts/e2e-cdn.ts) needs a built `dist/` (`pnpm build`) and builds nothing itself. It starts two `node:http` servers on different origins — a CDN stand-in serving `dist/` under `/accessibility-widget/v1/` and `/<version>/` with `Access-Control-Allow-Origin: *`, and a host whose pages contain only the documented loader tag — and checks in headless Chromium that clicking the FAB opens the panel with no HTTP error, failed request, console error or `accessibility-widget:error` event. Scenarios: floating `v1/`, the SRI-pinned versioned snippet, the official CDN origin (routed to the local server) with the loader's baked SRI, and a tampered core that SRI must block. The `csp-*` scenarios serve the host page with a strict Content Security Policy and Trusted Types enforcement — nonce plus CDN origin, `'strict-dynamic'` with nonces only, the `<style>` fallback allowed by the `criticalCssHash` from `integrity.json`, and a refused policy name with a default policy — and also expect no CSP violation, a styled FAB and a feature that applies (see [docs/csp.md](docs/csp.md)).
 
+## Demo pages (`e2e:demo`)
+
+[`apps/demo/scripts/e2e-a11y.ts`](apps/demo/scripts/e2e-a11y.ts) needs a built demo (`pnpm build`). It serves `apps/demo/dist` locally and runs axe (the same tags as the widget gate) on every page except `/test/`, in both page languages and both colour schemes, in headless Chromium. It fails on any violation, on two pages sharing a title (WCAG 2.4.2) and on a link to `/test/`. The scanner target itself must still be flagged by axe and keep its `noindex`.
+
 ## Running locally
 
 ```bash
@@ -67,6 +72,7 @@ pnpm test               # unit project (fast)
 pnpm test:coverage      # unit project + coverage thresholds (as in CI)
 pnpm test:browser       # builds dist/, then Chromium + Firefox + WebKit
 pnpm build && pnpm e2e:cdn
+pnpm e2e:demo          # after pnpm build
 
 # one engine only, or watch mode for unit tests
 pnpm --filter @bauer-group/accessibility-widget test:browser --browser.name=chromium
@@ -75,7 +81,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 ## CI
 
-[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) and the build job of [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) run the same gates in this order: lint, format check, typecheck, build, `test:coverage`, size budget, Playwright browser install, `test:browser`, `e2e:cdn`. A release is only cut when all of them pass.
+[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) and the build job of [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) run the same gates in this order: lint, format check, typecheck, build, `test:coverage`, size budget, Playwright browser install, `test:browser`, `e2e:cdn`, `e2e:demo`. A release is only cut when all of them pass.
 
 ## Expectations for contributions
 
@@ -111,9 +117,10 @@ Automation covers opening the panel, Escape with focus return, the focus trap, t
 | Unit + Coverage | dasselbe, mit den v8-Coverage-Schwellen                       | `test/*.test.ts`                 | `pnpm test:coverage` |
 | Echter Browser  | Vitest-Projekt `browser`, Playwright: Chromium/Firefox/WebKit | `test/browser/*.browser.test.ts` | `pnpm test:browser`  |
 | CDN-End-to-End  | Playwright Chromium + zwei lokale HTTP-Server                 | `scripts/e2e-cdn.ts`             | `pnpm e2e:cdn`       |
+| Demo-Seiten-axe | Playwright Chromium + axe-core, gebautes `apps/demo/dist`     | `apps/demo/scripts/e2e-a11y.ts`  | `pnpm e2e:demo`      |
 | Deploy-Skripte  | `node:test`                                                   | `scripts/**/*.test.mjs` (Root)   | `pnpm test:scripts`  |
 
-Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). `apps/demo` hat keine eigenen automatisierten Tests: Sie enthält bewusst WCAG-Verstöße als Ziel für externe Scanner (siehe [apps/demo/README.md](apps/demo/README.md)). Die Framework- und CMS-Integrationen werden in ihrem [eigenen Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) getestet.
+Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). Die Demo hat eine eigene Prüfung, `e2e:demo` (unten); ihr Scanner-Testziel `/test/scanner-target.html` enthält bewusst WCAG-Verstöße für externe Scanner (siehe [apps/demo/README.md](apps/demo/README.md)). Die Framework- und CMS-Integrationen werden in ihrem [eigenen Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) getestet.
 
 ### Unit-Projekt (jsdom)
 
@@ -153,6 +160,10 @@ Fehler-Screenshots landen in `packages/widget/.vitest/` (git-ignoriert).
 
 [`scripts/e2e-cdn.ts`](packages/widget/scripts/e2e-cdn.ts) braucht ein gebautes `dist/` (`pnpm build`) und baut selbst nichts. Es startet zwei `node:http`-Server auf verschiedenen Origins — einen CDN-Ersatz, der `dist/` unter `/accessibility-widget/v1/` und `/<version>/` mit `Access-Control-Allow-Origin: *` ausliefert, und einen Host, dessen Seiten nur das dokumentierte Loader-Tag enthalten — und prüft in headless Chromium, dass ein Klick auf den FAB das Panel öffnet, ohne HTTP-Fehler, fehlgeschlagene Requests, Konsolenfehler oder `accessibility-widget:error`-Event. Szenarien: floating `v1/`, das SRI-gepinnte Versions-Snippet, der offizielle CDN-Origin (auf den lokalen Server geroutet) mit dem eingebackenen SRI des Loaders und ein manipulierter Core, den SRI blockieren muss. Die `csp-*`-Szenarien liefern die Host-Seite mit strikter Content Security Policy und Trusted Types aus — Nonce plus CDN-Origin, `'strict-dynamic'` nur mit Nonces, der `<style>`-Fallback über den `criticalCssHash` aus `integrity.json` und ein abgelehnter Policy-Name mit Default-Policy — und erwarten zusätzlich keine CSP-Verletzung, einen gestylten FAB und ein Feature, das greift (siehe [docs/csp.md](docs/csp.md#-deutsch)).
 
+### Demo-Seiten (`e2e:demo`)
+
+[`apps/demo/scripts/e2e-a11y.ts`](apps/demo/scripts/e2e-a11y.ts) braucht eine gebaute Demo (`pnpm build`). Es liefert `apps/demo/dist` lokal aus und prüft jede Seite außer `/test/` mit axe (dieselben Tags wie das Widget-Gate), in beiden Seitensprachen und beiden Farbschemata, in Headless-Chromium. Es schlägt fehl bei jedem Verstoß, bei zwei Seiten mit demselben Titel (WCAG 2.4.2) und bei einem Link auf `/test/`. Das Scanner-Testziel selbst muss weiterhin von axe beanstandet werden und sein `noindex` behalten.
+
 ### Lokal ausführen
 
 ```bash
@@ -164,6 +175,7 @@ pnpm test               # Unit-Projekt (schnell)
 pnpm test:coverage      # Unit-Projekt + Coverage-Schwellen (wie in der CI)
 pnpm test:browser       # baut dist/, dann Chromium + Firefox + WebKit
 pnpm build && pnpm e2e:cdn
+pnpm e2e:demo          # nach pnpm build
 
 # nur eine Engine, oder Watch-Modus für Unit-Tests
 pnpm --filter @bauer-group/accessibility-widget test:browser --browser.name=chromium
@@ -172,7 +184,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 ### CI
 
-[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) und der Build-Job von [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) prüfen dieselben Gates in dieser Reihenfolge: Lint, Format-Check, Typecheck, Build, `test:coverage`, Size-Budget, Installation der Playwright-Browser, `test:browser`, `e2e:cdn`. Ein Release entsteht nur, wenn alle bestehen.
+[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) und der Build-Job von [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) prüfen dieselben Gates in dieser Reihenfolge: Lint, Format-Check, Typecheck, Build, `test:coverage`, Size-Budget, Installation der Playwright-Browser, `test:browser`, `e2e:cdn`, `e2e:demo`. Ein Release entsteht nur, wenn alle bestehen.
 
 ### Erwartung an Beiträge
 
