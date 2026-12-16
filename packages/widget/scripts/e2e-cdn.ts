@@ -42,6 +42,12 @@
  * rules. One pins both tags with the SRI from integrity.json, one runs
  * under the nonce-only CSP.
  *
+ * The esm-* scenarios have no loader tag: a module script imports init()
+ * from the ESM entry (dist/esm.js, served by the host) and calls it
+ * (DOC-10). Its default loader URL is this version on the official CDN,
+ * pinned with the digest baked into dist/esm.js, which must match the
+ * loader; with a nonce, the loader it adds must pass the nonce on.
+ *
  * Add a scenario by appending to `scenarios`.
  */
 import { createServer, type Server } from 'node:http';
@@ -61,6 +67,7 @@ const LOADER = 'accessibility-widget-loader.min.js';
 const CORE = 'accessibility-widget-core.min.js';
 const CSS = 'accessibility-widget.min.css';
 const PREPAINT = 'accessibility-widget-prepaint.min.js';
+const ESM = 'esm.js';
 
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -107,6 +114,12 @@ interface Scenario {
   cssDelay?: number;
   /** Panel language from a locale pack (config.locale), loaded from assetDir/i18n/. */
   locale?: string;
+  /**
+   * No loader tag: init(config, options) from dist/esm.js, the config being
+   * `config` and `locale`. The loader tag it adds must have `loaderUrl` as
+   * its src and `pin` as its integrity ('' for none).
+   */
+  esm?: { options?: Record<string, string>; pin: string };
 }
 
 const NONCE = 'e2eN0nce';
@@ -148,9 +161,21 @@ function cdnServer(version: string): Server {
   });
 }
 
-/** Host page per scenario: nothing but the documented loader tag. */
+/**
+ * Host page per scenario: nothing but the documented loader tag (or, for
+ * esm-* scenarios, the module script calling init()); also /esm.js.
+ */
 function hostServer(scenarios: Scenario[]): Server {
-  return createServer((req, res) => {
+  return createServer(async (req, res) => {
+    if (req.url === `/${ESM}`) {
+      try {
+        const body = await readFile(resolve(dist, ESM));
+        res.writeHead(200, { 'Content-Type': TYPES['.js']! }).end(body);
+      } catch {
+        res.writeHead(404).end();
+      }
+      return;
+    }
     const name = /^\/([\w-]+)\.html$/.exec(req.url ?? '')?.[1];
     const s = scenarios.find((x) => x.name === name);
     if (!s) {
@@ -160,7 +185,11 @@ function hostServer(scenarios: Scenario[]): Server {
     }
     const nonce = s.nonce ? ` nonce="${s.nonce}"` : '';
     const inline = (js: string | undefined) => (js ? `<script${nonce}>${js}</script>` : '');
-    const tag = `<script src="${s.loaderUrl}"${s.loaderAttrs ?? ''}${nonce} defer></script>`;
+    const config = s.config || s.locale ? { ...s.config, locale: s.locale } : undefined;
+    const tag = s.esm
+      ? `<script type="module"${nonce}>import{init}from'/${ESM}';` +
+        `init(${JSON.stringify(config || {})},${JSON.stringify(s.esm.options ?? {})})</script>`
+      : `<script src="${s.loaderUrl}"${s.loaderAttrs ?? ''}${nonce} defer></script>`;
     // What <html> carries at the end of <head>, before the body is parsed.
     const prepaint =
       s.prepaintUrl &&
@@ -174,8 +203,7 @@ function hostServer(scenarios: Scenario[]): Server {
       .end(
         `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${s.name}</title>` +
           inline(
-            (s.config || s.locale) &&
-              `window.AccessibilityWidgetConfig=${JSON.stringify({ ...s.config, locale: s.locale })}`,
+            config && !s.esm ? `window.AccessibilityWidgetConfig=${JSON.stringify(config)}` : '',
           ) +
           inline(s.headScript) +
           (prepaint || '') +
@@ -295,6 +323,14 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
         const pack = `${s.assetDir}i18n/${s.locale}.json`;
         if (!loaded.has(pack)) problems.push(`locale pack not loaded from ${pack}`);
       }
+      if (s.esm) {
+        const tag = await page.evaluate(() => {
+          const t = document.querySelector<HTMLScriptElement>('script[data-aw-loader]');
+          return t && [t.src, t.integrity];
+        });
+        if (!tag || tag[0] !== s.loaderUrl || tag[1] !== s.esm.pin)
+          problems.push(`init() loader tag ${JSON.stringify(tag)}, expected ${s.loaderUrl}`);
+      }
       if (s.styling) problems.push(...(await checkStyling(page, s)));
       if (s.prepaintUrl) problems.push(...(await checkPrepaint(page, s, loaded)));
       if (s.cssDelay) {
@@ -402,6 +438,7 @@ async function main(): Promise<void> {
     criticalCssHash: string;
   };
   if (!integrity[PREPAINT]) throw new Error(`integrity.json lacks ${PREPAINT}`);
+  if (!existsSync(resolve(dist, ESM))) throw new Error(`dist/${ESM} is missing`);
   if (!(await readFile(resolve(dist, LOADER), 'utf8')).includes(OFFICIAL_CDN)) {
     throw new Error(`the built loader does not carry ${OFFICIAL_CDN} — update OFFICIAL_CDN`);
   }
@@ -548,6 +585,39 @@ async function main(): Promise<void> {
           `style-src 'nonce-${NONCE}'; base-uri 'none'; ` +
           `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
       },
+    },
+    {
+      // init() with its defaults (DOC-10): this version's loader on the
+      // official CDN, pinned with the digest dist/esm.js carries; the config
+      // given to init() reaches the core (the pack of its language).
+      name: 'esm-official',
+      loaderUrl: `${OFFICIAL_CDN}${PREFIX}/${version}/${LOADER}`,
+      esm: { pin: integrity[LOADER]! },
+      assetDir: `${OFFICIAL_CDN}${PREFIX}/${version}/`,
+      pinned: true,
+      locale: 'fr',
+    },
+    {
+      // init() with its own URL and the page's nonce under 'strict-dynamic':
+      // the loader passes the nonce to the stylesheet, which style-src needs.
+      // The page enforces Trusted Types: its default policy accepts the
+      // loader URL init() assigns as a string (docs/usage.md).
+      name: 'esm-csp-strict-dynamic',
+      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
+      esm: { options: { src: `${cdnOrigin}${PREFIX}/v1/${LOADER}`, nonce: NONCE }, pin: '' },
+      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      pinned: false,
+      nonce: NONCE,
+      headScript:
+        `trustedTypes.createPolicy('default',{createScriptURL:` +
+        `(u)=>u==='${cdnOrigin}${PREFIX}/v1/${LOADER}'?u:null})`,
+      headers: {
+        'Content-Security-Policy':
+          `default-src 'none'; script-src 'nonce-${NONCE}' 'strict-dynamic'; ` +
+          `style-src 'nonce-${NONCE}'; base-uri 'none'; ` +
+          `require-trusted-types-for 'script'; trusted-types accessibility-widget default`,
+      },
+      styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
     },
   ];
   const host = hostServer(scenarios);

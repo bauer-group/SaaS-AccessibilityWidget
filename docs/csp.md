@@ -112,6 +112,8 @@ With `require-trusted-types-for 'script'`, a URL assigned to `script.src` must c
 
 If your `trusted-types` directive does not allow the name, the loader dispatches an `accessibility-widget:error` event with `phase: 'trusted-types'` (plus a console warning with `debug: true`) and assigns the plain URL. A [default policy](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API#the_default_policy) of yours may accept it; otherwise the browser blocks the core and the loader also reports `phase: 'core-load'`.
 
+`init()` from the ESM entry (`@bauer-group/accessibility-widget/esm`, [usage.md](./usage.md#bundlers-init-from-esm)) assigns the loader URL as a plain string: on a page that enforces Trusted Types, your default policy must accept that URL, or add the loader tag to your HTML instead. Pass your nonce as `init(config, { nonce })`, which the loader then passes on.
+
 The core uses no other Trusted Types sink: it builds all DOM programmatically, without `innerHTML`, `eval` or string timers.
 
 ## Troubleshooting
@@ -249,6 +251,8 @@ Content-Security-Policy:
 Mit `require-trusted-types-for 'script'` muss eine URL für `script.src` aus einer Trusted-Types-Policy stammen. Der Loader legt bei der ersten Core-Anfrage eine Policy an: **`accessibility-widget`**. Sie lässt nur die vom Loader selbst berechnete Core-URL durch und wirft bei jeder anderen URL, kann also für kein fremdes Script bürgen. Ergänze den Namen in deiner `trusted-types`-Direktive neben deinen eigenen Policies; `'allow-duplicates'` ist nicht nötig — ein zweites Loader-Tag auf derselben Seite bleibt wirkungslos und legt keine zweite Policy an.
 
 Erlaubt deine `trusted-types`-Direktive den Namen nicht, dispatcht der Loader ein `accessibility-widget:error`-Event mit `phase: 'trusted-types'` (mit `debug: true` zusätzlich eine Konsolenwarnung) und weist die URL als einfachen String zu. Eine eigene [Default-Policy](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API#the_default_policy) kann sie akzeptieren; sonst blockiert der Browser den Core, und der Loader meldet zusätzlich `phase: 'core-load'`.
+
+`init()` aus dem ESM-Einstieg (`@bauer-group/accessibility-widget/esm`, [usage.md](./usage.md#bundler-init-aus-esm)) weist die Loader-URL als einfachen String zu: Auf einer Seite, die Trusted Types erzwingt, muss deine Default-Policy diese URL akzeptieren, oder du setzt den Loader-Tag stattdessen ins HTML. Deine Nonce übergibst du als `init(config, { nonce })`; der Loader reicht sie dann weiter.
 
 Der Core nutzt keine weitere Trusted-Types-Senke: Er baut das gesamte DOM programmatisch auf, ohne `innerHTML`, `eval` oder String-Timer.
 

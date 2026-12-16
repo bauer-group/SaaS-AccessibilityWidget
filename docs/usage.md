@@ -50,12 +50,16 @@ pnpm add @bauer-group/accessibility-widget
 
 The package ships the prebuilt bundles under `dist/` plus TypeScript types:
 
-| Export                                              | File                                                                                                                         |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `@bauer-group/accessibility-widget` (and `/loader`) | `dist/accessibility-widget-loader.min.js`                                                                                    |
-| `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`                                                                                      |
-| `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`                                                                                          |
-| `@bauer-group/accessibility-widget/prepaint`        | `dist/accessibility-widget-prepaint.min.js` (optional, [section 3](#3-settings-before-first-paint-optional-prepaint-script)) |
+| Export                                               | File                                                                                                                         |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `@bauer-group/accessibility-widget` (and `/loader`)  | `dist/accessibility-widget-loader.min.js`                                                                                    |
+| `@bauer-group/accessibility-widget/core`             | `dist/accessibility-widget-core.min.js`                                                                                      |
+| `@bauer-group/accessibility-widget/styles`           | `dist/accessibility-widget.min.css`                                                                                          |
+| `@bauer-group/accessibility-widget/prepaint`         | `dist/accessibility-widget-prepaint.min.js` (optional, [section 3](#3-settings-before-first-paint-optional-prepaint-script)) |
+| `@bauer-group/accessibility-widget/esm`              | `dist/esm.js`: `init()` for bundled apps ([below](#bundlers-init-from-esm))                                                  |
+| `@bauer-group/accessibility-widget/i18n/<code>.json` | `dist/i18n/<code>.json`, the locale packs                                                                                    |
+| `@bauer-group/accessibility-widget/integrity.json`   | `dist/integrity.json`: version and SRI digests                                                                               |
+| `@bauer-group/accessibility-widget/package.json`     | `package.json`                                                                                                               |
 
 Copy the `dist/` directory of **one build** — the bundles and the `i18n/` folder of locale packs — into **one** statically served folder (e.g. `public/accessibility-widget/`, keep the file names and the `i18n/` subfolder) and load the loader via a script tag — nothing else to configure:
 
@@ -88,7 +92,23 @@ Copy the `dist/` directory of **one build** — the bundles and the `i18n/` fold
 - If loading fails (network, 404, SRI mismatch), the widget dispatches an `accessibility-widget:error` event and retries on the next click.
 - **Locale packs (since 1.7):** the core embeds German and English. The other 27 panel languages are JSON files, `i18n/<code>.json`, that the core fetches next to its own URL (a core bundled into your app: next to `corePath`) when the panel shows that language, and checks against the SRI digests baked into the core. A missing, blocked (CSP `connect-src`, see [csp.md](./csp.md); CORS from another origin) or mismatching pack leaves the panel in English for that page view and dispatches `accessibility-widget:error` with `phase: 'locale-load'`. The core and its packs must come from the same build: after an upgrade, a browser that still has the old core cached under the same name fetches the new packs, which do not match, and shows English until the core is revalidated. Let the browser revalidate both (e.g. `Cache-Control: no-cache` with an `ETag`), or serve each release from its own directory.
 
-> `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path: a bundled loader cannot see its own URL and falls back to `/accessibility-widget/` (or your `corePath` / `cssPath`).
+> `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path: a bundled loader cannot see its own URL and falls back to `/accessibility-widget/` (or your `corePath` / `cssPath`). In a bundled app, `init()` from `/esm` (below) adds the loader tag instead.
+
+### Bundlers: `init()` from `/esm`
+
+Since 1.7, the ESM entry adds the loader tag for apps built with a bundler, with no copy step and no inline script:
+
+```js
+import { init } from '@bauer-group/accessibility-widget/esm';
+
+init({ locale: 'de', statementUrl: '/accessibility' });
+```
+
+- `init(config?, options?)` merges `config` into `window.AccessibilityWidgetConfig` (keys the page set stay unless `config` sets them) and adds the loader `<script>` once, marked `data-aw-loader`. It returns a promise of `window.AccessibilityWidget`; a failed load rejects it, and the next call tries again. Called while the widget runs, it calls `mount()` instead, which brings the widget back after `destroy()`.
+- **Default URL:** the loader of the installed package version from the CDN's immutable `…/<version>/…` directory, pinned with that loader's SRI digest; the loader then takes the core, the CSS and the locale packs from the same directory, pinned too. To self-host, pass `{ src: '/accessibility-widget/accessibility-widget-loader.min.js' }` (copy `dist/` as above) and, to pin it, `integrity` from `dist/integrity.json`.
+- **CSP:** pass the page's nonce as `{ nonce }`; the loader passes it on to the core and the stylesheet ([csp.md](./csp.md)). On a page that enforces Trusted Types, `init()` assigns the loader URL as a string, so the page's default policy must accept it.
+- **Server-side rendering:** importing the module reads neither `window` nor `document`, and `init()` on the server does nothing (it resolves `undefined`). Call it on the client, e.g. in `useEffect` or `onMounted`.
+- The module bundles none of the widget and adds about 1 KB gzip to your bundle. Its types also declare `window.AccessibilityWidget` and the widget's events.
 
 See [configuration.md](./configuration.md) for every option.
 
@@ -203,12 +223,16 @@ pnpm add @bauer-group/accessibility-widget
 
 Das Paket liefert die vorgebauten Bundles unter `dist/` plus TypeScript-Typen:
 
-| Export                                              | Datei                                                                                                                                   |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bauer-group/accessibility-widget` (und `/loader`) | `dist/accessibility-widget-loader.min.js`                                                                                               |
-| `@bauer-group/accessibility-widget/core`            | `dist/accessibility-widget-core.min.js`                                                                                                 |
-| `@bauer-group/accessibility-widget/styles`          | `dist/accessibility-widget.min.css`                                                                                                     |
-| `@bauer-group/accessibility-widget/prepaint`        | `dist/accessibility-widget-prepaint.min.js` (optional, [Abschnitt 3](#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript)) |
+| Export                                               | Datei                                                                                                                                   |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bauer-group/accessibility-widget` (und `/loader`)  | `dist/accessibility-widget-loader.min.js`                                                                                               |
+| `@bauer-group/accessibility-widget/core`             | `dist/accessibility-widget-core.min.js`                                                                                                 |
+| `@bauer-group/accessibility-widget/styles`           | `dist/accessibility-widget.min.css`                                                                                                     |
+| `@bauer-group/accessibility-widget/prepaint`         | `dist/accessibility-widget-prepaint.min.js` (optional, [Abschnitt 3](#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript)) |
+| `@bauer-group/accessibility-widget/esm`              | `dist/esm.js`: `init()` für gebündelte Apps ([unten](#bundler-init-aus-esm))                                                            |
+| `@bauer-group/accessibility-widget/i18n/<code>.json` | `dist/i18n/<code>.json`, die Sprachpakete                                                                                               |
+| `@bauer-group/accessibility-widget/integrity.json`   | `dist/integrity.json`: Version und SRI-Digests                                                                                          |
+| `@bauer-group/accessibility-widget/package.json`     | `package.json`                                                                                                                          |
 
 Kopiere das `dist/`-Verzeichnis **eines Builds** — die Bundles und den Ordner `i18n/` mit den Sprachpaketen — in **einen** statisch ausgelieferten Ordner (z. B. `public/accessibility-widget/`, Dateinamen und den Unterordner `i18n/` beibehalten) und lade den Loader per Script-Tag — sonst ist nichts zu konfigurieren:
 
@@ -241,7 +265,23 @@ Kopiere das `dist/`-Verzeichnis **eines Builds** — die Bundles und den Ordner 
 - Schlägt das Laden fehl (Netzwerk, 404, SRI-Mismatch), dispatcht das Widget ein `accessibility-widget:error`-Event und versucht es beim nächsten Klick erneut.
 - **Sprachpakete (seit 1.7):** Der Core enthält Deutsch und Englisch. Die übrigen 27 Panel-Sprachen sind JSON-Dateien, `i18n/<code>.json`, die der Core neben seiner eigenen URL lädt (ein in deine App gebündelter Core: neben `corePath`), sobald das Panel diese Sprache zeigt, und gegen die in den Core eingebackenen SRI-Digests prüft. Ein fehlendes, blockiertes (CSP `connect-src`, siehe [csp.md](./csp.md#-deutsch); CORS bei fremdem Origin) oder abweichendes Paket lässt das Panel für diesen Seitenaufruf englisch und dispatcht `accessibility-widget:error` mit `phase: 'locale-load'`. Core und Pakete müssen aus demselben Build stammen: Hat ein Browser nach einem Upgrade noch den alten Core unter demselben Namen im Cache, lädt er die neuen Pakete, die nicht passen, und zeigt Englisch, bis der Core neu validiert ist. Lass den Browser beide neu validieren (z. B. `Cache-Control: no-cache` mit `ETag`) oder liefere jedes Release aus einem eigenen Verzeichnis aus.
 
-> `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deine `corePath` / `cssPath`) zurück.
+> `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deine `corePath` / `cssPath`) zurück. In einer gebündelten App fügt stattdessen `init()` aus `/esm` (unten) den Loader-Tag ein.
+
+#### Bundler: `init()` aus `/esm`
+
+Seit 1.7 fügt der ESM-Einstieg den Loader-Tag für Apps ein, die ein Bundler baut, ohne Kopierschritt und ohne Inline-Skript:
+
+```js
+import { init } from '@bauer-group/accessibility-widget/esm';
+
+init({ locale: 'de', statementUrl: '/barrierefreiheit' });
+```
+
+- `init(config?, options?)` übernimmt `config` in `window.AccessibilityWidgetConfig` (Schlüssel, die die Seite gesetzt hat, bleiben, außer `config` setzt sie) und fügt den Loader-`<script>` einmal ein, markiert mit `data-aw-loader`. Es liefert ein Promise auf `window.AccessibilityWidget`; schlägt das Laden fehl, wird es abgelehnt, und der nächste Aufruf versucht es erneut. Läuft das Widget schon, ruft `init()` stattdessen `mount()` auf, das das Widget nach `destroy()` zurückbringt.
+- **Standard-URL:** der Loader der installierten Paketversion aus dem unveränderlichen `…/<version>/…`-Verzeichnis des CDN, gepinnt mit dem SRI-Digest dieses Loaders; der Loader holt Core, CSS und Sprachpakete aus demselben Verzeichnis, ebenfalls gepinnt. Zum Self-Hosting `{ src: '/accessibility-widget/accessibility-widget-loader.min.js' }` übergeben (`dist/` wie oben kopieren) und, zum Pinnen, `integrity` aus `dist/integrity.json`.
+- **CSP:** die Nonce der Seite als `{ nonce }` übergeben; der Loader reicht sie an Core und Stylesheet weiter ([csp.md](./csp.md#-deutsch)). Auf einer Seite, die Trusted Types erzwingt, weist `init()` die Loader-URL als String zu; die Default-Policy der Seite muss sie also akzeptieren.
+- **Server-Side Rendering:** Der Import liest weder `window` noch `document`, und `init()` tut auf dem Server nichts (es liefert `undefined`). Auf dem Client aufrufen, etwa in `useEffect` oder `onMounted`.
+- Das Modul bündelt nichts vom Widget und fügt deinem Bundle etwa 1 KB gzip hinzu. Seine Typen deklarieren auch `window.AccessibilityWidget` und die Events des Widgets.
 
 Siehe [configuration.md](./configuration.md) für jede Option.
 

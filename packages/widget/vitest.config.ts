@@ -73,6 +73,7 @@ export default defineConfig({
     __AW_CDN_ORIGIN__: JSON.stringify('https://widgets.professional-hosting.com'),
     __AW_CORE_SRI__: JSON.stringify('sha384-test-core'),
     __AW_CSS_SRI__: JSON.stringify('sha384-test-css'),
+    __AW_LOADER_SRI__: JSON.stringify('sha384-test-loader'),
     // No pack digests: the unit tests stub fetch (the browser project runs
     // the built core with the real ones).
     __AW_LOCALE_SRI__: '{}',

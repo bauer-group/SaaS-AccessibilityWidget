@@ -25,6 +25,11 @@ const CORE_FILE = 'accessibility-widget-core.min.js';
 const CSS_FILE = 'accessibility-widget.min.css';
 const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
 /**
+ * The ESM entry for bundlers (DOC-10, `./esm` in package.json): npm only.
+ * Not a `.min.js` name, so the CDN deploy (deploy/zones.json) skips it.
+ */
+const ESM_FILE = 'esm.js';
+/**
  * The locale packs (ARCH-09): every locale the core does not embed, as
  * JSON in dist/i18n/, which the core fetches next to its own URL.
  */
@@ -62,6 +67,17 @@ const PREPAINT: BundleSpec = {
   out: PREPAINT_FILE,
   target: ['es2017'],
   format: 'iife',
+};
+
+/**
+ * init() for bundled apps (DOC-10): adds the loader tag, so it bakes the
+ * loader's CDN URL and SRI digest. ES2017 like the loader it adds.
+ */
+const ESM: BundleSpec = {
+  entry: 'src/esm.ts',
+  out: ESM_FILE,
+  target: ['es2017'],
+  format: 'esm',
 };
 
 async function run(opts: BuildOptions): Promise<void> {
@@ -240,6 +256,12 @@ async function main(): Promise<void> {
     __AW_CDN_ORIGIN__: JSON.stringify(CDN_ORIGIN),
     __AW_CORE_SRI__: JSON.stringify(coreSri),
     __AW_CSS_SRI__: JSON.stringify(cssSri),
+  });
+  // The ESM entry last: it pins the loader of this build by its digest.
+  await buildOne(ESM, {
+    ...versionDefine,
+    __AW_CDN_ORIGIN__: JSON.stringify(CDN_ORIGIN),
+    __AW_LOADER_SRI__: JSON.stringify(watch ? '' : await sri(LOADER_FILE)),
   });
   if (!watch) await Promise.all([writeIntegrity(version), writeSizes(version)]);
 }

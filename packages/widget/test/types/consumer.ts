@@ -12,6 +12,7 @@ import type {
   WidgetEventMap,
   WidgetState,
 } from '@bauer-group/accessibility-widget';
+import { init, type InitOptions } from '@bauer-group/accessibility-widget/esm';
 
 // The config global, typed by importing the package's types.
 export const config: WidgetConfig = { locale: 'de', position: 'bottom-left', storageKey: 'shop' };
@@ -75,3 +76,12 @@ document.addEventListener('accessibility-widget:error', (e) => {
   const url: number = e.detail.url;
   return url;
 });
+
+// The ESM entry for bundlers: init() with the config and the loader options.
+const options: InitOptions = { src: '/assets/accessibility-widget-loader.min.js', nonce: 'n0nce' };
+export const started: Promise<AccessibilityWidgetApi | undefined> = init(config, options);
+export const withDefaults = init().then((aw) => aw?.open());
+// @ts-expect-error not a config field
+void init({ colour: 'red' });
+// @ts-expect-error the loader URL is a string
+void init({}, { src: new URL('https://example.com/loader.js') });

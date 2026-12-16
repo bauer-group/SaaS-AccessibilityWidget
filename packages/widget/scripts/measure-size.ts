@@ -139,6 +139,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // the stored state (src/shared/, without the locale, corner, speed and
   // profile lists) and the license banner (~160 B).
   'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 389 },
+  // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
+  // bundle: init() only (config merge, loader tag, this version's CDN URL
+  // and loader digest), none of the widget. 975 B when it was added.
+  'esm.js': { gzip: 1024 },
 };
 
 /**

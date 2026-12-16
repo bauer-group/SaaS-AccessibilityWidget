@@ -18,10 +18,20 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/accessibility-widget-loader.min.js"
     },
-    "./loader": "./dist/accessibility-widget-loader.min.js",
+    "./loader": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/accessibility-widget-loader.min.js"
+    },
+    "./esm": {
+      "types": "./dist/esm.d.ts",
+      "default": "./dist/esm.js"
+    },
     "./core": "./dist/accessibility-widget-core.min.js",
     "./prepaint": "./dist/accessibility-widget-prepaint.min.js",
-    "./styles": "./dist/accessibility-widget.min.css"
+    "./styles": "./dist/accessibility-widget.min.css",
+    "./i18n/*.json": "./dist/i18n/*.json",
+    "./integrity.json": "./dist/integrity.json",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",

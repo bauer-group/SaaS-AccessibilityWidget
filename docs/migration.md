@@ -66,6 +66,10 @@ A setting changed in one tab or window showed in the other tabs of your site onl
 
 The package's types now declare the page globals: importing any type from `@bauer-group/accessibility-widget` types `window.AccessibilityWidget` as `AccessibilityWidgetApi`, `window.AccessibilityWidgetConfig` as `WidgetConfig` and the `accessibility-widget:*` events in `DocumentEventMap`. If your code declares `AccessibilityWidget` or `AccessibilityWidgetConfig` on `Window` itself with another type, TypeScript now reports error TS2717 ("Subsequent property declarations must have the same type"): remove your declaration and use the package's. Nothing changes at runtime.
 
+### ESM entry `init()` and new package exports
+
+New, for apps built with a bundler: `import { init } from '@bauer-group/accessibility-widget/esm'` merges the config and adds the loader tag, by default this version's loader from the CDN, pinned with its SRI digest. Importing it is safe in server-side rendering. The package's exports also gain `./i18n/<code>.json` (the locale packs), `./integrity.json` and `./package.json`, and `./loader` now has types. Existing imports resolve to the same files as before. Details: [usage.md](./usage.md#bundlers-init-from-esm).
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -139,6 +143,10 @@ Eine in einem Tab oder Fenster geänderte Einstellung erschien in den anderen Ta
 #### Typisiertes `window.AccessibilityWidget` und Events
 
 Die Typen des Pakets deklarieren jetzt die Seiten-Globals: Wer einen beliebigen Typ aus `@bauer-group/accessibility-widget` importiert, erhält `window.AccessibilityWidget` als `AccessibilityWidgetApi`, `window.AccessibilityWidgetConfig` als `WidgetConfig` und die `accessibility-widget:*`-Events in `DocumentEventMap` typisiert. Deklariert dein Code `AccessibilityWidget` oder `AccessibilityWidgetConfig` selbst auf `Window` mit einem anderen Typ, meldet TypeScript jetzt den Fehler TS2717 („Subsequent property declarations must have the same type“): die eigene Deklaration entfernen und die des Pakets verwenden. Zur Laufzeit ändert sich nichts.
+
+#### ESM-Einstieg `init()` und neue Paket-Exports
+
+Neu für Apps, die ein Bundler baut: `import { init } from '@bauer-group/accessibility-widget/esm'` übernimmt die Config und fügt den Loader-Tag ein, standardmäßig den Loader dieser Version vom CDN, gepinnt mit seinem SRI-Digest. Der Import ist beim Server-Side Rendering unbedenklich. Die Exports des Pakets enthalten außerdem `./i18n/<code>.json` (die Sprachpakete), `./integrity.json` und `./package.json`, und `./loader` hat jetzt Typen. Bestehende Imports lösen auf dieselben Dateien auf wie bisher. Details: [usage.md](./usage.md#bundler-init-aus-esm).
 
 #### `respectReducedMotion` veraltet
 
