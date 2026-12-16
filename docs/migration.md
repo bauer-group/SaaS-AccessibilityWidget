@@ -14,6 +14,10 @@
 
 Before first paint the loader now applies only checked values as well. A hand-edited or malformed stored value used to show on the page until the core loaded and dropped it; now it never shows.
 
+### `storageKey` and `position` resolved like the core
+
+The loader now resolves both as the core always did: `storageKey` trimmed, a blank one replaced by the default; a `position` that is not one of the four corners replaced by `bottom-right`. Before, the loader read such a key as it was, so it missed the settings the core had stored under the trimmed or default key, and gave the FAB the class of an unknown corner, which no style places.
+
 ---
 
 <a id="-deutsch"></a>
@@ -31,3 +35,7 @@ Before first paint the loader now applies only checked values as well. A hand-ed
 `AccessibilityWidget.getState()` lieferte bis zum Laden des Cores das gespeicherte JSON unverändert. Jetzt liefert es den State, den der Core daraus liest, nach denselben Regeln geprüft: jedes Feature als Boolean, unbekannte Schlüssel entfernt, eine ungültige Stufe auf ihrem Standard, eine ungültige Sprache, Ecke, Geschwindigkeit oder FAB-Position weggelassen, Vorlesen und Strukturnavigation aus, ein Zeichenabstand von 0,1 em (1.5 und früher) als 0,12 em. Es liefert weiterhin `null`, wenn nichts gespeichert und kein `initialFeatures` konfiguriert ist.
 
 Vor dem ersten Paint wendet der Loader nun ebenfalls nur geprüfte Werte an. Ein von Hand geänderter oder fehlerhafter gespeicherter Wert erschien bisher auf der Seite, bis der Core lud und ihn verwarf; jetzt erscheint er nie.
+
+#### `storageKey` und `position` wie im Core aufgelöst
+
+Der Loader löst beide nun auf, wie es der Core schon immer tat: `storageKey` getrimmt, ein leerer durch den Standard ersetzt; eine `position`, die keine der vier Ecken ist, durch `bottom-right`. Bisher las der Loader einen solchen Schlüssel unverändert und übersah so die Einstellungen, die der Core unter dem getrimmten oder dem Standard-Schlüssel gespeichert hatte, und gab dem FAB die Klasse einer unbekannten Ecke, die kein Stil platziert.

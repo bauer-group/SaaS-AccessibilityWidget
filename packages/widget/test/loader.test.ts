@@ -783,6 +783,22 @@ describe('stored state, validated like the core', () => {
   });
 });
 
+// ARCH-11: storage key and corner resolved by the core's rules (shared/config.ts).
+describe('config resolved like the core', () => {
+  it('reads the storage key the core writes: trimmed, a blank one as the default', async () => {
+    stubIdle();
+    for (const storageKey of ['  accessibility-widget ', ' ']) {
+      await bootLoader({ storageKey }, savedByCore({ grayscale: true }));
+      expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
+    }
+  });
+
+  it('puts the FAB in the default corner for an unknown position, as the panel does', async () => {
+    const fab = await bootLoader({ position: 'middle' as never });
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+  });
+});
+
 describe('FAB drag (config.draggableFab)', () => {
   function stubLayout(el: HTMLElement, initialX = 20, initialY = 20, size = 48): void {
     // jsdom has no layout — stub getBoundingClientRect to read the CSS vars

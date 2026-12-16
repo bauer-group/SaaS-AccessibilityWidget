@@ -16,7 +16,6 @@
  */
 import {
   SUPPORTED_LOCALES,
-  isLocale,
   type Locale,
   type WidgetConfig,
   type WidgetState,
@@ -24,7 +23,8 @@ import {
 import { CRITICAL_CSS } from './styles/critical.js';
 import { applyHostEffects } from './shared/host-effects.js';
 import { readStored, sanitizeState } from './shared/state.js';
-import { detectLocale } from './shared/locale.js';
+import { resolveLocale } from './shared/locale.js';
+import { positionOf, storageKeyOf } from './shared/config.js';
 import {
   dispatchWidgetEvent,
   onWidgetEvent,
@@ -95,11 +95,12 @@ const bakedSri = (userPath: string | undefined, sri: string): string | null =>
 const cfg = {
   corePath: userCfg.corePath ?? assetUrl('accessibility-widget-core.min.js'),
   cssPath: userCfg.cssPath ?? assetUrl('accessibility-widget.min.css'),
-  position: userCfg.position ?? 'bottom-right',
-  storageKey: userCfg.storageKey ?? 'accessibility-widget',
+  // Resolved like the core does (src/shared/), so the loader reads the key
+  // the core writes and puts the FAB in the corner the panel opens at.
+  position: positionOf(userCfg.position),
+  storageKey: storageKeyOf(userCfg.storageKey),
   draggableFab: Boolean(userCfg.draggableFab),
   debug: Boolean(userCfg.debug),
-  locale: userCfg.locale ?? 'auto',
   // A host-supplied integrity always wins; the baked one only covers the
   // derived default URLs, never a host-supplied corePath / cssPath.
   coreIntegrity: userCfg.coreIntegrity ?? bakedSri(userCfg.corePath, __AW_CORE_SRI__),
@@ -334,10 +335,8 @@ function injectCriticalCSS(): void {
 function renderFab(s: WidgetState | null): void {
   // Runtime override wins: setLocale() persists the visitor's choice to
   // state.locale, so the FAB label matches the language the panel will
-  // render in. Then a supported configured locale, else detection: the
-  // core's rule (PLAT-09).
-  const locale = ((s && s.locale) ||
-    (isLocale(cfg.locale) ? cfg.locale : detectLocale(isLocale))) as Locale;
+  // render in. Then the core's rule (PLAT-09).
+  const locale = ((s && s.locale) || resolveLocale(userCfg.locale)) as Locale;
   const label = userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(locale)]!;
 
   const btn = document.createElement('button');

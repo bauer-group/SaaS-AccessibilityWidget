@@ -5,9 +5,9 @@ import {
   type WidgetConfig,
   type Position,
 } from './types/widget.js';
-import type { Locale } from './types/locale.js';
-import { isLocale } from './types/index.js';
-import { detectLocale } from './shared/locale.js';
+import { isLocale, type Locale } from './types/locale.js';
+import { resolveLocale as uiLocale } from './shared/locale.js';
+import { positionOf, storageKeyOf } from './shared/config.js';
 import { warnIfDebug } from './util/debug.js';
 import { safeUrl } from './util/url.js';
 
@@ -41,11 +41,9 @@ export interface ResolvedConfig {
 const DEFAULTS = {
   corePath: '/accessibility-widget/accessibility-widget-core.min.js',
   cssPath: '/accessibility-widget/accessibility-widget.min.css',
-  position: 'bottom-right' as Position,
   offset: { x: 20, y: 20 },
   zIndex: 2_147_483_646,
   primaryColor: '#0058a3',
-  storageKey: 'accessibility-widget',
   draggableFab: false,
   respectReducedMotion: true,
   hideOnPrint: true,
@@ -88,26 +86,23 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
 
 // ─── individual field resolvers ──────────────────────────────────────
 
+// Locale, position and storage key are resolved in shared/ (ARCH-11): the
+// loader resolves them too, before the core loads, and must agree.
+
 function resolveLocale(requested: WidgetConfig['locale'], navLang: string, debug: boolean): Locale {
-  if (requested && requested !== 'auto') {
-    if (isLocale(requested)) return requested;
-    if (debug)
-      warnIfDebug(
-        `config.locale "${String(requested)}" is not supported; falling back to auto-detect`,
-      );
-  }
-  // <html lang>, then the browser language: the loader's rule (PLAT-09).
-  return detectLocale(isLocale, navLang);
+  if (debug && requested && requested !== 'auto' && !isLocale(requested))
+    warnIfDebug(
+      `config.locale "${String(requested)}" is not supported; falling back to auto-detect`,
+    );
+  return uiLocale(requested, navLang);
 }
 
 function resolvePosition(requested: WidgetConfig['position'], debug: boolean): Position {
-  if (!requested) return DEFAULTS.position;
-  if ((POSITIONS as readonly string[]).includes(requested)) return requested;
-  if (debug)
+  if (debug && requested && positionOf(requested) !== requested)
     warnIfDebug(
       `config.position "${String(requested)}" is not one of ${POSITIONS.join(', ')}; using default`,
     );
-  return DEFAULTS.position;
+  return positionOf(requested);
 }
 
 function resolveOffset(
@@ -141,13 +136,9 @@ function resolvePrimaryColor(requested: WidgetConfig['primaryColor'], debug: boo
 }
 
 function resolveStorageKey(requested: WidgetConfig['storageKey'], debug: boolean): string {
-  if (requested === undefined) return DEFAULTS.storageKey;
-  const trimmed = String(requested).trim();
-  if (!trimmed) {
-    if (debug) warnIfDebug('config.storageKey is empty; using default');
-    return DEFAULTS.storageKey;
-  }
-  return trimmed;
+  if (debug && requested !== undefined && !String(requested).trim())
+    warnIfDebug('config.storageKey is empty; using default');
+  return storageKeyOf(requested);
 }
 
 function resolveInitialFeatures(
