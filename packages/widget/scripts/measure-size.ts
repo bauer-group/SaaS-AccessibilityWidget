@@ -87,7 +87,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // tooltip anchors). +80 B for A11Y-04 (stepper buttons with inert ends,
   // the contrast modes as one radiogroup row, the checked mode in forced
   // colours). +2 B for A11Y-11 (move-keys hint, hidden on the sheet).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 482 },
+  // +3 B for A11Y-01 (feature columns that a long word or a stepper cannot
+  // widen past the panel; compact stepper that wraps instead of clipping).
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 485 },
 };
 
 let failed = false;

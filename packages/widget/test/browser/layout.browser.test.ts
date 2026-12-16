@@ -1,5 +1,6 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { SUPPORTED_LOCALES } from '../../src/types/locale.js';
 import { insideViewport, mountWidget, nextFrame, VIEWPORTS, type Host } from './helpers.js';
 
 /** Persist a dragged panel position for the next mount; removed after the test. */
@@ -202,6 +203,8 @@ function clipped(host: Host, panel: HTMLElement): string[] {
   for (const el of panel.querySelectorAll<HTMLElement>('*')) {
     const cs = host.win.getComputedStyle(el);
     if (cs.display === 'none' || el.closest('[hidden]')) continue;
+    // Visually hidden on purpose (the status live region).
+    if (el.clientWidth <= 1 && el.clientHeight <= 1) continue;
     const clips = cs.overflow !== 'visible' && el !== panel;
     if (clips && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
       out.push(
@@ -232,4 +235,32 @@ describe('panel under user text spacing (WCAG 1.4.12)', () => {
       expect(clipped(host, panel)).toEqual([]);
     });
   }
+});
+
+/**
+ * The 3-column feature grid must fit the panel in every panel language and
+ * with the fonts of every platform: a stepper (decrease, value, increase)
+ * wider than its column used to widen the grid past the panel, which cut
+ * the edge column off (DejaVu Sans on Linux, Arabic and German labels).
+ */
+describe('feature grid in every panel language', () => {
+  it('keeps every tile inside the panel and every control inside its tile', async () => {
+    const host = await mountWidget({ viewport: { width: 1280, height: 800 } });
+    await host.openPanel();
+    const problems: string[] = [];
+    for (const locale of SUPPORTED_LOCALES) {
+      await host.win.AccessibilityWidget!.setLocale(locale);
+      await nextFrame(host.win);
+      const panel = host.panel()!;
+      const p = panel.getBoundingClientRect();
+      for (const tile of panel.querySelectorAll<HTMLElement>('.aw-feat')) {
+        const t = tile.getBoundingClientRect();
+        if (t.left < p.left - 0.5 || t.right > p.right + 0.5) {
+          problems.push(`${locale} ${tile.dataset.feature ?? ''} ${box(t)} in ${box(p)}`);
+        }
+      }
+      problems.push(...clipped(host, panel).map((c) => `${locale} ${c}`));
+    }
+    expect(problems.join('\n')).toBe('');
+  });
 });

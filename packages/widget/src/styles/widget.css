@@ -237,7 +237,9 @@
 
 .aw-feat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, …): a long word or a wide stepper must not widen its column
+     past the panel, which clips the edge column (A11Y-01). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   /* Every row is locked to the same height so cards look identical
      regardless of label length / language. 142px fits 3-line labels plus
      icon, stage-dots and status badge across every supported translation.
@@ -288,6 +290,17 @@ button.aw-feat:hover,
   padding: 0;
   font-size: 1rem;
 }
+/* Fits a third of the panel with every font (DejaVu on Linux is wider);
+   where it still cannot, the increase button wraps instead of being cut. */
+.aw-step {
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.aw-step .aw-feat-badge {
+  min-width: 0;
+  padding-inline: 4px;
+}
 .aw-wide {
   grid-column: 1 / -1;
 }
@@ -325,9 +338,13 @@ button.aw-feat:hover,
   font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.18;
-  /* Hyphenate long German compounds (Buchstabenabstand …) instead of breaking
-     mid-word anywhere; the panel root carries `lang`, so this is locale-aware. */
+  /* Hyphenate long German compounds (Buchstabenabstand …) where the browser
+     knows the language (the panel root carries `lang`). A word that still
+     does not fit breaks: `anywhere`, unlike `break-word`, also lowers the
+     min-content width, so the word cannot widen the tile (`break-word` is
+     the fallback for Safari < 15.4). */
   overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   hyphens: auto;
 }
 .aw-feat-badge {
@@ -543,7 +560,7 @@ button.aw-feat:hover,
 
 @media (max-width: 380px) {
   .aw-feat-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
