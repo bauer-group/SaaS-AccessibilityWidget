@@ -28,6 +28,26 @@ describe('position control in a real browser', () => {
     expect(panel.getBoundingClientRect().right).toBe(vw - 20);
   });
 
+  it('lays the corner buttons out like the corners, also right to left', async () => {
+    const host = await mountWidget({ config: { locale: 'ar' }, lang: 'ar', dir: 'rtl' });
+    const panel = await host.openPanel();
+    expect(panel.dir).toBe('rtl');
+    const box = (c: string): DOMRect =>
+      panel.querySelector(`[data-v="${c}"]`)!.getBoundingClientRect();
+    expect(box('top-left').left).toBeLessThan(box('top-right').left);
+    expect(box('bottom-left').left).toBeLessThan(box('bottom-right').left);
+    expect(box('top-left').top).toBeLessThan(box('bottom-left').top);
+  });
+
+  it('names the move keys only where the panel can move', async () => {
+    const sheet = await mountWidget({ viewport: { width: 375, height: 667 } });
+    const group = (panel: HTMLElement): Element =>
+      panel.querySelector('[data-v="top-left"]')!.parentElement!;
+    expect(group(await sheet.openPanel()).hasAttribute('aria-describedby')).toBe(false);
+    const dialog = await mountWidget();
+    expect(group(await dialog.openPanel()).getAttribute('aria-describedby')).toBe('aw-pos-hint');
+  });
+
   it('a chosen corner applies before the panel opens on the next visit', async () => {
     const host = await mountWidget({ state: { fabCorner: 'top-left' } });
     expect(host.fab.className).toBe('aw-fab aw-fab--top-left');

@@ -29,7 +29,7 @@ import {
   ICON_RESET,
 } from '../util/feature-icons.js';
 import { LANGUAGE_NAMES } from '../util/language-names.js';
-import { makeDraggable } from './drag.js';
+import { isSheet, makeDraggable } from './drag.js';
 import { t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
 import { applyState } from '../features/apply.js';
 import { applyProfile, isProfileApplied, presetOf, revertProfile } from '../features/profile.js';
@@ -83,7 +83,7 @@ function valueText(id: FeatureId, state: WidgetState, T: Translation): string {
   return onOff(state.features[id], T);
 }
 
-/** FAB corners in reading order of the position control's 2×2 grid. */
+/** FAB corners in left-to-right reading order of the position control's 2×2 grid. */
 const CORNERS = [...POSITIONS].reverse();
 
 /** The keyboard path of the drag handle (panel/drag.ts). */
@@ -396,40 +396,52 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // Single-pointer alternative to dragging FAB and panel: four corner
   // buttons laid out like the corners, and a reset that also forgets the
   // dragged panel position. The hint names the panel's move keys.
+  const corners = CORNERS.map((corner) => {
+    const button = i18n(
+      make('button', {
+        class: 'aw-btn',
+        attrs: { type: 'button', 'data-aw-action': 'position', 'data-v': corner },
+      }),
+      (T) => T.position[corner],
+    );
+    // Pressed: the FAB sits in this corner (not dragged elsewhere).
+    syncs.push(() =>
+      button.setAttribute(
+        'aria-pressed',
+        String(!state.fabPosition && (state.fabCorner ?? ctx.config.position) === corner),
+      ),
+    );
+    return button;
+  });
+  const posGrid = make('div', {
+    class: 'aw-profile-grid',
+    attrs: {
+      role: 'group',
+      'aria-labelledby': 'aw-pos-h',
+      // The move keys do nothing on the full-screen sheet, so only a panel
+      // that opens as a movable dialog names them (a resize across the
+      // sheet query while it is open keeps the first answer).
+      'aria-describedby': !isSheet() && 'aw-pos-hint',
+    },
+    children: [
+      ...corners,
+      i18n(
+        make('button', {
+          class: 'aw-btn aw-wide',
+          attrs: { type: 'button', 'data-aw-action': 'position' },
+        }),
+        (T) => T.position.reset,
+      ),
+    ],
+  });
+  // Each button sits in its own corner in either direction: a right-to-left
+  // grid swaps its columns, so each row goes in reverse order there.
+  texts.push(() => posGrid.prepend(...corners.map((_, i) => corners[isRtl(locale) ? i ^ 1 : i]!)));
   const posSection = make('div', {
     class: 'aw-section',
     children: [
       i18n(make('h3', { class: 'aw-h3', attrs: { id: 'aw-pos-h' } }), (T) => T.aria.dragHandle),
-      make('div', {
-        class: 'aw-profile-grid',
-        attrs: { role: 'group', 'aria-labelledby': 'aw-pos-h', 'aria-describedby': 'aw-pos-hint' },
-        children: [
-          ...CORNERS.map((corner) => {
-            const button = i18n(
-              make('button', {
-                class: 'aw-btn',
-                attrs: { type: 'button', 'data-aw-action': 'position', 'data-v': corner },
-              }),
-              (T) => T.position[corner],
-            );
-            // Pressed: the FAB sits in this corner (not dragged elsewhere).
-            syncs.push(() =>
-              button.setAttribute(
-                'aria-pressed',
-                String(!state.fabPosition && (state.fabCorner ?? ctx.config.position) === corner),
-              ),
-            );
-            return button;
-          }),
-          i18n(
-            make('button', {
-              class: 'aw-btn aw-wide',
-              attrs: { type: 'button', 'data-aw-action': 'position' },
-            }),
-            (T) => T.position.reset,
-          ),
-        ],
-      }),
+      posGrid,
       make('p', { class: 'aw-hint', attrs: { id: 'aw-pos-hint' }, text: MOVE_KEYS }),
     ],
   });

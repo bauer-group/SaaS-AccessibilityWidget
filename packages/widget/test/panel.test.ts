@@ -12,6 +12,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { openPanel, type PanelHandle } from '../src/panel/panel.js';
+import { SHEET_QUERY } from '../src/panel/drag.js';
 import { resolveConfig, type ResolvedConfig } from '../src/config.js';
 import { createDefaultState, loadState, saveState } from '../src/state.js';
 import { ttsActive, ttsStop } from '../src/features/tts.js';
@@ -618,6 +619,33 @@ describe('position control', () => {
     expect(mounted.root.querySelector('.aw-header')?.getAttribute('title')).toBe(
       `${T.aria.dragHandle} (Ctrl+Shift+←↑→↓)`,
     );
+  });
+
+  it('puts each corner button in its own corner, also right to left', () => {
+    // Regression: a right-to-left grid swaps its columns, so "top left"
+    // sat in the top-right cell and "top right" in the top-left one.
+    mounted = mount().handle;
+    const group = corner('top-left').parentElement!;
+    const order = (): (string | null)[] =>
+      Array.from(group.children, (b) => b.getAttribute('data-v'));
+    const ltr = ['top-left', 'top-right', 'bottom-left', 'bottom-right', null];
+    expect(order()).toEqual(ltr);
+    mounted.setLocale('ar');
+    expect(order()).toEqual(['top-right', 'top-left', 'bottom-right', 'bottom-left', null]);
+    mounted.setLocale('en');
+    expect(order()).toEqual(ltr);
+  });
+
+  it('names the move keys only when the panel opens as a movable dialog', () => {
+    // The full-screen sheet ignores them (drag.ts), so its group must not
+    // announce them.
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === SHEET_QUERY }));
+    try {
+      mounted = mount().handle;
+      expect(corner('top-left').parentElement!.hasAttribute('aria-describedby')).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('moves FAB and panel to a corner and persists it', () => {

@@ -31,7 +31,8 @@ const EDGE_MARGIN = 8;
  */
 export const SHEET_QUERY = '(max-width: 520px), (max-height: 520px)';
 
-const isSheet = (): boolean => typeof matchMedia === 'function' && matchMedia(SHEET_QUERY).matches;
+export const isSheet = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia(SHEET_QUERY).matches;
 
 export interface DraggableOptions {
   root: HTMLElement;
