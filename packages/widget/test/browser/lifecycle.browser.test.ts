@@ -22,21 +22,23 @@ describe('destroy() (PLAT-11)', () => {
     const host = await mountWidget({
       config: { primaryColor: '#123456', zIndex: 9, offset: { x: 5, y: 6 }, hideOnPrint: false },
       state: {
-        features: { grayscale: true, fontSize: true, readingMask: true, pauseAnimations: true },
+        features: { grayscale: true, fontSize: true, readingMask: true },
         fontSizeLevel: 1.4,
       } as never,
-      // A script-driven animation, which pause animations pauses.
-      body:
-        `<main>${MAIN}</main><script>document.getElementById('spin')` +
-        '.animate([{opacity:0},{opacity:1}],{duration:100000})</script>',
+      body: `<main>${MAIN}</main>`,
     });
-    const [animation] = host.doc.getElementById('spin')!.getAnimations();
+    // A script-driven animation, which pause animations pauses.
+    const animation = host.doc
+      .getElementById('spin')!
+      .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100_000 });
+    await animation.ready;
     const speech = stubSpeech(host);
     const panel = await host.openPanel();
+    await host.win.AccessibilityWidget!.set('pauseAnimations', true);
+    expect(animation.playState).toBe('paused');
     panel.querySelector<HTMLElement>('[data-feature="tts"]')!.focus();
     await userEvent.keyboard('{Enter}');
     expect(speech.spoken.length).toBeGreaterThan(0);
-    expect(animation!.playState).toBe('paused');
     expect(host.doc.querySelector('.aw-reading-mask')).not.toBeNull();
     const cancels = speech.cancels;
 
@@ -46,17 +48,13 @@ describe('destroy() (PLAT-11)', () => {
     expect(host.doc.head.innerHTML).toBe(host.headProbe.head);
     expect(host.doc.adoptedStyleSheets).toHaveLength(0);
     expect(host.doc.querySelector(WIDGET_UI)).toBeNull();
-    expect(Array.from(host.doc.body.children, (el) => el.localName)).toEqual([
-      'main',
-      'script',
-      'script',
-    ]);
+    expect(Array.from(host.doc.body.children, (el) => el.localName)).toEqual(['main', 'script']);
     expect(host.doc.querySelector('main')!.innerHTML).toBe(MAIN);
     expect(filterOf(host)).toBe('none');
     expect(host.win.getComputedStyle(host.doc.body).zoom).toBe('1');
     // Speech stopped, the paused animation runs again.
     expect(speech.cancels).toBeGreaterThan(cancels);
-    expect(animation!.playState).toBe('running');
+    expect(animation.playState).toBe('running');
   });
 
   it('comes back with mount() and with the loader script run again', async () => {
