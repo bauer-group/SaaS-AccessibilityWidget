@@ -93,18 +93,18 @@ export default defineConfig({
       // (Web Speech, pointer tracking) are unit-tested against stubs here and
       // exercised for real in the browser project.
       exclude: ['src/i18n/**', 'src/styles/**', 'src/globals.d.ts', 'src/index.ts'],
-      // Calibrated against the measured baseline (2026-12-15, 262 tests):
-      // statements 85.07 / branches 77.73 / functions 87.28 / lines 88.25.
+      // Calibrated against the measured baseline (2026-12-16, 453 tests):
+      // statements 92.32 / branches 89.62 / functions 93.30 / lines 93.84.
       // Each threshold = measured value rounded DOWN to an integer, minus one
       // point — CI (`pnpm test:coverage` in the PR and release workflows)
       // fails on a real regression (logic landing without tests) but not on
       // sub-point noise. Raise them as coverage grows; never lower them to get
       // a change through.
       thresholds: {
-        statements: 84,
-        branches: 76,
-        functions: 86,
-        lines: 87,
+        statements: 91,
+        branches: 88,
+        functions: 92,
+        lines: 92,
       },
     },
   },
