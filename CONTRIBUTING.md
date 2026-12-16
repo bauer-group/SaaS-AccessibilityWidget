@@ -74,13 +74,13 @@ The root scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) run a
 
 ## Bundle-size budget
 
-The widget has **hard size targets**:
+The widget has **hard size budgets** (gzip, enforced by `scripts/measure-size.ts`). Current sizes:
 
-- Loader: ~5.7 KB gzip
-- Core: ~26 KB gzip (29 locales embedded — `accessibility-widget-core.min.js`)
-- CSS: ~3 KB gzip
+- Loader: ~7 KB gzip
+- Core: ~34 KB gzip (29 locales embedded — `accessibility-widget-core.min.js`)
+- CSS: ~3.5 KB gzip
 
-Every build prints the sizes at the end (`scripts/measure-size.ts`). If you make a feature PR that exceeds the budget, a discussion is due **before** any code is merged.
+Every build prints the sizes at the end (`scripts/measure-size.ts`) and writes them to `packages/widget/dist/size.json`. Sizes quoted in README, docs or the demo must stay within 15 % of that file; `pnpm docs:check` (CI) fails otherwise. If you make a feature PR that exceeds the budget, a discussion is due **before** any code is merged.
 
 ## i18n (29 locales)
 
@@ -205,13 +205,13 @@ Die Root-Scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) laufe
 
 ### Bundle-Size-Budget
 
-Das Widget hat **harte Größen-Ziele**:
+Das Widget hat **harte Größenbudgets** (gzip, erzwungen von `scripts/measure-size.ts`). Aktuelle Größen:
 
-- Loader: ~5,7 KB gzip
-- Core: ~26 KB gzip (29 Locales eingebettet — `accessibility-widget-core.min.js`)
-- CSS: ~3 KB gzip
+- Loader: ~7 KB gzip
+- Core: ~34 KB gzip (29 Locales eingebettet — `accessibility-widget-core.min.js`)
+- CSS: ~3,5 KB gzip
 
-Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`). Wenn Sie einen Feature-PR machen, der das Budget überschreitet, ist eine Diskussion fällig, **bevor** Code gemergt wird.
+Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`) und schreibt sie nach `packages/widget/dist/size.json`. In README, Doku oder Demo genannte Größen dürfen höchstens 15 % davon abweichen; sonst schlägt `pnpm docs:check` (CI) fehl. Wenn Sie einen Feature-PR machen, der das Budget überschreitet, ist eine Diskussion fällig, **bevor** Code gemergt wird.
 
 ### i18n (29 Locales)
 

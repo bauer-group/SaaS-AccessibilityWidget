@@ -81,7 +81,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 ## CI
 
-[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) and the build job of [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) run the same gates in this order: lint, format check, typecheck, build, `test:coverage`, size budget, Playwright browser install, `test:browser`, `e2e:cdn`, `e2e:demo`. A release is only cut when all of them pass. The PR workflow also runs `pnpm docs:check` (every `WidgetConfig` field documented in `docs/configuration.md` and the package README, English and German) after the format check, and a separate job checks the links of the Markdown docs with [lychee](https://github.com/lycheeverse/lychee-action) (exclusions in `.lycheeignore`).
+[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) and the build job of [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) run the same gates in this order: lint, format check, typecheck, build, `test:coverage`, size budget, Playwright browser install, `test:browser`, `e2e:cdn`, `e2e:demo`. A release is only cut when all of them pass. The PR workflow also runs `pnpm docs:check` after the size budget (every `WidgetConfig` field documented in `docs/configuration.md` and the package README, English and German; every bundle size quoted in README, docs and demo within 15 % of `packages/widget/dist/size.json`), and a separate job checks the links of the Markdown docs with [lychee](https://github.com/lycheeverse/lychee-action) (exclusions in `.lycheeignore`).
 
 ## Expectations for contributions
 
@@ -184,7 +184,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 ### CI
 
-[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) und der Build-Job von [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) prüfen dieselben Gates in dieser Reihenfolge: Lint, Format-Check, Typecheck, Build, `test:coverage`, Size-Budget, Installation der Playwright-Browser, `test:browser`, `e2e:cdn`, `e2e:demo`. Ein Release entsteht nur, wenn alle bestehen. Der PR-Workflow führt zusätzlich nach dem Format-Check `pnpm docs:check` aus (jedes `WidgetConfig`-Feld in `docs/configuration.md` und im Package-README dokumentiert, Englisch und Deutsch), und ein eigener Job prüft die Links der Markdown-Doku mit [lychee](https://github.com/lycheeverse/lychee-action) (Ausnahmen in `.lycheeignore`).
+[`nodejs-pr.yml`](.github/workflows/nodejs-pr.yml) und der Build-Job von [`nodejs-release.yml`](.github/workflows/nodejs-release.yml) prüfen dieselben Gates in dieser Reihenfolge: Lint, Format-Check, Typecheck, Build, `test:coverage`, Size-Budget, Installation der Playwright-Browser, `test:browser`, `e2e:cdn`, `e2e:demo`. Ein Release entsteht nur, wenn alle bestehen. Der PR-Workflow führt zusätzlich nach dem Size-Budget `pnpm docs:check` aus (jedes `WidgetConfig`-Feld in `docs/configuration.md` und im Package-README dokumentiert, Englisch und Deutsch; jede in README, Doku und Demo genannte Bundle-Größe höchstens 15 % neben `packages/widget/dist/size.json`), und ein eigener Job prüft die Links der Markdown-Doku mit [lychee](https://github.com/lycheeverse/lychee-action) (Ausnahmen in `.lycheeignore`).
 
 ### Erwartung an Beiträge
 

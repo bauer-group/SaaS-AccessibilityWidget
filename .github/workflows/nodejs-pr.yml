@@ -8,9 +8,9 @@
 # hit this: npm is preinstalled, so action-setup never runs.) Setting up pnpm
 # WITHOUT a version reads `packageManager` cleanly — no conflict, turbo happy.
 #
-# Gates: lint, format, the config-reference check, typecheck, build, tests
-# WITH the coverage thresholds (packages/widget/vitest.config.ts), the widget
-# size budget, the real-browser tests (Chromium, Firefox, WebKit), the
+# Gates: lint, format, typecheck, build, tests WITH the coverage thresholds
+# (packages/widget/vitest.config.ts), the widget size budget, the docs check
+# (config reference, quoted sizes), the real-browser tests (Chromium, Firefox, WebKit), the
 # cross-origin CDN e2e (packages/widget/scripts/e2e-cdn.ts) and axe over the
 # built demo pages (apps/demo/scripts/e2e-a11y.ts); a second job checks the
 # Markdown links (lychee). A new push to the same PR cancels the run still in
@@ -59,9 +59,6 @@ jobs:
       - name: 💅 Format check
         run: pnpm format:check
 
-      - name: 📚 Docs check (config reference)
-        run: pnpm docs:check
-
       - name: 🔎 Typecheck
         run: pnpm typecheck
 
@@ -73,6 +70,10 @@ jobs:
 
       - name: 📏 Widget size budget
         run: pnpm --filter @bauer-group/accessibility-widget size
+
+      # Needs the build: compares the quoted sizes with dist/size.json.
+      - name: 📚 Docs check (config reference, quoted sizes)
+        run: pnpm docs:check
 
       - name: 🎭 Install Playwright browsers
         run: pnpm --filter @bauer-group/accessibility-widget exec playwright install --with-deps chromium firefox webkit
