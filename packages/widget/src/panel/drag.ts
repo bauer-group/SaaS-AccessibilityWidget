@@ -47,8 +47,11 @@ export interface DraggableHandle {
   restore(): void;
   /** Remove listeners. */
   destroy(): void;
-  /** Clear saved position. */
-  reset(): void;
+  /**
+   * Forget the position and clear the saved one; with `keep`, leave the
+   * saved one alone (another tab changed the settings, PLAT-11).
+   */
+  reset(keep?: boolean): void;
 }
 
 export function loadPanelPosition(storageKey: string): PanelPosition | null {
@@ -199,9 +202,9 @@ export function makeDraggable(opts: DraggableOptions): DraggableHandle {
 
   return {
     restore: fit,
-    reset: () => {
+    reset: (keep) => {
       current = null;
-      savePanelPosition(storageKey, null);
+      if (!keep) savePanelPosition(storageKey, null);
       clearPosition(root);
       onChange?.(null);
     },

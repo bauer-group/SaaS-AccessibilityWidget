@@ -566,6 +566,42 @@ describe('core.destroy (PLAT-11)', () => {
   });
 });
 
+describe('core.sync (PLAT-11)', () => {
+  it('shows settings another tab stored, the corner too, and stores nothing', () => {
+    const fab = document.createElement('button');
+    fab.className = 'aw-fab aw-fab--bottom-right';
+    fab.setAttribute('data-aw-fab', '1');
+    document.body.append(fab);
+    localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 30, y: 40 }));
+    api().open({ trigger: fab });
+    const panel = document.getElementById('aw-panel')!;
+    const stored = loadState(STORAGE);
+    stored.features.grayscale = true;
+    stored.fabCorner = 'top-left';
+    saveState(STORAGE, stored);
+    const changes = vi.fn();
+    const off = onWidgetEvent('stateChange', changes);
+    const setItem = vi.spyOn(localStorage, 'setItem');
+    const removeItem = vi.spyOn(localStorage, 'removeItem');
+    api().sync();
+    off();
+    expect(changes).toHaveBeenCalledWith({
+      state: expect.objectContaining({ fabCorner: 'top-left' }),
+    });
+    expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
+    expect(panel.querySelector('[data-feature="grayscale"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(panel.classList.contains('aw-panel--top-left')).toBe(true);
+    expect(fab.classList.contains('aw-fab--top-left')).toBe(true);
+    expect(setItem).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+    setItem.mockRestore();
+    removeItem.mockRestore();
+    api().set('grayscale', false);
+  });
+});
+
 describe('core.mount (PLAT-11)', () => {
   it('puts the open panel and the reading aids back into an emptied <body>', () => {
     const fab = document.createElement('button');

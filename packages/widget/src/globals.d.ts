@@ -85,6 +85,8 @@ declare global {
       setLocale(locale: string): boolean;
       reset(): void;
       getState(): WidgetState;
+      /** Apply settings another tab stored, without storing anything. */
+      sync(): void;
       /** Put the panel and the reading aids back where the host removed them. */
       mount(): void;
       /** Close the panel and undo every effect on the page (the loader's destroy()). */

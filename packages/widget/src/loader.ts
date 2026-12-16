@@ -292,6 +292,7 @@ function mount(): void {
   if (mounted) return attach();
   const { signal } = (mounted = new AbortController());
   injectCriticalCSS(prepainted ? FAB_CSS : CRITICAL_CSS);
+  addEventListener('storage', onStorage, { signal });
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
   const state = stateOf(stored);
   // Validated and projected like the core does (src/shared/).
@@ -349,6 +350,32 @@ function destroy(): void {
   // unread left a style="" behind.
   const html = document.documentElement;
   if (html.getAttribute('style') === '') html.removeAttribute('style');
+}
+
+/**
+ * Another tab or window of this origin changed the stored settings
+ * (PLAT-11): show them here too, read back through the checks the core
+ * uses (src/shared/). A null key is localStorage.clear(). Writes nothing,
+ * so two tabs never echo each other's changes.
+ */
+function onStorage(e: StorageEvent): void {
+  // `mounted` too where listeners ignore their signal (Safari < 15).
+  if (!mounted || (e.key !== null && e.key !== cfg.storageKey)) return;
+  const s = sanitizeState(readStored(cfg.storageKey, readFailed), cfg.initialFeatures);
+  const p = s.fabPosition;
+  if (fab) {
+    fab.className = 'aw-fab aw-fab--' + (s.fabCorner || cfg.position);
+    if (p) setFabPos(fab, p.x, p.y);
+    else fab.removeAttribute('data-aw-fab-pos');
+  }
+  if (core) return core.sync();
+  applyHostEffects(s);
+  if (warmCore(s, false)) {
+    loadCore().catch(() => {
+      /* silent — user can click FAB to retry */
+    });
+  }
+  dispatchWidgetEvent('stateChange', { state: s });
 }
 
 /** Observe the childList of <html> and of the <body> in place now, no subtree. */

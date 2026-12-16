@@ -58,6 +58,10 @@ New: `AccessibilityWidget.destroy()` removes the widget from the page and leaves
 
 When a single-page app replaced or emptied `<body>` (Turbo Drive, htmx, Astro view transitions), the button, an open panel and the reading aids went with it until the next full page load, and Astro's swap also removed the visitor's settings from `<html>`. The loader now watches the children of `<html>` and `<body>` and, in the next animation frame, puts back the button, the open panel, the reading aids, its attributes and custom properties on `<html>` and its stylesheet. If your page removes the button on purpose, call `AccessibilityWidget.destroy()` instead.
 
+### Settings follow other tabs
+
+A setting changed in one tab or window showed in the other tabs of your site only after a reload. Now they apply it at once, through the browser's `storage` event: the effects on the page, the button's corner and an open panel, also its language. They dispatch `stateChange` with the new state, so a `stateChange` listener now also runs for changes made in another tab. They store nothing themselves, so two tabs never echo each other's changes.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -123,6 +127,10 @@ Neu: `AccessibilityWidget.destroy()` entfernt das Widget von der Seite und hinte
 #### Das Widget kommt nach Single-Page-Navigation zurück
 
 Ersetzte oder leerte eine Single-Page-App den `<body>` (Turbo Drive, htmx, Astro View Transitions), verschwanden der Button, ein offenes Panel und die Lesehilfen bis zum nächsten vollständigen Seitenaufruf, und Astros Swap entfernte zudem die Einstellungen der Besucher:innen von `<html>`. Der Loader beobachtet jetzt die Kinder von `<html>` und `<body>` und setzt im nächsten Animation Frame den Button, das offene Panel, die Lesehilfen, seine Attribute und Custom Properties auf `<html>` und sein Stylesheet wieder ein. Entfernt deine Seite den Button absichtlich, ruf stattdessen `AccessibilityWidget.destroy()` auf.
+
+#### Einstellungen folgen anderen Tabs
+
+Eine in einem Tab oder Fenster geänderte Einstellung erschien in den anderen Tabs deiner Website erst nach einem Neuladen. Jetzt übernehmen sie sie sofort, über das `storage`-Event des Browsers: die Wirkung auf der Seite, die Ecke des Buttons und ein offenes Panel, auch seine Sprache. Sie senden `stateChange` mit dem neuen State, ein `stateChange`-Listener läuft also nun auch bei Änderungen in einem anderen Tab. Selbst speichern sie nichts, damit sich zwei Tabs nie gegenseitig ihre Änderungen zurückspielen.
 
 #### `respectReducedMotion` veraltet
 

@@ -129,12 +129,14 @@ export interface PanelHandle {
   root: HTMLDivElement;
   destroy(): void;
   /**
-   * Adopt `next` — the state the core API just persisted and applied — and
-   * re-sync every control in place. The panel keeps no older copy, so its
-   * next toggle builds on this change instead of reverting it. `message`
-   * yields the status to announce in the panel's current language.
+   * Adopt `next` — the state the core API just persisted and applied, or
+   * that another tab stored (PLAT-11) — and re-sync every control in
+   * place, the language and the corner too. The panel keeps no older copy,
+   * so its next toggle builds on this change instead of reverting it.
+   * `message` yields the status to announce in the panel's current
+   * language; without it nothing is announced. Stores nothing.
    */
-  update(next: WidgetState, message: (T: Translation) => string): void;
+  update(next: WidgetState, message?: (T: Translation) => string): void;
   /**
    * Put the panel back next to the FAB and show it again, after the host
    * replaced or emptied <body> (PLAT-11). No-op while it is in the page.
@@ -809,11 +811,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   /**
    * Put the FAB in `corner` (null: the configured one) and the panel next
-   * to it, forgetting where FAB and panel were dragged to (A11Y-11).
+   * to it, forgetting where FAB and panel were dragged to (A11Y-11); with
+   * `keep`, the stored panel position stays (it changed elsewhere).
    */
-  function place(corner: Position | null): void {
+  function place(corner: Position | null, keep?: boolean): void {
     const c = corner ?? ctx.config.position;
-    drag.reset();
+    drag.reset(keep);
     root.className = root.className.replace(/aw-panel--(top|bottom)-\w+/, `aw-panel--${c}`);
     if (!fab) return;
     fab.removeAttribute('data-aw-fab-pos');
@@ -1042,13 +1045,21 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       root.remove();
     },
     update: (next, message) => {
-      // An API reset drops the chosen corner: follow it.
-      if (next.fabCorner !== state.fabCorner) place(next.fabCorner ?? null);
+      // An API reset drops the chosen corner, and another tab can choose
+      // one: follow it. The reset cleared the stored panel position, the
+      // other tab its own.
+      if (next.fabCorner !== state.fabCorner) place(next.fabCorner ?? null, true);
+      // A language chosen in another tab (PLAT-11).
+      const lang = next.locale !== state.locale && isLocale(next.locale) && next.locale;
       state = next;
       // set('tts', false) and reset() stop reading.
       if (!next.features.tts) ttsStop();
       sync();
-      announce(message(T));
+      if (lang) {
+        locale = lang;
+        showLocale();
+      }
+      if (message) announce(message(T));
     },
     setLocale: setActiveLocale,
     attach,

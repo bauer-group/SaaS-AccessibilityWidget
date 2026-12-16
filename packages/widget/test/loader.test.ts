@@ -1764,3 +1764,109 @@ describe('re-attached after the host replaces <body> (PLAT-11)', () => {
     expect(body.lastChild).toBe(fab);
   });
 });
+
+describe('settings from another tab (PLAT-11)', () => {
+  const html = document.documentElement;
+  const KEY = 'accessibility-widget';
+
+  /** Another tab stores `state` (null: removes it), then the browser tells this one. */
+  function otherTab(state: WidgetState | null, key: string | null = KEY): void {
+    if (state) localStorage.setItem(KEY, JSON.stringify(state));
+    else localStorage.removeItem(KEY);
+    window.dispatchEvent(new StorageEvent('storage', { key }));
+  }
+
+  /** The storage writes made from here on, as `method:key`. */
+  function recordWrites(): () => string[] {
+    const spies = (['setItem', 'removeItem', 'clear'] as const).map((m) =>
+      vi.spyOn(localStorage, m),
+    );
+    onTestFinished(() => spies.forEach((spy) => spy.mockRestore()));
+    return () =>
+      spies.flatMap((spy) =>
+        spy.mock.calls.map((args) => `${spy.getMockName()}:${String(args[0])}`),
+      );
+  }
+
+  it('applies them, tells the host, and writes nothing', async () => {
+    await bootLoader(undefined, savedByCore({ grayscale: true }));
+    const changes: WidgetState[] = [];
+    const off = window.AccessibilityWidget!.on('stateChange', ({ state }) => changes.push(state));
+    const next = savedByCore({ invertColors: true });
+    localStorage.setItem(KEY, JSON.stringify(next));
+    const writes = recordWrites();
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
+    off();
+    expect(html.getAttribute('data-aw-invert')).toBe('1');
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.features.invertColors).toBe(true);
+    expect(writes()).toEqual([]);
+  });
+
+  it('checks them as on load and ignores other keys', async () => {
+    await bootLoader();
+    localStorage.setItem('other', '1');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'other' }));
+    otherTab({ features: { grayscale: 'yes', bogus: true }, fontSizeLevel: 9 } as never);
+    expect(html.getAttribute('data-aw-grayscale')).toBe('1');
+    expect(html.hasAttribute('data-aw-font-scale')).toBe(false);
+  });
+
+  it('turns everything off after a reset or clear() in the other tab', async () => {
+    await bootLoader(undefined, savedByCore({ grayscale: true }));
+    otherTab(null);
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+    otherTab(savedByCore({ grayscale: true }));
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+  });
+
+  it('moves the FAB to the corner or position chosen there', async () => {
+    const fab = await bootLoader();
+    otherTab({ ...savedByCore(), fabCorner: 'top-left' });
+    expect(fab.className).toBe('aw-fab aw-fab--top-left');
+    otherTab({ ...savedByCore(), fabPosition: { x: 30, y: 40 } });
+    expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
+    otherTab(savedByCore());
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+    expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
+  });
+
+  it('loads the core for a reading aid switched on there', async () => {
+    await bootLoader();
+    otherTab(savedByCore({ grayscale: true }));
+    expect(coreScripts()).toHaveLength(0);
+    otherTab(savedByCore({ readingMask: true }));
+    expect(coreScripts()).toHaveLength(1);
+  });
+
+  it('updates the open panel through the core, in the language chosen there', async () => {
+    const fab = await bootLoader({ locale: 'en' });
+    fab.click();
+    coreScripts()[0]!.dispatchEvent(new Event('load'));
+    cssLink()!.dispatchEvent(new Event('load'));
+    await flush();
+    const panel = document.getElementById('aw-panel')!;
+    const tile = panel.querySelector('[data-feature="grayscale"]')!;
+    expect(tile.getAttribute('aria-checked')).toBe('false');
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ ...savedByCore({ grayscale: true }), locale: 'de' }),
+    );
+    const writes = recordWrites();
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
+    expect(tile.getAttribute('aria-checked')).toBe('true');
+    expect(panel.getAttribute('lang')).toBe('de');
+    expect(html.getAttribute('data-aw-grayscale')).toBe('1');
+    expect(writes()).toEqual([]);
+  });
+
+  it('does nothing after destroy()', async () => {
+    await bootLoader();
+    window.AccessibilityWidget!.destroy();
+    otherTab(savedByCore({ grayscale: true }));
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+  });
+});

@@ -80,7 +80,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // puts the FAB back, the attributes and custom properties on <html> and
   // the stylesheet Astro's view transitions drop, and asks the core for
   // the panel and reading aids.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 86 },
+  // +109 B for PLAT-11 (settings synced across tabs): a storage listener
+  // that reads the changed state back through the shared checks, applies
+  // it, moves the FAB and loads the core for a reading aid, or leaves all
+  // of it to a loaded core; it writes nothing.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 195 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

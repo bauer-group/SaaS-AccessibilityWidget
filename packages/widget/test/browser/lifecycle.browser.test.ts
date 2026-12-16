@@ -169,3 +169,38 @@ describe('single-page navigation (PLAT-11)', () => {
     expect(host.fab.parentNode).toBe(host.doc.body);
   });
 });
+
+describe('settings across tabs (PLAT-11)', () => {
+  it('follows a change made in another page of the origin, and writes nothing back', async () => {
+    // Two host pages on one storage key; a storage event reaches every
+    // other same-origin page, an iframe as a tab.
+    const storageKey = `aw-browser-sync-${Math.random().toString(36).slice(2, 8)}`;
+    const a = await mountWidget({ config: { storageKey } });
+    const b = await mountWidget({ config: { storageKey } });
+    const panel = await b.openPanel();
+    const writes: string[] = [];
+    const proto = b.win.Storage.prototype;
+    for (const m of ['setItem', 'removeItem', 'clear'] as const) {
+      const original = proto[m] as (...args: unknown[]) => unknown;
+      proto[m] = function (this: Storage, ...args: unknown[]) {
+        writes.push(m);
+        return original.apply(this, args);
+      } as never;
+    }
+    let echoes = 0;
+    a.win.addEventListener('storage', (e) => {
+      if (e.key === storageKey) echoes += 1;
+    });
+
+    await a.win.AccessibilityWidget!.set('grayscale', true);
+    await expect.poll(() => filterOf(b)).toContain('grayscale(1)');
+    const tile = panel.querySelector('[data-feature="grayscale"]')!;
+    expect(tile.getAttribute('aria-checked')).toBe('true');
+    await a.win.AccessibilityWidget!.setLocale('de');
+    await expect.poll(() => panel.getAttribute('lang')).toBe('de');
+    expect(b.fab.getAttribute('aria-expanded')).toBe('true');
+    for (let i = 0; i < 3; i++) await nextFrame(b.win);
+    expect(writes).toEqual([]);
+    expect(echoes).toBe(0);
+  });
+});

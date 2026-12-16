@@ -224,6 +224,17 @@ describe('makeDraggable', () => {
     expect(root.style.left).toBe('');
   });
 
+  // PLAT-11: another tab changed the settings and cleared its own position.
+  it('reset(true) forgets the position but leaves the storage entry alone', () => {
+    savePanelPosition(KEY, { x: 30, y: 40 });
+    const { root, handle } = installRoot();
+    const drag = draggable({ root, handle, storageKey: KEY });
+    expect(root.hasAttribute('data-aw-moved')).toBe(true);
+    drag.reset(true);
+    expect(root.hasAttribute('data-aw-moved')).toBe(false);
+    expect(loadPanelPosition(KEY)).toEqual({ x: 30, y: 40 });
+  });
+
   it('destroy() detaches pointer listeners — subsequent events are no-ops', () => {
     const { root, handle } = installRoot();
     const onChange = vi.fn();

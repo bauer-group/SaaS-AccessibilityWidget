@@ -232,6 +232,18 @@ function getState(): WidgetState {
 }
 
 /**
+ * The stored settings changed in another tab (PLAT-11, the loader's
+ * storage listener): apply them, show them in the open panel and tell the
+ * host. Stores nothing, so two tabs never echo each other's changes.
+ */
+function sync(): void {
+  const state = getState();
+  applyState(state);
+  panel?.update(state);
+  dispatchWidgetEvent('stateChange', { state });
+}
+
+/**
  * The core's part of the loader's attach() (PLAT-11): put the open panel
  * and the reading aids back after the host replaced or emptied <body>.
  */
@@ -260,6 +272,7 @@ const api = {
   setLocale,
   reset,
   getState,
+  sync,
   mount,
   destroy,
   version: __AW_VERSION__,
