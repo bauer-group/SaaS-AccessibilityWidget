@@ -18,6 +18,9 @@ describe('feature tooltips', () => {
     const host = await mountWidget();
     const { tile, tip, shown } = await openWithTile(host);
     expect(shown()).toBe(false);
+    // Centred first, so the bubble below the tile is inside the panel's
+    // scrollport with every font (Linux fonts put it past the bottom edge).
+    tile.scrollIntoView({ block: 'center' });
     await host.locate(tile).hover();
     await expect.poll(shown).toBe(true);
 
