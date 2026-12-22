@@ -105,7 +105,11 @@ jobs:
       - name: 📥 Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release.outputs.tag-name }}
+          # Fully qualified: for a bare name actions/checkout prefers a
+          # branch over a tag, so a branch named like the tag would be
+          # published. Full history so origin/main exists for the check.
+          ref: refs/tags/${{ needs.release.outputs.tag-name }}
+          fetch-depth: 0
           persist-credentials: false
 
       # semantic-release committed the version to package.json at the tag,
@@ -120,7 +124,13 @@ jobs:
             echo "::error::tag '$TAG' holds version '$pkg', the release is '$VERSION' — refusing to publish"
             exit 1
           fi
-          echo "Publishing $pkg from $TAG"
+          head=$(git rev-parse HEAD)
+          if [ "$head" != "$(git rev-parse "refs/tags/$TAG^{commit}")" ] \
+            || ! git merge-base --is-ancestor "$head" refs/remotes/origin/main; then
+            echo "::error::$head is not the commit of $TAG on main — refusing to publish"
+            exit 1
+          fi
+          echo "Publishing $pkg from $TAG ($head)"
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -163,7 +173,11 @@ jobs:
       - name: 📥 Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release.outputs.tag-name }}
+          # Fully qualified: for a bare name actions/checkout prefers a
+          # branch over a tag, so a branch named like the tag would be
+          # published. Full history so origin/main exists for the check.
+          ref: refs/tags/${{ needs.release.outputs.tag-name }}
+          fetch-depth: 0
           persist-credentials: false
 
       # semantic-release committed the version to package.json at the tag,
@@ -178,7 +192,13 @@ jobs:
             echo "::error::tag '$TAG' holds version '$pkg', the release is '$VERSION' — refusing to publish"
             exit 1
           fi
-          echo "Publishing $pkg from $TAG"
+          head=$(git rev-parse HEAD)
+          if [ "$head" != "$(git rev-parse "refs/tags/$TAG^{commit}")" ] \
+            || ! git merge-base --is-ancestor "$head" refs/remotes/origin/main; then
+            echo "::error::$head is not the commit of $TAG on main — refusing to publish"
+            exit 1
+          fi
+          echo "Publishing $pkg from $TAG ($head)"
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -216,5 +236,5 @@ jobs:
     uses: ./.github/workflows/deploy-cdn.yml
     with:
       version: ${{ needs.release.outputs.version }}
-      ref: ${{ needs.release.outputs.tag-name }}
+      ref: refs/tags/${{ needs.release.outputs.tag-name }}
     secrets: inherit

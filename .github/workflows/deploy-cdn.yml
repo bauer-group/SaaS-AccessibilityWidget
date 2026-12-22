@@ -11,8 +11,9 @@ name: 🚚 Deploy CDN Zones
 # manual fallback (re-deploy a released version, optionally as a dry run).
 #
 # Why the split checkout:
-#   * build  → the release TAG (default v<version>): the uploaded bytes are
-#              exactly the released source; the build takes the version from
+#   * build  → the release TAG (default refs/tags/v<version>; any ref must
+#              be on main): the uploaded bytes are exactly the released
+#              source; the build takes the version from
 #              packages/widget/package.json at the tag (semantic-release
 #              committed it there) and the job verifies it matches `version`.
 #   * plan / deploy → this workflow's own commit: zones manifest and deploy
@@ -35,7 +36,7 @@ on:
         required: true
         type: string
       ref:
-        description: 'Git ref to build from (empty = release tag v<version>)'
+        description: 'Git ref to build from, on main (empty = refs/tags/v<version>)'
         required: false
         type: string
         default: ''
@@ -56,7 +57,7 @@ on:
         required: true
         type: string
       ref:
-        description: 'Git ref to build from (empty = release tag v<version>)'
+        description: 'Git ref to build from, on main (empty = refs/tags/v<version>)'
         required: false
         type: string
         default: ''
@@ -98,8 +99,22 @@ jobs:
       - name: 📥 Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || format('v{0}', inputs.version) }}
+          # Fully qualified by default: for a bare name actions/checkout
+          # prefers a branch over a tag. Full history for the main check.
+          ref: ${{ inputs.ref || format('refs/tags/v{0}', inputs.version) }}
+          fetch-depth: 0
           persist-credentials: false
+
+      # Before any code from the ref runs (install scripts, build): whatever
+      # ref was given, only a commit on main reaches the CDN.
+      - name: 🔒 Verify ref is on main
+        env:
+          REF: ${{ inputs.ref || format('refs/tags/v{0}', inputs.version) }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::$REF ($(git rev-parse HEAD)) is not on main — refusing to deploy"
+            exit 1
+          fi
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -119,7 +134,7 @@ jobs:
       - name: 🔖 Verify built version
         env:
           VERSION: ${{ inputs.version }}
-          REF: ${{ inputs.ref || format('v{0}', inputs.version) }}
+          REF: ${{ inputs.ref || format('refs/tags/v{0}', inputs.version) }}
         run: |
           built=$(jq -r '.version' packages/widget/dist/integrity.json)
           if [ "$built" != "$VERSION" ]; then
