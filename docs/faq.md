@@ -40,7 +40,7 @@ Für seine eigene Oberfläche, den Button und das Panel, gibt es einen Konformit
 
 ## Wie gut sind die Übersetzungen?
 
-Das Panel gibt es in 39 Sprachen: alle EU-Amtssprachen und alle Sprachen mit mindestens ~8 Mio. Sprechern, deren Schrift mit Standard-Systemschriften dargestellt wird. Die meisten sind ohne Muttersprachler-Review übersetzt; Ausnahmen sind nur Deutsch und Englisch, die Ausgangssprachen des Projekts, und Lettisch, ein Community-Beitrag. Die zehn in 1.7 hinzugekommenen EU-Sprachen (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) sind ebenfalls ohne Review übersetzt. Korrekturen sind willkommen: [CONTRIBUTIONS-WANTED.md](../CONTRIBUTIONS-WANTED.md#-deutsch).
+Das Panel gibt es in 39 Sprachen: alle EU-Amtssprachen und 15 weitere Sprachen mit jeweils mindestens ~8 Mio. Sprechern. Die meisten sind ohne Muttersprachler-Review übersetzt; Ausnahmen sind nur Deutsch und Englisch, die Ausgangssprachen des Projekts, und Lettisch, ein Community-Beitrag. Die zehn in 1.7 hinzugekommenen EU-Sprachen (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) sind ebenfalls ohne Review übersetzt. Korrekturen sind willkommen: [CONTRIBUTIONS-WANTED.md](../CONTRIBUTIONS-WANTED.md#-deutsch).
 
 ## Kann ich das Aussehen anpassen?
 
@@ -90,7 +90,7 @@ Its own user interface, the button and the panel, has a conformance report in th
 
 ### How good are the translations?
 
-The panel comes in 39 languages: every official EU language and every language with at least ~8 million speakers whose script renders with standard system fonts. Most are translated without native-speaker review; the only exceptions are German and English, the project's source languages, and Latvian, a community contribution. The ten EU languages added in 1.7 (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) are translated without review as well. Corrections are welcome: [CONTRIBUTIONS-WANTED.md](../CONTRIBUTIONS-WANTED.md).
+The panel comes in 39 languages: every official EU language and 15 other languages with at least ~8 million speakers each. Most are translated without native-speaker review; the only exceptions are German and English, the project's source languages, and Latvian, a community contribution. The ten EU languages added in 1.7 (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) are translated without review as well. Corrections are welcome: [CONTRIBUTIONS-WANTED.md](../CONTRIBUTIONS-WANTED.md).
 
 ### Can I change how it looks?
 

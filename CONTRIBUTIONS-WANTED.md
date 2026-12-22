@@ -14,12 +14,12 @@ The widget has a solid technical foundation. In **three areas** your hands-on kn
 
 **File**: `packages/widget/src/i18n/` (one file per locale, then import in `all.ts`)
 
-**Currently supported** (39: every official EU language plus every language with at least ~8 million speakers whose script renders with standard system fonts): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
+**Currently supported** (39: every official EU language plus 15 other languages with at least ~8 million speakers each): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 **Where you have impact**:
 
 1. **Native review** of every locale except `de`, `en` and `lv`: none of them has a native-speaker review on record. The ten EU languages added in 1.7 — `bg` (Bulgarian), `hr` (Croatian), `da` (Danish), `et` (Estonian), `fi` (Finnish), `ga` (Irish), `lt` (Lithuanian), `mt` (Maltese), `sk` (Slovak), `sl` (Slovenian) — are translated without native-speaker review; corrections welcome. A11y terminology ("screen reader", "focus ring", "contrast mode", "reading mask", "structure navigation") has an established form in every language that only a native speaker with a11y experience reliably gets right. Patch PRs for individual strings are welcome.
-2. **Further > 8 million speakers with special rendering requirements**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmese), `am` (Amharic) — depending on script support, these need additional font-pipeline considerations.
+2. **Further languages with > 8 million speakers** have no locale yet, for example `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmese) and `am` (Amharic). Some of their scripts (Tamil, Telugu, Gujarati, Gurmukhi, Myanmar, Ethiopic) need a check first that they render with the standard system fonts of current browsers.
 
 **Effort**: ~30 minutes for a native review per locale, ~45 minutes for a new locale file (all strings, 1:1 port from `de.ts` or `en.ts`).
 
@@ -142,12 +142,12 @@ Das Widget hat eine solide technische Basis. An **drei Stellen** macht Ihr Praxi
 
 **Datei**: `packages/widget/src/i18n/` (pro Locale eine Datei, dann Import in `all.ts`)
 
-**Aktuell unterstützt** (39: alle EU-Amtssprachen plus alle Sprachen mit mindestens ~8 Mio. Sprechern, deren Schrift mit Standard-Systemschriften dargestellt wird): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
+**Aktuell unterstützt** (39: alle EU-Amtssprachen plus 15 weitere Sprachen mit jeweils mindestens ~8 Mio. Sprechern): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 **Wo Sie Wirkung haben**:
 
 1. **Native-Review** aller Locales außer `de`, `en` und `lv`: Für keine von ihnen ist ein Muttersprachler-Review belegt. Die zehn in 1.7 hinzugekommenen EU-Sprachen — `bg` (Bulgarisch), `hr` (Kroatisch), `da` (Dänisch), `et` (Estnisch), `fi` (Finnisch), `ga` (Irisch), `lt` (Litauisch), `mt` (Maltesisch), `sk` (Slowakisch), `sl` (Slowenisch) — sind ohne Muttersprachler-Review übersetzt; Korrekturen willkommen. A11y-Fachterminologie („Screenreader", „Fokusrahmen", „Kontrastmodus", „Lesemaske", „Strukturnavigation") hat in jeder Sprache eine etablierte Form, die nur ein Muttersprachler mit A11y-Erfahrung sicher trifft. Patch-PRs für einzelne Strings sind willkommen.
-2. **Weitere > 8 Mio Sprecher mit speziellen Rendering-Anforderungen**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmesisch), `am` (Amharisch) — brauchen je nach Script-Unterstützung zusätzliche Font-Pipeline-Überlegungen.
+2. **Weitere Sprachen mit > 8 Mio. Sprechern** haben noch keine Locale, zum Beispiel `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malaiisch), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmesisch) und `am` (Amharisch). Bei einigen ihrer Schriften (Tamil, Telugu, Gujarati, Gurmukhi, Myanmar, Äthiopisch) ist vorher zu prüfen, ob sie mit den Standard-Systemschriften aktueller Browser dargestellt werden.
 
 **Aufwand**: ~30 Minuten für native Review je Locale, ~45 Minuten für eine neue Locale-Datei (alle Strings, 1:1 Port von `de.ts` oder `en.ts`).
 

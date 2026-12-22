@@ -85,7 +85,7 @@ Every build prints the sizes at the end (`scripts/measure-size.ts`) and writes t
 
 ## i18n (39 locales)
 
-Policy: every official EU language, plus every language with at least ~8 million speakers whose script renders with the standard system fonts of current browsers. Currently supported (39 locales):
+Policy: every official EU language ships. Other languages qualify with at least ~8 million speakers and a script that renders with the standard system fonts of current browsers; 15 of them have a locale so far, and [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md) names candidates for more. Currently supported (39 locales):
 `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 **Translation quality:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` and `sl` (new in 1.7) are translated without native-speaker review — corrections welcome. No native-speaker review is on record for the other locales either, except `de` and `en` (the project's source languages) and `lv` (a community contribution); corrections are just as welcome there. See [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md).
@@ -221,7 +221,7 @@ Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`) und schreibt 
 
 ### i18n (39 Locales)
 
-Grundsatz: alle EU-Amtssprachen, dazu alle Sprachen mit mindestens ~8 Mio. Sprechern, deren Schrift mit den Standard-Systemschriften aktueller Browser dargestellt wird. Aktuell unterstützt (39 Locales):
+Grundsatz: Alle EU-Amtssprachen sind enthalten. Weitere Sprachen kommen infrage, wenn sie mindestens ~8 Mio. Sprecher haben und ihre Schrift mit den Standard-Systemschriften aktueller Browser dargestellt wird; 15 davon haben bisher eine Locale, Kandidaten für weitere nennt [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md#-deutsch). Aktuell unterstützt (39 Locales):
 `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 **Übersetzungsqualität:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` und `sl` (neu in 1.7) sind ohne Muttersprachler-Review übersetzt — Korrekturen willkommen. Auch für die übrigen Locales ist kein Muttersprachler-Review belegt, außer für `de` und `en` (die Ausgangssprachen des Projekts) und `lv` (ein Community-Beitrag); Korrekturen sind dort ebenso willkommen. Siehe [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md#-deutsch).

@@ -84,7 +84,7 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 RTL: `ar`, `fa`, `ur`, `he`.
 
-Every official EU language plus every language with at least ~8 million speakers whose script renders with standard system fonts. **Translation quality:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` and `sl` (new in 1.7) are translated without native-speaker review — corrections welcome. No native-speaker review is on record for the other locales either, except `de` and `en` (the project's source languages) and `lv` (a community contribution); corrections are just as welcome there ([CONTRIBUTIONS-WANTED.md](../../CONTRIBUTIONS-WANTED.md)).
+Every official EU language plus 15 other languages with at least ~8 million speakers each. **Translation quality:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` and `sl` (new in 1.7) are translated without native-speaker review — corrections welcome. No native-speaker review is on record for the other locales either, except `de` and `en` (the project's source languages) and `lv` (a community contribution); corrections are just as welcome there ([CONTRIBUTIONS-WANTED.md](../../CONTRIBUTIONS-WANTED.md)).
 
 </details>
 
