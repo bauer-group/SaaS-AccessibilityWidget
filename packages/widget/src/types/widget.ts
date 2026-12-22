@@ -165,7 +165,11 @@ export interface WidgetConfig {
    * Lower values allow in-page dialogs to stack on top of the FAB.
    */
   zIndex?: number;
-  /** FAB background color. Default: `#0058a3` (BAUER GROUP blue). Must be a valid CSS color. */
+  /**
+   * FAB background color. Default: `#0058a3` (BAUER GROUP blue). Any CSS
+   * colour the browser parses; anything else is ignored and the default
+   * applies (with `debug: true`, a warning).
+   */
   primaryColor?: string;
   /** Override the FAB `aria-label`. `null` → use the localized default for the active locale. */
   buttonLabel?: string | null;

@@ -64,6 +64,19 @@ describe('strict CSP + Trusted Types (SEC-02)', () => {
     expect(win.getComputedStyle(host.doc.body).display).toBe('block');
   });
 
+  // SEC-07: set unchecked, url() fetched an image and a word made the FAB
+  // transparent; a set but invalid custom property ignores the var() default.
+  it('keeps the default colour for a primaryColor that is no colour', async () => {
+    for (const primaryColor of ['url(/aw-beacon.png)', 'notacolor']) {
+      const { host, win } = await mountStrict({ primaryColor });
+      const fab = win.getComputedStyle(host.fab);
+      expect(fab.backgroundColor, primaryColor).toBe('rgb(0, 88, 163)');
+      expect(fab.backgroundImage, primaryColor).toBe('none');
+      const urls = win.performance.getEntriesByType('resource').map((e) => e.name);
+      expect(urls.filter((u) => u.includes('aw-beacon'))).toEqual([]);
+    }
+  });
+
   // ARCH-03: no element, no request; the constructed sheet needs no style-src.
   it('lets the prepaint script apply the stored settings without a violation', async () => {
     const { host, win } = await mountStrict(

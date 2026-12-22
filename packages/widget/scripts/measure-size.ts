@@ -88,7 +88,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // in the locale list the loader checks stored state against, and their
   // FAB labels, the Bulgarian one as \u escapes in the ASCII-only bundle).
   // The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 376 },
+  // +19 B for SEC-07 (with the baked core digest, which changed too):
+  // primaryColor reaches --aw-primary only when CSS.supports('color')
+  // accepts it; a set but invalid value made the FAB transparent, url()
+  // fetched an image. The 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 395 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

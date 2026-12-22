@@ -17,8 +17,12 @@
  *   --aw-ox/-oy   offset.x / offset.y, unitless pixels (FAB and panel)
  *   --aw-print    `flex` keeps the FAB in print (hideOnPrint: false)
  *
- * A malformed value (SEC-07: `red}body{display:none`) never becomes CSS:
- * setProperty() rejects it and the default applies.
+ * Only valid values are set (loader.ts, PROPS): a colour CSS.supports()
+ * accepts, finite numbers. For anything else the property stays unset and
+ * the default applies; a value that were set but invalid where it is used
+ * would not fall back to it (SEC-07: `url(…)` fetched an image, a word made
+ * the FAB transparent). Nothing becomes CSS text: setProperty() also
+ * rejects a break-out such as `red}body{display:none`.
  */
 /** Everything the widget appends to <body>: FAB, panel, reading aids. */
 const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';

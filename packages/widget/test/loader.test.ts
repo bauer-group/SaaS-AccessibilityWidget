@@ -1319,6 +1319,17 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     for (const name of ['primary', 'z', 'ox', 'oy', 'print']) expect(htmlVar(name)).toBe('');
   });
 
+  // SEC-07: a custom property takes any balanced value, and a set but
+  // invalid one does not fall back to the CSS default.
+  it.each(['url(/beacon.png)', 'notacolor', '12'])(
+    'sets no --aw-primary for %s, which is no colour',
+    async (primaryColor) => {
+      await bootLoader({ primaryColor });
+      expect(htmlVar('primary')).toBe('');
+      expect(document.documentElement.hasAttribute('style')).toBe(false);
+    },
+  );
+
   it('falls back to a <style> with the loader nonce without constructable stylesheets', async () => {
     // Before Chromium 99 adoptedStyleSheets was a frozen array.
     Object.defineProperty(document, 'adoptedStyleSheets', {

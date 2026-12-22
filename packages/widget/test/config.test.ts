@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { resolveConfig } from '../src/config.js';
 
 describe('resolveConfig — defaults', () => {
@@ -112,6 +112,26 @@ describe('resolveConfig — color', () => {
 
   it('falls back when empty', () => {
     expect(resolveConfig({ primaryColor: '  ' }, 'de').primaryColor).toBe('#0058a3');
+  });
+
+  // SEC-07: like the loader, which leaves --aw-primary unset for these.
+  it('falls back for a value that is no colour, with a debug warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const values = ['url(/beacon.png)', 'notacolor', 'red}body{display:none'];
+    for (const value of values) {
+      expect(resolveConfig({ primaryColor: value }, 'de').primaryColor).toBe('#0058a3');
+    }
+    expect(warn).not.toHaveBeenCalled();
+    window.AccessibilityWidgetConfig = { debug: true };
+    try {
+      for (const value of values) resolveConfig({ primaryColor: value, debug: true }, 'de');
+      expect(warn.mock.calls.map(([msg]) => String(msg))).toEqual(
+        values.map((v) => `[aw] config.primaryColor "${v}" is not a CSS colour; using default`),
+      );
+    } finally {
+      delete window.AccessibilityWidgetConfig;
+      warn.mockRestore();
+    }
   });
 });
 

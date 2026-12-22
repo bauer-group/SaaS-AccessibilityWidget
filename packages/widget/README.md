@@ -95,7 +95,7 @@ Every official EU language plus every language with at least ~8 million speakers
 | `position`     | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`   | FAB anchor corner; the panel opens beside it (also on RTL pages)                                          |
 | `offset`       | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }` | FAB + panel offset from the corner (plus safe area); room for a chat widget                               |
 | `zIndex`       | `number`                                                       | `2147483646`       | FAB z-index. Lower it so in-page dialogs stack above; the panel opens in the top layer, above any z-index |
-| `primaryColor` | `string`                                                       | `#0058a3`          | FAB background (any valid CSS color: hex, rgb(), hsl(), oklch(), named)                                   |
+| `primaryColor` | `string`                                                       | `#0058a3`          | FAB background (any CSS colour: hex, rgb(), hsl(), oklch(), named; else default)                          |
 | `buttonLabel`  | `string \| null`                                               | `null`             | Overrides the FAB `aria-label`. `null` → localized default                                                |
 
 ### Persistence
@@ -395,7 +395,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 | `position`     | `'bottom-right' \| 'bottom-left' \| 'top-right' \| 'top-left'` | `'bottom-right'`   | FAB-Ankerecke; das Panel öffnet daneben (auch auf RTL-Seiten)                                                |
 | `offset`       | `{ x?: number; y?: number }`                                   | `{ x: 20, y: 20 }` | Abstand von FAB + Panel zur Ecke (plus Safe Area); Platz für ein Chat-Widget                                 |
 | `zIndex`       | `number`                                                       | `2147483646`       | FAB-z-index. Senken, damit In-Page-Dialoge drüber stacken; das Panel öffnet im Top Layer, über jedem z-index |
-| `primaryColor` | `string`                                                       | `#0058a3`          | FAB-Hintergrund (jeder gültige CSS-Farbwert: Hex, rgb(), hsl(), oklch(), Named)                              |
+| `primaryColor` | `string`                                                       | `#0058a3`          | FAB-Hintergrund (jede CSS-Farbe: Hex, rgb(), hsl(), oklch(), Named; sonst Default)                           |
 | `buttonLabel`  | `string \| null`                                               | `null`             | Überschreibt FAB-`aria-label`. `null` → lokalisierter Default                                                |
 
 #### Persistenz

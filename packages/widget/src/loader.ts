@@ -121,11 +121,13 @@ const { primaryColor, zIndex } = userCfg;
 const offset = userCfg.offset || {};
 /**
  * The configured custom properties the critical CSS reads: [name, value,
- * whether it is set]. Only configured ones, so a default embed leaves
- * <html> alone.
+ * whether it is set]. Only configured, valid ones, so a default embed
+ * leaves <html> alone and the CSS default applies for anything else. The
+ * colour must be one (SEC-07): a custom property takes any balanced value,
+ * and `url(…)` would fetch an image, a word make the FAB transparent.
  */
 const PROPS: [string, unknown, boolean][] = [
-  ['primary', primaryColor, !!primaryColor],
+  ['primary', primaryColor, !!primaryColor && CSS.supports('color', primaryColor)],
   ['print', 'flex', userCfg.hideOnPrint === false],
   ['z', zIndex, Number.isFinite(zIndex)],
   ['ox', offset.x, Number.isFinite(offset.x)],
@@ -474,8 +476,8 @@ function warmCore(s: WidgetState | null, saved: boolean): boolean {
  * there, so the <style> always holds all of it.
  *
  * The configured values go to custom properties on <html> via CSSOM, which
- * CSP allows; only configured ones, so a default embed leaves <html> alone.
- * setProperty() drops a malformed value (SEC-07) and the CSS default applies.
+ * CSP allows; only configured, valid ones (PROPS), so a default embed
+ * leaves <html> alone and the CSS default applies for any other.
  */
 function injectCriticalCSS(css: string): void {
   try {

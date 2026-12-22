@@ -48,12 +48,6 @@ const DEFAULTS = {
   debug: false,
 } as const;
 
-// Accepts #rgb, #rrggbb, #rrggbbaa, rgb/rgba/hsl/hsla/color() functional forms,
-// and named colors (anything CSS accepts). For the primaryColor field we
-// want ANY valid CSS color, so the regex is permissive — just not empty.
-const NON_TRIVIAL_COLOR_RE =
-  /^(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|color|lab|lch|oklab|oklch)\s*\(.+\)|[a-z]+)$/i;
-
 export function resolveConfig(input: WidgetConfig | undefined, navLang: string): ResolvedConfig {
   const cfg = input ?? {};
   const debug = cfg.debug ?? DEFAULTS.debug;
@@ -116,20 +110,16 @@ function resolveZIndex(requested: WidgetConfig['zIndex'], debug: boolean): numbe
   return finiteOr(requested, DEFAULTS.zIndex, 'config.zIndex', debug);
 }
 
+/**
+ * Any colour the browser parses, as the loader checks it before it sets
+ * --aw-primary (SEC-07); the default for anything else.
+ */
 function resolvePrimaryColor(requested: WidgetConfig['primaryColor'], debug: boolean): string {
   if (requested === undefined) return DEFAULTS.primaryColor;
   const trimmed = String(requested).trim();
-  if (!trimmed) {
-    if (debug) warnIfDebug('config.primaryColor is empty; using default');
-    return DEFAULTS.primaryColor;
-  }
-  if (!NON_TRIVIAL_COLOR_RE.test(trimmed)) {
-    if (debug)
-      warnIfDebug(
-        `config.primaryColor "${trimmed}" does not look like a CSS color; browsers may reject it`,
-      );
-  }
-  return trimmed;
+  if (CSS.supports('color', trimmed)) return trimmed;
+  if (debug) warnIfDebug(`config.primaryColor "${trimmed}" is not a CSS colour; using default`);
+  return DEFAULTS.primaryColor;
 }
 
 function resolveStorageKey(requested: WidgetConfig['storageKey'], debug: boolean): string {
