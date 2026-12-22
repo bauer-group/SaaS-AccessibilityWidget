@@ -82,6 +82,14 @@ releases only if `main` holds releasable commits since the last tag. There is
 no force option: the house semantic-release action ignores its `force-release`
 input while the repo config defines `releaseRules`.
 
+The release job releases the commit that build and test checked
+(`github.sha`), not the tip of `main` when the job starts. If `main` moved on
+during the run, that commit is behind the branch: semantic-release releases
+nothing and the run stays green, and the run of the latest push releases
+instead. A push made with `GITHUB_TOKEN` (Dependabot auto-merges, CLA
+signatures) or one that touches only `paths-ignore` paths starts no run of its
+own; for it the `rerun-for-main` job starts a run for `main`.
+
 ## Stumbling blocks
 
 - **The package must exist** before Trusted Publishing is configurable → hence the
@@ -184,6 +192,15 @@ releasen nie, siehe `.github/config/release/semantic-release.json`). **Actions �
 es releast nur, wenn `main` seit dem letzten Tag releasefähige Commits enthält.
 Eine Force-Option gibt es nicht: die Haus-Action für semantic-release ignoriert
 ihren Input `force-release`, solange die Repo-Config `releaseRules` setzt.
+
+Der Release-Job releast den Commit, den Build und Test geprüft haben
+(`github.sha`), nicht die Spitze von `main` beim Start des Jobs. Ist `main`
+während des Laufs weitergezogen, liegt dieser Commit hinter dem Branch:
+semantic-release releast nichts, der Lauf bleibt grün, und stattdessen releast
+der Lauf des letzten Pushs. Ein Push mit `GITHUB_TOKEN` (Dependabot-Auto-Merges,
+CLA-Signaturen) oder einer, der nur Pfade aus `paths-ignore` ändert, startet
+keinen eigenen Lauf; für ihn startet der Job `rerun-for-main` einen Lauf für
+`main`.
 
 ### Stolpersteine
 

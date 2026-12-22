@@ -37,10 +37,14 @@
 # The release job pins semantic-release to github.sha, the commit
 # build-test tested (input `ref`). If a push landed on main during this
 # run, that commit is behind the remote branch: semantic-release then
-# releases nothing and the run stays green; the run of that push, queued
-# behind this one, releases both after its own gates. A push that touches
-# only paths-ignore paths queues no run: then release with a manual run
-# (workflow_dispatch).
+# releases nothing, and the run stays green with the house summary "No
+# releasable changes found". The run of the latest push, queued behind
+# this one, releases them after its own gates. Some pushes start no run:
+# those made with GITHUB_TOKEN (Dependabot auto-merges, see
+# dependabot-maintenance.yml; CLA signatures, see cla.yml) and those that
+# touch only paths-ignore paths. For them the rerun-for-main job starts a
+# run for main (workflow_dispatch, which a GITHUB_TOKEN may start) when
+# this run released nothing and main's new tip has no run of its own.
 # A run that releases nothing touches neither npm nor the CDN, so a published
 # version root is never rebuilt from a later commit. deploy-pages.yml
 # re-publishes the demo when this workflow completes successfully
@@ -249,3 +253,35 @@ jobs:
       version: ${{ needs.release.outputs.version }}
       ref: refs/tags/${{ needs.release.outputs.tag-name }}
     secrets: inherit
+
+  # Releases what a push without a run of its own held back (see the
+  # header). Not after a manual run on another branch: semantic-release
+  # releases only from main, so main moving on says nothing there.
+  rerun-for-main:
+    name: 🔁 Re-run for main
+    needs: release
+    if: github.ref == 'refs/heads/main' && needs.release.outputs.release-created != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # read refs/heads/main
+      actions: write # list this workflow's runs, dispatch a new one
+    steps:
+      - name: 🔁 Start a run if main moved on without one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TESTED: ${{ github.sha }}
+        run: |
+          tip=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$tip" = "$TESTED" ]; then
+            echo "main is still at $TESTED: nothing held back"
+            exit 0
+          fi
+          runs=$(gh run list --workflow nodejs-release.yml --commit "$tip" --json databaseId --jq length)
+          if [ "$runs" -gt 0 ]; then
+            echo "main moved on to $tip, which has a run of its own"
+            exit 0
+          fi
+          gh workflow run nodejs-release.yml --ref main
+          echo "::notice::main moved on from $TESTED to $tip without a run of this workflow: started one for main"
