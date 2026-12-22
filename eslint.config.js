@@ -23,6 +23,9 @@ export default tseslint.config(
       '**/*.min.js',
       '**/*.min.css',
       'apps/demo/public/accessibility-widget/**',
+      // local git worktrees: each is a full checkout with its own
+      // eslint.config.js and tsconfig files.
+      '.claude/worktrees/**',
     ],
   },
   js.configs.recommended,

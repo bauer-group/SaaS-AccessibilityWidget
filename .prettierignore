@@ -17,3 +17,6 @@ packages/widget/package.json
 
 # CLA Assistant bot-managed signature store (not prettier-formatted).
 signatures/
+
+# Local git worktrees (full checkouts with their own generated files).
+.claude/worktrees/
