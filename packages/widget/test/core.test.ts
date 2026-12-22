@@ -588,6 +588,8 @@ describe('core.destroy (PLAT-11)', () => {
 });
 
 describe('core.sync (PLAT-11)', () => {
+  // The FAB follows in the loader's storage listener, before it calls sync()
+  // (loader.test.ts).
   it('shows settings another tab stored, the corner too, and stores nothing', () => {
     const fab = document.createElement('button');
     fab.className = 'aw-fab aw-fab--bottom-right';
@@ -614,7 +616,6 @@ describe('core.sync (PLAT-11)', () => {
       'true',
     );
     expect(panel.classList.contains('aw-panel--top-left')).toBe(true);
-    expect(fab.classList.contains('aw-fab--top-left')).toBe(true);
     expect(setItem).not.toHaveBeenCalled();
     expect(removeItem).not.toHaveBeenCalled();
     setItem.mockRestore();

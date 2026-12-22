@@ -1,6 +1,13 @@
 import type { Locale, ProfileId, WidgetState } from '../types/index.js';
 
 /**
+ * Who caused a change (ARCH-07): the visitor in the panel, the host's
+ * script through the API, or the loader itself (the button and its
+ * shortcut, a change in another tab, a failed load).
+ */
+export type WidgetEventSource = 'panel' | 'api' | 'loader';
+
+/**
  * Public event map. Events are dispatched as `CustomEvent` on `document`
  * under the prefixed type name (`accessibility-widget:<name>`). Using
  * the DOM event system keeps loader and core decoupled — neither needs

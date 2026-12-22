@@ -31,21 +31,11 @@ import { LANGUAGE_NAMES } from '../util/language-names.js';
 import { isSheet, makeDraggable } from './drag.js';
 import { en, t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
 import { loadLocale } from '../i18n/load.js';
-import { applyState } from '../features/apply.js';
-import { applyProfile, isProfileApplied, presetOf, revertProfile } from '../features/profile.js';
-import {
-  readableText,
-  ttsActive,
-  ttsPause,
-  ttsPaused,
-  ttsRate,
-  ttsStart,
-  ttsStop,
-  ttsSupported,
-} from '../features/tts.js';
+import { isProfileApplied, presetOf } from '../features/profile.js';
+import { ttsActive, ttsPause, ttsPaused, ttsStop, ttsSupported } from '../features/tts.js';
 import { jumpTo, pageStructure, type StructureEntry } from '../features/structure-nav.js';
-import { saveState } from '../state.js';
-import { createDefaultState, STEPS, TTS_RATES } from '../shared/state.js';
+import { STEPS, TTS_RATES } from '../shared/state.js';
+import type { Action } from '../action.js';
 
 /**
  * Multi-level features: the state field of their level and its steps. The
@@ -116,7 +106,7 @@ const pageRtl = (): boolean => getComputedStyle(document.body).direction === 'rt
  * the start of the page's direction, from which a configured or chosen
  * panel language can differ (WCAG 2.4.6).
  */
-function featureName(id: FeatureId, T: Translation): string {
+export function featureName(id: FeatureId, T: Translation): string {
   return id === 'textAlign' && pageRtl() ? T.textAlignRight : T.features[id];
 }
 
@@ -134,37 +124,41 @@ export function settingStatus(
   return `${featureName(id, T)}: ${valueText(id, state, T)}`;
 }
 
+/** A status line, in the strings and the language the panel shows. */
+export type Message = (T: Translation, lang: Locale) => string;
+
 interface PanelContext {
   config: ResolvedConfig;
   locale: Locale;
   state: WidgetState;
   statementUrl?: string;
-  onClose: () => void;
-  onStateChange: (s: WidgetState) => void;
+  /**
+   * Hand a visitor's action to the core (ARCH-07). The panel changes no
+   * state itself: the core's dispatch() stores and applies the change and
+   * shows it here through update().
+   */
+  dispatch: (action: Action) => void;
 }
 
 export interface PanelHandle {
   root: HTMLDivElement;
   destroy(): void;
   /**
-   * Adopt `next` — the state the core API just persisted and applied, or
-   * that another tab stored (PLAT-11) — and re-sync every control in
-   * place, the language and the corner too. The panel keeps no older copy,
-   * so its next toggle builds on this change instead of reverting it.
-   * `message` yields the status to announce in the panel's current
-   * language; without it nothing is announced. Stores nothing.
+   * Adopt `next` — the state the core just stored and applied, or that
+   * another tab stored (PLAT-11) — and re-sync every control in place, the
+   * corner too, and the language when it changed or `lang` names one. The
+   * panel keeps no older copy, so its next action builds on this change
+   * instead of reverting it. `message` yields the status to announce;
+   * without it nothing is announced. Stores nothing.
    */
-  update(next: WidgetState, message?: (T: Translation) => string): void;
+  update(next: WidgetState, message?: Message, lang?: Locale): void;
+  /** Put the panel next to the FAB in `corner`, forgetting where it was dragged (A11Y-11). */
+  place(corner: Position): void;
   /**
    * Put the panel back next to the FAB and show it again, after the host
    * replaced or emptied <body> (PLAT-11). No-op while it is in the page.
    */
   attach(): void;
-  /**
-   * Swap the active locale while the panel stays open. Silently no-ops
-   * when the locale is already active or not supported.
-   */
-  setLocale(next: Locale): void;
 }
 
 /**
@@ -315,10 +309,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         make('option', { attrs: { value: loc, lang: loc }, text: LANGUAGE_NAMES[loc] }),
       ),
       on: {
-        change: () => {
-          const next = langSelect.value;
-          if (isLocale(next)) setActiveLocale(next);
-        },
+        change: () => ctx.dispatch({ type: 'locale', locale: langSelect.value }),
       },
     }),
     (T) => T.aria.language,
@@ -632,7 +623,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       ],
       on: {
         click: () => {
-          ctx.onClose();
+          ctx.dispatch({ type: 'close' });
           jumpTo(el, !prefersReducedMotion() && !state.features.pauseAnimations);
         },
       },
@@ -815,99 +806,36 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     }, 100);
   }
 
-  function commit(next: WidgetState, message: string): void {
-    state = next;
-    applyState(state, ctx.config.textSizeMode);
-    saveState(ctx.config.storageKey, state);
-    ctx.onStateChange(state);
-    sync();
-    announce(message);
-  }
-
   /** Presets skip the features the host has disabled. */
   function profileApplied(id: ProfileId): boolean {
     return isProfileApplied(state, id, ctx.config.disabledFeatures);
   }
 
-  /** A profile button toggles: applies its preset, or takes it back. */
-  function onProfileClick(id: PanelProfileId): void {
-    if (profileApplied(id)) {
-      commit(
-        revertProfile(state, id, ctx.config.disabledFeatures),
-        `${T.profiles[id]}: ${T.values.off}`,
-      );
-    } else {
-      commit(applyProfile(state, id, ctx.config.disabledFeatures), T.profiles[id]);
-    }
+  /** Put the panel at `corner`; the core cleared the stored position. */
+  function place(corner: Position): void {
+    drag.reset(true);
+    root.className = root.className.replace(/aw-panel--(top|bottom)-\w+/, `aw-panel--${corner}`);
   }
 
   /**
-   * Put the FAB in `corner` (null: the configured one) and the panel next
-   * to it, forgetting where FAB and panel were dragged to (A11Y-11); with
-   * `keep`, the stored panel position stays (it changed elsewhere).
+   * A feature tile: a switch toggles, a stepper button moves one level
+   * down or up (`value` -1 or 1, no wrap-around), a contrast mode is
+   * chosen, structure navigation opens its view.
    */
-  function place(corner: Position | null, keep?: boolean): void {
-    const c = corner ?? ctx.config.position;
-    drag.reset(keep);
-    root.className = root.className.replace(/aw-panel--(top|bottom)-\w+/, `aw-panel--${c}`);
-    if (!fab) return;
-    fab.removeAttribute('data-aw-fab-pos');
-    fab.style.removeProperty('--aw-fab-x');
-    fab.style.removeProperty('--aw-fab-y');
-    fab.className = fab.className.replace(/aw-fab--\S+/, `aw-fab--${c}`);
-  }
-
-  /** A corner button, or the reset (no corner). */
-  function onPosition(corner: Position | null): void {
-    place(corner);
-    const next: WidgetState = { ...state, fabPosition: null };
-    if (corner) next.fabCorner = corner;
-    else delete next.fabCorner;
-    commit(next, `${T.aria.dragHandle}: ${T.position[corner ?? ctx.config.position]}`);
-  }
-
-  function onReset(): void {
-    // User reset intent spans feature toggles AND positions: FAB and
-    // panel return to the configured corner, dragged positions included.
-    place(null);
-    ttsStop();
-    commit(createDefaultState(), T.resetDone);
-  }
-
   function onFeatureClick(id: FeatureId, value: string | null): void {
-    if (id === 'tts') {
-      // Off on stop and at the end of the text alike: ttsStart's callback.
-      if (ttsActive()) return ttsStop();
-      const reading = (on: boolean): void => {
-        const next = { ...state, features: { ...state.features, tts: on } };
-        commit(next, settingStatus(id, next, T));
-      };
-      const [text, lang] = readableText(locale);
-      if (ttsStart(text, lang, state.ttsRate ?? 1, () => reading(false))) reading(true);
-      return;
-    }
     if (id === 'structureNav') return showNav(true);
     const level = levelOf(id);
-    if (level || id === 'contrast') {
-      const next: WidgetState = { ...state, features: { ...state.features } };
-      if (level) {
-        // One step down or up (`value` is -1 or 1), clamped: no wrap-around.
-        const [key, steps] = level;
-        const i = stepIndex(id as LevelFeature, state) + Number(value);
-        if (i < 0 || i >= steps.length) return;
-        next[key] = steps[i]!;
-        next.features[id] = steps[i] !== baseOf(id as LevelFeature);
-      } else {
-        next.contrastMode = value as ContrastMode;
-        next.features.contrast = value !== 'off';
-      }
-      commit(next, settingStatus(id, next, T));
-      return;
+    if (level) {
+      const [key, steps] = level;
+      const i = stepIndex(id as LevelFeature, state) + Number(value);
+      if (i >= 0 && i < steps.length) ctx.dispatch({ type: 'set', id: key, value: steps[i] });
+    } else if (id === 'contrast') {
+      ctx.dispatch({ type: 'set', id: 'contrastMode', value });
+    } else {
+      // Read aloud is on while it reads, whatever is stored.
+      const on = id === 'tts' ? ttsActive() : state.features[id];
+      ctx.dispatch({ type: 'set', id, value: !on });
     }
-    commit(
-      { ...state, features: { ...state.features, [id]: !state.features[id] } },
-      featureName(id, T),
-    );
   }
 
   // The one click listener for every button (the language select reacts to
@@ -922,21 +850,21 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       const feature = el.closest('[data-feature]')?.getAttribute('data-feature');
       const profile = el.getAttribute('data-profile');
       const action = el.getAttribute('data-aw-action');
-      if (feature) onFeatureClick(feature as FeatureId, el.getAttribute('data-v'));
-      else if (profile) onProfileClick(profile as PanelProfileId);
-      else if (action === 'close') ctx.onClose();
+      const value = el.getAttribute('data-v');
+      if (feature) onFeatureClick(feature as FeatureId, value);
+      else if (profile) ctx.dispatch({ type: 'profile', id: profile, toggle: true });
+      else if (action === 'close') ctx.dispatch({ type: 'close' });
       else if (action === 'oversized')
-        commit({ ...state, oversized: !state.oversized }, T.aria.oversized);
-      else if (action === 'reset') onReset();
-      else if (action === 'position') onPosition(el.getAttribute('data-v') as Position | null);
+        ctx.dispatch({ type: 'set', id: 'oversized', value: !state.oversized });
+      else if (action === 'reset') ctx.dispatch({ type: 'reset' });
+      else if (action === 'position') ctx.dispatch({ type: 'position', to: value as Position });
       else if (action === 'back') showNav(false);
+      else if (action === 'rate')
+        ctx.dispatch({ type: 'set', id: 'ttsRate', value: Number(value) });
       else if (action === 'pause') {
+        // A pause is no setting: nothing to store or announce.
         ttsPause(!ttsPaused());
         sync();
-      } else if (action === 'rate') {
-        const rate = Number(el.getAttribute('data-v'));
-        ttsRate(rate);
-        commit({ ...state, ttsRate: rate }, `${T.speech.speed}: ${el.textContent}`);
       }
     },
     { signal },
@@ -958,7 +886,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         : root.querySelector('.aw-feat-wrap:not(.is-tip-off):is(:hover,:focus-within)');
       if (tip) tip.classList.add('is-tip-off');
       else if (!navView.hidden && root.contains(document.activeElement)) showNav(false);
-      else ctx.onClose();
+      else ctx.dispatch({ type: 'close' });
     },
     { signal },
   );
@@ -1048,7 +976,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     root.addEventListener(
       'toggle',
       (e) => {
-        if (e.newState === 'closed') ctx.onClose();
+        if (e.newState === 'closed') ctx.dispatch({ type: 'close' });
       },
       { signal },
     );
@@ -1058,16 +986,6 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // view, and the dialog's name is announced as focus enters it.
   closeBtn.focus({ preventScroll: true });
   const drag = makeDraggable({ root, handle: header, storageKey: ctx.config.storageKey });
-
-  function setActiveLocale(next: Locale): void {
-    if (next === locale || !isLocale(next)) return;
-    locale = next;
-    // Persist to state so the new locale survives page reload.
-    state = { ...state, locale: next };
-    saveState(ctx.config.storageKey, state);
-    ctx.onStateChange(state);
-    showLocale();
-  }
 
   /**
    * Show the strings of `locale`: at once when they are in memory, else
@@ -1106,24 +1024,21 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       ac.abort();
       root.remove();
     },
-    update: (next, message) => {
-      // An API reset drops the chosen corner, and another tab can choose
-      // one: follow it. The reset cleared the stored panel position, the
-      // other tab its own.
-      if (next.fabCorner !== state.fabCorner) place(next.fabCorner ?? null, true);
-      // A language chosen in another tab (PLAT-11).
-      const lang = next.locale !== state.locale && isLocale(next.locale) && next.locale;
+    update: (next, message, lang) => {
+      // Another tab can choose a corner: follow it. That tab cleared the
+      // stored panel position.
+      if (next.fabCorner !== state.fabCorner) place(next.fabCorner ?? ctx.config.position);
+      // A language chosen here or in another tab (PLAT-11).
+      if (next.locale !== state.locale && isLocale(next.locale)) lang ||= next.locale;
       state = next;
-      // set('tts', false) and reset() stop reading.
-      if (!next.features.tts) ttsStop();
       sync();
-      if (lang) {
+      if (lang && lang !== locale) {
         locale = lang;
         showLocale();
       }
-      if (message) announce(message(T));
+      if (message) announce(message(T, shownLang()));
     },
-    setLocale: setActiveLocale,
+    place,
     attach,
   };
 }

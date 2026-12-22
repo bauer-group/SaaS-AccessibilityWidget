@@ -159,7 +159,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // panel language's ("Align text right" in de and en, the check of the
   // page's direction); with the modal full-screen sheet (A11Y-01, +144 B)
   // the core had outgrown the budget by 19 B.
-  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 544 },
+  // +219 B for ARCH-07 (one action path): the core grew 237 B for the
+  // dispatch() every panel control and API method now goes through, with
+  // the FAB placement moved in from the panel; the slack took 18 B of it.
+  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 763 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

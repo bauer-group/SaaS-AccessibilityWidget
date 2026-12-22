@@ -1,6 +1,8 @@
 /**
- * Panel-level integration tests: mount the real panel into jsdom, simulate
- * user interactions, and assert DOM + state + event side-effects.
+ * Panel-level integration tests: open the real panel into jsdom through the
+ * core, as the loader does, simulate user interactions, and assert DOM +
+ * state + event side-effects. The panel stores nothing itself: its controls
+ * hand their actions to the core's dispatch() (ARCH-07).
  *
  * Covers the bugs that slipped past the unit tests in earlier rounds:
  *   - drag handlers dropping after a state change (bug #1)
@@ -11,16 +13,20 @@
  *   - disabledFeatures filtering out both the tile and profile auto-enablement
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { openPanel, settingStatus, type PanelHandle } from '../src/panel/panel.js';
+import { openPanel, settingStatus } from '../src/panel/panel.js';
 import { SHEET_QUERY } from '../src/panel/drag.js';
 import { resolveConfig, type ResolvedConfig } from '../src/config.js';
 import { loadState, saveState } from '../src/state.js';
 import { createDefaultState } from '../src/shared/state.js';
+import { applyState } from '../src/features/apply.js';
 import { ttsActive, ttsStop } from '../src/features/tts.js';
+import { onWidgetEvent } from '../src/util/events.js';
 import { stubSpeech, type SpeechStub } from './speech-stub.js';
 import { preloadPacks } from './packs.js';
 import { t } from '../src/i18n/index.js';
-import type { WidgetConfig, WidgetState } from '../src/types/index.js';
+import type { Locale, WidgetConfig, WidgetState } from '../src/types/index.js';
+
+import '../src/core.js';
 
 // Locale behaviour with every pack in memory; the loading is locale-packs.test.ts.
 preloadPacks();
@@ -31,39 +37,63 @@ function buildConfig(overrides: WidgetConfig = {}): ResolvedConfig {
   return resolveConfig({ storageKey: STORAGE, ...overrides }, 'en-US');
 }
 
+const core = (): NonNullable<Window['AccessibilityWidgetCore']> => window.AccessibilityWidgetCore!;
+
+/** The open panel as a test sees it. */
+interface Mounted {
+  root: HTMLDivElement;
+  /** Close it, as AccessibilityWidget.close() does. */
+  destroy(): void;
+  /** Switch its language, as AccessibilityWidget.setLocale() does. */
+  setLocale(locale: Locale): void;
+}
+
+/**
+ * Open the panel through the core in `locale`, with `state` stored and
+ * `cfgOverride` as the host config. `onClose` and `onStateChange` record
+ * the core's close and stateChange events (the latter with the state).
+ */
 function mount(
   state?: WidgetState,
   cfgOverride?: WidgetConfig,
-  locale: 'de' | 'en' = 'en',
+  locale: Locale = 'en',
 ): {
-  handle: PanelHandle;
+  handle: Mounted;
   onClose: ReturnType<typeof vi.fn>;
   onStateChange: ReturnType<typeof vi.fn>;
 } {
   const onClose = vi.fn();
   const onStateChange = vi.fn();
-  const handle = openPanel({
-    config: buildConfig(cfgOverride),
-    locale,
-    state: state ?? createDefaultState(),
-    onClose,
-    onStateChange,
-  });
+  if (state) saveState(STORAGE, state);
+  window.AccessibilityWidgetConfig = { storageKey: STORAGE, ...cfgOverride };
+  const offs = [
+    onWidgetEvent('close', () => onClose()),
+    onWidgetEvent('stateChange', ({ state }) => onStateChange(state)),
+  ];
+  core().open({ locale });
+  const handle: Mounted = {
+    root: document.getElementById('aw-panel') as HTMLDivElement,
+    destroy: () => {
+      core().close();
+      for (const off of offs) off();
+    },
+    setLocale: (next) => void core().setLocale(next),
+  };
   return { handle, onClose, onStateChange };
 }
 
-let mounted: PanelHandle | null = null;
+let mounted: Mounted | null = null;
 
 beforeEach(() => {
   document.body.replaceChildren();
-  document.documentElement.removeAttribute('data-aw-contrast');
-  document.documentElement.removeAttribute('data-aw-grayscale');
   localStorage.clear();
 });
 
 afterEach(() => {
   mounted?.destroy();
   mounted = null;
+  // Whatever a test switched on stays on the page after the panel closed.
+  applyState(createDefaultState());
 });
 
 describe('openPanel — DOM output', () => {
@@ -78,13 +108,7 @@ describe('openPanel — DOM output', () => {
   });
 
   it('uses dir=rtl for RTL locales', () => {
-    mounted = openPanel({
-      config: buildConfig(),
-      locale: 'ar',
-      state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
-    });
+    mounted = mount(undefined, {}, 'ar').handle;
     expect(document.querySelector('[data-aw-panel]')?.getAttribute('dir')).toBe('rtl');
   });
 
@@ -606,12 +630,14 @@ describe('locale switching', () => {
     expect(loadState(STORAGE).locale).toBe('ja');
   });
 
-  it('setLocale() to the same locale is a no-op', () => {
+  it('setLocale() to the locale in force is a no-op', () => {
     const { handle, onStateChange } = mount(undefined, {}, 'en');
     mounted = handle;
+    handle.setLocale('fr');
     const calls = onStateChange.mock.calls.length;
-    handle.setLocale('en');
+    handle.setLocale('fr');
     expect(onStateChange.mock.calls.length).toBe(calls);
+    expect(handle.root.lang).toBe('fr');
   });
 });
 
@@ -787,7 +813,7 @@ describe('position control', () => {
     const fab = installFab();
     mounted = mount().handle;
     corner('top-right').click();
-    mounted.update(createDefaultState(), () => '');
+    core().reset();
     expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
     expect(mounted.root.classList.contains('aw-panel--bottom-right')).toBe(true);
   });
@@ -1048,9 +1074,11 @@ describe('profile pressed state', () => {
     click('[data-feature="lineHeight"] [data-v="1"]');
     expect(pressed()).not.toContain('cognitive');
 
-    const api = { ...createDefaultState() };
-    api.features = { ...api.features, pauseAnimations: true, grayscale: true };
-    handle.update(api, () => '');
+    // Settings another tab stored.
+    const other = { ...createDefaultState() };
+    other.features = { ...other.features, pauseAnimations: true, grayscale: true };
+    saveState(STORAGE, other);
+    core().sync();
     expect(pressed()).toEqual(['seizureSafe']);
   });
 
@@ -1208,16 +1236,15 @@ describe('footer: disclaimer + powered-by', () => {
 });
 
 describe('accessibility statement link (statementUrl)', () => {
-  function mountWithStatement(statementUrl?: string): PanelHandle {
+  function mountWithStatement(statementUrl?: string): Mounted {
     const handle = openPanel({
       config: buildConfig(),
       locale: 'en',
       state: createDefaultState(),
       statementUrl,
-      onClose: () => {},
-      onStateChange: () => {},
+      dispatch: () => {},
     });
-    return handle;
+    return { ...handle, setLocale: () => {} };
   }
 
   it('renders no link when statementUrl is omitted', () => {
@@ -1416,16 +1443,12 @@ describe('read aloud (PLAT-09)', () => {
     expect(document.activeElement).toBe(tile());
   });
 
-  it('an API change that switches it off (reset) stops reading', () => {
-    const { handle } = mount();
-    mounted = handle;
+  it('keeps reading through API changes; reset() stops it', () => {
+    mounted = mount().handle;
     tile().click();
-    // The core hands over the stored state plus `tts: ttsActive()`.
-    const reading = loadState(STORAGE);
-    reading.features.tts = true;
-    handle.update({ ...reading, features: { ...reading.features, grayscale: true } }, () => 'x');
+    core().set('grayscale', true);
     expect(tile().getAttribute('aria-checked')).toBe('true');
-    handle.update(createDefaultState(), (T) => T.resetDone);
+    core().reset();
     expect(tile().getAttribute('aria-checked')).toBe('false');
     expect(speech.cancel).toHaveBeenCalled();
     vi.advanceTimersByTime(150);

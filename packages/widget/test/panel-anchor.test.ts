@@ -53,8 +53,7 @@ describe('panel anchor follows a moved FAB', () => {
       config,
       locale: 'en',
       state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
+      dispatch: () => {},
     });
     return handle;
   }
@@ -112,8 +111,10 @@ describe('panel anchoring to the FAB', () => {
       config: resolveConfig({}, 'en'),
       locale: 'en',
       state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
+      // A corner button's action, as the core carries it out for the panel.
+      dispatch: (action) => {
+        if (action.type === 'position' && action.to) handle!.place(action.to);
+      },
     });
     return handle.root;
   }

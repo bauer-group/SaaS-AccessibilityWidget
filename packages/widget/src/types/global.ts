@@ -41,8 +41,8 @@ export interface AccessibilityWidgetApi {
   /**
    * Turn a feature on or off (`set('fontSize', true)`), or set `contrastMode`,
    * `fontSizeLevel`, `lineHeightLevel`, `letterSpacingLevel`,
-   * `saturationLevel` (0.5, 1 or 2) or `oversized`.
-   * Unknown ids are ignored.
+   * `saturationLevel` (0.5, 1 or 2), `oversized` or `ttsRate` (the
+   * read-aloud speed: 0.75, 1, 1.25 or 1.5). Unknown ids are ignored.
    */
   set(id: string, value: unknown): Promise<void>;
   /** Apply a profile preset; resolves `false` for an unknown profile. */

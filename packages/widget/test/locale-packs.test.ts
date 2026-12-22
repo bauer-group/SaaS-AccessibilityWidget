@@ -7,10 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadLocale } from '../src/i18n/load.js';
 import { translations } from '../src/i18n/index.js';
 import { ALL_TRANSLATIONS } from '../src/i18n/all.js';
-import { openPanel, type PanelHandle } from '../src/panel/panel.js';
-import { resolveConfig } from '../src/config.js';
 import { loadState } from '../src/state.js';
-import { createDefaultState } from '../src/shared/state.js';
 import { onWidgetEvent, type WidgetEventMap } from '../src/util/events.js';
 import type { Locale } from '../src/types/index.js';
 
@@ -257,16 +254,23 @@ describe('the core script URL (SEC-02)', () => {
 });
 
 describe('the panel while a pack loads', () => {
-  const config = resolveConfig({ storageKey: STORAGE }, 'en-US');
-  let panel: PanelHandle | null = null;
-  const open = (locale: Locale): PanelHandle =>
-    (panel = openPanel({
-      config,
-      locale,
-      state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
-    }));
+  const core = (): NonNullable<Window['AccessibilityWidgetCore']> =>
+    window.AccessibilityWidgetCore!;
+  interface Panel {
+    root: HTMLElement;
+    setLocale(locale: Locale): void;
+    destroy(): void;
+  }
+  let panel: Panel | null = null;
+  /** Open the panel through the core in `locale`, as the loader does. */
+  const open = (locale: Locale): Panel => {
+    core().open({ locale });
+    return (panel = {
+      root: document.getElementById('aw-panel')!,
+      setLocale: (next) => void core().setLocale(next),
+      destroy: () => core().close(),
+    });
+  };
   const title = (): string | null | undefined =>
     document.querySelector('#aw-panel-title')?.textContent;
   const live = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
