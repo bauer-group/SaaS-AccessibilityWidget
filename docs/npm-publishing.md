@@ -77,9 +77,10 @@ separate job that only needs the release job, so npm never blocks it.
 A release needs a releasable commit (`fix`/`perf`/`refactor`/`revert` → patch,
 `feat` → minor, breaking → major; scopes `demo`, `ci` and `deps` never
 release, see `.github/config/release/semantic-release.json`). **Actions → 🚀
-Release & NPM Publish → Run workflow** re-runs the release for `main`, but its
-`force-release` input currently has **no effect**: the house semantic-release
-action ignores it while the repo config defines `releaseRules`.
+Release & NPM Publish → Run workflow** re-runs the release for `main`; it
+releases only if `main` holds releasable commits since the last tag. There is
+no force option: the house semantic-release action ignores its `force-release`
+input while the repo config defines `releaseRules`.
 
 ## Stumbling blocks
 
@@ -88,7 +89,7 @@ action ignores it while the repo config defines `releaseRules`.
 - **`id-token: write`** is mandatory (OIDC + provenance).
 - **Re-running the old failed publish job doesn't help** — it uses the workflow
   state from back then. After registering the Trusted Publisher, trigger a **new**
-  release (a releasable commit — `force-release` is ignored, see above).
+  release (a releasable commit, see above).
 - **Omit `publishConfig.registry`** — `setup-node`'s `registry-url` routes the
   publish; a hard-coded registry would override it.
 - The placeholder version can be deprecated once a real version is `latest`:
@@ -179,9 +180,10 @@ also nie.
 Ein Release braucht einen releasefähigen Commit (`fix`/`perf`/`refactor`/`revert`
 → Patch, `feat` → Minor, Breaking → Major; die Scopes `demo`, `ci` und `deps`
 releasen nie, siehe `.github/config/release/semantic-release.json`). **Actions →
-🚀 Release & NPM Publish → Run workflow** startet das Release für `main` erneut,
-der Input `force-release` ist derzeit aber **wirkungslos**: die Haus-Action für
-semantic-release ignoriert ihn, solange die Repo-Config `releaseRules` setzt.
+🚀 Release & NPM Publish → Run workflow** startet das Release für `main` erneut;
+es releast nur, wenn `main` seit dem letzten Tag releasefähige Commits enthält.
+Eine Force-Option gibt es nicht: die Haus-Action für semantic-release ignoriert
+ihren Input `force-release`, solange die Repo-Config `releaseRules` setzt.
 
 ### Stolpersteine
 
@@ -190,8 +192,8 @@ semantic-release ignoriert ihn, solange die Repo-Config `releaseRules` setzt.
 - **`id-token: write`** ist zwingend (OIDC + Provenance).
 - **Den alten fehlgeschlagenen Publish-Job erneut laufen zu lassen hilft nicht** —
   er nutzt den Workflow-Stand von damals. Nach dem Registrieren des Trusted
-  Publishers ein **neues** Release auslösen (releasefähiger Commit —
-  `force-release` wird ignoriert, siehe oben).
+  Publishers ein **neues** Release auslösen (releasefähiger Commit, siehe
+  oben).
 - **`publishConfig.registry` weglassen** — die `registry-url` von `setup-node`
   routet den Publish; eine hartkodierte Registry würde sie überschreiben.
 - Die Platzhalter-Version kann deprecated werden, sobald eine echte Version

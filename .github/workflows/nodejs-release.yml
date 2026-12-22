@@ -18,7 +18,9 @@
 # The config's releaseRules REPLACE the house action's defaults, so they restate
 # them (breaking/feat/fix/perf/revert/refactor) and append the no-release scopes
 # demo, ci and deps LAST (a `release: false` rule only wins as the last match).
-# Side effect: the action ignores `force-release` while repo rules exist.
+# Side effect: the action ignores its `force-release` input while repo rules
+# exist, so workflow_dispatch offers no force option: a manual run releases
+# only if main holds releasable commits since the last tag.
 #
 # Only after a NEW release (release-created == 'true'), in parallel:
 #   * publish-npm     npm via OIDC in the npm-publish environment; a failure
@@ -48,13 +50,6 @@ on:
       - '*.md'
       - 'docs/**'
   workflow_dispatch:
-    inputs:
-      force-release:
-        # Ignored by the house semantic-release action while
-        # semantic-release.json defines releaseRules (see header).
-        description: 'force create release (currently ignored, see workflow header)'
-        type: boolean
-        default: false
 
 # Least privilege: every job starts read-only; write scopes are granted per
 # job below, and the OIDC token (id-token) only to the npm publish job.
@@ -90,7 +85,6 @@ jobs:
     with:
       target-branch: 'main'
       dry-run: false
-      force-release: ${{ inputs.force-release || false }}
       extra-plugins: '@semantic-release/npm'
     secrets: inherit
 
