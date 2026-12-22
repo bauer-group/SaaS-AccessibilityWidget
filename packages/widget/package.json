@@ -50,12 +50,14 @@
     "test:coverage": "vitest run --project unit --coverage",
     "test:browser": "tsx scripts/build.ts && vitest run --project browser",
     "test:types": "tsc -p test/types/tsconfig.json",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./core ./prepaint ./styles --include-entrypoints ./i18n/fr.json && pnpm test:types",
     "e2e:cdn": "tsx scripts/e2e-cdn.ts",
     "typecheck": "tsc --noEmit",
     "size": "tsx scripts/measure-size.ts",
     "clean": "rimraf dist coverage"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
@@ -63,6 +65,7 @@
     "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
     "playwright": "^1.66.0",
+    "publint": "^0.3.25",
     "rimraf": "^6.1.5",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

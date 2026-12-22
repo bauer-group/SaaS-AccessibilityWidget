@@ -9,7 +9,8 @@
 # WITHOUT a version reads `packageManager` cleanly — no conflict, turbo happy.
 #
 # Gates: lint, format, typecheck, build, tests WITH the coverage thresholds
-# (packages/widget/vitest.config.ts), the widget size budget, the docs check
+# (packages/widget/vitest.config.ts), the widget size budget, the package
+# check (publint, attw, the published types), the docs check
 # (config reference, quoted sizes), the real-browser tests (Chromium, Firefox, WebKit), the
 # cross-origin CDN e2e (packages/widget/scripts/e2e-cdn.ts) and axe over the
 # built demo pages (apps/demo/scripts/e2e-a11y.ts); a second job checks the
@@ -70,6 +71,14 @@ jobs:
 
       - name: 📏 Widget size budget
         run: pnpm --filter @bauer-group/accessibility-widget size
+
+      # DOC-10, needs the build: the package as npm would pack it. publint
+      # checks the exports map against the packed files; attw checks that
+      # the types resolve (esm-only profile: the package is ESM; core,
+      # prepaint and the CSS are files to serve, not typed modules); the
+      # type fixture (test/types) compiles against dist/ as an app would.
+      - name: 📦 Package check (publint, attw, published types)
+        run: pnpm check:package
 
       # Needs the build: compares the quoted sizes with dist/size.json.
       - name: 📚 Docs check (config reference, quoted sizes)

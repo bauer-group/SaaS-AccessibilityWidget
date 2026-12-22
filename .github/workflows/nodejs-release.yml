@@ -8,8 +8,9 @@
 # sub-package) and the CDN deploy have no house reusable and are custom (as in
 # the Banner repo).
 # The Build & Test gates mirror nodejs-pr.yml (incl. coverage thresholds, the
-# widget size budget, the docs check, the browser tests, the CDN e2e and the
-# demo axe check), so nothing is released that a PR would reject, except for
+# widget size budget, the package check, the docs check, the browser tests,
+# the CDN e2e and the demo axe check), so nothing is released that a PR would
+# reject, except for
 # the Markdown link check (lychee): it stays PR-only, as it depends on
 # external sites.
 #
@@ -104,6 +105,14 @@ jobs:
 
       - name: 📏 Widget size budget
         run: pnpm --filter @bauer-group/accessibility-widget size
+
+      # DOC-10, needs the build: the package as npm would pack it. publint
+      # checks the exports map against the packed files; attw checks that
+      # the types resolve (esm-only profile: the package is ESM; core,
+      # prepaint and the CSS are files to serve, not typed modules); the
+      # type fixture (test/types) compiles against dist/ as an app would.
+      - name: 📦 Package check (publint, attw, published types)
+        run: pnpm check:package
 
       - name: 📚 Docs check (config reference, quoted sizes)
         run: pnpm docs:check

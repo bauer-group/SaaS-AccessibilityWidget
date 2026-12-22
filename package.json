@@ -27,6 +27,7 @@
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "test:browser": "pnpm --filter @bauer-group/accessibility-widget test:browser",
     "e2e:cdn": "pnpm --filter @bauer-group/accessibility-widget e2e:cdn",
+    "check:package": "pnpm --filter @bauer-group/accessibility-widget check:package",
     "e2e:demo": "pnpm --filter @bauer-group/accessibility-widget-demo e2e:a11y",
     "typecheck": "turbo run typecheck --filter=./packages/* --filter=./apps/*",
     "lint": "eslint .",
