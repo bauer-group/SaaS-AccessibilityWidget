@@ -22,6 +22,8 @@ window.AccessibilityWidgetConfig = config;
 
 // @ts-expect-error not a corner
 window.AccessibilityWidgetConfig = { position: 'middle' };
+// @ts-expect-error removed in 2.0
+window.AccessibilityWidgetConfig = { respectReducedMotion: true };
 
 // Deprecated, removed in 2.0; until then 1.6 code that types with it compiles.
 type DefaultState = typeof DEFAULT_STATE;

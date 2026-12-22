@@ -1,5 +1,6 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { resolveConfig } from '../src/config.js';
+import type { WidgetConfig } from '../src/types/widget.js';
 
 describe('resolveConfig — defaults', () => {
   it('applies sensible defaults when given undefined', () => {
@@ -20,6 +21,13 @@ describe('resolveConfig — defaults', () => {
     expect(cfg.buttonLabel).toBeNull();
     expect(cfg.initialFeatures).toEqual({});
     expect(cfg.disabledFeatures.size).toBe(0);
+  });
+
+  // ARCH-11: 2.0 removed respectReducedMotion, which no release ever read.
+  // A 1.x config that still sets it resolves as if it did not.
+  it('ignores the removed respectReducedMotion key', () => {
+    const legacy = { locale: 'de', respectReducedMotion: false } as WidgetConfig;
+    expect(resolveConfig(legacy, 'en-US')).toEqual(resolveConfig({ locale: 'de' }, 'en-US'));
   });
 });
 
