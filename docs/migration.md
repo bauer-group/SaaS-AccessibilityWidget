@@ -34,6 +34,7 @@ What to do, in short; the sections below explain each point.
 **TypeScript**
 
 - Remove your own `Window` declarations of `AccessibilityWidget` and `AccessibilityWidgetConfig`; with a different type they now fail with TS2717 (1.7).
+- Replace `typeof DEFAULT_STATE` with the `WidgetState` type; `DEFAULT_STATE` is deprecated in 1.7 and removed in 2.0.
 
 **Optional**
 
@@ -46,7 +47,7 @@ What to do, in short; the sections below explain each point.
 
 - **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
 - **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
-- **Removals:** the profile `blind` and every option deprecated in 1.x, today `respectReducedMotion`.
+- **Removals:** the profile `blind`, the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 - **English as fallback language, with a `fallbackLocale` option:** with `locale: 'auto'`, a page whose language the widget does not support gets the German panel today (`<html lang>`, else the browser language, else German). 2.0 is planned to fall back to English and to add a `fallbackLocale` option for another fallback, e.g. `'de'`.
 - **One event and reset contract:** today `AccessibilityWidget.reset()` clears the stored settings and reloads the page, while "Reset all settings" in the panel resets in place and dispatches `stateChange`, but not the documented `reset` event. 2.0 is planned to unify both: `reset()` without a page reload and one consistent set of events. If your code relies on the reload after `reset()`, plan to update your page on the `reset` or `stateChange` event instead.
 
@@ -148,6 +149,10 @@ New option `textSizeMode` (default `'zoom'`, unchanged): with `'rem'`, the text 
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
 
+### `DEFAULT_STATE` type deprecated
+
+The constant `DEFAULT_STATE` in the package's types is deprecated and removed in 2.0. It was never exported as a value (the package's main entry exports types only), so it only served in type positions such as `typeof DEFAULT_STATE`, which is `WidgetState`. Use `WidgetState` instead. Nothing changes at runtime.
+
 ## 1.6.0
 
 ### Default shortcut `Alt`+`Shift`+`K`
@@ -244,6 +249,7 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 **TypeScript**
 
 - Eigene `Window`-Deklarationen von `AccessibilityWidget` und `AccessibilityWidgetConfig` entfernen; mit abweichendem Typ scheitern sie jetzt mit TS2717 (1.7).
+- `typeof DEFAULT_STATE` durch den Typ `WidgetState` ersetzen; `DEFAULT_STATE` ist seit 1.7 veraltet und entfällt in 2.0.
 
 **Optional**
 
@@ -256,7 +262,7 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 
 - **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
 - **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
-- **Entfernt werden:** das Profil `blind` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
+- **Entfernt werden:** das Profil `blind`, die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 - **Englisch als Fallback-Sprache, mit Option `fallbackLocale`:** Mit `locale: 'auto'` bekommt eine Seite, deren Sprache das Widget nicht unterstützt, heute das deutsche Panel (`<html lang>`, sonst die Browsersprache, sonst Deutsch). 2.0 soll auf Englisch zurückfallen und eine Option `fallbackLocale` für einen anderen Fallback ergänzen, z. B. `'de'`.
 - **Ein Vertrag für Events und Reset:** Heute löscht `AccessibilityWidget.reset()` die gespeicherten Einstellungen und lädt die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzt und `stateChange` sendet, aber nicht das dokumentierte Event `reset`. 2.0 soll beides vereinheitlichen: `reset()` ohne Neuladen und ein einheitlicher Satz von Events. Verlässt sich dein Code auf das Neuladen nach `reset()`, plane, deine Seite stattdessen beim Event `reset` oder `stateChange` zu aktualisieren.
 
@@ -357,6 +363,10 @@ Neue Option `textSizeMode` (Standard `'zoom'`, unverändert): Mit `'rem'` skalie
 #### `respectReducedMotion` veraltet
 
 Das Widget hat diese Option nie gelesen, sie hatte also nie eine Wirkung. Das Widget folgt `prefers-reduced-motion` auch ohne sie: Der FAB und die Kacheln und Buttons des Panels verlieren ihre Übergänge, und die Strukturnavigation springt, statt sanft zu scrollen. Die Option wird weiterhin akzeptiert und in 2.0 entfernt. Entferne sie aus deiner Konfiguration; für Besucher:innen ändert sich nichts.
+
+#### Typ `DEFAULT_STATE` veraltet
+
+Die Konstante `DEFAULT_STATE` in den Typen des Pakets ist veraltet und entfällt in 2.0. Sie wurde nie als Wert exportiert (der Haupteinstieg des Pakets exportiert nur Typen), taugte also nur in Typpositionen wie `typeof DEFAULT_STATE`, und das ist `WidgetState`. Verwende stattdessen `WidgetState`. Zur Laufzeit ändert sich nichts.
 
 ### 1.6.0
 

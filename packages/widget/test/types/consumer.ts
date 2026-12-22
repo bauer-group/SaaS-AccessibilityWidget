@@ -6,6 +6,7 @@
  */
 import type {
   AccessibilityWidgetApi,
+  DEFAULT_STATE,
   Locale,
   ProfileId,
   WidgetConfig,
@@ -20,6 +21,10 @@ window.AccessibilityWidgetConfig = config;
 
 // @ts-expect-error not a corner
 window.AccessibilityWidgetConfig = { position: 'middle' };
+
+// Deprecated, removed in 2.0; until then 1.6 code that types with it compiles.
+type DefaultState = typeof DEFAULT_STATE;
+export const asDefaults = (state: WidgetState): DefaultState => state;
 
 /** Every method of the runtime API, the Phase 2 and 3 additions included. */
 export async function useApi(): Promise<WidgetState | null> {
