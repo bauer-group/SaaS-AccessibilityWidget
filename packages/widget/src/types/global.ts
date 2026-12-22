@@ -51,7 +51,11 @@ export interface AccessibilityWidgetApi {
    * read-aloud speed: 0.75, 1, 1.25 or 1.5). Unknown ids are ignored.
    */
   set(id: string, value: unknown): Promise<void>;
-  /** Apply a profile preset; resolves `false` for an unknown profile. */
+  /**
+   * Apply a profile preset; resolves `false` for an unknown profile. The
+   * 1.x IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`,
+   * `adhd`) still apply their preset as deprecated aliases.
+   */
   applyProfile(id: string): Promise<boolean>;
   /** Switch the panel language; resolves `false` for an unsupported locale. */
   setLocale(locale: string): Promise<boolean>;

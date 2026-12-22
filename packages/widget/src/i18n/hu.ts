@@ -8,11 +8,11 @@ export const hu: Translation = {
   loading: 'Betöltés…',
   profiles: {
     h: 'Profilok',
-    visionImpaired: 'Látássérült',
-    motor: 'Mozgásszervi',
-    cognitive: 'Kognitív / olvasási segítség',
-    seizureSafe: 'Mozgás csökkentése',
-    adhd: 'ADHD / összpontosítás',
+    easierToSee: 'Jobb láthatóság',
+    easierToOperate: 'Könnyebb kezelés',
+    easierToRead: 'Könnyebb olvasás',
+    reduceMotion: 'Mozgás csökkentése',
+    fewerDistractions: 'Kevesebb zavaró tényező',
   },
   features: {
     h: 'Egyedi beállítások',

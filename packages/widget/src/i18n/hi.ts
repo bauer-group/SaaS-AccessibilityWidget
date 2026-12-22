@@ -8,11 +8,11 @@ export const hi: Translation = {
   loading: 'लोड हो रहा है…',
   profiles: {
     h: 'प्रोफ़ाइल',
-    visionImpaired: 'दृष्टिबाधित',
-    motor: 'मोटर / गतिविधि',
-    cognitive: 'संज्ञानात्मक / पठन सहायता',
-    seizureSafe: 'गति कम करें',
-    adhd: 'ADHD / एकाग्रता',
+    easierToSee: 'आसानी से देखें',
+    easierToOperate: 'आसानी से उपयोग करें',
+    easierToRead: 'आसानी से पढ़ें',
+    reduceMotion: 'गति कम करें',
+    fewerDistractions: 'ध्यान भटकाव कम करें',
   },
   features: {
     h: 'एकल सेटिंग्स',

@@ -196,7 +196,7 @@ describe('state module', () => {
         'aw-poison',
         JSON.stringify({
           profileUndo: {
-            visionImpaired: {
+            easierToSee: {
               bigCursor: 0,
               fontSizeLevel: 1.2,
               contrastMode: 'off',
@@ -204,13 +204,13 @@ describe('state module', () => {
               letterSpacingLevel: 'x',
               bogus: true,
             },
-            motor: 'nope',
+            easierToOperate: 'nope',
             hacker: { grayscale: true },
           },
         }),
       );
       expect(loadState('aw-poison').profileUndo).toEqual({
-        visionImpaired: { bigCursor: false, fontSizeLevel: 1.2, contrastMode: 'off' },
+        easierToSee: { bigCursor: false, fontSizeLevel: 1.2, contrastMode: 'off' },
       });
     });
 
@@ -240,14 +240,40 @@ describe('state module', () => {
           features: { highlightLinks: true, focusOutline: true },
           profileUndo: {
             blind: { highlightLinks: false, focusOutline: false },
-            motor: { bigCursor: false },
+            easierToOperate: { bigCursor: false },
           },
         }),
       );
       const loaded = loadState('aw-ok');
       expect(loaded.features.highlightLinks).toBe(true);
       expect(loaded.features.focusOutline).toBe(true);
-      expect(loaded.profileUndo).toEqual({ motor: { bigCursor: false } });
+      expect(loaded.profileUndo).toEqual({ easierToOperate: { bigCursor: false } });
+    });
+
+    // FEAT-04: 2.0 renamed the presets after what they do. A record stored
+    // under a 1.x ID moves to the 2.0 ID; where both are stored, the 2.0
+    // one wins.
+    it('moves undo records stored under the 1.x profile IDs to the 2.0 IDs', () => {
+      localStorage.setItem(
+        'aw-ok',
+        JSON.stringify({
+          profileUndo: {
+            visionImpaired: { contrast: false, fontSizeLevel: 1.2 },
+            motor: { bigCursor: false },
+            cognitive: { readingGuide: false },
+            seizureSafe: { grayscale: false },
+            adhd: { readingMask: false },
+            easierToOperate: { bigCursor: true },
+          },
+        }),
+      );
+      expect(loadState('aw-ok').profileUndo).toEqual({
+        easierToSee: { contrast: false, fontSizeLevel: 1.2 },
+        easierToOperate: { bigCursor: true },
+        easierToRead: { readingGuide: false },
+        reduceMotion: { grayscale: false },
+        fewerDistractions: { readingMask: false },
+      });
     });
 
     it('omits profileUndo when none was stored', () => {
@@ -262,13 +288,15 @@ describe('state module', () => {
         'aw-poison',
         JSON.stringify({
           features: { grayscale: true },
-          profileUndo: { motor: { constructor: 1, bigCursor: true, letterSpacingLevel: 0.1 } },
+          profileUndo: {
+            easierToOperate: { constructor: 1, bigCursor: true, letterSpacingLevel: 0.1 },
+          },
         }),
       );
       const loaded = loadState('aw-poison');
       expect(loaded.features.grayscale).toBe(true);
       expect(loaded.profileUndo).toEqual({
-        motor: { bigCursor: true, letterSpacingLevel: 0.12 },
+        easierToOperate: { bigCursor: true, letterSpacingLevel: 0.12 },
       });
     });
 

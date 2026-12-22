@@ -1728,7 +1728,7 @@ describe('destroy() and mount() (PLAT-11)', () => {
   it.each([
     ['open', (api: AwApi) => api.open()],
     ['set', (api: AwApi) => api.set('grayscale', true)],
-    ['applyProfile', (api: AwApi) => api.applyProfile('motor')],
+    ['applyProfile', (api: AwApi) => api.applyProfile('easierToOperate')],
     ['setLocale', (api: AwApi) => api.setLocale('fr')],
   ])('%s() mounts a destroyed widget first', async (_name, call) => {
     await bootLoader();
@@ -1760,7 +1760,7 @@ describe('destroy() and mount() (PLAT-11)', () => {
     expect(open).not.toHaveBeenCalled();
     expect(set).not.toHaveBeenCalled();
     expect(script.isConnected).toBe(false);
-    expect(await api.applyProfile('motor').then(() => 'mounted')).toBe('mounted');
+    expect(await api.applyProfile('easierToOperate').then(() => 'mounted')).toBe('mounted');
     open.mockRestore();
     set.mockRestore();
     destroy.mockRestore();

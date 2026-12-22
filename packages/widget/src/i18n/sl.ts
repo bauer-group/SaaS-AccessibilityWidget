@@ -8,11 +8,11 @@ export const sl: Translation = {
   loading: 'Nalaganje…',
   profiles: {
     h: 'Profili',
-    visionImpaired: 'Slabovidnost',
-    motor: 'Motorika',
-    cognitive: 'Kognitivno / pomoč pri branju',
-    seizureSafe: 'Zmanjšaj gibanje',
-    adhd: 'ADHD / zbranost',
+    easierToSee: 'Boljša vidljivost',
+    easierToOperate: 'Lažje upravljanje',
+    easierToRead: 'Lažje branje',
+    reduceMotion: 'Zmanjšaj gibanje',
+    fewerDistractions: 'Manj motenj',
   },
   features: {
     h: 'Posamezne nastavitve',

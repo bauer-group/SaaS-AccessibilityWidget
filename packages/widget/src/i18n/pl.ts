@@ -8,11 +8,11 @@ export const pl: Translation = {
   loading: 'Ładowanie…',
   profiles: {
     h: 'Profile',
-    visionImpaired: 'Słabowidzący',
-    motor: 'Motoryczny',
-    cognitive: 'Poznawczy / pomoc w czytaniu',
-    seizureSafe: 'Ogranicz ruch',
-    adhd: 'ADHD / skupienie',
+    easierToSee: 'Lepsza widoczność',
+    easierToOperate: 'Łatwiejsza obsługa',
+    easierToRead: 'Łatwiejsze czytanie',
+    reduceMotion: 'Ogranicz ruch',
+    fewerDistractions: 'Mniej rozpraszania',
   },
   features: {
     h: 'Ustawienia indywidualne',

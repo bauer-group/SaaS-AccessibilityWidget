@@ -8,11 +8,11 @@ export const id: Translation = {
   loading: 'Memuat…',
   profiles: {
     h: 'Profil',
-    visionImpaired: 'Tunanetra sebagian',
-    motor: 'Motorik',
-    cognitive: 'Kognitif / bantuan baca',
-    seizureSafe: 'Kurangi gerakan',
-    adhd: 'ADHD / fokus',
+    easierToSee: 'Lebih mudah dilihat',
+    easierToOperate: 'Lebih mudah digunakan',
+    easierToRead: 'Lebih mudah dibaca',
+    reduceMotion: 'Kurangi gerakan',
+    fewerDistractions: 'Kurangi gangguan',
   },
   features: {
     h: 'Pengaturan individual',

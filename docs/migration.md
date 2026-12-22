@@ -64,6 +64,27 @@ A change made in the panel now fires the same events as the API call that makes 
 - With `initialFeatures`, the panel's reset button now brings them back, as the reload after `reset()` always did; it used to switch them off and store that.
 - The panel's reset button now also returns the panel to the configured language; it used to keep the chosen one until the next page.
 
+### Profiles named for what they do
+
+The profile presets are named for what they do, no longer for a disability or condition. What each one switches on is unchanged.
+
+| 1.x ID           | 2.0 ID              | Panel label                                    |
+| ---------------- | ------------------- | ---------------------------------------------- |
+| `visionImpaired` | `easierToSee`       | Easier to see (was "Vision impaired")          |
+| `motor`          | `easierToOperate`   | Easier to operate (was "Motor")                |
+| `cognitive`      | `easierToRead`      | Easier to read (was "Cognitive / reading aid") |
+| `seizureSafe`    | `reduceMotion`      | Reduce motion (since 1.6)                      |
+| `adhd`           | `fewerDistractions` | Fewer distractions (was "ADHD / focus")        |
+
+`applyProfile()` still accepts the 1.x IDs as deprecated aliases, so `applyProfile('seizureSafe')` keeps working; with `debug: true` each alias logs a `console.warn` once per page. A later major release removes them. Stored settings need nothing: an undo record under a 1.x ID (`profileUndo.seizureSafe`) moves to the new ID when they load, so a profile pressed before the update can still be taken back in the panel.
+
+What changes for your code:
+
+- The `profileApplied` event reports the 2.0 ID, also when you applied the 1.x one: `applyProfile('seizureSafe')` dispatches `{ profile: 'reduceMotion' }`.
+- `getState().profileUndo` has the 2.0 IDs as keys.
+- The `ProfileId` type has only the 2.0 IDs; a 1.x ID typed as `ProfileId` no longer compiles.
+- Replace the 1.x IDs in your calls, listeners and tests with the 2.0 ones.
+
 ### Profile `blind` removed
 
 `applyProfile('blind')` (deprecated since 1.6) resolves `false` and changes nothing. It switched on structure navigation, link highlighting and the focus ring, visual aids that a screen reader user does not need; the panel stopped offering it in 1.6. The warning it logged once per page, also without `debug`, now appears only with `debug: true`, still once per page. A stored state with an undo record of `blind` (`profileUndo.blind`) loads as before, without that record; the settings it switched on stay until the visitor switches them off. If you call it, replace it with the settings you need, e.g. `set('highlightLinks', true)` and `set('focusOutline', true)`.
@@ -74,7 +95,6 @@ A change made in the panel now fires the same events as the API call that makes 
 > **Planned, not released.** 2.0 is the next major release. This list shows what is planned so that you can prepare; details can change until it ships, and nothing here applies to 1.x.
 
 - **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
-- **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
 - **Removals:** the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 
 ## 1.7.0
@@ -305,6 +325,27 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 - Mit `initialFeatures` bringt der Reset-Button im Panel sie jetzt zurück, wie es das Neuladen nach `reset()` immer tat; bisher schaltete er sie aus und speicherte das.
 - Der Reset-Button im Panel stellt jetzt auch die konfigurierte Sprache des Panels wieder her; bisher blieb die gewählte bis zur nächsten Seite.
 
+#### Profile nach ihrer Wirkung benannt
+
+Die Profil-Presets heißen nach dem, was sie tun, nicht mehr nach einer Behinderung oder Erkrankung. Was jedes einschaltet, bleibt gleich.
+
+| ID in 1.x        | ID in 2.0           | Beschriftung im Panel                         |
+| ---------------- | ------------------- | --------------------------------------------- |
+| `visionImpaired` | `easierToSee`       | Besser sehen (bisher „Sehbehinderung“)        |
+| `motor`          | `easierToOperate`   | Leichter bedienen (bisher „Motorik“)          |
+| `cognitive`      | `easierToRead`      | Besser lesen (bisher „Kognition / Lesehilfe“) |
+| `seizureSafe`    | `reduceMotion`      | Weniger Bewegung (seit 1.6)                   |
+| `adhd`           | `fewerDistractions` | Weniger Ablenkung (bisher „ADHS / Fokus“)     |
+
+`applyProfile()` akzeptiert die IDs aus 1.x weiterhin als veraltete Aliase, `applyProfile('seizureSafe')` funktioniert also weiter; mit `debug: true` schreibt jeder Alias einmal pro Seite eine `console.warn`. Ein späteres Major-Release entfernt sie. Gespeicherte Einstellungen brauchen nichts: Ein Undo-Eintrag unter einer ID aus 1.x (`profileUndo.seizureSafe`) zieht beim Laden auf die neue ID um, ein vor dem Update gedrücktes Profil lässt sich im Panel also weiter zurücknehmen.
+
+Was sich für deinen Code ändert:
+
+- Das Event `profileApplied` meldet die ID aus 2.0, auch wenn du die aus 1.x angewendet hast: `applyProfile('seizureSafe')` sendet `{ profile: 'reduceMotion' }`.
+- `getState().profileUndo` hat die IDs aus 2.0 als Schlüssel.
+- Der Typ `ProfileId` kennt nur die IDs aus 2.0; eine ID aus 1.x als `ProfileId` kompiliert nicht mehr.
+- Ersetze die IDs aus 1.x in deinen Aufrufen, Listenern und Tests durch die aus 2.0.
+
 #### Profil `blind` entfernt
 
 `applyProfile('blind')` (veraltet seit 1.6) liefert `false` und ändert nichts. Es schaltete Strukturnavigation, Link-Hervorhebung und Fokusrahmen ein, visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen; das Panel bietet es seit 1.6 nicht mehr an. Die Warnung, die es einmal pro Seite schrieb, auch ohne `debug`, erscheint jetzt nur mit `debug: true`, weiterhin einmal pro Seite. Ein gespeicherter State mit einem Undo-Eintrag für `blind` (`profileUndo.blind`) lädt wie bisher, ohne diesen Eintrag; die Einstellungen, die es eingeschaltet hat, bleiben, bis Besucher:innen sie ausschalten. Wenn du es aufrufst, ersetze es durch die Einstellungen, die du brauchst, z. B. `set('highlightLinks', true)` und `set('focusOutline', true)`.
@@ -315,7 +356,6 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 > **Geplant, nicht veröffentlicht.** 2.0 ist das nächste Major-Release. Diese Liste zeigt, was geplant ist, damit du dich vorbereiten kannst; Details können sich bis zur Veröffentlichung ändern, und nichts davon gilt für 1.x.
 
 - **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
-- **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
 - **Entfernt werden:** die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 
 ### 1.7.0

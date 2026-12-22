@@ -78,7 +78,7 @@ Register it as [CONTRIBUTING.md](./CONTRIBUTING.md) describes (locale list, `all
 
 **File**: `packages/widget/src/types/widget.ts` — the `PROFILES` object
 
-There are currently 5 profiles: `visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`. Each is an **opinion**: which features get activated automatically + which levels are set?
+There are currently 5 profiles, named for what they do (since 2.0): `easierToSee`, `easierToOperate`, `easierToRead`, `reduceMotion`, `fewerDistractions`. Each is an **opinion**: which features get activated automatically + which levels are set?
 
 **What you can bring**:
 
@@ -86,9 +86,9 @@ If you work daily with affected users (occupational therapy, support group, reha
 
 **Examples of open questions**:
 
-- **`cognitive`**: `dyslexiaFont` is a "readable font" switch (Atkinson Hyperlegible where installed, else Verdana) since 1.6 — dedicated dyslexia fonts such as OpenDyslexic have no proven benefit. Which typeface helps your users most?
-- **`adhd`**: `readingMask` (dimmed rest) — cure or crutch?
-- **Missing a profile?** E.g. `deafblind` (Braille-ready), `tremor` (larger click targets, not just `bigCursor`)
+- **`easierToRead`**: `dyslexiaFont` is a "readable font" switch (Atkinson Hyperlegible where installed, else Verdana) since 1.6 — dedicated dyslexia fonts such as OpenDyslexic have no proven benefit. Which typeface helps your users most?
+- **`fewerDistractions`**: `readingMask` (dimmed rest) — cure or crutch?
+- **Missing a profile?** Name it for what it does, not for a condition, e.g. `largerTargets` (larger click targets, not just `bigCursor`)
 
 **Trade-off**: Every additional profile increases the cognitive load in the panel. The limit is ~8 profiles — beyond that it feels overloaded.
 
@@ -97,7 +97,7 @@ If you work daily with affected users (occupational therapy, support group, reha
 ```ts
 export const PROFILES: Record<ProfileId, ProfilePreset> = {
   // existierende …
-  lowVision: {
+  largeText: {
     features: {
       fontSize: true,
       contrast: true,
@@ -206,7 +206,7 @@ Registrieren, wie es [CONTRIBUTING.md](./CONTRIBUTING.md#-deutsch) beschreibt (L
 
 **Datei**: `packages/widget/src/types/widget.ts` — `PROFILES`-Objekt
 
-Aktuell gibt es 5 Profile: `visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`. Jedes ist eine **Meinung**: welche Features werden automatisch aktiviert + welche Level gesetzt?
+Aktuell gibt es 5 Profile, benannt nach ihrer Wirkung (seit 2.0): `easierToSee`, `easierToOperate`, `easierToRead`, `reduceMotion`, `fewerDistractions`. Jedes ist eine **Meinung**: welche Features werden automatisch aktiviert + welche Level gesetzt?
 
 **Was Sie mitbringen können**:
 
@@ -214,9 +214,9 @@ Wenn Sie täglich mit betroffenen Nutzer:innen arbeiten (Ergotherapie, Selbsthil
 
 **Beispiele für offene Fragen**:
 
-- **`cognitive`**: `dyslexiaFont` ist seit 1.6 ein Schalter für eine „lesefreundliche Schrift“ (Atkinson Hyperlegible, falls installiert, sonst Verdana) — spezielle Dyslexie-Schriften wie OpenDyslexic haben keinen belegten Nutzen. Welche Schrift hilft Ihren Nutzer:innen am meisten?
-- **`adhd`**: `readingMask` (abgeblendeter Rest) — Heilung oder Krücke?
-- **Fehlt ein Profil?** Z. B. `deafblind` (Braille-ready), `tremor` (größere Click-Targets, nicht nur `bigCursor`)
+- **`easierToRead`**: `dyslexiaFont` ist seit 1.6 ein Schalter für eine „lesefreundliche Schrift“ (Atkinson Hyperlegible, falls installiert, sonst Verdana) — spezielle Dyslexie-Schriften wie OpenDyslexic haben keinen belegten Nutzen. Welche Schrift hilft Ihren Nutzer:innen am meisten?
+- **`fewerDistractions`**: `readingMask` (abgeblendeter Rest) — Heilung oder Krücke?
+- **Fehlt ein Profil?** Benennen Sie es nach seiner Wirkung, nicht nach einer Erkrankung, z. B. `largerTargets` (größere Click-Targets, nicht nur `bigCursor`)
 
 **Trade-off**: Jedes zusätzliche Profil erhöht die kognitive Last im Panel. Die Grenze ist ~8 Profile — darüber wirkt es überladen.
 
@@ -225,7 +225,7 @@ Wenn Sie täglich mit betroffenen Nutzer:innen arbeiten (Ergotherapie, Selbsthil
 ```ts
 export const PROFILES: Record<ProfileId, ProfilePreset> = {
   // existierende …
-  lowVision: {
+  largeText: {
     features: {
       fontSize: true,
       contrast: true,

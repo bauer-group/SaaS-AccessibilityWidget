@@ -61,7 +61,11 @@ describe('the same events from the panel and the API (ARCH-07)', () => {
       click('[data-feature="lineHeight"] [data-v="1"]'),
       (api) => api.set('lineHeightLevel', 1.8),
     ],
-    ['a profile', click('[data-profile="motor"]'), (api) => api.applyProfile('motor')],
+    [
+      'a profile',
+      click('[data-profile="easierToOperate"]'),
+      (api) => api.applyProfile('easierToOperate'),
+    ],
     [
       'the language',
       (host: Host, panel: HTMLElement) =>

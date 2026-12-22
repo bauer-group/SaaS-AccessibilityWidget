@@ -8,11 +8,11 @@ export const lv: Translation = {
   loading: 'Notiek ielāde…',
   profiles: {
     h: 'Profili',
-    visionImpaired: 'Redzes traucējumi',
-    motor: 'Motoriskie traucējumi',
-    cognitive: 'Kognitīvais / lasīšanas palīgs',
-    seizureSafe: 'Samazināt kustību',
-    adhd: 'ADHD / fokuss',
+    easierToSee: 'Labāka redzamība',
+    easierToOperate: 'Vieglāka lietošana',
+    easierToRead: 'Vieglāka lasīšana',
+    reduceMotion: 'Samazināt kustību',
+    fewerDistractions: 'Mazāk traucējumu',
   },
   features: {
     h: 'Atsevišķie iestatījumi',

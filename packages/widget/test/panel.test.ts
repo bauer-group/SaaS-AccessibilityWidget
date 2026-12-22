@@ -112,23 +112,36 @@ describe('openPanel — DOM output', () => {
     expect(document.querySelector('[data-aw-panel]')?.getAttribute('dir')).toBe('rtl');
   });
 
-  // FEAT-04: 2.0 removed "blind", which 1.6 had left out of the panel.
-  it('renders a button per profile', () => {
+  // FEAT-04: named for what they do since 2.0, which also removed "blind"
+  // (left out of the panel since 1.6).
+  it('renders a button per profile, labelled by what it does', () => {
     mounted = mount().handle;
-    const ids = Array.from(document.querySelectorAll('[data-profile]'), (b) =>
-      b.getAttribute('data-profile'),
-    );
-    expect(ids).toEqual(['visionImpaired', 'motor', 'cognitive', 'seizureSafe', 'adhd']);
-    expect(document.querySelector('[data-profile="seizureSafe"]')?.textContent).toBe(
-      'Reduce motion',
-    );
+    const buttons = Array.from(document.querySelectorAll('[data-profile]'));
+    expect(buttons.map((b) => [b.getAttribute('data-profile'), b.textContent])).toEqual([
+      ['easierToSee', 'Easier to see'],
+      ['easierToOperate', 'Easier to operate'],
+      ['easierToRead', 'Easier to read'],
+      ['reduceMotion', 'Reduce motion'],
+      ['fewerDistractions', 'Fewer distractions'],
+    ]);
+  });
+
+  it('labels the profiles in German', () => {
+    mounted = mount(undefined, undefined, 'de').handle;
+    expect(Array.from(document.querySelectorAll('[data-profile]'), (b) => b.textContent)).toEqual([
+      'Besser sehen',
+      'Leichter bedienen',
+      'Besser lesen',
+      'Weniger Bewegung',
+      'Weniger Ablenkung',
+    ]);
   });
 
   it('leaves out a profile whose features the host all disabled', () => {
     mounted = mount(undefined, { disabledFeatures: ['pauseAnimations', 'grayscale'] }).handle;
-    expect(document.querySelector('[data-profile="seizureSafe"]')).toBeNull();
+    expect(document.querySelector('[data-profile="reduceMotion"]')).toBeNull();
     // A profile that keeps one of its features is still offered.
-    expect(document.querySelector('[data-profile="motor"]')).not.toBeNull();
+    expect(document.querySelector('[data-profile="easierToOperate"]')).not.toBeNull();
   });
 
   it('has no profile section when no profile has a feature left', () => {
@@ -240,7 +253,7 @@ describe('feature toggling', () => {
     click('[data-feature="grayscale"]');
     click('[data-feature="contrast"] [data-v="dark"]');
     click('[data-feature="fontSize"] [data-v="1"]');
-    click('[data-profile="motor"]');
+    click('[data-profile="easierToOperate"]');
     click('[data-aw-action="oversized"]');
     click('[data-aw-action="reset"]');
     const after = Array.from(handle.root.querySelectorAll('*'));
@@ -1060,33 +1073,33 @@ describe('profile pressed state', () => {
     mounted = handle;
     expect(document.querySelectorAll('[data-profile][aria-pressed="false"]').length).toBe(5);
 
-    click('[data-profile="visionImpaired"]');
-    expect(pressed()).toEqual(['visionImpaired']);
-    // Motor adds pause animations; vision-impaired settings stay in force.
-    click('[data-profile="motor"]');
-    expect(pressed()).toEqual(['visionImpaired', 'motor']);
+    click('[data-profile="easierToSee"]');
+    expect(pressed()).toEqual(['easierToSee']);
+    // "Easier to operate" adds pause animations; "easier to see" stays in force.
+    click('[data-profile="easierToOperate"]');
+    expect(pressed()).toEqual(['easierToSee', 'easierToOperate']);
     // One of its settings switched off: no longer applied.
     click('[data-feature="highlightLinks"]');
-    expect(pressed()).toEqual(['motor']);
+    expect(pressed()).toEqual(['easierToOperate']);
     // A changed level counts too.
-    click('[data-profile="cognitive"]');
-    expect(pressed()).toContain('cognitive');
+    click('[data-profile="easierToRead"]');
+    expect(pressed()).toContain('easierToRead');
     click('[data-feature="lineHeight"] [data-v="1"]');
-    expect(pressed()).not.toContain('cognitive');
+    expect(pressed()).not.toContain('easierToRead');
 
     // Settings another tab stored.
     const other = { ...createDefaultState() };
     other.features = { ...other.features, pauseAnimations: true, grayscale: true };
     saveState(STORAGE, other);
     core().sync();
-    expect(pressed()).toEqual(['seizureSafe']);
+    expect(pressed()).toEqual(['reduceMotion']);
   });
 
   it('counts a profile as applied when only host-disabled features are missing', () => {
     const { handle } = mount(undefined, { disabledFeatures: ['fontSize'] });
     mounted = handle;
-    click('[data-profile="visionImpaired"]');
-    expect(pressed()).toEqual(['visionImpaired']);
+    click('[data-profile="easierToSee"]');
+    expect(pressed()).toEqual(['easierToSee']);
   });
 });
 
@@ -1112,30 +1125,30 @@ describe('profile toggle', () => {
   it('a second press restores the settings from before the first', () => {
     saveState(STORAGE, seed());
     mounted = mount(seed()).handle;
-    profile('visionImpaired').click();
-    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('true');
+    profile('easierToSee').click();
+    expect(profile('easierToSee').getAttribute('aria-pressed')).toBe('true');
     expect(loadState(STORAGE).contrastMode).toBe('high');
 
-    profile('visionImpaired').click();
+    profile('easierToSee').click();
     const stored = loadState(STORAGE);
-    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('false');
+    expect(profile('easierToSee').getAttribute('aria-pressed')).toBe('false');
     expect(stored.features).toEqual(seed().features);
     expect(stored.fontSizeLevel).toBe(1.2);
     expect(stored.contrastMode).toBe('off');
-    expect(stored.profileUndo?.visionImpaired).toBeUndefined();
+    expect(stored.profileUndo?.easierToSee).toBeUndefined();
     vi.advanceTimersByTime(150);
     expect(document.querySelector('.aw-live')?.textContent).toBe(
-      `${T.profiles.visionImpaired}: ${T.values.off}`,
+      `${T.profiles.easierToSee}: ${T.values.off}`,
     );
   });
 
   it('remembers what to restore across a reload', () => {
     mounted = mount(seed()).handle;
-    profile('adhd').click();
+    profile('fewerDistractions').click();
     mounted.destroy();
     mounted = mount(loadState(STORAGE)).handle;
-    expect(profile('adhd').getAttribute('aria-pressed')).toBe('true');
-    profile('adhd').click();
+    expect(profile('fewerDistractions').getAttribute('aria-pressed')).toBe('true');
+    profile('fewerDistractions').click();
     const stored = loadState(STORAGE);
     expect(stored.features.readingMask).toBe(false);
     expect(stored.features.grayscale).toBe(true);
@@ -1143,11 +1156,11 @@ describe('profile toggle', () => {
 
   it('keeps what another pressed profile needs', () => {
     mounted = mount().handle;
-    profile('visionImpaired').click();
-    profile('motor').click();
-    profile('visionImpaired').click();
-    expect(profile('motor').getAttribute('aria-pressed')).toBe('true');
-    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('false');
+    profile('easierToSee').click();
+    profile('easierToOperate').click();
+    profile('easierToSee').click();
+    expect(profile('easierToOperate').getAttribute('aria-pressed')).toBe('true');
+    expect(profile('easierToSee').getAttribute('aria-pressed')).toBe('false');
     expect(loadState(STORAGE).features.bigCursor).toBe(true);
     expect(loadState(STORAGE).features.highlightLinks).toBe(false);
   });
@@ -1157,7 +1170,7 @@ describe('profile auto-application', () => {
   it('clicking a profile button flips the correct feature set', () => {
     const { handle } = mount();
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-profile="visionImpaired"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-profile="easierToSee"]')?.click();
     const stored = loadState(STORAGE);
     expect(stored.features.fontSize).toBe(true);
     expect(stored.features.contrast).toBe(true);
@@ -1169,7 +1182,7 @@ describe('profile auto-application', () => {
     const seed: WidgetState = { ...createDefaultState(), oversized: true, locale: 'en' };
     saveState(STORAGE, seed);
     mounted = mount(seed).handle;
-    document.querySelector<HTMLButtonElement>('[data-profile="motor"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-profile="easierToOperate"]')?.click();
 
     const stored = loadState(STORAGE);
     expect(stored.features.bigCursor).toBe(true);
@@ -1186,7 +1199,7 @@ describe('profile auto-application', () => {
   it('refuses to enable features that the host has disabled, even via a profile', () => {
     const { handle } = mount(undefined, { disabledFeatures: ['fontSize'] });
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-profile="visionImpaired"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-profile="easierToSee"]')?.click();
     expect(loadState(STORAGE).features.fontSize).toBe(false);
   });
 });

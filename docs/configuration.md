@@ -84,7 +84,7 @@ The FAB announces its shortcut through `aria-keyshortcuts` and shows it as a too
 After boot, `window.AccessibilityWidget` is available:
 
 ```js
-await AccessibilityWidget.applyProfile('visionImpaired'); // a profile preset
+await AccessibilityWidget.applyProfile('easierToSee'); // a profile preset
 await AccessibilityWidget.setLocale('ja'); // change language at runtime
 AccessibilityWidget.setPosition({ x: 40, y: 200 }); // position the FAB
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
@@ -196,7 +196,7 @@ Der FAB gibt sein Kürzel per `aria-keyshortcuts` an und zeigt es als Tooltip. D
 Nach dem Boot ist `window.AccessibilityWidget` verfügbar:
 
 ```js
-await AccessibilityWidget.applyProfile('visionImpaired'); // ein Profil-Preset
+await AccessibilityWidget.applyProfile('easierToSee'); // ein Profil-Preset
 await AccessibilityWidget.setLocale('ja'); // Sprache zur Laufzeit wechseln
 AccessibilityWidget.setPosition({ x: 40, y: 200 }); // FAB positionieren
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {

@@ -26,7 +26,7 @@ Everything lives in the visitor's `localStorage` on their own device. Nothing is
 | `accessibility-widget-pos` (`<storageKey>-pos`)        | Panel position (x/y) — only after the visitor dragged the panel                                                                                                                                                                                                                                                                  |
 
 - No expiry: the entries persist until the visitor resets the widget (panel reset or `AccessibilityWidget.reset()`) or clears the site data in the browser.
-- **Applied profiles are stored:** the ID of each applied profile (e.g. `seizureSafe`) with the values its activation replaced (`profileUndo`), so that pressing the profile again takes it back. The record goes when the profile is taken back or the widget is reset. Like the feature combination itself, the IDs allow inferences about health (see the warning below); they stay on the device.
+- **Applied profiles are stored:** the ID of each applied profile (e.g. `reduceMotion`) with the values its activation replaced (`profileUndo`), so that pressing the profile again takes it back. The record goes when the profile is taken back or the widget is reset. Like the feature combination itself, the IDs allow inferences about health (see the warning below); they stay on the device.
 - **`initialFeatures`** apply without anything being stored: the entry is written only when the visitor changes a setting.
 - Read aloud and structure navigation are not stored: they are off again after a reload.
 
@@ -92,7 +92,7 @@ Alles liegt im `localStorage` auf dem eigenen Gerät der Besucher:innen. Nichts 
 | `accessibility-widget-pos` (`<storageKey>-pos`)           | Panel-Position (x/y) — nur nachdem das Panel verschoben wurde                                                                                                                                                                                                                                                                                                     |
 
 - Kein Ablaufdatum: Die Einträge bleiben, bis das Widget zurückgesetzt wird (Reset im Panel oder `AccessibilityWidget.reset()`) oder die Websitedaten im Browser gelöscht werden.
-- **Angewendete Profile werden gespeichert:** die ID jedes angewendeten Profils (z. B. `seizureSafe`) mit den Werten, die seine Aktivierung ersetzt hat (`profileUndo`), damit ein erneuter Klick das Profil zurücknimmt. Der Eintrag verschwindet, wenn das Profil zurückgenommen oder das Widget zurückgesetzt wird. Wie die Feature-Kombination selbst lassen die IDs Rückschlüsse auf die Gesundheit zu (siehe Warnhinweis unten); sie bleiben auf dem Gerät.
+- **Angewendete Profile werden gespeichert:** die ID jedes angewendeten Profils (z. B. `reduceMotion`) mit den Werten, die seine Aktivierung ersetzt hat (`profileUndo`), damit ein erneuter Klick das Profil zurücknimmt. Der Eintrag verschwindet, wenn das Profil zurückgenommen oder das Widget zurückgesetzt wird. Wie die Feature-Kombination selbst lassen die IDs Rückschlüsse auf die Gesundheit zu (siehe Warnhinweis unten); sie bleiben auf dem Gerät.
 - **`initialFeatures`** wirken, ohne dass etwas gespeichert wird: Der Eintrag entsteht erst, wenn Besucher:innen eine Einstellung ändern.
 - Vorlesen und Strukturnavigation werden nicht gespeichert: Nach einem Neuladen sind sie wieder aus.
 

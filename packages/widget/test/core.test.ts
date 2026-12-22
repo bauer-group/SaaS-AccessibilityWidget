@@ -106,7 +106,7 @@ describe('core.setLocale', () => {
 
 describe('core.applyProfile', () => {
   it('turns on the features a profile declares and persists them', () => {
-    const ok = api().applyProfile('visionImpaired');
+    const ok = api().applyProfile('easierToSee');
     expect(ok).toBe(true);
     const saved = loadState(STORAGE);
     expect(saved.features.fontSize).toBe(true);
@@ -121,7 +121,7 @@ describe('core.applyProfile', () => {
       fabPosition: { x: 40, y: 60 },
       locale: 'fr',
     });
-    api().applyProfile('motor');
+    api().applyProfile('easierToOperate');
     const saved = loadState(STORAGE);
     expect(saved.features.bigCursor).toBe(true);
     expect(saved.locale).toBe('fr');
@@ -140,7 +140,7 @@ describe('core.applyProfile', () => {
       storageKey: STORAGE,
       disabledFeatures: ['tts', 'fontSize'],
     };
-    api().applyProfile('visionImpaired');
+    api().applyProfile('easierToSee');
     const saved = loadState(STORAGE);
     // Profile wants fontSize: true, but config.disabledFeatures forbids it.
     expect(saved.features.fontSize).toBe(false);
@@ -149,11 +149,11 @@ describe('core.applyProfile', () => {
 
   // FEAT-04: the API applies (idempotent); only the panel button toggles.
   it('keeps a profile applied when applied twice', () => {
-    api().applyProfile('motor');
-    api().applyProfile('motor');
+    api().applyProfile('easierToOperate');
+    api().applyProfile('easierToOperate');
     const saved = loadState(STORAGE);
     expect(saved.features.bigCursor).toBe(true);
-    expect(saved.profileUndo?.motor).toEqual({
+    expect(saved.profileUndo?.easierToOperate).toEqual({
       bigCursor: false,
       focusOutline: false,
       pauseAnimations: false,
@@ -184,14 +184,55 @@ describe('core.applyProfile', () => {
     }
   });
 
+  // FEAT-04: the 1.x IDs are deprecated aliases of the presets 2.0 renamed.
+  it('applies a preset by its 1.x ID and reports and stores the 2.0 ID', () => {
+    const handler = vi.fn();
+    const off = onWidgetEvent('profileApplied', handler);
+    expect(api().applyProfile('seizureSafe')).toBe(true);
+    off();
+    expect(handler.mock.calls[0]?.[0]?.profile).toBe('reduceMotion');
+    const saved = loadState(STORAGE);
+    expect(saved.features.pauseAnimations).toBe(true);
+    expect(saved.features.grayscale).toBe(true);
+    expect(Object.keys(saved.profileUndo ?? {})).toEqual(['reduceMotion']);
+  });
+
+  it('maps every 1.x ID to its preset; with debug each warns once', () => {
+    const renamed = {
+      visionImpaired: 'easierToSee',
+      motor: 'easierToOperate',
+      cognitive: 'easierToRead',
+      seizureSafe: 'reduceMotion',
+      adhd: 'fewerDistractions',
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      for (const [old, id] of Object.entries(renamed)) {
+        localStorage.clear();
+        expect(api().applyProfile(old)).toBe(true);
+        expect(Object.keys(loadState(STORAGE).profileUndo ?? {})).toEqual([id]);
+      }
+      expect(warn).not.toHaveBeenCalled();
+      window.AccessibilityWidgetConfig = { storageKey: STORAGE, debug: true };
+      api().applyProfile('motor');
+      api().applyProfile('motor');
+      api().applyProfile('easierToOperate');
+      expect(warn.mock.calls.map(([m]) => String(m))).toEqual([
+        '[aw] core.applyProfile: "motor" is deprecated, use "easierToOperate"',
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('dispatches profileApplied with the profile id and resulting state', () => {
     const handler = vi.fn();
     const off = onWidgetEvent('profileApplied', handler);
-    api().applyProfile('cognitive');
+    api().applyProfile('easierToRead');
     off();
     expect(handler).toHaveBeenCalledTimes(1);
     const detail = handler.mock.calls[0]?.[0];
-    expect(detail?.profile).toBe('cognitive');
+    expect(detail?.profile).toBe('easierToRead');
     expect(detail?.state.features.dyslexiaFont).toBe(true);
   });
 });
@@ -568,7 +609,7 @@ describe('API changes while the panel is open', () => {
 
   it('applyProfile() shows the profile and survives the next in-panel toggle', () => {
     api().open({});
-    api().applyProfile('visionImpaired');
+    api().applyProfile('easierToSee');
     expect(control('[data-feature="fontSize"] .aw-feat-badge').textContent).toBe('1.4');
 
     control('[data-feature="grayscale"]').click();
@@ -602,8 +643,8 @@ describe('API changes while the panel is open', () => {
     expectStatus(`${en.features.contrast}: ${en.contrastLabels.dark}`);
     api().set('oversized', false);
     expectStatus(`${en.aria.oversized}: ${en.values.off}`);
-    api().applyProfile('motor');
-    expectStatus(en.profiles.motor);
+    api().applyProfile('easierToOperate');
+    expectStatus(en.profiles.easierToOperate);
     api().reset();
     expectStatus(en.resetDone);
   });
@@ -617,7 +658,7 @@ describe('API changes while the panel is open', () => {
       const tile = control('[data-feature="tts"]');
       tile.click();
       api().set('grayscale', true);
-      api().applyProfile('motor');
+      api().applyProfile('easierToOperate');
       expect(tile.getAttribute('aria-checked')).toBe('true');
       expect(api().getState().features.tts).toBe(true);
       expect(loadState(STORAGE).features.tts).toBe(false);
@@ -776,7 +817,11 @@ describe('one action path (ARCH-07)', () => {
       () => api().set('contrastMode', 'dark'),
     ],
     ['XL mode', () => click('[data-aw-action="oversized"]'), () => api().set('oversized', true)],
-    ['a profile', () => click('[data-profile="motor"]'), () => api().applyProfile('motor')],
+    [
+      'a profile',
+      () => click('[data-profile="easierToOperate"]'),
+      () => api().applyProfile('easierToOperate'),
+    ],
     ['the language', () => chooseLanguage('fr'), () => api().setLocale('fr')],
     [
       'the position reset',
@@ -822,8 +867,8 @@ describe('one action path (ARCH-07)', () => {
 
   it('fires profileApplied only for applying, not for taking back', () => {
     api().open({});
-    click('[data-profile="motor"]');
-    const log = record(() => click('[data-profile="motor"]'));
+    click('[data-profile="easierToOperate"]');
+    const log = record(() => click('[data-profile="easierToOperate"]'));
     expect(log.map(([name]) => name)).toEqual(['stateChange']);
     expect(loadState(STORAGE).features.bigCursor).toBe(false);
   });

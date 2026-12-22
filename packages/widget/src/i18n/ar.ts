@@ -8,11 +8,11 @@ export const ar: Translation = {
   loading: 'جارٍ التحميل…',
   profiles: {
     h: 'ملفات التعريف',
-    visionImpaired: 'ضعف البصر',
-    motor: 'حركي',
-    cognitive: 'معرفي / مساعدة القراءة',
-    seizureSafe: 'تقليل الحركة',
-    adhd: 'اضطراب فرط الحركة / التركيز',
+    easierToSee: 'رؤية أوضح',
+    easierToOperate: 'استخدام أسهل',
+    easierToRead: 'قراءة أسهل',
+    reduceMotion: 'تقليل الحركة',
+    fewerDistractions: 'تشتيت أقل',
   },
   features: {
     h: 'إعدادات فردية',

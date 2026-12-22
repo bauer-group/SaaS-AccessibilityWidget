@@ -8,11 +8,11 @@ export const et: Translation = {
   loading: 'Laadimine…',
   profiles: {
     h: 'Profiilid',
-    visionImpaired: 'Vaegnägemine',
-    motor: 'Motoorika',
-    cognitive: 'Kognitiivne / lugemisabi',
-    seizureSafe: 'Vähenda liikumist',
-    adhd: 'ATH / keskendumine',
+    easierToSee: 'Parem nähtavus',
+    easierToOperate: 'Lihtsam kasutamine',
+    easierToRead: 'Lihtsam lugemine',
+    reduceMotion: 'Vähenda liikumist',
+    fewerDistractions: 'Vähem segavaid tegureid',
   },
   features: {
     h: 'Eraldi seaded',

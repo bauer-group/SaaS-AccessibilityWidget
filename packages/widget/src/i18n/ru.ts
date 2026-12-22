@@ -8,11 +8,11 @@ export const ru: Translation = {
   loading: 'Загрузка…',
   profiles: {
     h: 'Профили',
-    visionImpaired: 'Слабовидящие',
-    motor: 'Моторика',
-    cognitive: 'Когнитивные / помощь чтению',
-    seizureSafe: 'Уменьшить движение',
-    adhd: 'СДВГ / фокус',
+    easierToSee: 'Улучшить видимость',
+    easierToOperate: 'Упростить управление',
+    easierToRead: 'Облегчить чтение',
+    reduceMotion: 'Уменьшить движение',
+    fewerDistractions: 'Меньше отвлечений',
   },
   features: {
     h: 'Отдельные настройки',

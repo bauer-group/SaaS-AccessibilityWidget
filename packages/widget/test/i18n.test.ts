@@ -46,9 +46,9 @@ function strings(value: object, path = ''): [string, string][] {
 
 /**
  * Proper nouns, brands and numbers: the same in every language, so they
- * are no words to translate (`WCAG 1.4.12`, `TTS`, `ADHD`).
+ * are no words to translate (`WCAG 1.4.12`, `TTS`).
  */
-const PROPER_NOUNS = /\b(?:WCAG|TTS|ADHD)\b|\d+(?:\.\d+)*/g;
+const PROPER_NOUNS = /\b(?:WCAG|TTS)\b|\d+(?:\.\d+)*/g;
 
 /** A sentence: it ends like one, or has three words to translate. */
 function isSentence(text: string): boolean {
@@ -82,8 +82,8 @@ describe('translation completeness (FEAT-10)', () => {
     const sentence = ['Settings reset.', 'Loading…', 'Reset all settings', 'Thick focus ring'];
     expect(sentence.map(isSentence)).toEqual([true, true, true, true]);
     // A word or a name is the same in many languages ("Contrast" in Dutch).
-    const word = ['Contrast', 'ADHD / focus', 'Read aloud (TTS)', 'Normal'];
-    expect(word.map(isSentence)).toEqual([false, false, false, false]);
+    const word = ['Contrast', 'Read aloud (TTS)', 'Normal'];
+    expect(word.map(isSentence)).toEqual([false, false, false]);
     expect(isSentence('Sets spacing per WCAG 1.4.12.')).toBe(true);
   });
 });

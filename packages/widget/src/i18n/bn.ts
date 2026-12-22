@@ -8,11 +8,11 @@ export const bn: Translation = {
   loading: 'লোড হচ্ছে…',
   profiles: {
     h: 'প্রোফাইল',
-    visionImpaired: 'দৃষ্টিপ্রতিবন্ধী',
-    motor: 'মোটর / চলন',
-    cognitive: 'জ্ঞানীয় / পাঠ সহায়তা',
-    seizureSafe: 'গতি কমান',
-    adhd: 'ADHD / মনোনিবেশ',
+    easierToSee: 'সহজে দেখুন',
+    easierToOperate: 'সহজে ব্যবহার করুন',
+    easierToRead: 'সহজে পড়ুন',
+    reduceMotion: 'গতি কমান',
+    fewerDistractions: 'মনোযোগ বিক্ষেপ কমান',
   },
   features: {
     h: 'একক সেটিংস',

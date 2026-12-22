@@ -8,11 +8,11 @@ export const ga: Translation = {
   loading: 'Á lódáil…',
   profiles: {
     h: 'Próifílí',
-    visionImpaired: 'Lagú radhairc',
-    motor: 'Scileanna mótair',
-    cognitive: 'Cognaíoch / cabhair léitheoireachta',
-    seizureSafe: 'Laghdaigh gluaiseacht',
-    adhd: 'ADHD / fócas',
+    easierToSee: 'Níos éasca le feiceáil',
+    easierToOperate: 'Níos éasca le húsáid',
+    easierToRead: 'Níos éasca le léamh',
+    reduceMotion: 'Laghdaigh gluaiseacht',
+    fewerDistractions: 'Níos lú cur isteach',
   },
   features: {
     h: 'Socruithe aonair',

@@ -8,11 +8,11 @@ export const mt: Translation = {
   loading: 'Qed jitgħabba…',
   profiles: {
     h: 'Profili',
-    visionImpaired: 'Vista dgħajfa',
-    motor: 'Ħiliet motorji',
-    cognitive: 'Konjittiv / għajnuna fil-qari',
-    seizureSafe: 'Naqqas il-moviment',
-    adhd: 'ADHD / konċentrazzjoni',
+    easierToSee: 'Viżibbiltà aħjar',
+    easierToOperate: 'Użu aktar faċli',
+    easierToRead: 'Qari aktar faċli',
+    reduceMotion: 'Naqqas il-moviment',
+    fewerDistractions: 'Inqas distrazzjonijiet',
   },
   features: {
     h: 'Issettjar individwali',

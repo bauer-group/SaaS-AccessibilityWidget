@@ -8,11 +8,11 @@ export const ur: Translation = {
   loading: 'لوڈ ہو رہا ہے…',
   profiles: {
     h: 'پروفائلز',
-    visionImpaired: 'کمزور بینائی',
-    motor: 'حرکی',
-    cognitive: 'ذہنی / پڑھنے کی مدد',
-    seizureSafe: 'حرکت کم کریں',
-    adhd: 'ADHD / توجہ',
+    easierToSee: 'آسانی سے دیکھیں',
+    easierToOperate: 'آسانی سے استعمال کریں',
+    easierToRead: 'آسانی سے پڑھیں',
+    reduceMotion: 'حرکت کم کریں',
+    fewerDistractions: 'خلل کم کریں',
   },
   features: {
     h: 'انفرادی ترتیبات',

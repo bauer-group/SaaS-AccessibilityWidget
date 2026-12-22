@@ -83,7 +83,8 @@ export const en = {
     i18nB:
       'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu. Every official EU language is included; most translations have had no native-speaker review yet — corrections welcome.',
     profilesT: 'Curated profiles',
-    profilesB: 'Five one-click presets bundle the right features for real needs.',
+    profilesB:
+      'Five one-click presets, each named for what it does, bundle the right features for real needs.',
     lightT: 'Lightweight by design',
     lightB:
       'A ~8 KB loader — smaller than most analytics snippets. The heavier core is lazy-loaded on demand and budget-enforced at build time.',
@@ -96,16 +97,16 @@ export const en = {
     lead: 'One click activates a curated set of features via <code>AccessibilityWidget.applyProfile()</code>. Changes are <strong>visible immediately</strong> on this page and persist.',
     footnote:
       'No matching profile? <button type="button" class="link-btn" data-action="open">Pick every feature individually →</button>',
-    visionLabel: 'Low vision',
-    visionHint: 'Larger text · High contrast · Highlight links',
-    motorLabel: 'Motor',
-    motorHint: 'Big cursor · Animations paused · Thick focus',
-    cognitiveLabel: 'Cognitive',
-    cognitiveHint: 'Readable font · Line spacing · Reading guide',
-    seizureLabel: 'Reduce motion',
-    seizureHint: 'Animations paused · Grayscale',
-    adhdLabel: 'ADHD',
-    adhdHint: 'Reading mask · Animations paused · Focus ring',
+    seeLabel: 'Easier to see',
+    seeHint: 'Larger text · High contrast · Highlight links',
+    operateLabel: 'Easier to operate',
+    operateHint: 'Big cursor · Animations paused · Thick focus',
+    readLabel: 'Easier to read',
+    readHint: 'Readable font · Line spacing · Reading guide',
+    motionLabel: 'Reduce motion',
+    motionHint: 'Animations paused · Grayscale',
+    distractLabel: 'Fewer distractions',
+    distractHint: 'Reading mask · Animations paused · Focus ring',
   },
 
   trial: {

@@ -5,6 +5,7 @@
  */
 import {
   isLocale,
+  LEGACY_PROFILE_IDS,
   POSITIONS,
   PROFILE_IDS,
   type FeatureId,
@@ -48,7 +49,8 @@ let panel: PanelHandle | null = null;
 /** The config the open panel was opened with: in force for every action while it is open. */
 let panelConfig: ResolvedConfig | null = null;
 let lastTrigger: HTMLElement | null = null;
-let warnedBlind = false;
+/** Profile IDs applyProfile() warned about with debug, each once per page. */
+const warned = new Set<string>();
 /** Set while dispatch() stops read aloud itself: the end of reading then dispatches nothing. */
 let stopping = false;
 
@@ -228,6 +230,13 @@ function setting(
 const clamp = (v: number, max: number): string =>
   `${Math.min(Math.max(0, v), Math.max(0, max - 48))}px`;
 
+/** With `debug`, warn about the profile ID `id`, once per page (FEAT-04). */
+function warnOnce(debug: boolean, id: string, message: string): void {
+  if (!debug || warned.has(id)) return;
+  warned.add(id);
+  console.warn(`[aw] core.applyProfile: ${message}`);
+}
+
 /**
  * Show the FAB where `s` puts it: at its free position, clamped into the
  * viewport as the loader does, else in its chosen corner or the
@@ -287,18 +296,19 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
     }
     case 'profile': {
       const { id } = action;
-      if (!(PROFILE_IDS as readonly string[]).includes(id)) {
-        // FEAT-04: 2.0 removed "blind" (deprecated since 1.6). With debug, a
-        // host still calling it learns why once, not on every call.
-        const blind = id === 'blind';
-        if (cfg.debug && !(blind && warnedBlind)) {
-          if (blind) warnedBlind = true;
-          const why = blind ? '"blind" was removed in 2.0' : `unknown profile "${id}"`;
-          console.warn(`[aw] core.applyProfile: ${why}; ignoring`);
-        }
+      // FEAT-04: a 1.x ID is a deprecated alias of the preset 2.0 renamed it
+      // to; the event and the stored state carry the new ID.
+      const i = (LEGACY_PROFILE_IDS as readonly string[]).indexOf(id);
+      const profile = (i < 0 ? id : PROFILE_IDS[i]) as ProfileId;
+      if (!PROFILE_IDS.includes(profile)) {
+        // 2.0 removed "blind" (deprecated since 1.6): a host still calling it
+        // learns why once, not on every call.
+        if (id === 'blind') warnOnce(cfg.debug, id, '"blind" was removed in 2.0; ignoring');
+        else if (cfg.debug)
+          console.warn(`[aw] core.applyProfile: unknown profile "${id}"; ignoring`);
         return false;
       }
-      const profile = id as ProfileId;
+      if (i >= 0) warnOnce(cfg.debug, id, `"${id}" is deprecated, use "${profile}"`);
       // The preset skips features the host has disabled. A panel button
       // toggles; the API applies, and applying an applied profile changes
       // nothing.

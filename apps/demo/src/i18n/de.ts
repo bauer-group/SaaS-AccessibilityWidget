@@ -80,7 +80,8 @@ export const de: Dict = {
     i18nB:
       'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
     profilesT: 'Kuratierte Profile',
-    profilesB: 'Fünf Ein-Klick-Presets bündeln die passenden Features für echte Bedürfnisse.',
+    profilesB:
+      'Fünf Ein-Klick-Presets, jedes nach seiner Wirkung benannt, bündeln die passenden Features für echte Bedürfnisse.',
     lightT: 'Leichtgewichtig per Design',
     lightB:
       'Ein ~8 KB Loader — kleiner als die meisten Analytics-Snippets. Der schwerere Core wird bei Bedarf nachgeladen und ist beim Build budget-gedeckelt.',
@@ -93,16 +94,16 @@ export const de: Dict = {
     lead: 'Ein Klick aktiviert ein kuratiertes Set aus Features via <code>AccessibilityWidget.applyProfile()</code>. Änderungen sind <strong>sofort sichtbar</strong> auf dieser Seite und persistieren.',
     footnote:
       'Kein passendes Profil? <button type="button" class="link-btn" data-action="open">Alle Features einzeln wählen →</button>',
-    visionLabel: 'Sehbehinderung',
-    visionHint: 'Größere Schrift · Hoher Kontrast · Links hervorheben',
-    motorLabel: 'Motorik',
-    motorHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
-    cognitiveLabel: 'Kognition',
-    cognitiveHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
-    seizureLabel: 'Weniger Bewegung',
-    seizureHint: 'Animationen pausiert · Graustufen',
-    adhdLabel: 'ADHS',
-    adhdHint: 'Lesemaske · Animationen pausiert · Fokusring',
+    seeLabel: 'Besser sehen',
+    seeHint: 'Größere Schrift · Hoher Kontrast · Links hervorheben',
+    operateLabel: 'Leichter bedienen',
+    operateHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
+    readLabel: 'Besser lesen',
+    readHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
+    motionLabel: 'Weniger Bewegung',
+    motionHint: 'Animationen pausiert · Graustufen',
+    distractLabel: 'Weniger Ablenkung',
+    distractHint: 'Lesemaske · Animationen pausiert · Fokusring',
   },
 
   trial: {

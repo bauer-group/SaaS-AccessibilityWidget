@@ -110,7 +110,7 @@ const STORED: [name: string, stored: string, config?: WidgetConfig][] = [
       fabCorner: 'top-left',
       fabPosition: { x: 12, y: 34 },
       ttsRate: 1.25,
-      profileUndo: { visionImpaired: { fontSize: false, fontSizeLevel: 1, contrastMode: 'off' } },
+      profileUndo: { easierToSee: { fontSize: false, fontSizeLevel: 1, contrastMode: 'off' } },
     }),
   ],
   [
@@ -202,6 +202,18 @@ const STORED: [name: string, stored: string, config?: WidgetConfig][] = [
       contrastMode: '"] html{display:none}',
       fabCorner: 'top-left" onclick="x',
       locale: 'de" onerror="x',
+    }),
+  ],
+  [
+    // FEAT-04: 2.0 renamed the presets and removed "blind".
+    'saved by 1.x: undo records under the 1.x profile IDs and of blind',
+    json({
+      features: savedFeatures(['grayscale', 'pauseAnimations', 'highlightLinks']),
+      oversized: false,
+      profileUndo: {
+        seizureSafe: { grayscale: false, pauseAnimations: false },
+        blind: { highlightLinks: false },
+      },
     }),
   ],
   ['features as an array', json({ features: ['grayscale'], fontSizeLevel: 1.2 })],

@@ -8,11 +8,11 @@ export const fa: Translation = {
   loading: 'در حال بارگذاری…',
   profiles: {
     h: 'پروفایل‌ها',
-    visionImpaired: 'کم‌بینا',
-    motor: 'حرکتی',
-    cognitive: 'شناختی / کمک خواندن',
-    seizureSafe: 'کاهش حرکت',
-    adhd: 'ADHD / تمرکز',
+    easierToSee: 'دید بهتر',
+    easierToOperate: 'کاربری آسان‌تر',
+    easierToRead: 'خواندن آسان‌تر',
+    reduceMotion: 'کاهش حرکت',
+    fewerDistractions: 'حواس‌پرتی کمتر',
   },
   features: {
     h: 'تنظیمات جداگانه',

@@ -8,11 +8,11 @@ export const vi: Translation = {
   loading: 'Đang tải…',
   profiles: {
     h: 'Hồ sơ',
-    visionImpaired: 'Khiếm thị',
-    motor: 'Vận động',
-    cognitive: 'Nhận thức / hỗ trợ đọc',
-    seizureSafe: 'Giảm chuyển động',
-    adhd: 'ADHD / tập trung',
+    easierToSee: 'Dễ nhìn hơn',
+    easierToOperate: 'Dễ thao tác hơn',
+    easierToRead: 'Dễ đọc hơn',
+    reduceMotion: 'Giảm chuyển động',
+    fewerDistractions: 'Giảm xao nhãng',
   },
   features: {
     h: 'Cài đặt riêng lẻ',

@@ -8,11 +8,11 @@ export const el: Translation = {
   loading: 'Φόρτωση…',
   profiles: {
     h: 'Προφίλ',
-    visionImpaired: 'Προβλήματα όρασης',
-    motor: 'Κινητικά',
-    cognitive: 'Γνωστικά / βοήθεια ανάγνωσης',
-    seizureSafe: 'Μείωση κίνησης',
-    adhd: 'ΔΕΠΥ / εστίαση',
+    easierToSee: 'Καλύτερη ορατότητα',
+    easierToOperate: 'Ευκολότερος χειρισμός',
+    easierToRead: 'Ευκολότερη ανάγνωση',
+    reduceMotion: 'Μείωση κίνησης',
+    fewerDistractions: 'Λιγότεροι περισπασμοί',
   },
   features: {
     h: 'Επιμέρους ρυθμίσεις',

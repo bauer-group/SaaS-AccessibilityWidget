@@ -14,6 +14,7 @@ import {
   CONTRAST_MODES,
   FEATURE_IDS,
   POSITIONS,
+  LEGACY_PROFILE_IDS,
   PROFILE_IDS,
   type WidgetState,
 } from '../types/widget.js';
@@ -155,17 +156,18 @@ export function sanitizeState(raw: unknown, initial?: unknown): WidgetState {
   }
   // FEAT-04: the values a profile replaced flow back into the state when it
   // is taken back, so they get the same checks: known profiles, known
-  // features and levels, valid values.
+  // features and levels, valid values. A record stored under a profile's
+  // 1.x ID moves to its 2.0 ID; one of the removed "blind" goes.
   const undo = p.profileUndo as Rec;
   if (undo && typeof undo === 'object') {
     const out: Record<string, Rec> = (s.profileUndo = {});
-    for (const id of PROFILE_IDS) {
-      const src = undo[id] as Rec;
-      if (!src || typeof src !== 'object') continue;
+    PROFILE_IDS.forEach((id, i) => {
+      const src = (undo[id] || undo[LEGACY_PROFILE_IDS[i]!]) as Rec;
+      if (!src || typeof src !== 'object') return;
       const snap: Rec = (out[id] = {});
       for (const f of FEATURE_IDS) if (f in src) snap[f] = !!src[f];
       copyFields(LEVELS, src, snap);
-    }
+    });
   }
   return s;
 }

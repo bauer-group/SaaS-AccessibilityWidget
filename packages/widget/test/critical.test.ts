@@ -22,7 +22,7 @@ describe('CRITICAL_CSS', () => {
     ]);
   });
 
-  // The visionImpaired profile (fontSizeLevel 1.4) once exploded the panel
+  // The easierToSee profile (fontSizeLevel 1.4) once exploded the panel
   // layout. The widget's own UI counter-zooms back to 100 %.
   it('keeps the panel, FAB and overlays at 100 % while the host is zoomed', () => {
     const css = CRITICAL_CSS;

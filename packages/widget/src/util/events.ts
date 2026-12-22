@@ -19,6 +19,7 @@ export interface WidgetEventMap {
   stateChange: { state: WidgetState; source: WidgetEventSource };
   open: { trigger?: HTMLElement | null; source: WidgetEventSource };
   close: { source: WidgetEventSource };
+  /** `profile` is the 2.0 ID, also when the preset was applied by its 1.x ID. */
   profileApplied: { profile: ProfileId; state: WidgetState; source: WidgetEventSource };
   localeChanged: { locale: Locale; source: WidgetEventSource };
   reset: { source: WidgetEventSource };

@@ -23,7 +23,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     await emulateMedia({ forcedColors: 'active' });
     const host = await mountWidget({
       state: {
-        // grayscale + fontSize on; the motor profile applied.
+        // grayscale + fontSize on; the easierToOperate profile applied.
         features: {
           grayscale: true,
           fontSize: true,
@@ -82,10 +82,10 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
 
     const on = panel.querySelector('[data-feature="grayscale"]')!;
     const off = panel.querySelector('[data-feature="invertColors"]')!;
-    const motor = panel.querySelector('[data-profile="motor"]')!;
+    const easierToOperate = panel.querySelector('[data-profile="easierToOperate"]')!;
     expect(on.classList.contains('is-on')).toBe(true);
-    expect(motor.getAttribute('aria-pressed')).toBe('true');
-    for (const el of [on, motor]) {
+    expect(easierToOperate.getAttribute('aria-pressed')).toBe('true');
+    for (const el of [on, easierToOperate]) {
       expect(style(host, el).backgroundColor).toBe(highlight);
       expect(style(host, el).color).toBe(highlightText);
     }

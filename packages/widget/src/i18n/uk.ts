@@ -8,11 +8,11 @@ export const uk: Translation = {
   loading: 'Завантаження…',
   profiles: {
     h: 'Профілі',
-    visionImpaired: 'Слабозорі',
-    motor: 'Моторика',
-    cognitive: 'Когнітивні / допомога читанню',
-    seizureSafe: 'Зменшення руху',
-    adhd: 'СДУГ / фокус',
+    easierToSee: 'Краща видимість',
+    easierToOperate: 'Легше керування',
+    easierToRead: 'Легше читання',
+    reduceMotion: 'Зменшення руху',
+    fewerDistractions: 'Менше відволікань',
   },
   features: {
     h: 'Окремі налаштування',

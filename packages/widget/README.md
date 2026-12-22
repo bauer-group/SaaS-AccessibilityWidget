@@ -214,8 +214,19 @@ In the panel, on/off features are switches; `fontSize`, `lineHeight` and `letter
 
 ## Profiles
 
-Presets activate several features at once: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (labelled "Reduce motion" since 1.6), `adhd`.
+Presets activate several features at once. Since 2.0 each is named for what it does, not for a disability or condition:
+
+| ID                  | Panel label        | Switches on                                                                          | 1.x ID (deprecated) |
+| ------------------- | ------------------ | ------------------------------------------------------------------------------------ | ------------------- |
+| `easierToSee`       | Easier to see      | `fontSize` (1.4), `contrast` (`high`), `highlightLinks`, `focusOutline`, `bigCursor` | `visionImpaired`    |
+| `easierToOperate`   | Easier to operate  | `bigCursor`, `focusOutline`, `pauseAnimations`                                       | `motor`             |
+| `easierToRead`      | Easier to read     | `dyslexiaFont`, `lineHeight` (1.8), `letterSpacing` (0.05), `readingGuide`           | `cognitive`         |
+| `reduceMotion`      | Reduce motion      | `pauseAnimations`, `grayscale`                                                       | `seizureSafe`       |
+| `fewerDistractions` | Fewer distractions | `readingMask`, `pauseAnimations`, `focusOutline`                                     | `adhd`              |
+
 (Features disabled via `disabledFeatures` are not activated by profiles.)
+
+`applyProfile()` still accepts the 1.x IDs as deprecated aliases: they apply the renamed preset, the `profileApplied` event and `WidgetState.profileUndo` carry the new ID, and with `debug: true` each alias logs a `console.warn` once per page. A later major release removes them. An undo record stored under a 1.x ID moves to the new ID when the settings load ([migration guide](../../docs/migration.md#profiles-named-for-what-they-do)).
 
 In the panel a profile is a toggle: pressed (`aria-pressed`) while all its settings are in force, and pressing it again restores the settings its activation changed — except those another pressed profile also uses. The replaced values persist in `WidgetState.profileUndo`. `applyProfile()` only applies; applying an applied profile changes nothing.
 
@@ -248,7 +259,7 @@ In the panel a profile is a toggle: pressed (`aria-pressed`) while all its setti
 window.AccessibilityWidget.set('fontSize', true);
 
 // Apply a profile
-await window.AccessibilityWidget.applyProfile('visionImpaired');
+await window.AccessibilityWidget.applyProfile('easierToSee');
 
 // Switch language (no reload, panel re-renders)
 await window.AccessibilityWidget.setLocale('fr');
@@ -526,8 +537,19 @@ Im Panel sind An/Aus-Features Schalter; `fontSize`, `lineHeight` und `letterSpac
 
 ### Profile
 
-Voreinstellungen aktivieren mehrere Features gleichzeitig: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (seit 1.6 beschriftet als „Weniger Bewegung“), `adhd`.
+Voreinstellungen aktivieren mehrere Features gleichzeitig. Seit 2.0 heißt jede nach dem, was sie tut, nicht nach einer Behinderung oder Erkrankung:
+
+| ID                  | Beschriftung im Panel | Schaltet ein                                                                         | ID in 1.x (veraltet) |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------ | -------------------- |
+| `easierToSee`       | Besser sehen          | `fontSize` (1.4), `contrast` (`high`), `highlightLinks`, `focusOutline`, `bigCursor` | `visionImpaired`     |
+| `easierToOperate`   | Leichter bedienen     | `bigCursor`, `focusOutline`, `pauseAnimations`                                       | `motor`              |
+| `easierToRead`      | Besser lesen          | `dyslexiaFont`, `lineHeight` (1.8), `letterSpacing` (0.05), `readingGuide`           | `cognitive`          |
+| `reduceMotion`      | Weniger Bewegung      | `pauseAnimations`, `grayscale`                                                       | `seizureSafe`        |
+| `fewerDistractions` | Weniger Ablenkung     | `readingMask`, `pauseAnimations`, `focusOutline`                                     | `adhd`               |
+
 (Deaktivierte Features via `disabledFeatures` werden von Profilen nicht aktiviert.)
+
+`applyProfile()` akzeptiert die IDs aus 1.x weiterhin als veraltete Aliase: Sie wenden das umbenannte Preset an, das Event `profileApplied` und `WidgetState.profileUndo` tragen die neue ID, und mit `debug: true` schreibt jeder Alias einmal pro Seite eine `console.warn`. Ein späteres Major-Release entfernt sie. Ein unter einer ID aus 1.x gespeicherter Undo-Eintrag zieht beim Laden der Einstellungen auf die neue ID um ([Migrationsleitfaden](../../docs/migration.md#profile-nach-ihrer-wirkung-benannt)).
 
 Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle seine Einstellungen gelten, und ein erneuter Druck stellt die Einstellungen wieder her, die seine Aktivierung geändert hat — außer denen, die ein anderes gedrücktes Profil ebenfalls nutzt. Die ersetzten Werte stehen persistent in `WidgetState.profileUndo`. `applyProfile()` wendet nur an; ein bereits angewendetes Profil erneut anzuwenden ändert nichts.
 
@@ -560,7 +582,7 @@ Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle
 window.AccessibilityWidget.set('fontSize', true);
 
 // Profil anwenden
-await window.AccessibilityWidget.applyProfile('visionImpaired');
+await window.AccessibilityWidget.applyProfile('easierToSee');
 
 // Sprache wechseln (ohne Reload, Panel rerendert)
 await window.AccessibilityWidget.setLocale('fr');

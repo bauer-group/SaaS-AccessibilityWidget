@@ -136,7 +136,7 @@ window.AccessibilityWidgetConfig = {
 };
 
 // API — imperative, after the script has loaded
-await AccessibilityWidget.applyProfile('visionImpaired');
+await AccessibilityWidget.applyProfile('easierToSee');
 await AccessibilityWidget.setLocale('ja');
 AccessibilityWidget.setPosition({ x: 40, y: 200 });
 AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // keep it local
@@ -316,7 +316,7 @@ window.AccessibilityWidgetConfig = {
 };
 
 // API — imperativ, nachdem das Script geladen ist
-await AccessibilityWidget.applyProfile('visionImpaired');
+await AccessibilityWidget.applyProfile('easierToSee');
 await AccessibilityWidget.setLocale('ja');
 AccessibilityWidget.setPosition({ x: 40, y: 200 });
 AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // lokal halten

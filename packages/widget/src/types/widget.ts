@@ -28,13 +28,32 @@ export const CONTRAST_MODES = ['off', 'high', 'dark', 'invert'] as const;
 export type ContrastMode = (typeof CONTRAST_MODES)[number];
 
 /**
- * Profile presets. `seizureSafe` is labelled "Reduce motion" in the panel
- * since 1.6 (pauses animations, removes colour). 2.0 removed `blind`
- * (FEAT-04, deprecated since 1.6): it only switched visual aids, which a
- * screen reader user does not need.
+ * Profile presets, named since 2.0 for what they do, not for a disability
+ * or condition (FEAT-04). 2.0 removed `blind` (deprecated since 1.6): it
+ * only switched visual aids, which a screen reader user does not need.
  */
-export const PROFILE_IDS = ['visionImpaired', 'motor', 'cognitive', 'seizureSafe', 'adhd'] as const;
+export const PROFILE_IDS = [
+  'easierToSee',
+  'easierToOperate',
+  'easierToRead',
+  'reduceMotion',
+  'fewerDistractions',
+] as const;
 export type ProfileId = (typeof PROFILE_IDS)[number];
+
+/**
+ * The 1.x IDs of the presets, in `PROFILE_IDS` order: deprecated aliases
+ * since 2.0 (FEAT-04). `applyProfile()` accepts them (with `debug`, it
+ * warns once per page), and a stored undo record under one moves to the
+ * new ID. A later major removes them.
+ */
+export const LEGACY_PROFILE_IDS = [
+  'visionImpaired',
+  'motor',
+  'cognitive',
+  'seizureSafe',
+  'adhd',
+] as const;
 
 export const POSITIONS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'] as const;
 export type Position = (typeof POSITIONS)[number];
@@ -349,7 +368,7 @@ export interface ProfilePreset {
 export declare const DEFAULT_STATE: WidgetState;
 
 export const PROFILES: Record<ProfileId, ProfilePreset> = {
-  visionImpaired: {
+  easierToSee: {
     features: {
       fontSize: true,
       contrast: true,
@@ -360,10 +379,10 @@ export const PROFILES: Record<ProfileId, ProfilePreset> = {
     fontSizeLevel: 1.4,
     contrastMode: 'high',
   },
-  motor: {
+  easierToOperate: {
     features: { bigCursor: true, focusOutline: true, pauseAnimations: true },
   },
-  cognitive: {
+  easierToRead: {
     features: {
       dyslexiaFont: true,
       lineHeight: true,
@@ -373,10 +392,10 @@ export const PROFILES: Record<ProfileId, ProfilePreset> = {
     lineHeightLevel: 1.8,
     letterSpacingLevel: 0.05,
   },
-  seizureSafe: {
+  reduceMotion: {
     features: { pauseAnimations: true, grayscale: true },
   },
-  adhd: {
+  fewerDistractions: {
     features: { readingMask: true, pauseAnimations: true, focusOutline: true },
   },
 };

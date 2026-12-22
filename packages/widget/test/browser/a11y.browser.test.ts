@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AxeResults } from 'axe-core';
-import { CONTRAST_MODES, type WidgetState } from '../../src/types/index.js';
+import { CONTRAST_MODES, PROFILES, type WidgetState } from '../../src/types/index.js';
 import { emulateMedia, mountWidget, nextFrame, runAxe, stubSpeech, type Host } from './helpers.js';
 
 /**
@@ -38,7 +38,7 @@ async function expectClean(host: Host, panel: HTMLElement): Promise<void> {
   expect(result.passes.length).toBeGreaterThan(0);
 }
 
-/** Features switched on, a stepper at its top end, the motor profile pressed. */
+/** Features switched on, a stepper at its top end, the easierToOperate profile pressed. */
 const BUSY: Partial<WidgetState> = {
   features: {
     fontSize: true,
@@ -59,6 +59,16 @@ const BUSY: Partial<WidgetState> = {
   letterSpacingLevel: 0.12,
   saturationLevel: 2,
 };
+
+/** Every profile preset in force at once (FEAT-04). */
+const ALL_PROFILES = Object.values(PROFILES).reduce<Partial<WidgetState>>(
+  (state, preset) => ({
+    ...state,
+    ...preset,
+    features: { ...state.features!, ...preset.features },
+  }),
+  { features: {} as WidgetState['features'] },
+);
 
 const NAV_BODY =
   '<header><p>Logo</p></header><nav aria-label="Main"><a href="#a">A</a></nav>' +
@@ -120,8 +130,18 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
   it('features on, steppers at their end, a profile pressed', async () => {
     const host = await mountWidget({ state: BUSY });
     const panel = await host.openPanel();
-    expect(panel.querySelector('[data-profile="motor"]')!.getAttribute('aria-pressed')).toBe(
-      'true',
+    expect(
+      panel.querySelector('[data-profile="easierToOperate"]')!.getAttribute('aria-pressed'),
+    ).toBe('true');
+    await expectClean(host, panel);
+  });
+
+  it('every profile pressed, each named for what it does', async () => {
+    const host = await mountWidget({ state: ALL_PROFILES });
+    const panel = await host.openPanel();
+    const pressed = panel.querySelectorAll('[data-profile][aria-pressed="true"]');
+    expect(Array.from(pressed, (b) => b.getAttribute('data-profile'))).toEqual(
+      Object.keys(PROFILES),
     );
     await expectClean(host, panel);
   });

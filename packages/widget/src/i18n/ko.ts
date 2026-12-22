@@ -8,11 +8,11 @@ export const ko: Translation = {
   loading: '불러오는 중…',
   profiles: {
     h: '프로필',
-    visionImpaired: '시각 장애',
-    motor: '운동 / 지체',
-    cognitive: '인지 / 읽기 보조',
-    seizureSafe: '동작 줄이기',
-    adhd: 'ADHD / 집중',
+    easierToSee: '잘 보이게 하기',
+    easierToOperate: '쉽게 조작하기',
+    easierToRead: '쉽게 읽기',
+    reduceMotion: '동작 줄이기',
+    fewerDistractions: '방해 요소 줄이기',
   },
   features: {
     h: '개별 설정',

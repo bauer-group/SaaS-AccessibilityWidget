@@ -127,6 +127,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // V2-02 (the FAB label falls back to fallbackLocale, English unless
   // configured) costs the loader 14 B with the baked digests; it fits
   // without a raise since ARCH-07 moved setPosition() into the core.
+  // FEAT-04 (2.0 names the profile presets for what they do) costs the
+  // loader 40 B: the stored-state checks know the new profile IDs and move
+  // an undo record stored under a 1.x ID to the new one, so the loader's
+  // getState() matches the core's. It fits without a raise, as V2-02 does.
   'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 846 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
@@ -174,7 +178,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +41 B for V2-02: resolveConfig() passes fallbackLocale to the shared
   // locale rule, which falls back to English, and with debug warns about
   // an unsupported value.
-  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 4 },
+  // +55 B for FEAT-04 (2.0 names the profile presets for what they do):
+  // the 1.x IDs as aliases with a once-per-page debug warning, and the
+  // move of an undo record stored under a 1.x ID; removing "blind" had
+  // saved 39 B.
+  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 59 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

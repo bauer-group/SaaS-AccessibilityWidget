@@ -42,7 +42,7 @@ export async function useApi(): Promise<WidgetState | null> {
   aw.close();
   await aw.set('fontSize', true);
   await aw.set('contrastMode', 'dark');
-  const applied: boolean = await aw.applyProfile('visionImpaired');
+  const applied: boolean = await aw.applyProfile('easierToSee');
   const switched: boolean = await aw.setLocale('fr');
   await aw.setPosition({ x: 40, y: 200 });
   await aw.setPosition(null);
@@ -75,6 +75,10 @@ document.addEventListener('accessibility-widget:profileApplied', (e) => {
   const state: WidgetState = e.detail.state;
   return [profile, state];
 });
+// Profile IDs name what a preset does since 2.0 (FEAT-04).
+export const reduced: ProfileId = 'reduceMotion';
+// @ts-expect-error a 1.x ID is an alias applyProfile() accepts, no ProfileId
+export const seizureSafe: ProfileId = 'seizureSafe';
 document.addEventListener('accessibility-widget:localeChanged', (e) => {
   const locale: Locale = e.detail.locale;
   return locale;
