@@ -397,6 +397,11 @@ button.aw-feat:hover,
 .aw-feat.is-on .aw-feat-icon {
   color: #003c73;
 }
+/* "Align text" names the right edge in right-to-left languages: so does
+   its icon. */
+[dir='rtl'] [data-feature='textAlign'] .aw-feat-icon svg {
+  transform: scaleX(-1);
+}
 .aw-feat-label {
   align-self: stretch;
   min-height: 0;

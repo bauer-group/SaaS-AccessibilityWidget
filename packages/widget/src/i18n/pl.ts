@@ -20,6 +20,7 @@ export const pl: Translation = {
     lineHeight: 'Wysokość linii',
     letterSpacing: 'Odstępy między literami',
     textSpacing: 'Odstępy w tekście',
+    textAlign: 'Wyrównaj tekst do lewej',
     contrast: 'Kontrast',
     grayscale: 'Skala szarości',
     saturation: 'Nasycenie',
@@ -41,6 +42,7 @@ export const pl: Translation = {
     letterSpacing: 'Dodaje odstęp między literami, co ułatwia czytanie.',
     textSpacing:
       'Ustawia odstępy między wierszami, akapitami, literami i słowami zgodnie z WCAG 1.4.12.',
+    textAlign: 'Wyrównuje tekst do początku każdego wiersza zamiast go justować lub wyśrodkowywać.',
     contrast: 'Przełącza między kontrastem normalnym, wysokim, ciemnym i odwróconym.',
     grayscale: 'Usuwa kolory — pomaga przy nadwrażliwości na światło.',
     saturation: 'Zmniejsza lub zwiększa nasycenie kolorów strony.',

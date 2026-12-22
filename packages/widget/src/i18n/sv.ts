@@ -20,6 +20,7 @@ export const sv: Translation = {
     lineHeight: 'Radavstånd',
     letterSpacing: 'Bokstavsavstånd',
     textSpacing: 'Textavstånd',
+    textAlign: 'Vänsterjustera text',
     contrast: 'Kontrast',
     grayscale: 'Gråskala',
     saturation: 'Mättnad',
@@ -40,6 +41,8 @@ export const sv: Translation = {
     lineHeight: 'Ökar det lodräta avståndet mellan raderna.',
     letterSpacing: 'Lägger till avstånd mellan bokstäverna för enklare läsning.',
     textSpacing: 'Ställer in rad-, stycke-, bokstavs- och ordavstånd enligt WCAG 1.4.12.',
+    textAlign:
+      'Justerar texten mot början av varje rad i stället för att marginaljustera eller centrera den.',
     contrast: 'Växlar mellan normal, hög, mörk och inverterad kontrast.',
     grayscale: 'Tar bort färger — till hjälp vid ljuskänslighet.',
     saturation: 'Sänker eller höjer färgmättnaden på sidan.',

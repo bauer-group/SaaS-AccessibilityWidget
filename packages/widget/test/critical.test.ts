@@ -32,6 +32,13 @@ describe('CRITICAL_CSS', () => {
     }
   });
 
+  // FEAT-14: running text to the start of the line, not the panel's text.
+  it('aligns running text to the start, never in the panel', () => {
+    expect(CRITICAL_CSS).toContain(
+      'html[data-aw-text-align] :where(:is(p,li,dd,dt,blockquote,figcaption,caption,h1,h2,h3,h4,h5,h6):not([data-aw-panel] *)){text-align:start!important}',
+    );
+  });
+
   // FEAT-14: content images go transparent, background images go; the
   // widget's own UI keeps both.
   it('hides images and background images outside the widget UI', () => {

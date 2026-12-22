@@ -34,6 +34,12 @@ export const FEATURE_ICONS: Record<FeatureId, SvgIconOptions> = {
     stroke: true,
     paths: [{ d: 'M13 4v16M17 4v16M19 4H9.5a4.5 4.5 0 0 0 0 9H13' }],
   },
+  // Lucide "align-left" (text-align-start), mirrored in a right-to-left
+  // panel (widget.css).
+  textAlign: {
+    stroke: true,
+    paths: [{ d: 'M21 6H3M15 12H3M17 18H3' }],
+  },
   contrast: {
     stroke: true,
     paths: [

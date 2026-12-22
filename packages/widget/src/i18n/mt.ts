@@ -20,6 +20,7 @@ export const mt: Translation = {
     lineHeight: 'Spazju bejn il-linji',
     letterSpacing: 'Spazju bejn l-ittri',
     textSpacing: 'Spazjar tat-test',
+    textAlign: 'Allinja t-test lejn ix-xellug',
     contrast: 'Kuntrast',
     grayscale: 'Skala tal-griż',
     saturation: 'Saturazzjoni',
@@ -41,6 +42,7 @@ export const mt: Translation = {
     letterSpacing: 'Iżid l-ispazju bejn l-ittri biex il-qari jkun eħfef.',
     textSpacing:
       'Jissettja l-ispazju bejn il-linji, il-paragrafi, l-ittri u l-kliem skont WCAG 1.4.12.',
+    textAlign: "Jallinja t-test mal-bidu ta' kull linja minflok jiġġustifikah jew iċċentrah.",
     contrast: 'Jaqleb bejn kuntrast normali, għoli, skur u maqlub.',
     grayscale: 'Ineħħi l-kulur — utli għal min hu sensittiv għad-dawl.',
     saturation: 'Inaqqas jew iżid is-saturazzjoni tal-kuluri tal-paġna.',

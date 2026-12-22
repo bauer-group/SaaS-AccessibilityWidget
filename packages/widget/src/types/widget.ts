@@ -5,6 +5,7 @@ export const FEATURE_IDS = [
   'lineHeight',
   'letterSpacing',
   'textSpacing',
+  'textAlign',
   'contrast',
   'grayscale',
   'saturation',

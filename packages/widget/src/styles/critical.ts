@@ -37,6 +37,14 @@ const IN_UI = `:is(${WIDGET_UI}) *`;
 const TEXT =
   ':where(:is(p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a):not([data-aw-panel] *))';
 
+/**
+ * Blocks of running text for the alignment rule: paragraphs, list items,
+ * headings, quotes and captions, not table cells. Specificity 0, and never
+ * the text of the widget panel.
+ */
+const PROSE =
+  ':where(:is(p,li,dd,dt,blockquote,figcaption,caption,h1,h2,h3,h4,h5,h6):not([data-aw-panel] *))';
+
 /** Elements that get the readable font: text and form controls, minus icons and code. */
 const READABLE =
   ':where(:is(body,p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a,button,input,select,textarea)' +
@@ -71,6 +79,10 @@ export const HOST_CSS: string =
   // spacing 2 em; its line height + letter spacing come via the rules above.
   `html[data-aw-text-spacing] ${TEXT}{word-spacing:.16em!important}` +
   'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}' +
+  // Align text (FEAT-14; WCAG 1.4.8 asks for text that is not justified):
+  // running text starts at the start of each line, left or right with the
+  // direction, whether the page justifies or centres it.
+  `html[data-aw-text-align] ${PROSE}{text-align:start!important}` +
   // Colour (PLAT-03): ONE filter chain whose parts default to identity, so
   // contrast, grayscale and inversion combine instead of overwriting each
   // other. Contrast runs first: inverted, its white pivot becomes a black

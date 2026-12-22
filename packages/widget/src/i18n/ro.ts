@@ -20,6 +20,7 @@ export const ro: Translation = {
     lineHeight: 'Înălțime rând',
     letterSpacing: 'Spațiere caractere',
     textSpacing: 'Spațiere text',
+    textAlign: 'Aliniază textul la stânga',
     contrast: 'Contrast',
     grayscale: 'Tonuri de gri',
     saturation: 'Saturație',
@@ -41,6 +42,8 @@ export const ro: Translation = {
     letterSpacing: 'Adaugă spațiu între litere pentru o citire mai ușoară.',
     textSpacing:
       'Setează spațierea rândurilor, paragrafelor, literelor și cuvintelor conform WCAG 1.4.12.',
+    textAlign:
+      'Aliniază textul la începutul fiecărui rând în loc să-l justifice sau să-l centreze.',
     contrast: 'Comută între contrast normal, ridicat, întunecat și inversat.',
     grayscale: 'Elimină culorile — util în caz de sensibilitate la lumină.',
     saturation: 'Scade sau crește saturația culorilor paginii.',

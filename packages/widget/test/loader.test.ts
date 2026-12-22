@@ -652,6 +652,7 @@ function savedByCore(on: Partial<Record<string, boolean>> = {}): WidgetState {
       lineHeight: false,
       letterSpacing: false,
       textSpacing: false,
+      textAlign: false,
       contrast: false,
       grayscale: false,
       saturation: false,

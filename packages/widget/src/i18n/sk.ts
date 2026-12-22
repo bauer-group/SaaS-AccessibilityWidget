@@ -20,6 +20,7 @@ export const sk: Translation = {
     lineHeight: 'Riadkovanie',
     letterSpacing: 'Medzery medzi písmenami',
     textSpacing: 'Medzery v texte',
+    textAlign: 'Zarovnať text vľavo',
     contrast: 'Kontrast',
     grayscale: 'Odtiene sivej',
     saturation: 'Sýtosť',
@@ -41,6 +42,7 @@ export const sk: Translation = {
     letterSpacing: 'Pridáva medzery medzi písmená pre ľahšie čítanie.',
     textSpacing:
       'Nastavuje riadkovanie a medzery medzi odsekmi, písmenami a slovami podľa WCAG 1.4.12.',
+    textAlign: 'Zarovná text k začiatku každého riadka namiesto do bloku alebo na stred.',
     contrast: 'Prepína medzi normálnym, vysokým, tmavým a invertovaným kontrastom.',
     grayscale: 'Odstraňuje farby — pomáha pri citlivosti na svetlo.',
     saturation: 'Zníži alebo zvýši sýtosť farieb stránky.',

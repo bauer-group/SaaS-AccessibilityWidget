@@ -103,7 +103,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +97 B for FEAT-14 (saturation: a step of the colour filter chain and
   // its two rules, its level in the stored-state checks and projection).
   // The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 698 },
+  // +48 B for FEAT-14 (align text: the critical CSS rule that starts
+  // running text at the line start, its attribute, the feature id). The
+  // 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 746 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
@@ -160,7 +163,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // end with the value between them, or above them where it does not fit
   // (the lines turned round by scaleY(-1)), in place of the wrap that put
   // the increase button under the row.
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 788 },
+  // +24 B for FEAT-14: the align-text icon mirrored in a right-to-left
+  // panel, where its label names the right edge.
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 812 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical
@@ -172,7 +177,8 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // read once).
   // +69 B for FEAT-14: hide images applies before first paint too.
   // +97 B for FEAT-14: saturation applies before first paint too.
-  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 673 },
+  // +39 B for FEAT-14: align text applies before first paint too.
+  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 712 },
   // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
   // bundle: init() only (config merge, loader tag, this version's CDN URL
   // and loader digest), none of the widget. 975 B when it was added.

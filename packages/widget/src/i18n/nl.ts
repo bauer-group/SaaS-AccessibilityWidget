@@ -20,6 +20,7 @@ export const nl: Translation = {
     lineHeight: 'Regelafstand',
     letterSpacing: 'Letterafstand',
     textSpacing: 'Tekstafstanden',
+    textAlign: 'Tekst links uitlijnen',
     contrast: 'Contrast',
     grayscale: 'Grijstinten',
     saturation: 'Verzadiging',
@@ -40,6 +41,8 @@ export const nl: Translation = {
     lineHeight: 'Vergroot de verticale ruimte tussen regels.',
     letterSpacing: 'Voegt ruimte tussen letters toe voor makkelijker lezen.',
     textSpacing: 'Stelt regel-, alinea-, letter- en woordafstand in volgens WCAG 1.4.12.',
+    textAlign:
+      'Lijnt tekst uit aan het begin van elke regel in plaats van uitgevuld of gecentreerd.',
     contrast: 'Wisselt tussen normaal, hoog, donker en omgekeerd contrast.',
     grayscale: 'Verwijdert kleur — handig bij lichtgevoeligheid.',
     saturation: 'Verlaagt of verhoogt de kleurverzadiging van de pagina.',

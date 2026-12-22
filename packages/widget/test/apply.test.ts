@@ -166,6 +166,7 @@ describe('applyState', () => {
         'hideImages',
         'bigCursor',
         'focusOutline',
+        'textAlign',
       ]),
     );
     expect(awAttrs()).toEqual({
@@ -176,6 +177,7 @@ describe('applyState', () => {
       'data-aw-highlight-links': '1',
       'data-aw-pause-animations': '1',
       'data-aw-hide-images': '1',
+      'data-aw-text-align': '1',
       'data-aw-big-cursor': '1',
       'data-aw-focus': '1',
     });

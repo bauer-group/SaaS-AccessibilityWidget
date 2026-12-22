@@ -73,6 +73,7 @@ describe('host page with every feature off (PLAT-02)', () => {
       'lineHeight',
       'letterSpacing',
       'textSpacing',
+      'textAlign',
       'contrast',
       'grayscale',
       'saturation',
@@ -479,6 +480,57 @@ describe('pause animations (FEAT-07)', () => {
 });
 
 const box = (r: DOMRect): string => [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+
+describe('align text (FEAT-14, WCAG 1.4.8)', () => {
+  const ALIGN_BODY =
+    '<main style="width:400px"><p id="justified" style="text-align:justify">' +
+    'Justified text that runs over several lines so that its words spread out ' +
+    'to fill every line but the last one of the paragraph.</p>' +
+    '<h1 id="centred" style="text-align:center">Centred</h1>' +
+    '<table><tr><td id="cell" style="text-align:right;width:200px">42</td></tr></table></main>';
+
+  it('starts running text at the start of the line, sparing table cells and the panel', async () => {
+    const host = await mountWidget({ body: ALIGN_BODY });
+    const align = (el: Element): string => host.win.getComputedStyle(el).textAlign;
+    const el = (id: string): HTMLElement => host.doc.getElementById(id)!;
+    const panel = await host.openPanel();
+    const label = panel.querySelector('.aw-feat-label')!;
+    const labelAlign = align(label);
+
+    await host.win.AccessibilityWidget!.set('textAlign', true);
+    expect(align(el('justified'))).toBe('start');
+    expect(align(el('centred'))).toBe('start');
+    const text = (e: Element): DOMRect => {
+      const r = host.doc.createRange();
+      r.selectNodeContents(e);
+      return r.getBoundingClientRect();
+    };
+    expect(text(el('centred')).left).toBeCloseTo(el('centred').getBoundingClientRect().left, 0);
+    expect(align(el('cell'))).toBe('right');
+    expect(align(label)).toBe(labelAlign);
+    // The first line no longer stretches: its last word ends short of the edge.
+    const range = host.doc.createRange();
+    range.selectNodeContents(el('justified'));
+    const first = range.getClientRects()[0]!;
+    expect(first.right).toBeLessThan(el('justified').getBoundingClientRect().right - 2);
+
+    await host.win.AccessibilityWidget!.set('textAlign', false);
+    expect(align(el('justified'))).toBe('justify');
+  });
+
+  it('aligns to the right on a right-to-left page', async () => {
+    const host = await mountWidget({
+      body: ALIGN_BODY,
+      lang: 'ar',
+      dir: 'rtl',
+      state: { features: { textAlign: true } as WidgetState['features'] },
+    });
+    const h1 = host.doc.getElementById('centred')!;
+    const range = host.doc.createRange();
+    range.selectNodeContents(h1);
+    expect(range.getBoundingClientRect().right).toBeCloseTo(h1.getBoundingClientRect().right, 0);
+  });
+});
 
 const RED =
   'data:image/svg+xml,' +

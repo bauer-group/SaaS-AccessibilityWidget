@@ -20,6 +20,7 @@ export const da: Translation = {
     lineHeight: 'Linjeafstand',
     letterSpacing: 'Bogstavafstand',
     textSpacing: 'Tekstafstand',
+    textAlign: 'Venstrestil tekst',
     contrast: 'Kontrast',
     grayscale: 'Gråtoner',
     saturation: 'Mætning',
@@ -40,6 +41,8 @@ export const da: Translation = {
     lineHeight: 'Øger den lodrette afstand mellem linjerne.',
     letterSpacing: 'Tilføjer afstand mellem bogstaverne, så teksten er lettere at læse.',
     textSpacing: 'Indstiller linje-, afsnits-, bogstav- og ordafstand efter WCAG 1.4.12.',
+    textAlign:
+      'Stiller teksten op ved begyndelsen af hver linje i stedet for at justere eller centrere den.',
     contrast: 'Skifter mellem normal, høj, mørk og inverteret kontrast.',
     grayscale: 'Fjerner farverne — nyttigt ved lysfølsomhed.',
     saturation: 'Sænker eller øger farvemætningen på siden.',

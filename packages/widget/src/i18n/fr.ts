@@ -20,6 +20,7 @@ export const fr: Translation = {
     lineHeight: 'Hauteur de ligne',
     letterSpacing: 'Espacement des lettres',
     textSpacing: 'Espacement du texte',
+    textAlign: 'Aligner le texte à gauche',
     contrast: 'Contraste',
     grayscale: 'Niveaux de gris',
     saturation: 'Saturation',
@@ -41,6 +42,7 @@ export const fr: Translation = {
     letterSpacing: 'Ajoute de l’espace entre les lettres pour faciliter la lecture.',
     textSpacing:
       'Règle l’espacement des lignes, des paragraphes, des lettres et des mots selon WCAG 1.4.12.',
+    textAlign: 'Aligne le texte au début de chaque ligne au lieu de le justifier ou de le centrer.',
     contrast: 'Passe d’un contraste normal à élevé, sombre ou inversé.',
     grayscale: 'Retire les couleurs — utile en cas de sensibilité à la lumière.',
     saturation: 'Diminue ou augmente la saturation des couleurs de la page.',

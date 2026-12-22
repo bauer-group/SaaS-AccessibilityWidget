@@ -52,6 +52,7 @@ const BUSY: Partial<WidgetState> = {
     pauseAnimations: true,
     hideImages: true,
     saturation: true,
+    textAlign: true,
   } as WidgetState['features'],
   fontSizeLevel: 2,
   lineHeightLevel: 2,

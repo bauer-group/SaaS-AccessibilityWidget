@@ -50,6 +50,7 @@ export function applyHostEffects(s: HostState, rem?: boolean): void {
     ['letter-spacing', letterSpacing > 0 && letterSpacing + 'em'],
     ['font-mode', remMode],
     ['text-spacing', on('textSpacing')],
+    ['text-align', on('textAlign')],
     ['contrast', contrast],
     ['grayscale', on('grayscale')],
     ['saturation', saturation],

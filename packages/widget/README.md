@@ -182,6 +182,7 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `lineHeight`                  | `1.5 → 1.8 → 2.0`, unitless on text elements                                                                                         |
 | `letterSpacing`               | `0 → 0.05 → 0.12em` (stored `0.1` migrates to `0.12`)                                                                                |
 | `textSpacing`                 | WCAG 1.4.12: line 1.5, paragraph 2em, letter 0.12em, word 0.16em                                                                     |
+| `textAlign`                   | running text to the start of the line instead of justified or centred ⁶                                                              |
 | `contrast`                    | off / high / dark / inverted ²                                                                                                       |
 | `grayscale`, `invertColors`   | colour filters ²                                                                                                                     |
 | `saturation`                  | lower (`0.5`) / off / higher (`2`), set with `saturationLevel` ²                                                                     |
@@ -206,6 +207,8 @@ With `textSizeMode: 'rem'` the widget scales the root font size instead, startin
 ⁴ Labelled “Readable font” (the feature id stays `dyslexiaFont`): `"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif` on text elements and form fields. Icon fonts (`icon` / `fa-` class patterns, Material Icons), `aria-hidden` and empty icon elements and code keep their fonts. No web font is downloaded, so Atkinson Hyperlegible applies only where it is installed.
 
 ⁵ `<img>` (also inside `<picture>`) and elements with `role="img"`, such as an `<svg>`, become transparent, and CSS background images are removed; the widget's own UI keeps both. The images keep their place, so the layout does not move, and their text alternatives stay available to screen readers. The alt text is not shown in place of an image: CSS cannot do that for a loaded image in Chromium, and Firefox and WebKit draw it only for an image replaced by a broken one. Video posters, `<input type="image">` and inline SVG without `role="img"` stay visible.
+
+⁶ Labelled “Align text left” (“right” in Arabic, Hebrew, Persian and Urdu). WCAG 1.4.8 (AAA) asks for a way to get text that is not justified: paragraphs, list items, headings, quotes and captions start at the start of each line, left on left-to-right pages and right on right-to-left ones, also where the page centres them. Table cells and the widget's own panel keep their alignment, and so does text placed directly in a `<div>` without one of these elements.
 
 In the panel, on/off features are switches; `fontSize`, `lineHeight` and `letterSpacing` are steppers (decrease / increase buttons around the current value, stopping at the first and last level), and the `contrast` modes are a radio group (arrow keys move between them).
 
@@ -489,6 +492,7 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `lineHeight`                  | `1.5 → 1.8 → 2.0`, einheitenlos auf Textelementen                                                                                         |
 | `letterSpacing`               | `0 → 0.05 → 0.12em` (gespeichertes `0.1` wird zu `0.12`)                                                                                  |
 | `textSpacing`                 | WCAG 1.4.12: Zeile 1,5, Absatz 2em, Buchstaben 0,12em, Wort 0,16em                                                                        |
+| `textAlign`                   | Fließtext am Zeilenanfang statt im Blocksatz oder zentriert ⁶                                                                             |
 | `contrast`                    | off / hoch / dunkel / invertiert ²                                                                                                        |
 | `grayscale`, `invertColors`   | Farbfilter ²                                                                                                                              |
 | `saturation`                  | niedriger (`0.5`) / aus / höher (`2`), gesetzt über `saturationLevel` ²                                                                   |
@@ -513,6 +517,8 @@ Mit `textSizeMode: 'rem'` skaliert das Widget stattdessen die Root-Schriftgröß
 ⁴ Beschriftet als „Lesefreundliche Schrift“ (die Feature-ID bleibt `dyslexiaFont`): `"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif` auf Textelementen und Formularfeldern. Icon-Fonts (Klassenmuster `icon` / `fa-`, Material Icons), `aria-hidden`- und leere Icon-Elemente sowie Code behalten ihre Schrift. Es wird keine Webfont geladen; Atkinson Hyperlegible greift nur, wo sie installiert ist.
 
 ⁵ `<img>` (auch in `<picture>`) und Elemente mit `role="img"`, etwa ein `<svg>`, werden transparent, CSS-Hintergrundbilder entfallen; die Oberfläche des Widgets behält beides. Die Bilder behalten ihren Platz, das Layout verschiebt sich also nicht, und ihre Textalternativen bleiben für Screenreader erhalten. Der Alternativtext erscheint nicht anstelle des Bildes: Für ein geladenes Bild kann CSS das in Chromium nicht, Firefox und WebKit zeichnen ihn nur für ein durch ein defektes ersetztes Bild. Video-Poster, `<input type="image">` und Inline-SVG ohne `role="img"` bleiben sichtbar.
+
+⁶ Beschriftet als „Text linksbündig“ (im Arabischen, Hebräischen, Persischen und Urdu „rechtsbündig“). WCAG 1.4.8 (AAA) verlangt einen Weg zu Text ohne Blocksatz: Absätze, Listeneinträge, Überschriften, Zitate und Bildunterschriften beginnen am Zeilenanfang, links auf Seiten von links nach rechts und rechts auf Seiten von rechts nach links, auch wo die Seite sie zentriert. Tabellenzellen und das Panel des Widgets behalten ihre Ausrichtung, ebenso Text, der ohne eines dieser Elemente direkt in einem `<div>` steht.
 
 Im Panel sind An/Aus-Features Schalter; `fontSize`, `lineHeight` und `letterSpacing` sind Stepper (Verringern- und Erhöhen-Buttons um den aktuellen Wert, die an der ersten und letzten Stufe anhalten), und die `contrast`-Modi bilden eine Radiogruppe (Pfeiltasten wechseln zwischen ihnen).
 
