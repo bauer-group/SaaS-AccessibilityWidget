@@ -1,0 +1,100 @@
+# =============================================================================
+# Build & Test (reusable)
+# =============================================================================
+# The gates of nodejs-pr.yml and of the release run in nodejs-release.yml, in
+# one place, so nothing is released that a PR would reject and a new gate is
+# added once instead of twice.
+#
+# A local reusable workflow, not automation-templates' nodejs-build.yml: that
+# reusable runs pnpm/action-setup with a `version`, which hard-errors when
+# the package.json `packageManager` field is present. But Turborepo REQUIRES
+# `packageManager`, so the two are mutually exclusive for a pnpm + turbo repo.
+# (npm repos never hit this: npm is preinstalled, so action-setup never runs.)
+# Setting up pnpm WITHOUT a version reads `packageManager` cleanly.
+#
+# Gates, in this order (the fast ones fail first): lint, format, typecheck,
+# build, tests WITH the coverage thresholds (packages/widget/vitest.config.ts),
+# the widget size budget, the package check (publint, attw, the published
+# types), the docs check (config reference, quoted sizes), the real-browser
+# tests (Chromium, Firefox, WebKit), the cross-origin CDN e2e
+# (packages/widget/scripts/e2e-cdn.ts) and axe over the built demo pages
+# (apps/demo/scripts/e2e-a11y.ts).
+#
+# No inputs and no secrets: the gates need none, and without
+# `secrets: inherit` no step can read the repository's CDN secrets. No
+# concurrency group either: each caller keeps its own (github.workflow here
+# would be the caller's name).
+# =============================================================================
+
+name: 🧪 Build & Test
+
+on:
+  workflow_call:
+
+jobs:
+  gates:
+    name: Gates
+    runs-on: ubuntu-latest
+    # 15 → 25: the browser install and three engines add several minutes.
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@v6 # no version → reads packageManager
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: 📚 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🎨 Lint
+        run: pnpm lint
+
+      - name: 💅 Format check
+        run: pnpm format:check
+
+      - name: 🔎 Typecheck
+        run: pnpm typecheck
+
+      - name: 🏗️ Build
+        run: pnpm build
+
+      - name: 🧪 Test (coverage thresholds)
+        run: pnpm test:coverage
+
+      - name: 📏 Widget size budget
+        run: pnpm --filter @bauer-group/accessibility-widget size
+
+      # DOC-10, needs the build: the package as npm would pack it. publint
+      # checks the exports map against the packed files; attw checks that
+      # the types resolve (esm-only profile: the package is ESM; core,
+      # prepaint and the CSS are files to serve, not typed modules); the
+      # type fixture (test/types) compiles against dist/ as an app would.
+      - name: 📦 Package check (publint, attw, published types)
+        run: pnpm check:package
+
+      # Needs the build: compares the quoted sizes with dist/size.json.
+      - name: 📚 Docs check (config reference, quoted sizes)
+        run: pnpm docs:check
+
+      - name: 🎭 Install Playwright browsers
+        run: pnpm --filter @bauer-group/accessibility-widget exec playwright install --with-deps chromium firefox webkit
+
+      - name: 🌐 Browser tests (Chromium, Firefox, WebKit)
+        run: pnpm test:browser
+
+      - name: 🔗 Cross-origin CDN e2e
+        run: pnpm e2e:cdn
+
+      - name: ♿ Demo pages axe check
+        run: pnpm e2e:demo
