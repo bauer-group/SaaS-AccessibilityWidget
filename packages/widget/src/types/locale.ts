@@ -1,9 +1,9 @@
 /**
- * The panel languages (FEAT-10): every official language of the EU, plus
- * every language with at least ~8 million speakers whose script renders with
- * the standard system fonts of current browsers. de and en are in the core,
- * the others are packs (dist/i18n/<code>.json, ARCH-09). The order is the
- * order of the language switcher and of the loader's FAB labels.
+ * The panel languages (FEAT-10): every official language of the EU, plus 15
+ * other languages with at least ~8 million speakers each. Further candidates
+ * are listed in the repository's CONTRIBUTIONS-WANTED.md. de and en are in
+ * the core, the others are packs (dist/i18n/<code>.json, ARCH-09). The order
+ * is the order of the language switcher and of the loader's FAB labels.
  */
 export const SUPPORTED_LOCALES = [
   // Original set (≥ 8M speakers, EU focus)
@@ -15,8 +15,8 @@ export const SUPPORTED_LOCALES = [
   'pl',
   'tr',
   'ar',
-  // Added: all remaining languages with ≥ 8M speakers whose scripts render
-  // reliably with standard system fonts on current browsers.
+  // Added: languages with ≥ 8M speakers whose scripts render with the
+  // standard system fonts of current browsers.
   'zh', // Mandarin Chinese (Simplified)
   'hi', // Hindi
   'pt', // Portuguese
