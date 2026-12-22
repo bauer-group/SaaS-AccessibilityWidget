@@ -26,6 +26,7 @@ The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors
 | [csp.md](./csp.md)                                                           | Content Security Policy + Trusted Types recipes                                           |
 | [accessibility-statement-template.md](./accessibility-statement-template.md) | German template for your own accessibility statement (Anlage 3 BFSG)                      |
 | [acr.md](./acr.md)                                                           | Accessibility Conformance Report (VPAT 2.5 EU, EN 301 549 V4.1.1) for the widget's own UI |
+| [faq.md](./faq.md#english)                                                   | FAQ for site operators: BFSG, privacy, CSP, SPA, self-hosting, translations               |
 | [authoring-integrations.md](./authoring-integrations.md)                     | Building a **new** integration (wrapper / plugin)                                         |
 | [migration.md](./migration.md)                                               | Upgrading from 1.4 / 1.5: deprecations, behaviour changes, planned 2.0 changes            |
 | [npm-publishing.md](./npm-publishing.md)                                     | (Maintainers) how the core is published to npm                                            |
@@ -77,6 +78,7 @@ Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besuche
 | [csp.md](./csp.md#-deutsch)                                                  | Rezepte für Content Security Policy + Trusted Types                                      |
 | [accessibility-statement-template.md](./accessibility-statement-template.md) | Vorlage für die eigene Erklärung zur Barrierefreiheit (Anlage 3 BFSG)                    |
 | [acr.md](./acr.md)                                                           | Konformitätsbericht (ACR, VPAT 2.5 EU, EN 301 549 V4.1.1) für die Oberfläche des Widgets |
+| [faq.md](./faq.md)                                                           | FAQ für Betreiber:innen: BFSG, Datenschutz, CSP, SPA, Self-Hosting, Übersetzungen        |
 | [authoring-integrations.md](./authoring-integrations.md)                     | Bau einer **neuen** Integration (Wrapper / Plugin)                                       |
 | [migration.md](./migration.md#-deutsch)                                      | Update von 1.4 / 1.5: veraltete Optionen, Verhaltensänderungen, geplante 2.0-Änderungen  |
 | [npm-publishing.md](./npm-publishing.md)                                     | (Maintainer) wie der Core auf npm veröffentlicht wird                                    |

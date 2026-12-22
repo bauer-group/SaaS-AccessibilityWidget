@@ -92,6 +92,7 @@ In-depth guides live in [`docs/`](./docs/):
 - [**CSP**](./docs/csp.md) — Content Security Policy and Trusted Types recipes (nonce, hash, self-hosted)
 - [**Accessibility statement template**](./docs/accessibility-statement-template.md) — German template for your own statement (Anlage 3 BFSG)
 - [**Accessibility Conformance Report**](./docs/acr.md) — EN 301 549 / WCAG 2.2 conformance of the widget's own UI (VPAT 2.5 EU format); not a statement about your site
+- [**FAQ**](./docs/faq.md#english) — does the widget make a site BFSG-conformant (no), privacy, CSP, single-page apps, self-hosting, translations
 - [**Authoring integrations**](./docs/authoring-integrations.md) — the contract for building a wrapper / plugin
 - [**Migration**](./docs/migration.md) — what to check when upgrading from 1.4 or later, and the changes planned for 2.0
 
@@ -271,6 +272,7 @@ Ausführliche Guides liegen in [`docs/`](./docs/):
 - [**CSP**](./docs/csp.md#-deutsch) — Rezepte für Content Security Policy und Trusted Types (Nonce, Hash, Self-Hosted)
 - [**Vorlage Barrierefreiheitserklärung**](./docs/accessibility-statement-template.md) — Vorlage für die eigene Erklärung (Anlage 3 BFSG)
 - [**Konformitätsbericht (ACR)**](./docs/acr.md#-deutsch) — EN-301-549-/WCAG-2.2-Konformität der Widget-Oberfläche (VPAT-2.5-EU-Format); keine Aussage über Ihre Website
+- [**FAQ**](./docs/faq.md) — macht das Widget eine Website BFSG-konform (nein), Datenschutz, CSP, Single-Page-Apps, Self-Hosting, Übersetzungen
 - [**Authoring integrations**](./docs/authoring-integrations.md) — der Vertrag zum Bau eines Wrappers / Plugins
 - [**Migration**](./docs/migration.md#-deutsch) — was beim Update ab 1.4 zu prüfen ist, und die für 2.0 geplanten Änderungen
 
