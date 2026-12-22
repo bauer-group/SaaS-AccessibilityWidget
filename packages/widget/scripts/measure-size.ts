@@ -182,7 +182,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // the 1.x IDs as aliases with a once-per-page debug warning, and the
   // move of an undo record stored under a 1.x ID; removing "blind" had
   // saved 39 B.
-  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 59 },
+  // +27 B for FEAT-04: a profile button's title (tooltip and accessible
+  // description) lists the settings its preset switches on, built from
+  // the feature labels the locales already have.
+  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 86 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

@@ -43,6 +43,10 @@ describe('profile toggles in a real browser', () => {
       ['fewerDistractions', 'Fewer distractions'],
     ]);
     expect(panel.querySelector('[data-profile="blind"]')).toBeNull();
+    // Each names the settings it switches on.
+    expect(panel.querySelector('[data-profile="reduceMotion"]')?.getAttribute('title')).toBe(
+      'Pause animations, Grayscale',
+    );
   });
 
   it('applies a preset by its 1.x ID and reports the 2.0 ID', async () => {

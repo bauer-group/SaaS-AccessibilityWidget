@@ -126,6 +126,20 @@ describe('openPanel — DOM output', () => {
     ]);
   });
 
+  // FEAT-04: a preset says what it switches on, in the panel's language.
+  it('describes each profile by the settings it switches on', () => {
+    const { handle } = mount(undefined, { disabledFeatures: ['bigCursor'] });
+    mounted = handle;
+    const title = (id: string): string | null | undefined =>
+      document.querySelector(`[data-profile="${id}"]`)?.getAttribute('title');
+    expect(title('easierToSee')).toBe('Font size, Contrast, Highlight links, Thick focus ring');
+    // A feature the host disabled is not named: the preset skips it.
+    expect(title('easierToOperate')).toBe('Thick focus ring, Pause animations');
+    expect(title('easierToRead')).toBe('Readable font, Line height, Letter spacing, Reading guide');
+    handle.setLocale('de');
+    expect(title('reduceMotion')).toBe('Animationen pausieren, Graustufen');
+  });
+
   it('labels the profiles in German', () => {
     mounted = mount(undefined, undefined, 'de').handle;
     expect(Array.from(document.querySelectorAll('[data-profile]'), (b) => b.textContent)).toEqual([

@@ -377,11 +377,21 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           attrs: { role: 'group' },
           children: profiles.map((id) => {
             const button = i18n(
-              make('button', {
-                class: 'aw-btn',
-                attrs: { type: 'button', 'data-profile': id },
-              }),
-              (T) => T.profiles[id],
+              i18n(
+                make('button', {
+                  class: 'aw-btn',
+                  attrs: { type: 'button', 'data-profile': id },
+                }),
+                (T) => T.profiles[id],
+              ),
+              // FEAT-04: the settings it switches on, as tooltip and
+              // accessible description, so a preset says what it does.
+              (T) =>
+                presetOf(id, ctx.config.disabledFeatures)
+                  .map(([key]) => T.features[key as FeatureId])
+                  .filter(Boolean)
+                  .join(', '),
+              'title',
             );
             // Pressed while its settings are in force (A11Y-13); a press
             // then takes it back (FEAT-04).
