@@ -46,7 +46,7 @@ The loader sets the first group through CSSOM instead of writing CSS text, so a 
 
 - **The panel follows the visitor's colour scheme, not your page.** It turns dark with `prefers-color-scheme: dark` (the setting of the device or browser). A dark page on a device in light mode gets the light panel; a light page in dark mode gets the dark one. There is no option to force either. Checked in Chromium, Firefox and WebKit.
 - **The FAB** keeps your `primaryColor` in both modes. Its white border sets it off from dark backgrounds.
-- **The "Dark" and "Inverted" contrast modes and the "Invert colors" setting** invert the colours of the whole page (with `hue-rotate(180deg)`, and images, videos and canvases inverted back). On a page that is already dark they make it light. That is the visitor's choice: they pick the mode that works for them on your page.
+- **The "Dark" and "Inverted" contrast modes and the "Invert colors" setting** invert the colours of the whole page (with `hue-rotate(180deg)`, and images, videos and canvases inverted back), the FAB included. On a page that is already dark they make it light. That is the visitor's choice: they pick the mode that works for them on your page. The open panel, in the top layer, keeps its own colours under these and the other colour settings in Chrome, Edge and Safari; Firefox applies the page's colour filter to it too ([migration.md](./migration.md)).
 
 ## Forced colours
 
@@ -115,7 +115,7 @@ Der Loader setzt die erste Gruppe per CSSOM, statt CSS-Text zu schreiben; eine s
 
 - **Das Panel folgt dem Farbschema der Besucher:innen, nicht deiner Seite.** Es wird mit `prefers-color-scheme: dark` dunkel (der Einstellung von Gerät oder Browser). Eine dunkle Seite auf einem Gerät im hellen Modus bekommt das helle Panel, eine helle Seite im dunklen Modus das dunkle. Eine Option, eines davon zu erzwingen, gibt es nicht. Geprüft in Chromium, Firefox und WebKit.
 - **Der FAB** behält dein `primaryColor` in beiden Modi. Sein weißer Rand hebt ihn von dunklen Hintergründen ab.
-- **Die Kontrastmodi „Dunkel“ und „Invertiert“ und die Einstellung „Farben invertieren“** kehren die Farben der ganzen Seite um (mit `hue-rotate(180deg)`; Bilder, Videos und Canvas werden zurückinvertiert). Eine bereits dunkle Seite wird damit hell. Das ist die Wahl der Besucher:innen: Sie wählen den Modus, der für sie auf deiner Seite funktioniert.
+- **Die Kontrastmodi „Dunkel“ und „Invertiert“ und die Einstellung „Farben invertieren“** kehren die Farben der ganzen Seite um (mit `hue-rotate(180deg)`; Bilder, Videos und Canvas werden zurückinvertiert), den FAB eingeschlossen. Eine bereits dunkle Seite wird damit hell. Das ist die Wahl der Besucher:innen: Sie wählen den Modus, der für sie auf deiner Seite funktioniert. Das offene Panel im Top Layer behält unter diesen und den anderen Farbeinstellungen in Chrome, Edge und Safari seine eigenen Farben; Firefox wendet den Farbfilter der Seite auch auf das Panel an ([migration.md](./migration.md#-deutsch)).
 
 ### Forced Colors
 
