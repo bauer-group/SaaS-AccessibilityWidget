@@ -57,6 +57,7 @@ export const en: Translation = {
     tts: 'Reads the selected text or the page aloud in its language.',
     structureNav: 'Lists headings and landmarks to jump to.',
   },
+  textAlignRight: 'Align text right',
   values: { off: 'Off', on: 'On' },
   contrastLabels: { off: 'Normal', high: 'High', dark: 'Dark', invert: 'Inverted' },
   aria: {

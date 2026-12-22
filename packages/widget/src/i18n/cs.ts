@@ -57,6 +57,7 @@ export const cs: Translation = {
     tts: 'Předčítá vybraný text nebo stránku v jejím jazyce.',
     structureNav: 'Vypíše nadpisy a orientační body stránky, na které lze přejít.',
   },
+  textAlignRight: 'Zarovnat text vpravo',
   values: { off: 'Vyp.', on: 'Zap.' },
   contrastLabels: { off: 'Normální', high: 'Vysoký', dark: 'Tmavý', invert: 'Invertovaný' },
   aria: {

@@ -59,6 +59,7 @@ export const ro: Translation = {
     tts: 'Citește cu voce tare textul selectat sau pagina, în limba ei.',
     structureNav: 'Listează titlurile și reperele paginii, pentru a sări la ele.',
   },
+  textAlignRight: 'Aliniază textul la dreapta',
   values: { off: 'Oprit', on: 'Pornit' },
   contrastLabels: { off: 'Normal', high: 'Ridicat', dark: 'Întunecat', invert: 'Inversat' },
   aria: {

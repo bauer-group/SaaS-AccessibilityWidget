@@ -57,6 +57,7 @@ export const ja: Translation = {
     tts: '選択したテキストまたはページを、その言語で読み上げます。',
     structureNav: '見出しとランドマークを一覧表示し、そこへ移動できます。',
   },
+  textAlignRight: 'テキストを右揃え',
   values: { off: 'オフ', on: 'オン' },
   contrastLabels: { off: '通常', high: '高', dark: 'ダーク', invert: '反転' },
   aria: {

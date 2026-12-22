@@ -57,6 +57,7 @@ export const fi: Translation = {
     tts: 'Lukee valitun tekstin tai sivun ääneen sen omalla kielellä.',
     structureNav: 'Luettelee otsikot ja kiintopisteet, joihin voi siirtyä.',
   },
+  textAlignRight: 'Tasaa teksti oikealle',
   values: { off: 'Pois', on: 'Päällä' },
   contrastLabels: { off: 'Normaali', high: 'Suuri', dark: 'Tumma', invert: 'Käänteinen' },
   aria: {

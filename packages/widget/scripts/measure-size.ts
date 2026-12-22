@@ -154,7 +154,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // 754 B: 627 B for the ten pack digests it bakes (sha384, incompressible
   // base64), the rest for the codes and native names of the switcher. Each
   // further pack costs the core about 75 B the same way.
-  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 512 },
+  // +32 B for FEAT-14 (a review finding on 1.7.0, WCAG 2.4.6): the align
+  // text label and icon name the edge of the page's direction, not the
+  // panel language's ("Align text right" in de and en, the check of the
+  // page's direction); with the modal full-screen sheet (A11Y-01, +144 B)
+  // the core had outgrown the budget by 19 B.
+  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 544 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),
@@ -181,8 +186,8 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // end with the value between them, or above them where it does not fit
   // (the lines turned round by scaleY(-1)), in place of the wrap that put
   // the increase button under the row.
-  // +24 B for FEAT-14: the align-text icon mirrored in a right-to-left
-  // panel, where its label names the right edge.
+  // +24 B for FEAT-14: the align-text icon mirrored where its label names
+  // the right edge (now: on a right-to-left page, by a class).
   'accessibility-widget.min.css': { gzip: 3 * 1024 + 812 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the

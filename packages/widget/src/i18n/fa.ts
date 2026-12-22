@@ -20,7 +20,7 @@ export const fa: Translation = {
     lineHeight: 'فاصلهٔ خطوط',
     letterSpacing: 'فاصلهٔ حروف',
     textSpacing: 'فاصله‌گذاری متن',
-    textAlign: 'راست‌چین کردن متن',
+    textAlign: 'چپ‌چین کردن متن',
     contrast: 'کنتراست',
     grayscale: 'خاکستری',
     saturation: 'اشباع رنگ',
@@ -57,6 +57,7 @@ export const fa: Translation = {
     tts: 'متن انتخاب‌شده یا صفحه را به زبان خودش با صدا می‌خواند.',
     structureNav: 'سرعنوان‌ها و نشانه‌های صفحه را برای پرش فهرست می‌کند.',
   },
+  textAlignRight: 'راست‌چین کردن متن',
   values: { off: 'خاموش', on: 'روشن' },
   contrastLabels: { off: 'عادی', high: 'بالا', dark: 'تیره', invert: 'وارونه' },
   aria: {

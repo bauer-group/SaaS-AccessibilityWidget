@@ -58,6 +58,7 @@ export const pl: Translation = {
     tts: 'Czyta na głos zaznaczony tekst lub stronę w jej języku.',
     structureNav: 'Wyświetla nagłówki i punkty orientacyjne, do których można przejść.',
   },
+  textAlignRight: 'Wyrównaj tekst do prawej',
   values: { off: 'Wył.', on: 'Wł.' },
   contrastLabels: { off: 'Normalny', high: 'Wysoki', dark: 'Ciemny', invert: 'Odwrócony' },
   aria: {

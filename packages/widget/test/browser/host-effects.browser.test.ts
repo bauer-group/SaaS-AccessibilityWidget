@@ -543,6 +543,23 @@ describe('align text (FEAT-14, WCAG 1.4.8)', () => {
     range.selectNodeContents(h1);
     expect(range.getBoundingClientRect().right).toBeCloseTo(h1.getBoundingClientRect().right, 0);
   });
+
+  // WCAG 2.4.6: the label names the edge the text goes to, which follows
+  // the page's direction, not the panel language's.
+  it('names the edge of the page direction in label and icon, whatever the panel language', async () => {
+    const tileOf = async (host: Host): Promise<[string | null, string]> => {
+      const tile = (await host.openPanel()).querySelector('[data-feature="textAlign"]')!;
+      const svg = tile.querySelector('.aw-feat-icon svg')!;
+      return [
+        tile.querySelector('.aw-feat-label')!.textContent,
+        host.win.getComputedStyle(svg).transform,
+      ];
+    };
+    const he = await mountWidget({ lang: 'he', dir: 'rtl', config: { locale: 'en' } });
+    expect(await tileOf(he)).toEqual(['Align text right', 'matrix(-1, 0, 0, 1, 0, 0)']);
+    const de = await mountWidget({ lang: 'de', config: { locale: 'ar' } });
+    expect(await tileOf(de)).toEqual(['محاذاة النص لليسار', 'none']);
+  });
 });
 
 const RED =

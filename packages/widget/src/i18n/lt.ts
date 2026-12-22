@@ -57,6 +57,7 @@ export const lt: Translation = {
     tts: 'Garsiai perskaito pažymėtą tekstą arba puslapį jo kalba.',
     structureNav: 'Išvardija antraštes ir orientyrus, į kuriuos galima pereiti.',
   },
+  textAlignRight: 'Lygiuoti tekstą dešinėje',
   values: { off: 'Išjungta', on: 'Įjungta' },
   contrastLabels: { off: 'Įprastas', high: 'Didelis', dark: 'Tamsus', invert: 'Invertuotas' },
   aria: {

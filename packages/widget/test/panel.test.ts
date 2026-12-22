@@ -11,7 +11,7 @@
  *   - disabledFeatures filtering out both the tile and profile auto-enablement
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { openPanel, type PanelHandle } from '../src/panel/panel.js';
+import { openPanel, settingStatus, type PanelHandle } from '../src/panel/panel.js';
 import { SHEET_QUERY } from '../src/panel/drag.js';
 import { resolveConfig, type ResolvedConfig } from '../src/config.js';
 import { loadState, saveState } from '../src/state.js';
@@ -1586,5 +1586,36 @@ describe('structure navigation view (PLAT-10)', () => {
     const de = t('de');
     expect(entries()[1]!.textContent).toBe(de.landmarks.main);
     expect(view().querySelector('[data-aw-action="back"]')!.textContent).toBe(de.back);
+  });
+});
+
+// WCAG 2.4.6: align text moves running text to the start of the page's
+// direction, so its label and icon name that edge, not the start of the
+// panel language's.
+describe('align text label (FEAT-14)', () => {
+  const label = (): string | null => document.getElementById('aw-lbl-textAlign')!.textContent;
+  const mirrored = (): boolean =>
+    document
+      .querySelector('[data-feature="textAlign"] .aw-feat-icon')!
+      .classList.contains('aw-mirror');
+
+  it('names the edge of the page direction, whatever the panel language', () => {
+    try {
+      mounted = mount().handle;
+      expect([label(), mirrored()]).toEqual(['Align text left', false]);
+      mounted.setLocale('ar');
+      expect([label(), mirrored()]).toEqual([t('ar').features.textAlign, false]);
+      expect(t('ar').features.textAlign).not.toBe(t('ar').textAlignRight);
+
+      mounted.destroy();
+      document.body.style.direction = 'rtl';
+      mounted = mount().handle;
+      expect([label(), mirrored()]).toEqual(['Align text right', true]);
+      expect(settingStatus('textAlign', createDefaultState(), t('en'))).toBe(
+        'Align text right: Off',
+      );
+    } finally {
+      document.body.style.removeProperty('direction');
+    }
   });
 });

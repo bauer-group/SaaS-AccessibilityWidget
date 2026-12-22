@@ -57,6 +57,7 @@ export const de: Translation = {
     tts: 'Liest den markierten Text oder die Seite in ihrer Sprache vor.',
     structureNav: 'Listet Überschriften und Seitenbereiche zum Anspringen auf.',
   },
+  textAlignRight: 'Text rechtsbündig',
   values: { off: 'Aus', on: 'An' },
   contrastLabels: { off: 'Normal', high: 'Hoch', dark: 'Dunkel', invert: 'Invertiert' },
   aria: {

@@ -57,6 +57,7 @@ export const hi: Translation = {
     tts: 'चुने गए पाठ या पृष्ठ को उसकी भाषा में पढ़कर सुनाता है।',
     structureNav: 'शीर्षकों और लैंडमार्क की सूची दिखाता है, ताकि आप सीधे वहाँ जा सकें।',
   },
+  textAlignRight: 'पाठ दाईं ओर संरेखित करें',
   values: { off: 'बंद', on: 'चालू' },
   contrastLabels: { off: 'सामान्य', high: 'उच्च', dark: 'गहरा', invert: 'उलटा' },
   aria: {

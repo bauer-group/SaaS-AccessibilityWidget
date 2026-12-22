@@ -102,7 +102,7 @@ New setting with its own tile after "Grayscale", feature ID `saturation` with th
 
 ### "Align text left" setting
 
-New setting with its own tile after "Text spacing", feature ID `textAlign`: paragraphs, list items, quotes, captions and headings start at the start of each line instead of being justified or centred (WCAG 1.4.8); on right-to-left pages that is the right edge, and the tile reads "Align text right". Table cells keep their alignment, and text placed directly in a `<div>` keeps the page's. The ID is additive: a stored state without it reads it as off. To keep the tile out of the panel, set `disabledFeatures: ['textAlign']`.
+New setting with its own tile after "Text spacing", feature ID `textAlign`: paragraphs, list items, quotes, captions and headings start at the start of each line instead of being justified or centred (WCAG 1.4.8); on right-to-left pages that is the right edge. The tile names the edge of the page's direction, "Align text left" or "Align text right", whatever language the panel shows. Table cells keep their alignment, and text placed directly in a `<div>` keeps the page's. The ID is additive: a stored state without it reads it as off. To keep the tile out of the panel, set `disabledFeatures: ['textAlign']`.
 
 ### The panel is non-modal
 
@@ -311,7 +311,7 @@ Neue Einstellung mit eigener Kachel nach „Graustufen“, Feature-ID `saturatio
 
 #### Einstellung „Text linksbündig“
 
-Neue Einstellung mit eigener Kachel nach „Textabstände“, Feature-ID `textAlign`: Absätze, Listenpunkte, Zitate, Beschriftungen und Überschriften beginnen am Zeilenanfang statt im Blocksatz oder zentriert (WCAG 1.4.8); auf Seiten von rechts nach links ist das der rechte Rand. Tabellenzellen behalten ihre Ausrichtung, und Text direkt in einem `<div>` behält die der Seite. Die ID ist additiv: Ein gespeicherter State ohne sie liest sie als aus. Um die Kachel aus dem Panel herauszuhalten, setze `disabledFeatures: ['textAlign']`.
+Neue Einstellung mit eigener Kachel nach „Textabstände“, Feature-ID `textAlign`: Absätze, Listenpunkte, Zitate, Beschriftungen und Überschriften beginnen am Zeilenanfang statt im Blocksatz oder zentriert (WCAG 1.4.8); auf Seiten von rechts nach links ist das der rechte Rand. Die Kachel nennt den Rand der Leserichtung der Seite, „Text linksbündig“ oder „Text rechtsbündig“, gleich in welcher Sprache das Panel ist. Tabellenzellen behalten ihre Ausrichtung, und Text direkt in einem `<div>` behält die der Seite. Die ID ist additiv: Ein gespeicherter State ohne sie liest sie als aus. Um die Kachel aus dem Panel herauszuhalten, setze `disabledFeatures: ['textAlign']`.
 
 #### Das Panel ist nicht modal
 

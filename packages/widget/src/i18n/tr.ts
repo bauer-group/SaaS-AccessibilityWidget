@@ -57,6 +57,7 @@ export const tr: Translation = {
     tts: 'Seçili metni veya sayfayı kendi dilinde sesli okur.',
     structureNav: 'Atlanabilecek başlıkları ve yer işaretlerini listeler.',
   },
+  textAlignRight: 'Metni sağa hizala',
   values: { off: 'Kapalı', on: 'Açık' },
   contrastLabels: { off: 'Normal', high: 'Yüksek', dark: 'Koyu', invert: 'Ters' },
   aria: {

@@ -20,7 +20,7 @@ export const ur: Translation = {
     lineHeight: 'سطر کا فاصلہ',
     letterSpacing: 'حروف کا فاصلہ',
     textSpacing: 'متن کا فاصلہ',
-    textAlign: 'متن دائیں سیدھ میں کریں',
+    textAlign: 'متن بائیں سیدھ میں کریں',
     contrast: 'متضادیت',
     grayscale: 'خاکستری',
     saturation: 'رنگوں کی شدت',
@@ -58,6 +58,7 @@ export const ur: Translation = {
     tts: 'منتخب متن یا صفحے کو اس کی زبان میں بلند آواز سے پڑھتا ہے۔',
     structureNav: 'سرخیوں اور لینڈ مارکس کی فہرست دکھاتا ہے تاکہ آپ براہِ راست وہاں جا سکیں۔',
   },
+  textAlignRight: 'متن دائیں سیدھ میں کریں',
   values: { off: 'بند', on: 'آن' },
   contrastLabels: { off: 'عام', high: 'اعلیٰ', dark: 'گہرا', invert: 'اُلٹا' },
   aria: {

@@ -58,6 +58,7 @@ export const sk: Translation = {
     tts: 'Prečíta nahlas vybraný text alebo stránku v jej jazyku.',
     structureNav: 'Vypíše nadpisy a oblasti stránky, na ktoré môžete prejsť.',
   },
+  textAlignRight: 'Zarovnať text vpravo',
   values: { off: 'Vyp.', on: 'Zap.' },
   contrastLabels: { off: 'Normálny', high: 'Vysoký', dark: 'Tmavý', invert: 'Invertovaný' },
   aria: {

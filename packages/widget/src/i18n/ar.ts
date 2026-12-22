@@ -20,7 +20,7 @@ export const ar: Translation = {
     lineHeight: 'ارتفاع السطر',
     letterSpacing: 'تباعد الأحرف',
     textSpacing: 'تباعد النص',
-    textAlign: 'محاذاة النص لليمين',
+    textAlign: 'محاذاة النص لليسار',
     contrast: 'التباين',
     grayscale: 'تدرج الرمادي',
     saturation: 'التشبع',
@@ -57,6 +57,7 @@ export const ar: Translation = {
     tts: 'يقرأ النص المحدد أو الصفحة بصوت عالٍ بلغتها.',
     structureNav: 'يعرض العناوين ومعالم الصفحة للانتقال إليها.',
   },
+  textAlignRight: 'محاذاة النص لليمين',
   values: { off: 'مغلق', on: 'مفعل' },
   contrastLabels: { off: 'عادي', high: 'مرتفع', dark: 'داكن', invert: 'مقلوب' },
   aria: {

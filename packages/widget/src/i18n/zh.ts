@@ -57,6 +57,7 @@ export const zh: Translation = {
     tts: '用页面的语言朗读所选文本或整个页面。',
     structureNav: '列出可跳转到的标题和地标。',
   },
+  textAlignRight: '文本右对齐',
   values: { off: '关', on: '开' },
   contrastLabels: { off: '普通', high: '高', dark: '深色', invert: '反转' },
   aria: {

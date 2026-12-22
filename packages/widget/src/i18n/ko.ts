@@ -57,6 +57,7 @@ export const ko: Translation = {
     tts: '선택한 텍스트나 페이지를 해당 언어로 읽어 줍니다.',
     structureNav: '이동할 수 있는 제목과 랜드마크를 나열합니다.',
   },
+  textAlignRight: '텍스트 오른쪽 정렬',
   values: { off: '끔', on: '켬' },
   contrastLabels: { off: '보통', high: '높음', dark: '어둡게', invert: '반전' },
   aria: {

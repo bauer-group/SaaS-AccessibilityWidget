@@ -57,6 +57,7 @@ export const it: Translation = {
     tts: 'Legge ad alta voce il testo selezionato o la pagina, nella sua lingua.',
     structureNav: 'Elenca titoli e punti di riferimento della pagina per raggiungerli.',
   },
+  textAlignRight: 'Allinea testo a destra',
   values: { off: 'No', on: 'Sì' },
   contrastLabels: { off: 'Normale', high: 'Alto', dark: 'Scuro', invert: 'Invertito' },
   aria: {

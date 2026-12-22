@@ -57,6 +57,7 @@ export const vi: Translation = {
     tts: 'Đọc to văn bản đã chọn hoặc cả trang bằng ngôn ngữ của trang.',
     structureNav: 'Liệt kê các tiêu đề và mốc trang để chuyển đến.',
   },
+  textAlignRight: 'Căn phải văn bản',
   values: { off: 'Tắt', on: 'Bật' },
   contrastLabels: { off: 'Thường', high: 'Cao', dark: 'Tối', invert: 'Đảo' },
   aria: {

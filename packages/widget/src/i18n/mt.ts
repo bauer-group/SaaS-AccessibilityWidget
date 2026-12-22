@@ -58,6 +58,7 @@ export const mt: Translation = {
     tts: "Jaqra b'leħen għoli t-test magħżul jew il-paġna bil-lingwa tagħha.",
     structureNav: 'Jelenka t-titli u r-reġjuni tal-paġna biex taqbeż għalihom.',
   },
+  textAlignRight: 'Allinja t-test lejn il-lemin',
   values: { off: 'Mitfi', on: 'Mixgħul' },
   contrastLabels: { off: 'Normali', high: 'Għoli', dark: 'Skur', invert: 'Maqlub' },
   aria: {

@@ -22,6 +22,12 @@ export interface Translation {
    * one in another language's panel was shown without lang markup.
    */
   featureDescriptions: Record<FeatureId, string>;
+  /**
+   * The align text label on a right-to-left page; `features.textAlign`
+   * names the left edge. The setting aligns running text to the start of
+   * the page's direction, whatever the panel language (WCAG 2.4.6).
+   */
+  textAlignRight: string;
   values: { off: string; on: string };
   contrastLabels: Record<ContrastMode, string>;
   aria: {

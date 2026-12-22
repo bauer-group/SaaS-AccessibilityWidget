@@ -57,6 +57,7 @@ export const lv: Translation = {
     tts: 'Nolasa atlasīto tekstu vai lapu skaļi tās valodā.',
     structureNav: 'Parāda virsrakstus un orientierus ātrai pārvietošanai.',
   },
+  textAlignRight: 'Līdzināt tekstu pa labi',
   values: { off: 'Izslēgts', on: 'Ieslēgts' },
   contrastLabels: { off: 'Normāls', high: 'Augsts', dark: 'Tumšs', invert: 'Invertēts' },
   aria: {

@@ -57,6 +57,7 @@ export const th: Translation = {
     tts: 'อ่านออกเสียงข้อความที่เลือกหรือทั้งหน้าในภาษาของหน้านั้น',
     structureNav: 'แสดงรายการหัวข้อและจุดสังเกตของหน้าเพื่อข้ามไปได้ทันที',
   },
+  textAlignRight: 'จัดข้อความชิดขวา',
   values: { off: 'ปิด', on: 'เปิด' },
   contrastLabels: { off: 'ปกติ', high: 'สูง', dark: 'เข้ม', invert: 'สลับ' },
   aria: {

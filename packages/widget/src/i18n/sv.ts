@@ -58,6 +58,7 @@ export const sv: Translation = {
     tts: 'Läser upp markerad text eller sidan på dess språk.',
     structureNav: 'Listar rubriker och landmärken att hoppa till.',
   },
+  textAlignRight: 'Högerjustera text',
   values: { off: 'Av', on: 'På' },
   contrastLabels: { off: 'Normal', high: 'Hög', dark: 'Mörk', invert: 'Inverterad' },
   aria: {

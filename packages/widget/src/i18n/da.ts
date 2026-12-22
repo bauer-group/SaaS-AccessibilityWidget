@@ -58,6 +58,7 @@ export const da: Translation = {
     tts: 'Læser den markerede tekst eller siden højt på dens sprog.',
     structureNav: 'Viser overskrifter og landmærker, du kan springe til.',
   },
+  textAlignRight: 'Højrestil tekst',
   values: { off: 'Fra', on: 'Til' },
   contrastLabels: { off: 'Normal', high: 'Høj', dark: 'Mørk', invert: 'Inverteret' },
   aria: {

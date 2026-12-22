@@ -57,6 +57,7 @@ export const hr: Translation = {
     tts: 'Čita naglas odabrani tekst ili stranicu na njezinu jeziku.',
     structureNav: 'Navodi naslove i orijentire na koje možete skočiti.',
   },
+  textAlignRight: 'Poravnaj tekst desno',
   values: { off: 'Isklj.', on: 'Uklj.' },
   contrastLabels: { off: 'Normalan', high: 'Visok', dark: 'Taman', invert: 'Obrnut' },
   aria: {

@@ -57,6 +57,7 @@ export const id: Translation = {
     tts: 'Membacakan teks yang dipilih atau halaman dalam bahasanya.',
     structureNav: 'Menampilkan daftar judul dan penanda halaman untuk dituju.',
   },
+  textAlignRight: 'Ratakan teks ke kanan',
   values: { off: 'Mati', on: 'Nyala' },
   contrastLabels: { off: 'Normal', high: 'Tinggi', dark: 'Gelap', invert: 'Balik' },
   aria: {

@@ -57,6 +57,7 @@ export const ga: Translation = {
     tts: 'Léann sé an téacs roghnaithe nó an leathanach os ard ina theanga féin.',
     structureNav: 'Liostaíonn sé ceannteidil agus sainchomharthaí le léim chucu.',
   },
+  textAlignRight: 'Ailínigh téacs ar dheis',
   values: { off: 'As', on: 'Ar siúl' },
   contrastLabels: { off: 'Gnáth', high: 'Ard', dark: 'Dorcha', invert: 'Inbhéartaithe' },
   aria: {

@@ -57,6 +57,7 @@ export const et: Translation = {
     tts: 'Loeb valitud teksti või lehe ette selle keeles.',
     structureNav: 'Loetleb pealkirjad ja lehe piirkonnad, kuhu saab liikuda.',
   },
+  textAlignRight: 'Joonda tekst paremale',
   values: { off: 'Väljas', on: 'Sees' },
   contrastLabels: { off: 'Tavaline', high: 'Suur', dark: 'Tume', invert: 'Pööratud' },
   aria: {

@@ -58,6 +58,7 @@ export const nl: Translation = {
     tts: 'Leest de geselecteerde tekst of de pagina voor in haar taal.',
     structureNav: 'Toont koppen en oriëntatiepunten om naartoe te springen.',
   },
+  textAlignRight: 'Tekst rechts uitlijnen',
   values: { off: 'Uit', on: 'Aan' },
   contrastLabels: { off: 'Normaal', high: 'Hoog', dark: 'Donker', invert: 'Omgekeerd' },
   aria: {

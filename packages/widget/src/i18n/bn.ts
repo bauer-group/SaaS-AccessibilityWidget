@@ -57,6 +57,7 @@ export const bn: Translation = {
     tts: 'নির্বাচিত লেখা বা পাতাটি তার ভাষায় পড়ে শোনায়।',
     structureNav: 'শিরোনাম ও ল্যান্ডমার্কের তালিকা দেখায়, যাতে সরাসরি সেখানে যাওয়া যায়।',
   },
+  textAlignRight: 'লেখা ডান দিকে সাজান',
   values: { off: 'বন্ধ', on: 'চালু' },
   contrastLabels: { off: 'সাধারণ', high: 'উচ্চ', dark: 'গাঢ়', invert: 'উল্টানো' },
   aria: {

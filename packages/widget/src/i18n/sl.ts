@@ -57,6 +57,7 @@ export const sl: Translation = {
     tts: 'Na glas prebere izbrano besedilo ali stran v njenem jeziku.',
     structureNav: 'Navede naslove in območja strani, na katera lahko skočite.',
   },
+  textAlignRight: 'Poravnaj besedilo desno',
   values: { off: 'Izkl.', on: 'Vkl.' },
   contrastLabels: { off: 'Običajen', high: 'Visok', dark: 'Temen', invert: 'Obrnjen' },
   aria: {

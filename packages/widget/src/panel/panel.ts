@@ -108,6 +108,18 @@ function check(radios: HTMLElement[], value: unknown): void {
   }
 }
 
+/** Whether the page runs right to left (its <body>), whatever the panel language. */
+const pageRtl = (): boolean => getComputedStyle(document.body).direction === 'rtl';
+
+/**
+ * A feature's label. "Align text" names the edge it moves running text to,
+ * the start of the page's direction, from which a configured or chosen
+ * panel language can differ (WCAG 2.4.6).
+ */
+function featureName(id: FeatureId, T: Translation): string {
+  return id === 'textAlign' && pageRtl() ? T.textAlignRight : T.features[id];
+}
+
 /**
  * Status line for a setting changed from outside the panel, e.g.
  * "Grayscale: On" or "Contrast: Dark". A script call moves no focus, so the
@@ -119,7 +131,7 @@ export function settingStatus(
   T: Translation,
 ): string {
   if (id === 'oversized') return `${T.aria.oversized}: ${onOff(state.oversized, T)}`;
-  return `${T.features[id]}: ${valueText(id, state, T)}`;
+  return `${featureName(id, T)}: ${valueText(id, state, T)}`;
 }
 
 interface PanelContext {
@@ -692,6 +704,13 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         )
       : [];
 
+    const icon = make('span', {
+      class: 'aw-feat-icon',
+      children: [buildIcon({ ...FEATURE_ICONS[id], width: 28, height: 28 })],
+    });
+    // The align text icon shows the edge its label names.
+    if (id === 'textAlign') texts.push(() => icon.classList.toggle('aw-mirror', pageRtl()));
+
     const tile = make(level || radios ? 'div' : 'button', {
       class: 'aw-feat',
       attrs: {
@@ -708,13 +727,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           attrs: { 'aria-hidden': 'true' },
           children: [buildIcon({ ...ICON_INFO, width: 14, height: 14 })],
         }),
-        make('span', {
-          class: 'aw-feat-icon',
-          children: [buildIcon({ ...FEATURE_ICONS[id], width: 28, height: 28 })],
-        }),
-        i18n(
-          make('span', { class: 'aw-feat-label', attrs: { id: labelId } }),
-          (T) => T.features[id],
+        icon,
+        i18n(make('span', { class: 'aw-feat-label', attrs: { id: labelId } }), (T) =>
+          featureName(id, T),
         ),
         level
           ? make('span', {
@@ -891,7 +906,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     }
     commit(
       { ...state, features: { ...state.features, [id]: !state.features[id] } },
-      T.features[id],
+      featureName(id, T),
     );
   }
 

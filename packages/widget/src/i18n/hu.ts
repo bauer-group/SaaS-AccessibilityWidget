@@ -57,6 +57,7 @@ export const hu: Translation = {
     tts: 'Felolvassa a kijelölt szöveget vagy az oldalt annak nyelvén.',
     structureNav: 'Felsorolja a címsorokat és tájékozódási pontokat, ahová ugorhat.',
   },
+  textAlignRight: 'Szöveg jobbra igazítása',
   values: { off: 'Ki', on: 'Be' },
   contrastLabels: { off: 'Normál', high: 'Magas', dark: 'Sötét', invert: 'Invertált' },
   aria: {

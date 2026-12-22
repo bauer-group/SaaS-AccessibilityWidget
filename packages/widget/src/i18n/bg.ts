@@ -57,6 +57,7 @@ export const bg: Translation = {
     tts: 'Чете на глас избрания текст или страницата на нейния език.',
     structureNav: 'Изброява заглавията и областите на страницата за бърз преход.',
   },
+  textAlignRight: 'Подравняване на текста вдясно',
   values: { off: 'Изкл.', on: 'Вкл.' },
   contrastLabels: { off: 'Нормален', high: 'Висок', dark: 'Тъмен', invert: 'Инвертиран' },
   aria: {

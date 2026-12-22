@@ -20,7 +20,7 @@ export const he: Translation = {
     lineHeight: 'גובה שורה',
     letterSpacing: 'מרווח אותיות',
     textSpacing: 'מרווחי טקסט',
-    textAlign: 'יישר טקסט לימין',
+    textAlign: 'יישר טקסט לשמאל',
     contrast: 'ניגודיות',
     grayscale: 'גווני אפור',
     saturation: 'רוויה',
@@ -57,6 +57,7 @@ export const he: Translation = {
     tts: 'מקריא את הטקסט שנבחר או את העמוד בשפתו.',
     structureNav: 'מציג כותרות וציוני דרך בעמוד כדי לקפוץ אליהם.',
   },
+  textAlignRight: 'יישר טקסט לימין',
   values: { off: 'כבוי', on: 'דלוק' },
   contrastLabels: { off: 'רגיל', high: 'גבוה', dark: 'כהה', invert: 'הפוך' },
   aria: {
