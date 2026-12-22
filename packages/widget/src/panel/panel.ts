@@ -972,6 +972,36 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     },
     { signal },
   );
+  // The full-screen sheet (A11Y-01: viewports of 520 px or less) covers the
+  // whole page, so there the panel is modal: aria-modal, and Tab wraps
+  // around inside it instead of moving on to the page controls it covers
+  // (WCAG 2.4.3, 2.4.11). Escape and the close button still close it.
+  // Elsewhere it stays non-modal (PLAT-06). Checked on every Tab and on
+  // every resize.
+  const modal = (): void => {
+    if (isSheet()) root.setAttribute('aria-modal', 'true');
+    else root.removeAttribute('aria-modal');
+  };
+  modal();
+  window.addEventListener('resize', modal, { signal });
+  root.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Tab' || !isSheet()) return;
+      // The close button is always one of them.
+      const stops = [...root.querySelectorAll<HTMLElement>('button,a[href],select')].filter(
+        (el) => el.tabIndex >= 0 && el.getClientRects().length,
+      );
+      const first = stops[0]!;
+      const last = stops[stops.length - 1]!;
+      const active = document.activeElement;
+      if (e.shiftKey ? active === first || active === root : active === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    },
+    { signal },
+  );
   // A dismissed tooltip shows again once pointer or focus enter its tile anew.
   const rearm = (e: MouseEvent | FocusEvent): void => {
     const wrap = (e.target as Element).closest('.aw-feat-wrap');

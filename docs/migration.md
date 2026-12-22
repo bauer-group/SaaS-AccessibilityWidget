@@ -111,6 +111,7 @@ The panel was marked as a modal dialog (`aria-modal="true"`) and kept keyboard f
 - Where the browser supports the popover API, the panel is a manual popover in the top layer: above every element of the page whatever its `z-index`, and it stays open when the visitor clicks the page. Without the popover API it is positioned as before, with `z-index: 2147483647`. `zIndex` still sets the button's z-index only.
 - The panel follows the button in the focus order: Tab from the button enters the panel, Shift+Tab from its first control returns to the button, Tab after its last control goes on into the page. The panel element now comes right after the button in the DOM, not at the end of `<body>`.
 - Escape still closes the panel wherever focus is, but no longer when a page control has already handled the key (`preventDefault()`). Focus returns to the button only from inside the panel; focus on the page stays where it is instead of moving to the button. The same applies to `AccessibilityWidget.close()`.
+- On viewports of 520 px or less the panel is a full-screen sheet that covers the page and the button. There it stays modal as in 1.6: `aria-modal="true"`, and Tab wraps around inside it. It switches when the viewport crosses that width or height while it is open.
 
 ### The panel opens next to a moved button
 
@@ -319,6 +320,7 @@ Das Panel war als modaler Dialog ausgezeichnet (`aria-modal="true"`) und hielt d
 - Wo der Browser die Popover-API unterstützt, ist das Panel ein manuelles Popover im Top Layer: über jedem Element der Seite, gleich welcher `z-index`, und es bleibt offen, wenn auf die Seite geklickt wird. Ohne Popover-API ist es wie bisher positioniert, mit `z-index: 2147483647`. `zIndex` setzt weiterhin nur den z-index des Buttons.
 - Das Panel folgt dem Button in der Fokusreihenfolge: Tab vom Button führt ins Panel, Umschalt+Tab vom ersten Bedienelement zurück zum Button, Tab nach dem letzten geht auf der Seite weiter. Das Panel-Element steht jetzt im DOM direkt nach dem Button, nicht am Ende von `<body>`.
 - Escape schließt das Panel weiterhin, wo auch immer der Fokus steht, aber nicht mehr, wenn ein Bedienelement der Seite die Taste schon behandelt hat (`preventDefault()`). Der Fokus kehrt nur aus dem Panel zum Button zurück; ein Fokus auf der Seite bleibt, wo er ist, statt zum Button zu springen. Dasselbe gilt für `AccessibilityWidget.close()`.
+- Auf Viewports bis 520 px ist das Panel eine Vollbildansicht, die Seite und Button verdeckt. Dort bleibt es modal wie in 1.6: `aria-modal="true"`, und Tab springt innerhalb des Panels im Kreis. Es wechselt, wenn der Viewport diese Breite oder Höhe überschreitet, während es offen ist.
 
 #### Das Panel öffnet neben einem verschobenen Button
 

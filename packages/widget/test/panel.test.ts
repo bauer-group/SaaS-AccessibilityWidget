@@ -703,6 +703,19 @@ describe('position control', () => {
     expect(order()).toEqual(ltr);
   });
 
+  it('is modal as the full-screen sheet only (A11Y-01)', () => {
+    mounted = mount().handle;
+    expect(mounted.root.hasAttribute('aria-modal')).toBe(false);
+    mounted.destroy();
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === SHEET_QUERY }));
+    try {
+      mounted = mount().handle;
+      expect(mounted.root.getAttribute('aria-modal')).toBe('true');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('names the move keys only when the panel opens as a movable dialog', () => {
     // The full-screen sheet ignores them (drag.ts), so its group must not
     // announce them.

@@ -96,6 +96,31 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(isOpen(host)).toBe(true);
   });
 
+  // A11Y-01: on viewports of 520 px or less the panel is a full-screen
+  // sheet over the whole page, so focus must not move on to the page
+  // controls it covers (WCAG 2.4.3, 2.4.11).
+  it('is modal as the full-screen sheet: Tab wraps inside it', async () => {
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const after = host.doc.createElement('button');
+    after.textContent = 'After the widget';
+    host.doc.body.append(after);
+    const panel = await host.openPanel();
+    expect(panel.getAttribute('aria-modal')).toBe('true');
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const last = panel.querySelector('.aw-poweredby a');
+    expect(host.doc.activeElement).toBe(close);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.doc.activeElement).toBe(last);
+    await userEvent.keyboard('{Tab}');
+    expect(host.doc.activeElement).toBe(close);
+
+    // Wider again: a non-modal dialog next to the FAB.
+    await host.setViewport({ width: 1280, height: 800 });
+    await expect.poll(() => panel.hasAttribute('aria-modal')).toBe(false);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.doc.activeElement).toBe(host.fab);
+  });
+
   it('keeps the reading mask on the pointer over the page while open', async () => {
     const host = await mountWidget({ body: PAGE });
     const panel = await host.openPanel();
