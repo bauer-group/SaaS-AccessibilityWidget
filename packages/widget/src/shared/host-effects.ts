@@ -54,6 +54,7 @@ export function applyHostEffects(s: HostState, rem?: boolean): void {
     ['dyslexia', on('dyslexiaFont')],
     ['highlight-links', on('highlightLinks')],
     ['pause-animations', on('pauseAnimations')],
+    ['hide-images', on('hideImages')],
     ['big-cursor', on('bigCursor')],
     ['focus', on('focusOutline')],
   ];

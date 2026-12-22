@@ -187,6 +187,7 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `dyslexiaFont`                | readable font ⁴                                                                                                                      |
 | `highlightLinks`              | underline, outline, yellow background                                                                                                |
 | `pauseAnimations`             | animations jump to their end state, media pauses ³                                                                                   |
+| `hideImages`                  | images and CSS background images hidden, layout and text alternatives kept ⁵                                                         |
 | `bigCursor`                   | 48 px arrow, hand on links and buttons, I-beam on text fields                                                                        |
 | `focusOutline`                | thick focus outline                                                                                                                  |
 | `readingMask`, `readingGuide` | reading aids                                                                                                                         |
@@ -202,6 +203,8 @@ With `textSizeMode: 'rem'` the widget scales the root font size instead, startin
 ³ CSS animations and transitions are shortened to 0.001 ms, so faded-in content still appears. Web Animations, SVG (SMIL) animations and playing video / audio are paused and resumed when the feature is switched off. Animated GIFs keep playing.
 
 ⁴ Labelled “Readable font” (the feature id stays `dyslexiaFont`): `"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif` on text elements and form fields. Icon fonts (`icon` / `fa-` class patterns, Material Icons), `aria-hidden` and empty icon elements and code keep their fonts. No web font is downloaded, so Atkinson Hyperlegible applies only where it is installed.
+
+⁵ `<img>` (also inside `<picture>`) and elements with `role="img"`, such as an `<svg>`, become transparent, and CSS background images are removed; the widget's own UI keeps both. The images keep their place, so the layout does not move, and their text alternatives stay available to screen readers. The alt text is not shown in place of an image: CSS cannot do that for a loaded image in Chromium, and Firefox and WebKit draw it only for an image replaced by a broken one. Video posters, `<input type="image">` and inline SVG without `role="img"` stay visible.
 
 In the panel, on/off features are switches; `fontSize`, `lineHeight` and `letterSpacing` are steppers (decrease / increase buttons around the current value, stopping at the first and last level), and the `contrast` modes are a radio group (arrow keys move between them).
 
@@ -490,6 +493,7 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `dyslexiaFont`                | lesefreundliche Schrift ⁴                                                                                                                 |
 | `highlightLinks`              | Unterstreichen, Rahmen, gelber Hintergrund                                                                                                |
 | `pauseAnimations`             | Animationen springen in den Endzustand, Medien pausieren ³                                                                                |
+| `hideImages`                  | Bilder und CSS-Hintergrundbilder ausgeblendet, Layout und Textalternativen bleiben ⁵                                                      |
 | `bigCursor`                   | 48-px-Pfeil, Hand auf Links und Buttons, Textcursor in Textfeldern                                                                        |
 | `focusOutline`                | dicker Fokusrahmen                                                                                                                        |
 | `readingMask`, `readingGuide` | Lesehilfen                                                                                                                                |
@@ -505,6 +509,8 @@ Mit `textSizeMode: 'rem'` skaliert das Widget stattdessen die Root-Schriftgröß
 ³ CSS-Animationen und -Übergänge werden auf 0,001 ms verkürzt, eingeblendete Inhalte erscheinen also trotzdem. Web Animations, SVG-(SMIL-)Animationen und laufende Videos / Audios werden pausiert und beim Ausschalten fortgesetzt. Animierte GIFs laufen weiter.
 
 ⁴ Beschriftet als „Lesefreundliche Schrift“ (die Feature-ID bleibt `dyslexiaFont`): `"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif` auf Textelementen und Formularfeldern. Icon-Fonts (Klassenmuster `icon` / `fa-`, Material Icons), `aria-hidden`- und leere Icon-Elemente sowie Code behalten ihre Schrift. Es wird keine Webfont geladen; Atkinson Hyperlegible greift nur, wo sie installiert ist.
+
+⁵ `<img>` (auch in `<picture>`) und Elemente mit `role="img"`, etwa ein `<svg>`, werden transparent, CSS-Hintergrundbilder entfallen; die Oberfläche des Widgets behält beides. Die Bilder behalten ihren Platz, das Layout verschiebt sich also nicht, und ihre Textalternativen bleiben für Screenreader erhalten. Der Alternativtext erscheint nicht anstelle des Bildes: Für ein geladenes Bild kann CSS das in Chromium nicht, Firefox und WebKit zeichnen ihn nur für ein durch ein defektes ersetztes Bild. Video-Poster, `<input type="image">` und Inline-SVG ohne `role="img"` bleiben sichtbar.
 
 Im Panel sind An/Aus-Features Schalter; `fontSize`, `lineHeight` und `letterSpacing` sind Stepper (Verringern- und Erhöhen-Buttons um den aktuellen Wert, die an der ersten und letzten Stufe anhalten), und die `contrast`-Modi bilden eine Radiogruppe (Pfeiltasten wechseln zwischen ihnen).
 

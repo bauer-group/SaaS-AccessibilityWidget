@@ -79,6 +79,7 @@ describe('host page with every feature off (PLAT-02)', () => {
       'dyslexiaFont',
       'highlightLinks',
       'pauseAnimations',
+      'hideImages',
       'bigCursor',
       'focusOutline',
     ]) {
@@ -445,6 +446,56 @@ describe('pause animations (FEAT-07)', () => {
     await api.set('pauseAnimations', true);
     await api.set('pauseAnimations', false);
     expect(audio.paused).toBe(true);
+  });
+});
+
+const box = (r: DOMRect): string => [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+
+const RED =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='#e00000'/></svg>",
+  );
+
+describe('hide images (FEAT-14)', () => {
+  it('hides content and background images, keeping layout, text alternatives and the widget UI', async () => {
+    const host = await mountWidget({
+      head: `<style>body{background:#fff}#bg{width:40px;height:40px;background:#fff url("${RED}")}</style>`,
+      body:
+        `<main><img id="photo" alt="A red square" width="40" height="40" src="${RED}">` +
+        `<picture><img id="pic" alt="Red" width="40" height="40" src="${RED}"></picture>` +
+        '<svg id="chart" role="img" aria-label="Chart" width="20" height="20"><rect width="20" height="20"/></svg>' +
+        '<svg id="icon" aria-hidden="true" width="20" height="20"><rect width="20" height="20"/></svg>' +
+        '<div id="bg"></div></main>',
+    });
+    const { doc, win } = host;
+    const el = (id: string): HTMLElement => doc.getElementById(id)!;
+    const css = (id: string): CSSStyleDeclaration => win.getComputedStyle(el(id));
+    const photo = el('photo') as HTMLImageElement;
+    await photo.decode();
+    const before = box(photo.getBoundingClientRect());
+
+    await win.AccessibilityWidget!.set('hideImages', true);
+    for (const id of ['photo', 'pic', 'chart']) expect(css(id).opacity, id).toBe('0');
+    // A decorative inline icon is no content image.
+    expect(css('icon').opacity).toBe('1');
+    expect(css('bg').backgroundImage).toBe('none');
+    expect(css('bg').backgroundColor).toBe('rgb(255, 255, 255)');
+    const [r, g, b] = await pixel(host, photo);
+    expect(Math.min(r, g, b), `rgb(${r},${g},${b})`).toBeGreaterThan(240);
+    // Layout and text alternative stay: transparent, not removed.
+    expect(box(photo.getBoundingClientRect())).toBe(before);
+    expect(css('photo').visibility).toBe('visible');
+    expect(photo.alt).toBe('A red square');
+
+    const panel = await host.openPanel();
+    for (const svg of [host.fab.querySelector('svg')!, ...panel.querySelectorAll('svg')]) {
+      expect(win.getComputedStyle(svg).opacity).toBe('1');
+    }
+
+    await win.AccessibilityWidget!.set('hideImages', false);
+    expect(css('photo').opacity).toBe('1');
+    expect(css('bg').backgroundImage).toContain('url(');
   });
 });
 

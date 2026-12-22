@@ -27,6 +27,9 @@
 /** Everything the widget appends to <body>: FAB, panel, reading aids. */
 const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
 
+/** Anything inside the widget's UI. */
+const IN_UI = `:is(${WIDGET_UI}) *`;
+
 /**
  * Host text containers for the spacing rules. Specificity 0 (`:where`), and
  * never the text of the widget panel.
@@ -94,6 +97,15 @@ export const HOST_CSS: string =
   // faded-in content invisible). features/motion.ts pauses Web Animations,
   // SVG SMIL and media.
   'html[data-aw-pause-animations],html[data-aw-pause-animations] *,html[data-aw-pause-animations] ::before,html[data-aw-pause-animations] ::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}' +
+  // Hide images (FEAT-14): <img> (in <picture> too) and anything with
+  // role=img, such as an <svg>, turn transparent, and CSS background images
+  // go; never in the widget's own UI. Transparent, not display:none or
+  // visibility:hidden, so the layout stays put and an image keeps its text
+  // alternative for screen readers. CSS cannot show the alt text in its
+  // place: Chromium never draws it for a loaded image, Firefox and WebKit
+  // only for an image replaced by a broken one (WebKit with an icon).
+  `html[data-aw-hide-images] :is(img,[role=img]):not(${IN_UI}){opacity:0!important}` +
+  `html[data-aw-hide-images] :not(${WIDGET_UI},${IN_UI}){background-image:none!important}` +
   // Big cursor (V2-04): a 48 px arrow, plus a 48 px hand on links and
   // buttons and a 48 px I-beam on text fields, so the cursor still tells
   // what is clickable or editable. Embedded SVG, no extra request.

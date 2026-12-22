@@ -146,6 +146,7 @@ describe('applyState', () => {
         'dyslexiaFont',
         'highlightLinks',
         'pauseAnimations',
+        'hideImages',
         'bigCursor',
         'focusOutline',
       ]),
@@ -157,6 +158,7 @@ describe('applyState', () => {
       'data-aw-dyslexia': '1',
       'data-aw-highlight-links': '1',
       'data-aw-pause-animations': '1',
+      'data-aw-hide-images': '1',
       'data-aw-big-cursor': '1',
       'data-aw-focus': '1',
     });

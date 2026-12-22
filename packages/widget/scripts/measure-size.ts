@@ -96,7 +96,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // changed too): the critical CSS rule that scales the root font size,
   // the zoom rules keyed on the mode, and the page's root font size read
   // once and set as --aw-root-fs. The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 526 },
+  // +75 B for FEAT-14 (hide images: the critical CSS that makes content
+  // images transparent and drops background images outside the widget's
+  // UI, its attribute in the shared projection, the feature id). The 8 B
+  // slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 601 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
@@ -163,7 +167,8 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +118 B for PLAT-02: textSizeMode 'rem' applies before first paint too
   // (its host rule, the zoom rules keyed on the mode, the root font size
   // read once).
-  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 507 },
+  // +69 B for FEAT-14: hide images applies before first paint too.
+  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 576 },
   // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
   // bundle: init() only (config merge, loader tag, this version's CDN URL
   // and loader digest), none of the widget. 975 B when it was added.

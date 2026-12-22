@@ -11,6 +11,7 @@ export const FEATURE_IDS = [
   'dyslexiaFont',
   'highlightLinks',
   'pauseAnimations',
+  'hideImages',
   'bigCursor',
   'focusOutline',
   'readingMask',

@@ -267,7 +267,9 @@ describe('feature grid in every panel language', () => {
       }
     }
     expect(problems.join('\n')).toBe('');
-  });
+    // 39 languages, most from a pack: 25-40 s in WebKit and Firefox on a
+    // busy machine, past the 30 s default.
+  }, 120_000);
 });
 
 /**

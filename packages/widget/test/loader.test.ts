@@ -658,6 +658,7 @@ function savedByCore(on: Partial<Record<string, boolean>> = {}): WidgetState {
       dyslexiaFont: false,
       highlightLinks: false,
       pauseAnimations: false,
+      hideImages: false,
       bigCursor: false,
       focusOutline: false,
       readingMask: false,

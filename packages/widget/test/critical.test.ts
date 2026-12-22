@@ -32,6 +32,18 @@ describe('CRITICAL_CSS', () => {
     }
   });
 
+  // FEAT-14: content images go transparent, background images go; the
+  // widget's own UI keeps both.
+  it('hides images and background images outside the widget UI', () => {
+    const ui = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
+    expect(CRITICAL_CSS).toContain(
+      `html[data-aw-hide-images] :is(img,[role=img]):not(:is(${ui}) *){opacity:0!important}`,
+    );
+    expect(CRITICAL_CSS).toContain(
+      `html[data-aw-hide-images] :not(${ui},:is(${ui}) *){background-image:none!important}`,
+    );
+  });
+
   it('applies spacing with zero specificity and outside the widget panel', () => {
     const css = CRITICAL_CSS;
     expect(css).toMatch(
