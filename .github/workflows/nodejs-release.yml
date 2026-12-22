@@ -24,9 +24,14 @@
 #   * publish-npm     npm via OIDC in the npm-publish environment; a failure
 #                     turns the run red
 #   * publish-github  GitHub Packages mirror, best-effort
-#   * deploy-cdn      calls deploy-cdn.yml: builds the release TAG and uploads
-#                     the write-once <x.y.z>/ root + the floating v<major>/
-#                     alias (independent of the npm publish)
+#   * deploy-cdn      calls deploy-cdn.yml: uploads the write-once <x.y.z>/
+#                     root + the floating v<major>/ alias (independent of
+#                     the npm publish)
+# All three build the release TAG, not this run's commit (github.sha):
+# semantic-release releases the tip of main as it is when its job starts,
+# which includes any push that landed during this run, and tags its own
+# release commit (with the bumped package.json) on top. Each checks that the
+# version at the tag is the released one before it publishes.
 # A run that releases nothing touches neither npm nor the CDN, so a published
 # version root is never rebuilt from a later commit. deploy-pages.yml
 # re-publishes the demo when this workflow completes successfully
@@ -103,8 +108,25 @@ jobs:
       contents: read
       id-token: write # OIDC trusted publishing — the only job holding it
     steps:
-      - name: 📥 Checkout
+      - name: 📥 Checkout release tag
         uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag-name }}
+          persist-credentials: false
+
+      # semantic-release committed the version to package.json at the tag,
+      # so nothing is patched here; a mismatch means a wrong tag.
+      - name: 🔖 Verify version at the tag
+        env:
+          TAG: ${{ needs.release.outputs.tag-name }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          pkg=$(jq -r '.version' packages/widget/package.json)
+          if [ -z "$VERSION" ] || [ "$TAG" != "v$VERSION" ] || [ "$pkg" != "$VERSION" ]; then
+            echo "::error::tag '$TAG' holds version '$pkg', the release is '$VERSION' — refusing to publish"
+            exit 1
+          fi
+          echo "Publishing $pkg from $TAG"
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -119,11 +141,7 @@ jobs:
       - name: 📚 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: 🔖 Sync released version
-        run: npm version "${{ needs.release.outputs.version }}" --no-git-tag-version --allow-same-version
-        working-directory: packages/widget
-
-      - name: 🏗️ Build at released version
+      - name: 🏗️ Build
         run: pnpm --filter @bauer-group/accessibility-widget build
 
       - name: 📤 Publish @bauer-group/accessibility-widget
@@ -148,8 +166,25 @@ jobs:
       contents: read
       packages: write
     steps:
-      - name: 📥 Checkout
+      - name: 📥 Checkout release tag
         uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag-name }}
+          persist-credentials: false
+
+      # semantic-release committed the version to package.json at the tag,
+      # so nothing is patched here; a mismatch means a wrong tag.
+      - name: 🔖 Verify version at the tag
+        env:
+          TAG: ${{ needs.release.outputs.tag-name }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          pkg=$(jq -r '.version' packages/widget/package.json)
+          if [ -z "$VERSION" ] || [ "$TAG" != "v$VERSION" ] || [ "$pkg" != "$VERSION" ]; then
+            echo "::error::tag '$TAG' holds version '$pkg', the release is '$VERSION' — refusing to publish"
+            exit 1
+          fi
+          echo "Publishing $pkg from $TAG"
 
       - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
@@ -164,11 +199,7 @@ jobs:
       - name: 📚 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: 🔖 Sync released version
-        run: npm version "${{ needs.release.outputs.version }}" --no-git-tag-version --allow-same-version
-        working-directory: packages/widget
-
-      - name: 🏗️ Build at released version
+      - name: 🏗️ Build
         run: pnpm --filter @bauer-group/accessibility-widget build
 
       - name: 📤 Publish to GitHub Packages

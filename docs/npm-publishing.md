@@ -65,6 +65,11 @@ permissions:
 run: npm publish --access public # no NODE_AUTH_TOKEN — OIDC
 ```
 
+The job checks out the release tag, not the commit that started the run: the
+package is built from exactly the tagged source, with the version that
+semantic-release committed to `packages/widget/package.json`. If that version
+differs from the release, the job stops before publishing.
+
 The job is **not** `continue-on-error`: a failed publish turns the release run
 red, so a tag without its npm package cannot go unnoticed. The CDN deploy is a
 separate job that only needs the release job, so npm never blocks it.
@@ -160,6 +165,11 @@ permissions:
 ...
 run: npm publish --access public # no NODE_AUTH_TOKEN — OIDC
 ```
+
+Der Job checkt den Release-Tag aus, nicht den Commit, der den Lauf gestartet
+hat: das Paket entsteht genau aus dem getaggten Stand, mit der Version, die
+semantic-release in `packages/widget/package.json` committet hat. Weicht diese
+Version vom Release ab, bricht der Job vor dem Publish ab.
 
 Der Job ist **nicht** `continue-on-error`: ein fehlgeschlagenes Publish färbt
 den Release-Lauf rot, ein Tag ohne npm-Paket bleibt also nicht unbemerkt. Das
