@@ -164,6 +164,7 @@ Production — both tags pinned to one immutable version with SRI:
 
 - **Both tags from one release.** The loader leaves the work to a prepaint script of its own version only. With another version (e.g. right after the `v1/` alias switched releases) it applies the settings again itself: still correct, only without the saving.
 - **Config first.** The prepaint script reads `storageKey` and `initialFeatures` from `window.AccessibilityWidgetConfig`; set it before the prepaint tag.
+- **With `textSizeMode: 'rem'`,** put the prepaint tag after the stylesheets that set the page's root font size (such as `html { font-size: 62.5% }`). The script reads that size when it runs; before those stylesheets it reads the browser's default, and enlarged text shows too large until the loader reads the size again once the page is parsed.
 - **Self-hosted:** copy `accessibility-widget-prepaint.min.js` (package export `@bauer-group/accessibility-widget/prepaint`) next to the loader and load it the same way.
 - **CSP:** the tag needs `script-src` like the loader — the CDN origin or `'self'`, or a nonce on the tag. It needs no `style-src` and no Trusted Types policy: its CSS is a constructed stylesheet, and it adds no element (see [csp.md](./csp.md)).
 - **Browsers without constructable stylesheets** (Safari before 16.4, Firefox before 101, Chromium before 99): the script does nothing, and the loader applies the settings as without it.
@@ -337,6 +338,7 @@ Produktion — beide Tags auf eine unveränderliche Version gepinnt, mit SRI:
 
 - **Beide Tags aus einem Release.** Der Loader überlässt die Arbeit nur einem Prepaint-Skript seiner eigenen Version. Bei einer anderen Version (z. B. direkt nachdem der `v1/`-Alias das Release gewechselt hat) wendet er die Einstellungen selbst noch einmal an: weiterhin korrekt, nur ohne die Ersparnis.
 - **Config zuerst.** Das Prepaint-Skript liest `storageKey` und `initialFeatures` aus `window.AccessibilityWidgetConfig`; setze sie vor dem Prepaint-Tag.
+- **Mit `textSizeMode: 'rem'`** das Prepaint-Tag hinter die Stylesheets setzen, die die Root-Schriftgröße der Seite festlegen (etwa `html { font-size: 62.5% }`). Das Skript liest diese Größe, wenn es läuft; vor diesen Stylesheets liest es die Voreinstellung des Browsers, und vergrößerter Text erscheint zu groß, bis der Loader die Größe nach dem Parsen der Seite erneut liest.
 - **Self-Hosted:** `accessibility-widget-prepaint.min.js` (Paket-Export `@bauer-group/accessibility-widget/prepaint`) neben den Loader kopieren und genauso laden.
 - **CSP:** Das Tag braucht `script-src` wie der Loader — den CDN-Origin oder `'self'`, oder eine Nonce am Tag. Es braucht kein `style-src` und keine Trusted-Types-Policy: Sein CSS ist ein konstruiertes Stylesheet, und es fügt kein Element ein (siehe [csp.md](./csp.md#-deutsch)).
 - **Browser ohne konstruierbare Stylesheets** (Safari vor 16.4, Firefox vor 101, Chromium vor 99): Das Skript tut nichts, und der Loader wendet die Einstellungen an wie ohne es.

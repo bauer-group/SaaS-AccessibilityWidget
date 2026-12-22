@@ -253,6 +253,19 @@ describe('text size with textSizeMode rem (PLAT-02)', () => {
     expect(fontOf(host)).toBeCloseTo(10, 1);
     expect(host.doc.documentElement.hasAttribute('data-aw-font-mode')).toBe(false);
   });
+
+  it('reads the page root size again once its styles apply, after an early prepaint script or loader', async () => {
+    // The host stylesheet comes after the prepaint script or the loader tag
+    // in <head>, which therefore read the browser's 16 px.
+    const body = `<style>html{font-size:62.5%}</style>${REM_BODY}`;
+    for (const embed of [{ prepaint: true }, { loaderInHead: true }]) {
+      const host = await mountWidget({ ...embed, body, config: rem, state: SCALED });
+      const root = host.doc.documentElement;
+      expect(host.headProbe.attrs).toContain('data-aw-font-mode=rem');
+      expect(root.style.getPropertyValue('--aw-root-fs')).toBe('10px');
+      expect(px(host, root, 'font-size')).toBeCloseTo(14, 1);
+    }
+  });
 });
 
 describe('textSpacing preset (FEAT-08, WCAG 1.4.12)', () => {

@@ -326,6 +326,16 @@ function mount(): void {
   const show = (): void => {
     renderFab(state, signal);
     watch();
+    // textSizeMode 'rem' (PLAT-02): the page's own root font size read
+    // again, now that the page's styles apply. The prepaint script or a
+    // loader tag in <head> can run before its stylesheets and read the
+    // browser's default instead.
+    if (remText && state) {
+      const html = document.documentElement;
+      html.removeAttribute('data-aw-font-mode');
+      html.style.removeProperty('--aw-root-fs');
+      applyHostEffects(state, true);
+    }
     // After destroy(), a loaded core puts back what only it applies: the
     // reading aids and the script part of pause animations.
     if (core) core.apply();

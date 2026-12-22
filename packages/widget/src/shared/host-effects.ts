@@ -19,7 +19,8 @@ export function applyHostEffects(s: HostState, rem?: boolean): void {
   const f = s.features;
   const font = f.fontSize ? s.fontSizeLevel : 0;
   // textSizeMode 'rem' (PLAT-02): the root font size scales, from the
-  // page's own, read once before the scale applies to it.
+  // page's own, read before the scale applies to it (the loader has it
+  // read again once the page is parsed, after the page's stylesheets).
   const remMode = !!rem && font > 1 && 'rem';
   if (!remMode) style.removeProperty('--aw-root-fs');
   else if (!style.getPropertyValue('--aw-root-fs')) {

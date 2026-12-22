@@ -119,7 +119,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // properties of window, read through Object.getOwnPropertyDescriptor. A
   // string on a polluted Object.prototype made the loader skip the host
   // rules (no setting showed an effect) or not boot. The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 823 },
+  // +23 B for PLAT-02 (a review finding on 1.7.0): with textSizeMode
+  // 'rem' the loader reads the page's root font size again once the page
+  // is parsed; a prepaint script or loader tag in <head> before the page's
+  // stylesheets read the browser default, and text stayed too large. The
+  // 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 846 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
