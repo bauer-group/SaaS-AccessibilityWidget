@@ -52,9 +52,15 @@ updates:
       prefix: 'chore(ci)'
     cooldown:
       default-days: 3
-    # House rule: actions are pinned to major tags (@v6), so only new majors
-    # are proposed. Full-semver pins (contributor-assistant/github-action
-    # @v2.6.1) therefore also move on a new major only.
+    # House rule: actions are pinned to floating major tags (@v6), which their
+    # maintainers move to each release of that major, so only a new major
+    # needs a PR. Per GitHub's docs, ignore applies to security updates too:
+    # this rule also holds back minor and patch security fixes. The one
+    # full-semver pin, contributor-assistant/github-action@v2.6.1 (cla.yml),
+    # loses nothing by it: that repository is archived and publishes no
+    # floating v2 tag, and v2.6.1 is its latest release (checked 2026-12-22),
+    # so no update of any kind will come. Add no other full-semver pin while
+    # this rule matches '*'.
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-minor', 'version-update:semver-patch']
