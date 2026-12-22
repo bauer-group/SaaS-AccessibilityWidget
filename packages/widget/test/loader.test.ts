@@ -821,6 +821,27 @@ describe('applyPersistedPreferences — early-paint DOM attrs', () => {
     expect(html.getAttribute('data-aw-font-scale')).toBe('1.4');
   });
 
+  // PLAT-02: textSizeMode 'rem' scales the root font size instead of <body>.
+  it('marks rem mode with the page root font size for textSizeMode rem', async () => {
+    const stored = {
+      features: { fontSize: true },
+      fontSizeLevel: 1.2,
+    } as unknown as WidgetState;
+    await bootLoader({ textSizeMode: 'rem' }, stored);
+    const html = document.documentElement;
+    expect(html.getAttribute('data-aw-font-scale')).toBe('1.2');
+    expect(html.getAttribute('data-aw-font-mode')).toBe('rem');
+    expect(html.style.getPropertyValue('--aw-root-fs')).not.toBe('');
+    window.AccessibilityWidget!.destroy();
+    expect(html.hasAttribute('data-aw-font-mode')).toBe(false);
+    expect(html.style.getPropertyValue('--aw-root-fs')).toBe('');
+
+    // Any other value is zoom mode, as in the core.
+    await bootLoader({ textSizeMode: 'REM' as unknown as 'rem' }, stored);
+    expect(html.getAttribute('data-aw-font-scale')).toBe('1.2');
+    expect(html.hasAttribute('data-aw-font-mode')).toBe(false);
+  });
+
   // PLAT-02: a returning visitor with everything off gets no widget
   // attribute at all, so no critical-CSS rule touches the host page.
   it('leaves <html> untouched when the persisted state has every feature off', async () => {

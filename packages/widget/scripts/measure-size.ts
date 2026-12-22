@@ -92,7 +92,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // primaryColor reaches --aw-primary only when CSS.supports('color')
   // accepts it; a set but invalid value made the FAB transparent, url()
   // fetched an image. The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 395 },
+  // +131 B for PLAT-02 (textSizeMode 'rem', with the baked digests that
+  // changed too): the critical CSS rule that scales the root font size,
+  // the zoom rules keyed on the mode, and the page's root font size read
+  // once and set as --aw-root-fs. The 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 526 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
@@ -143,14 +147,19 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // an area per corner, the flip to the side with more room, gap and height
   // cap in that area; no FAB zoom while the panel is open, because the
   // FAB's transform would move the panel).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 723 },
+  // +2 B for PLAT-02: the panel's text sizes in px instead of rem, so
+  // textSizeMode 'rem' and a page's own root font size leave them alone.
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 725 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical
   // CSS, 1.1 KB gzip on their own. The rest is the check and projection of
   // the stored state (src/shared/, without the locale, corner, speed and
   // profile lists) and the license banner (~160 B).
-  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 389 },
+  // +118 B for PLAT-02: textSizeMode 'rem' applies before first paint too
+  // (its host rule, the zoom rules keyed on the mode, the root font size
+  // read once).
+  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 507 },
   // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
   // bundle: init() only (config merge, loader tag, this version's CDN URL
   // and loader digest), none of the widget. 975 B when it was added.

@@ -76,6 +76,12 @@ The package's types now declare the page globals: importing any type from `@baue
 
 New, for apps built with a bundler: `import { init } from '@bauer-group/accessibility-widget/esm'` merges the config and adds the loader tag, by default this version's loader from the CDN, pinned with its SRI digest. Importing it is safe in server-side rendering. The package's exports also gain `./i18n/<code>.json` (the locale packs), `./integrity.json` and `./package.json`, and `./loader` now has types. Existing imports resolve to the same files as before. Details: [usage.md](./usage.md#bundlers-init-from-esm).
 
+### Panel text sized in px; text size can scale the root font size
+
+The panel sized most of its text in `rem`, so it followed the page's root font size: on a page with `html { font-size: 62.5% }` its labels shrank to about 8 px. All its text sizes are now in px, from the panel's own 16 px base; on a page with the browser's 16 px root nothing changes. The panel also no longer follows a larger default font size set in the browser's settings; its own "Oversized widget" switch and browser zoom enlarge it.
+
+New option `textSizeMode` (default `'zoom'`, unchanged): with `'rem'`, the text size setting scales the root font size instead of zooming `<body>`, so overlays that scripts place from `getBoundingClientRect()` (Bootstrap 5 tooltips, Popper 2, Floating UI up to 1.8.0) stay in place, but text sized in px keeps its size ([configuration.md](./configuration.md#all-fields)). Set it before the prepaint script if you use that.
+
 ### `respectReducedMotion` deprecated
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
@@ -159,6 +165,12 @@ Die Typen des Pakets deklarieren jetzt die Seiten-Globals: Wer einen beliebigen 
 #### ESM-Einstieg `init()` und neue Paket-Exports
 
 Neu für Apps, die ein Bundler baut: `import { init } from '@bauer-group/accessibility-widget/esm'` übernimmt die Config und fügt den Loader-Tag ein, standardmäßig den Loader dieser Version vom CDN, gepinnt mit seinem SRI-Digest. Der Import ist beim Server-Side Rendering unbedenklich. Die Exports des Pakets enthalten außerdem `./i18n/<code>.json` (die Sprachpakete), `./integrity.json` und `./package.json`, und `./loader` hat jetzt Typen. Bestehende Imports lösen auf dieselben Dateien auf wie bisher. Details: [usage.md](./usage.md#bundler-init-aus-esm).
+
+#### Panel-Text in px; die Textgröße kann die Root-Schriftgröße skalieren
+
+Das Panel setzte den Großteil seines Texts in `rem` und folgte damit der Root-Schriftgröße der Seite: Auf einer Seite mit `html { font-size: 62.5% }` schrumpften seine Beschriftungen auf etwa 8 px. Alle seine Schriftgrößen sind jetzt in px, ausgehend von der eigenen Basis des Panels von 16 px; auf einer Seite mit dem Browser-Root von 16 px ändert sich nichts. Einer in den Browsereinstellungen vergrößerten Standardschrift folgt das Panel ebenfalls nicht mehr; vergrößern lässt es sich mit seinem eigenen Schalter „Vergrößerte Darstellung“ und mit dem Browser-Zoom.
+
+Neue Option `textSizeMode` (Standard `'zoom'`, unverändert): Mit `'rem'` skaliert die Textgröße die Root-Schriftgröße, statt `<body>` zu zoomen. Overlays, die Skripte nach `getBoundingClientRect()` platzieren (Bootstrap-5-Tooltips, Popper 2, Floating UI bis 1.8.0), bleiben so an ihrem Platz, Text in px behält aber seine Größe ([configuration.md](./configuration.md#alle-felder)). Wer das Prepaint-Skript nutzt, setzt sie davor.
 
 #### `respectReducedMotion` veraltet
 

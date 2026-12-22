@@ -44,6 +44,9 @@
   color: #111;
   border-radius: 12px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+  /* Every text size of the panel is in px, from this 16px (PLAT-02): rem
+     would follow the host page's root font size, which textSizeMode 'rem'
+     scales and some pages set to 62.5 %. */
   font:
     16px / 1.5 -apple-system,
     BlinkMacSystemFont,
@@ -150,7 +153,7 @@
   }
 }
 .aw-title {
-  font-size: 1.25rem;
+  font-size: 20px;
   font-weight: 700;
   margin: 0;
   color: #0058a3;
@@ -189,7 +192,7 @@
   background: #f7f9fc;
   color: #0058a3;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 13.6px;
   cursor: pointer;
 }
 .aw-tool:hover,
@@ -219,7 +222,7 @@
 
 .aw-panel--xl {
   width: 520px;
-  font-size: 1.08rem;
+  font-size: 17.28px;
 }
 .aw-panel--xl .aw-feat {
   padding: 14px 10px 12px;
@@ -229,18 +232,18 @@
   height: 34px;
 }
 .aw-panel--xl .aw-feat-label {
-  font-size: 0.95rem;
+  font-size: 15.2px;
 }
 .aw-panel--xl .aw-btn {
   padding: 14px 10px;
-  font-size: 1rem;
+  font-size: 16px;
 }
 
 .aw-section {
   margin-bottom: 16px;
 }
 .aw-h3 {
-  font-size: 0.95rem;
+  font-size: 15.2px;
   font-weight: 600;
   margin: 0 0 8px;
   color: #333;
@@ -260,7 +263,7 @@
   border: 2px solid #d1e0ee;
   padding: 10px 8px;
   border-radius: 8px;
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
@@ -339,7 +342,7 @@ button.aw-feat:hover,
   width: 28px;
   height: 28px;
   padding: 0;
-  font-size: 1rem;
+  font-size: 16px;
 }
 /* Fits a third of the panel with every font (DejaVu on Linux is wider);
    where it still cannot, the increase button wraps instead of being cut. */
@@ -386,7 +389,7 @@ button.aw-feat:hover,
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.82rem;
+  font-size: 13.12px;
   font-weight: 600;
   line-height: 1.18;
   /* Hyphenate long German compounds (Buchstabenabstand …) where the browser
@@ -405,7 +408,7 @@ button.aw-feat:hover,
   background: #e9eff7;
   color: #0058a3;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 11.52px;
   font-weight: 700;
   text-align: center;
   line-height: 1.4;
@@ -501,7 +504,7 @@ button.aw-feat:hover,
   padding: 8px 12px;
   background: #111;
   color: #fff;
-  font-size: 0.78rem;
+  font-size: 12.48px;
   font-weight: 400;
   line-height: 1.4;
   text-align: center;
@@ -581,7 +584,7 @@ button.aw-feat:hover,
   background: none;
   color: inherit;
   box-shadow: none;
-  font-size: 0.85rem;
+  font-size: 13.6px;
 }
 .aw-panel--xl .aw-feat-tooltip::before {
   display: none;
@@ -648,12 +651,12 @@ button.aw-feat:hover,
   text-align: center;
   color: #0058a3;
   text-decoration: underline;
-  font-size: 0.85rem;
+  font-size: 13.6px;
 }
 /* .aw-hint: the panel's move keys below the position control (A11Y-11). */
 .aw-disclaimer,
 .aw-hint {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #666;
   margin: 12px 0 0;
   line-height: 1.4;

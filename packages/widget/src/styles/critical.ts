@@ -52,9 +52,13 @@ export const HOST_CSS: string =
   // page once — nested markup cannot compound it, host classes keep their
   // relative sizes and the text reflows like browser zoom. The widget's own
   // UI counter-zooms so it stays at 100 % and its pointer / position math
-  // keeps working in plain viewport pixels.
-  'html[data-aw-font-scale] body{zoom:var(--aw-font-scale)}' +
-  `html[data-aw-font-scale] :is(${WIDGET_UI}){zoom:calc(1/var(--aw-font-scale))}` +
+  // keeps working in plain viewport pixels. With textSizeMode 'rem' the
+  // root font size scales instead, from the page's own (--aw-root-fs, set
+  // by applyHostEffects): no zoom, so nothing placed by script is offset;
+  // the widget's UI is sized in px and stays as it is.
+  'html[data-aw-font-scale]:not([data-aw-font-mode=rem]) body{zoom:var(--aw-font-scale)}' +
+  `html[data-aw-font-scale]:not([data-aw-font-mode=rem]) :is(${WIDGET_UI}){zoom:calc(1/var(--aw-font-scale))}` +
+  'html[data-aw-font-mode=rem][data-aw-font-scale]{font-size:calc(var(--aw-root-fs)*var(--aw-font-scale))}' +
   // Spacing (WCAG 1.4.12): only while active, on text containers, with
   // !important like the WCAG text-spacing bookmarklet. Unitless line-height
   // and em spacing resolve per element, so nothing compounds.

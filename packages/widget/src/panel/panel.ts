@@ -785,7 +785,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   function commit(next: WidgetState, message: string): void {
     state = next;
-    applyState(state);
+    applyState(state, ctx.config.textSizeMode);
     saveState(ctx.config.storageKey, state);
     ctx.onStateChange(state);
     sync();

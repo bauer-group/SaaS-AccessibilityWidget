@@ -135,6 +135,31 @@ describe('resolveConfig — color', () => {
   });
 });
 
+describe('resolveConfig — textSizeMode (PLAT-02)', () => {
+  it('is zoom by default and rem when set', () => {
+    expect(resolveConfig({}, 'de').textSizeMode).toBe('zoom');
+    expect(resolveConfig({ textSizeMode: 'zoom' }, 'de').textSizeMode).toBe('zoom');
+    expect(resolveConfig({ textSizeMode: 'rem' }, 'de').textSizeMode).toBe('rem');
+  });
+
+  it('falls back to zoom for any other value, with a debug warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const odd = { textSizeMode: 'REM' as unknown as 'rem' };
+    expect(resolveConfig(odd, 'de').textSizeMode).toBe('zoom');
+    expect(warn).not.toHaveBeenCalled();
+    window.AccessibilityWidgetConfig = { debug: true };
+    try {
+      expect(resolveConfig({ ...odd, debug: true }, 'de').textSizeMode).toBe('zoom');
+      expect(String(warn.mock.calls[0]![0])).toBe(
+        `[aw] config.textSizeMode "REM" is not 'zoom' or 'rem'; using 'zoom'`,
+      );
+    } finally {
+      delete window.AccessibilityWidgetConfig;
+      warn.mockRestore();
+    }
+  });
+});
+
 describe('resolveConfig — storageKey', () => {
   it('keeps user-supplied storageKey', () => {
     expect(resolveConfig({ storageKey: 'mycorp-a11y' }, 'de').storageKey).toBe('mycorp-a11y');

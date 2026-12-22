@@ -14,8 +14,9 @@
  * flag it sets and adds only the FAB.
  *
  * Kept to what first paint needs, as it blocks rendering:
- *   - the config only through readGlobalConfig() (SEC-02), for storageKey
- *     and initialFeatures; it must be set before this script runs;
+ *   - the config only through readGlobalConfig() (SEC-02), for storageKey,
+ *     initialFeatures and textSizeMode; it must be set before this script
+ *     runs;
  *   - no element, no request: no nonce and no Trusted Types policy needed;
  *   - constructable stylesheets only. Without them (Chromium < 99,
  *     Firefox < 101, Safari < 16.4) it does nothing and sets no flag; the
@@ -35,7 +36,7 @@ try {
   document.adoptedStyleSheets.push(sheet);
   const stored = readStored(storageKeyOf(cfg.storageKey), () => {});
   if (stored || cfg.initialFeatures) {
-    applyHostEffects(sanitizeHostState(stored, cfg.initialFeatures));
+    applyHostEffects(sanitizeHostState(stored, cfg.initialFeatures), cfg.textSizeMode === 'rem');
   }
   window.__accessibilityWidgetPrepaint = __AW_VERSION__;
 } catch {

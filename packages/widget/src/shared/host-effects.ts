@@ -10,12 +10,21 @@ import type { HostState } from './state.js';
  * The single source of truth for the prepaint script and the loader (the
  * persisted state when they run) and the core (every state change): all
  * three bundles import it. `s` must be valid (shared/state.ts): its values
- * go into attributes and custom properties as they are.
+ * go into attributes and custom properties as they are. `rem`: the host's
+ * textSizeMode is 'rem'.
  */
-export function applyHostEffects(s: HostState): void {
+export function applyHostEffects(s: HostState, rem?: boolean): void {
   const html = document.documentElement;
+  const style = html.style;
   const f = s.features;
   const font = f.fontSize ? s.fontSizeLevel : 0;
+  // textSizeMode 'rem' (PLAT-02): the root font size scales, from the
+  // page's own, read once before the scale applies to it.
+  const remMode = !!rem && font > 1 && 'rem';
+  if (!remMode) style.removeProperty('--aw-root-fs');
+  else if (!style.getPropertyValue('--aw-root-fs')) {
+    style.setProperty('--aw-root-fs', getComputedStyle(html).fontSize);
+  }
   // The textSpacing preset guarantees the WCAG 1.4.12 values (line height
   // 1.5, letter 0.12 em; word and paragraph spacing in CSS); a larger
   // individual level wins.
@@ -36,6 +45,7 @@ export function applyHostEffects(s: HostState): void {
     ['font-scale', font > 1 && String(font)],
     ['line-height', lineHeight > 0 && String(lineHeight)],
     ['letter-spacing', letterSpacing > 0 && letterSpacing + 'em'],
+    ['font-mode', remMode],
     ['text-spacing', on('textSpacing')],
     ['contrast', contrast],
     ['grayscale', on('grayscale')],
@@ -51,7 +61,7 @@ export function applyHostEffects(s: HostState): void {
     if (value) html.setAttribute('data-aw-' + name, value);
     else html.removeAttribute('data-aw-' + name);
     if (i > 2) return;
-    if (value) html.style.setProperty('--aw-' + name, value);
-    else html.style.removeProperty('--aw-' + name);
+    if (value) style.setProperty('--aw-' + name, value);
+    else style.removeProperty('--aw-' + name);
   });
 }

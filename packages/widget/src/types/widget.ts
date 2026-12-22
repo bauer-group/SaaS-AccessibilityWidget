@@ -44,6 +44,9 @@ export type ProfileId = (typeof PROFILE_IDS)[number];
 export const POSITIONS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'] as const;
 export type Position = (typeof POSITIONS)[number];
 
+/** How the `fontSize` feature scales the page: see `WidgetConfig.textSizeMode`. */
+export type TextSizeMode = 'zoom' | 'rem';
+
 export interface WidgetState {
   features: Record<FeatureId, boolean>;
   fontSizeLevel: number;
@@ -296,6 +299,23 @@ export interface WidgetConfig {
   respectReducedMotion?: boolean;
   /** When true, the FAB is hidden in print media (`@media print`). Default: `true`. */
   hideOnPrint?: boolean;
+  /**
+   * How the `fontSize` feature scales the page (PLAT-02).
+   *
+   * - `'zoom'` (default): CSS `zoom` on `<body>`, like browser zoom. Every
+   *   length scales once, px text included; host scripts that place
+   *   elements in `<body>` from `getBoundingClientRect()` or pointer
+   *   coordinates (Bootstrap 5 tooltips, Popper 2, Floating UI up to
+   *   1.8.0) put them off by the factor, and content sized in `vw` can
+   *   overflow.
+   * - `'rem'`: the root font size instead, from the page's own (read once
+   *   when the setting applies). Text sized in rem, em or % scales, text
+   *   sized in px does not; nothing is offset and nothing overflows.
+   *
+   * Any other value: `'zoom'` (with `debug: true`, a warning). Read by the
+   * prepaint script too, so it must be set before that runs.
+   */
+  textSizeMode?: TextSizeMode;
 
   // ─── debug ────────────────────────────────────────────────────────
   /**

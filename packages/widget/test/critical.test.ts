@@ -13,8 +13,13 @@ describe('CRITICAL_CSS', () => {
 
   it('scales host text once via zoom on <body>, never via a nested font-size', () => {
     const css = CRITICAL_CSS;
-    expect(css).toContain('html[data-aw-font-scale] body{zoom:var(--aw-font-scale)}');
-    expect(css).not.toContain('font-size');
+    expect(css).toContain(
+      'html[data-aw-font-scale]:not([data-aw-font-mode=rem]) body{zoom:var(--aw-font-scale)}',
+    );
+    // The one font-size rule is rem mode's, on <html> only (PLAT-02).
+    expect(css.match(/[^}]*\{[^}]*font-size[^}]*\}/g)).toEqual([
+      'html[data-aw-font-mode=rem][data-aw-font-scale]{font-size:calc(var(--aw-root-fs)*var(--aw-font-scale))}',
+    ]);
   });
 
   // The visionImpaired profile (fontSizeLevel 1.4) once exploded the panel

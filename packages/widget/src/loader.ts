@@ -117,6 +117,9 @@ const cfg = {
     userCfg.keyboardShortcut === undefined ? 'alt+shift+k' : userCfg.keyboardShortcut,
 };
 
+/** textSizeMode 'rem' (PLAT-02): text size scales the root font size, not <body>. */
+const remText = userCfg.textSizeMode === 'rem';
+
 const { primaryColor, zIndex } = userCfg;
 const offset = userCfg.offset || {};
 /**
@@ -309,7 +312,7 @@ function mount(): void {
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
   const state = stateOf(stored);
   // Validated and projected like the core does (src/shared/).
-  if (state && !effectsShown) applyHostEffects(state);
+  if (state && !effectsShown) applyHostEffects(state, remText);
   effectsShown = false;
   const show = (): void => {
     renderFab(state, signal);
@@ -382,7 +385,7 @@ function onStorage(e: StorageEvent): void {
     else fab.removeAttribute('data-aw-fab-pos');
   }
   if (core) return core.sync();
-  applyHostEffects(s);
+  applyHostEffects(s, remText);
   if (warmCore(s, false)) {
     loadCore().catch(() => {
       /* silent — user can click FAB to retry */
@@ -416,7 +419,7 @@ function attach(): void {
     watch();
     setProps(true);
     const s = readState();
-    if (s) applyHostEffects(s);
+    if (s) applyHostEffects(s, remText);
     if (criticalCss instanceof Element && !criticalCss.isConnected) {
       document.head.appendChild(criticalCss);
     }

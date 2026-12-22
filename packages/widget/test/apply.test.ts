@@ -110,6 +110,29 @@ describe('applyState', () => {
     expect(html.getAttribute('data-aw-invert')).toBe('1');
   });
 
+  // PLAT-02: textSizeMode 'rem' scales the root font size, from the page's own.
+  it('marks rem mode and keeps the root font size read before the scale', () => {
+    html.style.fontSize = '10px';
+    const s = stateWith({ fontSizeLevel: 1.4 }, ['fontSize']);
+    applyState(s, 'rem');
+    expect(awAttrs()).toEqual({ 'data-aw-font-scale': '1.4', 'data-aw-font-mode': 'rem' });
+    expect(html.style.getPropertyValue('--aw-root-fs')).toBe('10px');
+    // Read once: a later page size is not taken as the page's own.
+    html.style.fontSize = '14px';
+    applyState({ ...s, fontSizeLevel: 1.6 }, 'rem');
+    expect(html.style.getPropertyValue('--aw-root-fs')).toBe('10px');
+    expect(html.getAttribute('data-aw-font-scale')).toBe('1.6');
+
+    // Off again, or zoom mode: neither the mode nor the size stays.
+    applyState(stateWith({ fontSizeLevel: 1.4 }, []), 'rem');
+    expect(awAttrs()).toEqual({});
+    expect(html.style.getPropertyValue('--aw-root-fs')).toBe('');
+    applyState(s);
+    applyState(s, 'zoom');
+    expect(awAttrs()).toEqual({ 'data-aw-font-scale': '1.4' });
+    expect(html.style.getPropertyValue('--aw-root-fs')).toBe('');
+  });
+
   it('treats the base text size as inactive', () => {
     applyState(stateWith({ fontSizeLevel: 1 }, ['fontSize']));
     expect(html.hasAttribute('data-aw-font-scale')).toBe(false);

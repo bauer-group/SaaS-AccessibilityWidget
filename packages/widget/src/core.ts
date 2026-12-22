@@ -42,6 +42,7 @@ let warnedBlind = false;
 // The host config is read from window on every call (readGlobalConfig),
 // not once at module load, so late mutations — e.g. SPA navigation that
 // rewrites AccessibilityWidgetConfig — are honored.
+const resolved = (): ResolvedConfig => resolveConfig(readGlobalConfig(), navigator.language);
 
 /**
  * The state in force: the stored preferences (else the host's
@@ -82,7 +83,7 @@ function open(options?: CoreOpenOptions): void {
   const locale: Locale = resolveActiveLocale(config, state, opts.locale);
 
   lastTrigger = opts.trigger ?? (document.activeElement as HTMLElement | null);
-  applyState(state);
+  applyState(state, config.textSizeMode);
 
   panel = openPanel({
     config,
@@ -114,7 +115,7 @@ function close(): void {
 }
 
 function set(id: string, value: unknown): void {
-  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
+  const cfg = resolved();
   if (cfg.disabledFeatures.has(id as never)) {
     if (cfg.debug) console.warn(`[aw] core.set: feature "${id}" is disabled by config; ignoring`);
     return;
@@ -159,13 +160,13 @@ function set(id: string, value: unknown): void {
     return;
   }
   saveState(cfg.storageKey, state);
-  applyState(state);
+  applyState(state, cfg.textSizeMode);
   panel?.update(state, (T) => settingStatus(control, state, T));
   dispatchWidgetEvent('stateChange', { state });
 }
 
 function applyProfileById(id: string): boolean {
-  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
+  const cfg = resolved();
   if (!(PROFILE_IDS as readonly string[]).includes(id)) {
     if (cfg.debug) console.warn(`[aw] core.applyProfile: unknown profile "${id}"; ignoring`);
     return false;
@@ -180,7 +181,7 @@ function applyProfileById(id: string): boolean {
   // profile changes nothing (the API applies, only the panel toggles).
   const next = applyProfile(current(cfg), profile, cfg.disabledFeatures);
   saveState(cfg.storageKey, next);
-  applyState(next);
+  applyState(next, cfg.textSizeMode);
   // "blind" has no panel label any more: name the settings it switched on.
   panel?.update(next, (T) =>
     profile === 'blind'
@@ -195,7 +196,7 @@ function applyProfileById(id: string): boolean {
 }
 
 function setLocale(next: string): boolean {
-  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
+  const cfg = resolved();
   if (!isLocale(next)) {
     if (cfg.debug)
       console.warn(`[aw] core.setLocale: "${next}" is not a supported locale; ignoring`);
@@ -215,20 +216,28 @@ function setLocale(next: string): boolean {
 }
 
 function reset(): void {
-  const cfg = resolveConfig(readGlobalConfig(), navigator.language);
+  const cfg = resolved();
   clearState(cfg.storageKey);
   // The dragged panel position is a setting too (A11Y-11).
   savePanelPosition(cfg.storageKey, null);
   // Back to what a first visit shows: the initialFeatures, stored nowhere.
   const fresh = loadState(cfg.storageKey, cfg.initialFeatures);
-  applyState(fresh);
+  applyState(fresh, cfg.textSizeMode);
   panel?.update(fresh, (T) => T.resetDone);
   dispatchWidgetEvent('reset', {});
   dispatchWidgetEvent('stateChange', { state: fresh });
 }
 
 function getState(): WidgetState {
-  return current(resolveConfig(readGlobalConfig(), navigator.language));
+  return current(resolved());
+}
+
+/** Apply the state in force, with the host's text size mode, and return it. */
+function applyCurrent(): WidgetState {
+  const cfg = resolved();
+  const state = current(cfg);
+  applyState(state, cfg.textSizeMode);
+  return state;
 }
 
 /**
@@ -237,8 +246,7 @@ function getState(): WidgetState {
  * host. Stores nothing, so two tabs never echo each other's changes.
  */
 function sync(): void {
-  const state = getState();
-  applyState(state);
+  const state = applyCurrent();
   panel?.update(state);
   dispatchWidgetEvent('stateChange', { state });
 }
@@ -283,7 +291,7 @@ if (typeof window !== 'undefined') {
   // Apply the state on load (ARCH-06): reading mask and guide and the script
   // part of pause animations exist only here. The loader warms the core when
   // one of them is on, so they come back after a reload without the panel.
-  applyState(getState());
+  applyCurrent();
 }
 
 export default api;

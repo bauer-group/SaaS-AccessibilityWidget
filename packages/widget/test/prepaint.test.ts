@@ -83,6 +83,17 @@ describe('prepaint script', () => {
     expect(window.__accessibilityWidgetPrepaint).toBe(__AW_VERSION__);
   });
 
+  // PLAT-02: the same projection as loader and core, so rem mode too.
+  it('scales the root font size with textSizeMode rem', async () => {
+    reset(saved({ features: { fontSize: true } as never, fontSizeLevel: 1.4 }), {
+      config: { storageKey: KEY, textSizeMode: 'rem' },
+    });
+    html.style.fontSize = '10px';
+    await runPrepaint();
+    expect(dataAttrs()).toEqual({ 'data-aw-font-scale': '1.4', 'data-aw-font-mode': 'rem' });
+    expect(html.style.getPropertyValue('--aw-root-fs')).toBe('10px');
+  });
+
   it('applies initialFeatures when nothing is stored, and stores nothing', async () => {
     reset(null, { config: { storageKey: KEY, initialFeatures: { focusOutline: true } } });
     await runPrepaint();

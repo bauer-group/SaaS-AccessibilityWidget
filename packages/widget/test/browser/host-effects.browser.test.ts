@@ -158,6 +158,98 @@ describe('text size via zoom on <body> (PLAT-02)', () => {
 const px = (host: Host, el: Element, prop: string): number =>
   parseFloat(host.win.getComputedStyle(el).getPropertyValue(prop));
 
+/**
+ * Where a script puts an overlay below `#anchor`: appended to <body> at the
+ * anchor's getBoundingClientRect(), as Bootstrap tooltips, Popper 2 and
+ * Floating UI up to 1.8.0 do. Returns how far it lands from that point.
+ */
+function overlayOffset(host: Host): { dx: number; dy: number } {
+  const { doc, win } = host;
+  const r = doc.getElementById('anchor')!.getBoundingClientRect();
+  const tip = doc.createElement('div');
+  tip.style.cssText =
+    `position:absolute;width:20px;height:10px;` +
+    `left:${r.left + win.scrollX}px;top:${r.bottom + win.scrollY}px`;
+  doc.body.appendChild(tip);
+  const t = tip.getBoundingClientRect();
+  return { dx: t.left - r.left, dy: t.top - r.bottom };
+}
+
+/** A host with a 62.5 % root, text in rem and in px, and a full-width banner. */
+const REM_HEAD =
+  '<style>html{font-size:62.5%}body{margin:0;font-size:1.6rem}' +
+  '#rem{font-size:2rem}#fixed{font-size:12px}#wide{width:100vw;height:10px}</style>';
+const REM_BODY =
+  '<div id="wide"></div><main style="padding:40px 0 0 120px"><p id="rem">Text in rem</p>' +
+  '<p id="fixed">Text in px</p><button id="anchor" type="button">Anchor</button></main>';
+
+describe('text size with textSizeMode rem (PLAT-02)', () => {
+  const rem = { textSizeMode: 'rem' as const };
+
+  it('scales the root font size from the page own, not px text', async () => {
+    const host = await mountWidget({ head: REM_HEAD, body: REM_BODY, config: rem, state: SCALED });
+    const root = host.doc.documentElement;
+    expect(root.getAttribute('data-aw-font-mode')).toBe('rem');
+    expect(px(host, root, 'font-size')).toBeCloseTo(14, 1);
+    expect(px(host, host.doc.getElementById('rem')!, 'font-size')).toBeCloseTo(28, 1);
+    expect(px(host, host.doc.getElementById('fixed')!, 'font-size')).toBe(12);
+    expect(host.win.getComputedStyle(host.doc.body).zoom).toBe('1');
+    // Nothing sized in vw outgrows the viewport, as it does under zoom.
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    const zoom = await mountWidget({ head: REM_HEAD, body: REM_BODY, state: SCALED });
+    const zroot = zoom.doc.documentElement;
+    expect(zroot.scrollWidth).toBeGreaterThan(zroot.clientWidth);
+  });
+
+  it('puts script-placed overlays where the script means, unlike zoom', async () => {
+    const zoom = await mountWidget({ head: REM_HEAD, body: REM_BODY, state: SCALED });
+    const off = overlayOffset(zoom);
+    // Zoom mode, documented in README footnote 1: off by the factor.
+    expect(Math.max(Math.abs(off.dx), Math.abs(off.dy))).toBeGreaterThan(10);
+
+    const host = await mountWidget({ head: REM_HEAD, body: REM_BODY, config: rem, state: SCALED });
+    const { dx, dy } = overlayOffset(host);
+    expect(Math.abs(dx)).toBeLessThan(0.5);
+    expect(Math.abs(dy)).toBeLessThan(0.5);
+  });
+
+  it('is applied alike by prepaint script, loader and core, and leaves the widget UI at its size', async () => {
+    const plain = await mountWidget({ head: REM_HEAD, body: REM_BODY });
+    const ref = (await plain.openPanel()).querySelector('.aw-feat-label')!;
+    // Panel text is sized from the panel (13.12px), not from the page's
+    // 62.5 % root, which shrank it to 8.2px while it was in rem.
+    expect(px(plain, ref, 'font-size')).toBeCloseTo(13.12, 2);
+    const fontOf = (h: Host): number => px(h, h.doc.documentElement, 'font-size');
+
+    const early = await mountWidget({
+      head: REM_HEAD,
+      body: REM_BODY,
+      config: rem,
+      state: SCALED,
+      prepaint: true,
+    });
+    expect(early.headProbe.attrs).toContain('data-aw-font-mode=rem');
+    expect(fontOf(early)).toBeCloseTo(14, 1);
+
+    const host = await mountWidget({ head: REM_HEAD, body: REM_BODY, config: rem });
+    expect(fontOf(host)).toBeCloseTo(10, 1);
+    const api = host.win.AccessibilityWidget!;
+    await api.set('fontSizeLevel', 1.4);
+    expect(fontOf(host)).toBeCloseTo(14, 1);
+    await api.set('fontSizeLevel', 1.6);
+    expect(fontOf(host)).toBeCloseTo(16, 1);
+
+    const panel = await host.openPanel();
+    const label = panel.querySelector('.aw-feat-label')!;
+    expect(px(host, label, 'font-size')).toBe(px(plain, ref, 'font-size'));
+    expect(host.fab.getBoundingClientRect().width).toBeCloseTo(48, 1);
+
+    await api.set('fontSizeLevel', 1);
+    expect(fontOf(host)).toBeCloseTo(10, 1);
+    expect(host.doc.documentElement.hasAttribute('data-aw-font-mode')).toBe(false);
+  });
+});
+
 describe('textSpacing preset (FEAT-08, WCAG 1.4.12)', () => {
   it('sets line, paragraph, letter and word spacing on host text, per element', async () => {
     const host = await mountWidget({ head: HEAD, body: BODY });

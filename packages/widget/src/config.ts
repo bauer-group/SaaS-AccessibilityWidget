@@ -4,6 +4,7 @@ import {
   type FeatureId,
   type WidgetConfig,
   type Position,
+  type TextSizeMode,
 } from './types/widget.js';
 import { isLocale, type Locale } from './types/locale.js';
 import { resolveLocale as uiLocale } from './shared/locale.js';
@@ -34,6 +35,7 @@ export interface ResolvedConfig {
   hidePoweredBy: boolean;
   draggableFab: boolean;
   hideOnPrint: boolean;
+  textSizeMode: TextSizeMode;
   debug: boolean;
 }
 
@@ -71,6 +73,7 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
     hidePoweredBy: Boolean(cfg.hidePoweredBy),
     draggableFab: cfg.draggableFab ?? DEFAULTS.draggableFab,
     hideOnPrint: cfg.hideOnPrint ?? DEFAULTS.hideOnPrint,
+    textSizeMode: resolveTextSizeMode(cfg.textSizeMode, debug),
     debug,
   };
 }
@@ -120,6 +123,17 @@ function resolvePrimaryColor(requested: WidgetConfig['primaryColor'], debug: boo
   if (CSS.supports('color', trimmed)) return trimmed;
   if (debug) warnIfDebug(`config.primaryColor "${trimmed}" is not a CSS colour; using default`);
   return DEFAULTS.primaryColor;
+}
+
+/** 'rem' or 'zoom', as the loader and the prepaint script read it (`=== 'rem'`). */
+function resolveTextSizeMode(
+  requested: WidgetConfig['textSizeMode'],
+  debug: boolean,
+): TextSizeMode {
+  if (requested === 'rem') return 'rem';
+  if (debug && requested !== undefined && requested !== 'zoom')
+    warnIfDebug(`config.textSizeMode "${String(requested)}" is not 'zoom' or 'rem'; using 'zoom'`);
+  return 'zoom';
 }
 
 function resolveStorageKey(requested: WidgetConfig['storageKey'], debug: boolean): string {
