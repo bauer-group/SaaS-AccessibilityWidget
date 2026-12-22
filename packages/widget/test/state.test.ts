@@ -231,6 +231,25 @@ describe('state module', () => {
       }
     });
 
+    // FEAT-04: 2.0 removed the "blind" profile; a record of it stored by
+    // 1.x goes, the rest of the state loads as stored.
+    it('drops the undo record of the removed blind profile', () => {
+      localStorage.setItem(
+        'aw-ok',
+        JSON.stringify({
+          features: { highlightLinks: true, focusOutline: true },
+          profileUndo: {
+            blind: { highlightLinks: false, focusOutline: false },
+            motor: { bigCursor: false },
+          },
+        }),
+      );
+      const loaded = loadState('aw-ok');
+      expect(loaded.features.highlightLinks).toBe(true);
+      expect(loaded.features.focusOutline).toBe(true);
+      expect(loaded.profileUndo).toEqual({ motor: { bigCursor: false } });
+    });
+
     it('omits profileUndo when none was stored', () => {
       localStorage.setItem('aw-ok', JSON.stringify({ profileUndo: null }));
       expect('profileUndo' in loadState('aw-ok')).toBe(false);

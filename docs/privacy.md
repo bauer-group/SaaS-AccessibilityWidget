@@ -52,7 +52,7 @@ The read-aloud feature uses the browser's built-in [Web Speech API](https://deve
 The runtime API (`AccessibilityWidget.on(…)`, `accessibility-widget:*` events, `getState()`) exists so your page can **react locally** — e.g. move a chat bubble while the panel is open.
 
 > [!WARNING]
-> **Do not send profile IDs, feature state or other widget events to analytics.** Profile IDs such as `blind`, `visionImpaired` or `seizureSafe` — also those in `getState().profileUndo` — and even feature combinations allow inferences about a visitor's health or disability. Such data is special-category data under Art. 9 GDPR, which the CJEU interprets broadly (judgment of 4 October 2024, C-21/23, _Lindenapotheke_). Do not process it without an explicit legal basis under Art. 9(2) GDPR.
+> **Do not send profile IDs, feature state or other widget events to analytics.** Profile IDs — also those in `getState().profileUndo` — and even feature combinations allow inferences about a visitor's health or disability. Such data is special-category data under Art. 9 GDPR, which the CJEU interprets broadly (judgment of 4 October 2024, C-21/23, _Lindenapotheke_). Do not process it without an explicit legal basis under Art. 9(2) GDPR.
 
 ## Consent
 
@@ -118,7 +118,7 @@ Die Vorlesefunktion nutzt die eingebaute [Web Speech API](https://developer.mozi
 Die Runtime-API (`AccessibilityWidget.on(…)`, `accessibility-widget:*`-Events, `getState()`) ist dafür da, dass deine Seite **lokal reagieren** kann — z. B. eine Chat-Bubble verschieben, solange das Panel offen ist.
 
 > [!WARNING]
-> **Profil-IDs, Feature-Zustände oder andere Widget-Events nicht an Analytics senden.** Profil-IDs wie `blind`, `visionImpaired` oder `seizureSafe` — auch die in `getState().profileUndo` — und schon Kombinationen von Features lassen Rückschlüsse auf Gesundheit bzw. Behinderung der Besucher:innen zu. Das sind besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, die der EuGH weit auslegt (Urteil vom 4. Oktober 2024, C-21/23, _Lindenapotheke_). Ohne ausdrückliche Rechtsgrundlage nach Art. 9 Abs. 2 DSGVO dürfen sie nicht verarbeitet werden.
+> **Profil-IDs, Feature-Zustände oder andere Widget-Events nicht an Analytics senden.** Profil-IDs — auch die in `getState().profileUndo` — und schon Kombinationen von Features lassen Rückschlüsse auf Gesundheit bzw. Behinderung der Besucher:innen zu. Das sind besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, die der EuGH weit auslegt (Urteil vom 4. Oktober 2024, C-21/23, _Lindenapotheke_). Ohne ausdrückliche Rechtsgrundlage nach Art. 9 Abs. 2 DSGVO dürfen sie nicht verarbeitet werden.
 
 ### Einwilligung
 

@@ -80,8 +80,7 @@ export const de: Dict = {
     i18nB:
       'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
     profilesT: 'Kuratierte Profile',
-    profilesB:
-      'Sechs Ein-Klick-Presets (Sehen, Motorik, Kognition, anfallsicher, ADHS, Screenreader) bündeln die passenden Features für echte Bedürfnisse.',
+    profilesB: 'Fünf Ein-Klick-Presets bündeln die passenden Features für echte Bedürfnisse.',
     lightT: 'Leichtgewichtig per Design',
     lightB:
       'Ein ~8 KB Loader — kleiner als die meisten Analytics-Snippets. Der schwerere Core wird bei Bedarf nachgeladen und ist beim Build budget-gedeckelt.',
@@ -233,7 +232,7 @@ export const de: Dict = {
     q4: 'Gibt es Tracking oder Cookies?',
     a4: 'Kein Tracking, keine Analytics, keine Cookies, kein Fingerprinting — und das Widget selbst sendet nichts: Präferenzen liegen ausschließlich im localStorage auf dem Gerät der Besucher:innen. Eine Einschränkung: Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von widgets.professional-hosting.com (ausgeliefert über Cloudflare); dabei wird — wie bei jedem Web-Request — die IP-Adresse übertragen. Self-Hosting der Dateien vermeidet das. Die Vorlesefunktion nutzt eine Stimme auf dem Gerät; nur wenn es für die Sprache der Seite keine hat, nutzt sie eine Netzwerk-Stimme, die den Text an den Browser- bzw. Betriebssystem-Anbieter übertragen kann.',
     q5: 'Ist es DSGVO-konform? Brauche ich ein Consent-Banner?',
-    a5: 'Das Widget setzt keine Cookies und speichert nur die Einstellungen, die Besucher:innen aktiv wählen, lokal im localStorage. Nach unserer Einschätzung ist das für die gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG); für das Widget selbst ist daher in der Regel kein Consent-Banner nötig. Erwähne es in deiner Datenschutzerklärung, einschließlich des CDN-Requests (IP-Adresse) — oder hoste selbst. Widget-Events wie Profil-IDs („blind“, „seizureSafe“) nie an Analytics weitergeben: Sie können Gesundheitsdaten offenlegen (Art. 9 DSGVO). Details und Mustertext: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md#-deutsch" rel="noopener">Datenschutz-Leitfaden</a>.',
+    a5: 'Das Widget setzt keine Cookies und speichert nur die Einstellungen, die Besucher:innen aktiv wählen, lokal im localStorage. Nach unserer Einschätzung ist das für die gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG); für das Widget selbst ist daher in der Regel kein Consent-Banner nötig. Erwähne es in deiner Datenschutzerklärung, einschließlich des CDN-Requests (IP-Adresse) — oder hoste selbst. Widget-Events wie Profil-IDs nie an Analytics weitergeben: Sie können Gesundheitsdaten offenlegen (Art. 9 DSGVO). Details und Mustertext: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md#-deutsch" rel="noopener">Datenschutz-Leitfaden</a>.',
     q6: 'Was kostet es und wie ist es lizenziert?',
     a6: 'Die Nutzung ist kostenlos: Jede:r darf das Widget gratis auf jeder Website einbinden. Es ist dual-lizenziert. Solange du es nur einbindest oder Änderungen am Code selbst wieder offenlegst, gilt die AGPL-3.0-only (Copyleft — Anpassungen müssen unter derselben Lizenz veröffentlicht werden). Erst wenn du das Widget oder geänderten Code in ein eigenes Closed-Source- bzw. proprietäres Produkt einbauen willst, ohne den Quellcode offenzulegen, brauchst du eine kommerzielle Lizenz. Für kommerzielle Konditionen und Support die BAUER GROUP kontaktieren.',
   },

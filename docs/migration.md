@@ -64,6 +64,10 @@ A change made in the panel now fires the same events as the API call that makes 
 - With `initialFeatures`, the panel's reset button now brings them back, as the reload after `reset()` always did; it used to switch them off and store that.
 - The panel's reset button now also returns the panel to the configured language; it used to keep the chosen one until the next page.
 
+### Profile `blind` removed
+
+`applyProfile('blind')` (deprecated since 1.6) resolves `false` and changes nothing. It switched on structure navigation, link highlighting and the focus ring, visual aids that a screen reader user does not need; the panel stopped offering it in 1.6. The warning it logged once per page, also without `debug`, now appears only with `debug: true`, still once per page. A stored state with an undo record of `blind` (`profileUndo.blind`) loads as before, without that record; the settings it switched on stay until the visitor switches them off. If you call it, replace it with the settings you need, e.g. `set('highlightLinks', true)` and `set('focusOutline', true)`.
+
 ## Planned for 2.0
 
 > [!NOTE]
@@ -71,7 +75,7 @@ A change made in the panel now fires the same events as the API call that makes 
 
 - **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
 - **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
-- **Removals:** the profile `blind`, the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
+- **Removals:** the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 
 ## 1.7.0
 
@@ -301,6 +305,10 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 - Mit `initialFeatures` bringt der Reset-Button im Panel sie jetzt zurück, wie es das Neuladen nach `reset()` immer tat; bisher schaltete er sie aus und speicherte das.
 - Der Reset-Button im Panel stellt jetzt auch die konfigurierte Sprache des Panels wieder her; bisher blieb die gewählte bis zur nächsten Seite.
 
+#### Profil `blind` entfernt
+
+`applyProfile('blind')` (veraltet seit 1.6) liefert `false` und ändert nichts. Es schaltete Strukturnavigation, Link-Hervorhebung und Fokusrahmen ein, visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen; das Panel bietet es seit 1.6 nicht mehr an. Die Warnung, die es einmal pro Seite schrieb, auch ohne `debug`, erscheint jetzt nur mit `debug: true`, weiterhin einmal pro Seite. Ein gespeicherter State mit einem Undo-Eintrag für `blind` (`profileUndo.blind`) lädt wie bisher, ohne diesen Eintrag; die Einstellungen, die es eingeschaltet hat, bleiben, bis Besucher:innen sie ausschalten. Wenn du es aufrufst, ersetze es durch die Einstellungen, die du brauchst, z. B. `set('highlightLinks', true)` und `set('focusOutline', true)`.
+
 ### Geplant für 2.0
 
 > [!NOTE]
@@ -308,7 +316,7 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 
 - **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
 - **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
-- **Entfernt werden:** das Profil `blind`, die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
+- **Entfernt werden:** die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 
 ### 1.7.0
 

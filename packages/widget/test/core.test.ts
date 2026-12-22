@@ -160,15 +160,25 @@ describe('core.applyProfile', () => {
     });
   });
 
-  it('still applies the deprecated blind profile and warns once, without debug', () => {
+  // FEAT-04: deprecated in 1.6, removed in 2.0.
+  it('rejects the removed blind profile; with debug it says so once', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      expect(api().applyProfile('blind')).toBe(true);
-      api().applyProfile('blind');
-      expect(loadState(STORAGE).features.highlightLinks).toBe(true);
-      const deprecations = warn.mock.calls.filter(([m]) => String(m).includes('"blind"'));
-      expect(deprecations).toHaveLength(1);
-      expect(String(deprecations[0]?.[0])).toContain('2.0');
+      const before = loadState(STORAGE);
+      expect(api().applyProfile('blind')).toBe(false);
+      expect(loadState(STORAGE)).toEqual(before);
+      expect(warn).not.toHaveBeenCalled();
+      window.AccessibilityWidgetConfig = { storageKey: STORAGE, debug: true };
+      expect(api().applyProfile('blind')).toBe(false);
+      expect(api().applyProfile('blind')).toBe(false);
+      expect(loadState(STORAGE)).toEqual(before);
+      const removals = warn.mock.calls.filter(([m]) => String(m).includes('"blind"'));
+      expect(removals).toHaveLength(1);
+      expect(String(removals[0]?.[0])).toContain('removed in 2.0');
+      // An unknown ID still warns on every call.
+      api().applyProfile('nope');
+      api().applyProfile('nope');
+      expect(warn.mock.calls.filter(([m]) => String(m).includes('"nope"'))).toHaveLength(2);
     } finally {
       warn.mockRestore();
     }
@@ -594,13 +604,6 @@ describe('API changes while the panel is open', () => {
     expectStatus(`${en.aria.oversized}: ${en.values.off}`);
     api().applyProfile('motor');
     expectStatus(en.profiles.motor);
-    // The deprecated profile has no label: its settings are named instead.
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api().applyProfile('blind');
-    vi.mocked(console.warn).mockRestore();
-    expectStatus(
-      [en.features.structureNav, en.features.highlightLinks, en.features.focusOutline].join(', '),
-    );
     api().reset();
     expectStatus(en.resetDone);
   });

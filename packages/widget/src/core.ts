@@ -7,7 +7,6 @@ import {
   isLocale,
   POSITIONS,
   PROFILE_IDS,
-  PROFILES,
   type FeatureId,
   type Locale,
   type Position,
@@ -289,13 +288,15 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
     case 'profile': {
       const { id } = action;
       if (!(PROFILE_IDS as readonly string[]).includes(id)) {
-        if (cfg.debug) console.warn(`[aw] core.applyProfile: unknown profile "${id}"; ignoring`);
+        // FEAT-04: 2.0 removed "blind" (deprecated since 1.6). With debug, a
+        // host still calling it learns why once, not on every call.
+        const blind = id === 'blind';
+        if (cfg.debug && !(blind && warnedBlind)) {
+          if (blind) warnedBlind = true;
+          const why = blind ? '"blind" was removed in 2.0' : `unknown profile "${id}"`;
+          console.warn(`[aw] core.applyProfile: ${why}; ignoring`);
+        }
         return false;
-      }
-      if (id === 'blind' && !warnedBlind) {
-        // FEAT-04: always, not only with debug — hosts must learn of the removal.
-        warnedBlind = true;
-        console.warn('[aw] applyProfile("blind") is deprecated and will be removed in 2.0');
       }
       const profile = id as ProfileId;
       // The preset skips features the host has disabled. A panel button
@@ -303,17 +304,11 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
       // nothing.
       if (action.toggle && isProfileApplied(state, profile, cfg.disabledFeatures)) {
         next = revertProfile(state, profile, cfg.disabledFeatures);
-        message = (T) => `${T.profiles[profile as Exclude<ProfileId, 'blind'>]}: ${T.values.off}`;
+        message = (T) => `${T.profiles[profile]}: ${T.values.off}`;
         break;
       }
       next = applyProfile(state, profile, cfg.disabledFeatures);
-      // "blind" has no panel label any more: name the settings it switched on.
-      message = (T) =>
-        profile === 'blind'
-          ? Object.keys(PROFILES.blind.features!)
-              .map((f) => T.features[f as FeatureId])
-              .join(', ')
-          : T.profiles[profile];
+      message = (T) => T.profiles[profile];
       event = () => dispatchWidgetEvent('profileApplied', { profile, state: next, source });
       break;
     }

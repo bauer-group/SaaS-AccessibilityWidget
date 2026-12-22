@@ -112,8 +112,8 @@ describe('openPanel — DOM output', () => {
     expect(document.querySelector('[data-aw-panel]')?.getAttribute('dir')).toBe('rtl');
   });
 
-  // FEAT-04: "blind" is deprecated and only reachable through the API.
-  it('renders a button per profile except the deprecated blind', () => {
+  // FEAT-04: 2.0 removed "blind", which 1.6 had left out of the panel.
+  it('renders a button per profile', () => {
     mounted = mount().handle;
     const ids = Array.from(document.querySelectorAll('[data-profile]'), (b) =>
       b.getAttribute('data-profile'),

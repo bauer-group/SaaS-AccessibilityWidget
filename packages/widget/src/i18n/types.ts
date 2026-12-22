@@ -1,9 +1,6 @@
 import type { FeatureId, ProfileId, ContrastMode, Position } from '../types/index.js';
 import type { Landmark } from '../features/structure-nav.js';
 
-/** Profiles the panel offers: all but the deprecated `blind` (FEAT-04). */
-export type PanelProfileId = Exclude<ProfileId, 'blind'>;
-
 export interface Translation {
   title: string;
   close: string;
@@ -14,7 +11,7 @@ export interface Translation {
    * shows until it has: the one before, or English.
    */
   loading: string;
-  profiles: { h: string } & Record<PanelProfileId, string>;
+  profiles: { h: string } & Record<ProfileId, string>;
   features: { h: string } & Record<FeatureId, string>;
   /**
    * Per-feature descriptions, shown as tooltip and aria-describedby (as

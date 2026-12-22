@@ -13,7 +13,7 @@ Interactive landing page, runtime-API playground, integration showcase and scann
 | Section               | Purpose                                                                                                                      |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Hero + status card    | 1-line integration + bundle sizes at a glance                                                                                |
-| Profile quick actions | 6 buttons that fire directly on the demo page via `AccessibilityWidget.applyProfile()` — without opening the panel first     |
+| Profile quick actions | 5 buttons that fire directly on the demo page via `AccessibilityWidget.applyProfile()` — without opening the panel first     |
 | Live sample content   | Text, links, animation that react immediately to active features                                                             |
 | Runtime-API explorer  | Interactive buttons for each of the 9 `window.AccessibilityWidget.*` methods with live feedback                              |
 | Event stream          | Live log of the 6 CustomEvent types the widget dispatches (`stateChange`, `profileApplied`, …)                               |
@@ -125,7 +125,7 @@ Interaktive Landing-Page, Runtime-API-Playground, Integration-Showcase und Scann
 | Sektion               | Zweck                                                                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Hero + Status-Karte   | 1-Line-Integration + Bundle-Sizes auf einen Blick                                                                             |
-| Profile Quick-Actions | 6 Buttons, die via `AccessibilityWidget.applyProfile()` direkt auf der Demo-Seite feuern — ohne erst das Panel zu öffnen      |
+| Profile Quick-Actions | 5 Buttons, die via `AccessibilityWidget.applyProfile()` direkt auf der Demo-Seite feuern — ohne erst das Panel zu öffnen      |
 | Live-Beispielinhalt   | Text, Links, Animation, die sofort auf aktive Features reagieren                                                              |
 | Runtime-API-Explorer  | Interaktive Buttons für jede der 9 `window.AccessibilityWidget.*`-Methoden mit Live-Feedback                                  |
 | Event-Stream          | Live-Log der 6 CustomEvent-Typen, die das Widget dispatch't (`stateChange`, `profileApplied`, …)                              |

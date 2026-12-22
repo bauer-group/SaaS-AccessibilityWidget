@@ -29,19 +29,11 @@ export type ContrastMode = (typeof CONTRAST_MODES)[number];
 
 /**
  * Profile presets. `seizureSafe` is labelled "Reduce motion" in the panel
- * since 1.6 (pauses animations, removes colour). `blind` is deprecated: it
- * only switched visual aids, which a screen reader user does not need. It
- * is no longer shown in the panel, `applyProfile('blind')` still works but
- * warns once, and 2.0 removes it (FEAT-04).
+ * since 1.6 (pauses animations, removes colour). 2.0 removed `blind`
+ * (FEAT-04, deprecated since 1.6): it only switched visual aids, which a
+ * screen reader user does not need.
  */
-export const PROFILE_IDS = [
-  'visionImpaired',
-  'motor',
-  'cognitive',
-  'seizureSafe',
-  'adhd',
-  'blind',
-] as const;
+export const PROFILE_IDS = ['visionImpaired', 'motor', 'cognitive', 'seizureSafe', 'adhd'] as const;
 export type ProfileId = (typeof PROFILE_IDS)[number];
 
 export const POSITIONS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'] as const;
@@ -386,8 +378,5 @@ export const PROFILES: Record<ProfileId, ProfilePreset> = {
   },
   adhd: {
     features: { readingMask: true, pauseAnimations: true, focusOutline: true },
-  },
-  blind: {
-    features: { structureNav: true, highlightLinks: true, focusOutline: true },
   },
 };

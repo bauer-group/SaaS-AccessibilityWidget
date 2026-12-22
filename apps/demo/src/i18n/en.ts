@@ -83,8 +83,7 @@ export const en = {
     i18nB:
       'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu. Every official EU language is included; most translations have had no native-speaker review yet — corrections welcome.',
     profilesT: 'Curated profiles',
-    profilesB:
-      'Six one-click presets (vision, motor, cognitive, seizure-safe, ADHD, screen-reader) bundle the right features for real needs.',
+    profilesB: 'Five one-click presets bundle the right features for real needs.',
     lightT: 'Lightweight by design',
     lightB:
       'A ~8 KB loader — smaller than most analytics snippets. The heavier core is lazy-loaded on demand and budget-enforced at build time.',
@@ -236,7 +235,7 @@ export const en = {
     q4: 'Is there any tracking or cookies?',
     a4: 'No tracking, no analytics, no cookies, no fingerprinting — and the widget itself sends nothing anywhere: preferences are stored only in localStorage on the visitor’s device. One caveat: with the CDN embed, the visitor’s browser loads the widget files from widgets.professional-hosting.com (served via Cloudflare), which — like any web request — transmits the IP address. Self-hosting the files avoids that. Read-aloud uses a voice on the device; only if it has none for the page’s language does it use a network voice, which can send the text to the browser or OS vendor.',
     q5: 'Is it GDPR-compliant? Do I need a consent banner?',
-    a5: 'The widget sets no cookies and stores only the settings a visitor actively chooses, locally in localStorage. In our assessment that is strictly necessary for the function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally needs no consent banner. Mention it in your privacy policy, including the CDN request (IP address) — or self-host. Never forward widget events such as profile IDs (“blind”, “seizureSafe”) to analytics: they can reveal health data (Art. 9 GDPR). Details and a model text: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.',
+    a5: 'The widget sets no cookies and stores only the settings a visitor actively chooses, locally in localStorage. In our assessment that is strictly necessary for the function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally needs no consent banner. Mention it in your privacy policy, including the CDN request (IP address) — or self-host. Never forward widget events such as profile IDs to analytics: they can reveal health data (Art. 9 GDPR). Details and a model text: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.',
     q6: 'What does it cost and how is it licensed?',
     a6: 'It is free to use: anyone may embed the widget on any website at no cost. It is dual-licensed. As long as you just embed it — or publish any changes you make to the code — the AGPL-3.0-only applies (copyleft: modifications must be released under the same license). Only if you want to build the widget or modified code into your own closed-source or proprietary product without disclosing the source do you need a commercial license. Contact BAUER GROUP for commercial terms and support.',
   },

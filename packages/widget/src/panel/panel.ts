@@ -29,7 +29,7 @@ import {
 } from '../util/feature-icons.js';
 import { LANGUAGE_NAMES } from '../util/language-names.js';
 import { isSheet, makeDraggable } from './drag.js';
-import { en, t, translations, type PanelProfileId, type Translation } from '../i18n/index.js';
+import { en, t, translations, type Translation } from '../i18n/index.js';
 import { loadLocale } from '../i18n/load.js';
 import { isProfileApplied, presetOf } from '../features/profile.js';
 import { ttsActive, ttsPause, ttsPaused, ttsStop, ttsSupported } from '../features/tts.js';
@@ -357,12 +357,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   );
 
   // Profiles -------------------------------------------------------
-  // "blind" is deprecated (FEAT-04): API only, not offered here. Nor is a
-  // profile whose features the host all disabled: it would change nothing.
-  const profiles = PROFILE_IDS.filter(
-    (id): id is PanelProfileId =>
-      id !== 'blind' && presetOf(id, ctx.config.disabledFeatures).length > 0,
-  );
+  // Not offered: a profile whose features the host all disabled, which
+  // would change nothing.
+  const profiles = PROFILE_IDS.filter((id) => presetOf(id, ctx.config.disabledFeatures).length);
   const profDetails = make('details', {
     class: 'aw-section aw-collapsible',
     attrs: { open: true },

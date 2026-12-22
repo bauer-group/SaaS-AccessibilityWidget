@@ -143,7 +143,7 @@ AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y pr
 ```
 
 > [!WARNING]
-> Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [docs/privacy.md](./docs/privacy.md).
+> Do not send widget events or state to analytics: profile IDs and feature combinations allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [docs/privacy.md](./docs/privacy.md).
 
 Full reference: [`packages/widget/README.md`](./packages/widget/README.md).
 
@@ -323,7 +323,7 @@ AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y pr
 ```
 
 > [!WARNING]
-> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
+> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs und Feature-Kombinationen lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
 
 Vollständige Referenz: [`packages/widget/README.md`](./packages/widget/README.md).
 

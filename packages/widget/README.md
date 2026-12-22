@@ -219,7 +219,7 @@ Presets activate several features at once: `visionImpaired`, `motor`, `cognitive
 
 In the panel a profile is a toggle: pressed (`aria-pressed`) while all its settings are in force, and pressing it again restores the settings its activation changed — except those another pressed profile also uses. The replaced values persist in `WidgetState.profileUndo`. `applyProfile()` only applies; applying an applied profile changes nothing.
 
-**Deprecated:** `blind` only switched visual aids that a screen reader user does not need. Since 1.6 the panel no longer offers it; `applyProfile('blind')` still works but logs a `console.warn` once per page. 2.0 removes it.
+**Removed in 2.0:** `blind` (deprecated since 1.6) only switched visual aids that a screen reader user does not need. `applyProfile('blind')` now resolves `false` and changes nothing; with `debug: true` it logs a `console.warn` once per page. A stored undo record of it is dropped when the settings load ([migration guide](../../docs/migration.md#profile-blind-removed)).
 
 ## Runtime API
 
@@ -272,7 +272,7 @@ document.addEventListener('accessibility-widget:open', () => {
 });
 ```
 
-> **Privacy:** do not send widget events or state to analytics. Profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23) that needs an explicit legal basis. Details: [docs/privacy.md](../../docs/privacy.md).
+> **Privacy:** do not send widget events or state to analytics. Profile IDs and feature combinations allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23) that needs an explicit legal basis. Details: [docs/privacy.md](../../docs/privacy.md).
 
 ### Events
 
@@ -531,7 +531,7 @@ Voreinstellungen aktivieren mehrere Features gleichzeitig: `visionImpaired`, `mo
 
 Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle seine Einstellungen gelten, und ein erneuter Druck stellt die Einstellungen wieder her, die seine Aktivierung geändert hat — außer denen, die ein anderes gedrücktes Profil ebenfalls nutzt. Die ersetzten Werte stehen persistent in `WidgetState.profileUndo`. `applyProfile()` wendet nur an; ein bereits angewendetes Profil erneut anzuwenden ändert nichts.
 
-**Veraltet:** `blind` schaltete nur visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen. Seit 1.6 bietet das Panel es nicht mehr an; `applyProfile('blind')` funktioniert weiter, schreibt aber einmal pro Seite eine `console.warn`. 2.0 entfernt es.
+**Entfernt in 2.0:** `blind` (veraltet seit 1.6) schaltete nur visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen. `applyProfile('blind')` liefert jetzt `false` und ändert nichts; mit `debug: true` schreibt es einmal pro Seite eine `console.warn`. Ein gespeicherter Undo-Eintrag dafür wird beim Laden der Einstellungen verworfen ([Migrationsleitfaden](../../docs/migration.md#profil-blind-entfernt)).
 
 ### Runtime-API
 
@@ -584,7 +584,7 @@ document.addEventListener('accessibility-widget:open', () => {
 });
 ```
 
-> **Datenschutz:** Widget-Events oder -Zustand nicht an Analytics senden. Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23), die eine ausdrückliche Rechtsgrundlage erfordern. Details: [docs/privacy.md](../../docs/privacy.md#-deutsch).
+> **Datenschutz:** Widget-Events oder -Zustand nicht an Analytics senden. Profil-IDs und Feature-Kombinationen lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23), die eine ausdrückliche Rechtsgrundlage erfordern. Details: [docs/privacy.md](../../docs/privacy.md#-deutsch).
 
 #### Events
 

@@ -84,7 +84,7 @@ The FAB announces its shortcut through `aria-keyshortcuts` and shows it as a too
 After boot, `window.AccessibilityWidget` is available:
 
 ```js
-await AccessibilityWidget.applyProfile('visionImpaired'); // a profile preset ('blind' is deprecated)
+await AccessibilityWidget.applyProfile('visionImpaired'); // a profile preset
 await AccessibilityWidget.setLocale('ja'); // change language at runtime
 AccessibilityWidget.setPosition({ x: 40, y: 200 }); // position the FAB
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
@@ -98,7 +98,7 @@ AccessibilityWidget.version; // the built version string
 `destroy()` and `mount()` are for single-page apps that remove the widget on some views; see the [package README](../packages/widget/README.md#runtime-api) for what `destroy()` removes.
 
 > [!WARNING]
-> Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [privacy.md](./privacy.md).
+> Do not send widget events or state to analytics: profile IDs and feature combinations allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [privacy.md](./privacy.md).
 
 Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (core/CSS failed to load, the next click retries; or the page refused the Trusted Types policy, see [csp.md](./csp.md); or a locale pack failed to load, the panel then shows English) (also dispatched as `document` CustomEvents named `accessibility-widget:*`). A change fires the same events whether the visitor made it in the panel or your script through the API; each event's `detail.source` says which (`'panel'`, `'api'` or `'loader'`), see the [event table](../packages/widget/README.md#events). A setting changed in another tab or window of the site applies in every open tab at once and dispatches `stateChange` there. The full API with examples is in the [package README](../packages/widget/README.md#runtime-api).
 
@@ -196,7 +196,7 @@ Der FAB gibt sein Kürzel per `aria-keyshortcuts` an und zeigt es als Tooltip. D
 Nach dem Boot ist `window.AccessibilityWidget` verfügbar:
 
 ```js
-await AccessibilityWidget.applyProfile('visionImpaired'); // ein Profil-Preset ('blind' ist veraltet)
+await AccessibilityWidget.applyProfile('visionImpaired'); // ein Profil-Preset
 await AccessibilityWidget.setLocale('ja'); // Sprache zur Laufzeit wechseln
 AccessibilityWidget.setPosition({ x: 40, y: 200 }); // FAB positionieren
 const unsubscribe = AccessibilityWidget.on('profileApplied', ({ profile }) => {
@@ -210,7 +210,7 @@ AccessibilityWidget.version; // der gebaute Versions-String
 `destroy()` und `mount()` sind für Single-Page-Apps, die das Widget in manchen Ansichten entfernen; was `destroy()` entfernt, steht im [Package-README](../packages/widget/README.md#runtime-api).
 
 > [!WARNING]
-> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [privacy.md](./privacy.md#-deutsch).
+> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs und Feature-Kombinationen lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [privacy.md](./privacy.md#-deutsch).
 
 Events: `stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error` (Core/CSS konnte nicht geladen werden, der nächste Klick versucht es erneut; oder die Seite hat die Trusted-Types-Policy abgelehnt, siehe [csp.md](./csp.md#-deutsch); oder ein Sprachpaket konnte nicht geladen werden, das Panel zeigt dann Englisch) (zusätzlich als `document`-CustomEvents mit dem Namen `accessibility-widget:*` dispatcht). Eine Änderung sendet dieselben Events, ob die Besucher:in sie im Panel vorgenommen hat oder dein Skript über die API; `detail.source` jedes Events sagt, woher (`'panel'`, `'api'` oder `'loader'`), siehe die [Event-Tabelle](../packages/widget/README.md#events-1). Eine in einem anderen Tab oder Fenster der Website geänderte Einstellung greift sofort in jedem offenen Tab und sendet dort `stateChange`. Die vollständige API mit Beispielen steht im [Package-README](../packages/widget/README.md#runtime-api).
 
