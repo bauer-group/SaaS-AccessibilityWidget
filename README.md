@@ -28,6 +28,16 @@ It gives **end users** a lightweight preferences panel — font size, contrast, 
 
 It is an **addition** to an accessible website, not a substitute for one: the site itself still has to meet the BFSG / EN 301 549 / WCAG 2.2 AA requirements that apply to it.
 
+## Non-goals
+
+What the widget leaves out on purpose, and why:
+
+- **No automatic repair of host markup ("AI auto-fix").** Guessed alt texts, labels or roles can be wrong without anyone noticing, and they hide defects that only fixes in the site's own code and content remove.
+- **No overriding of host ARIA or DOM semantics.** Assistive technology relies on the semantics the site's authors wrote and tested, so the widget changes no role, name or ARIA attribute of the page; it works through CSS keyed on `data-aw-*` attributes of `<html>` and through its own elements.
+- **No tracking or analytics.** The settings a visitor chooses can reveal a health condition, which Art. 9 GDPR protects as special-category data, so they stay in the visitor's `localStorage` and the widget sets no cookie and sends them nowhere ([privacy](./docs/privacy.md)).
+- **No claim of conformance by embedding.** Conformance with WCAG, EN 301 549 or the BFSG is a property of the site's own code, content and testing, which a widget added on top cannot supply.
+- **No screen-reader replacement.** Blind visitors already use a screen reader with their own settings, shortcuts and navigation, which a panel inside the page cannot replace; read aloud and structure navigation are meant for visitors without one.
+
 ## At a glance
 
 |                          |                                                                                                                                                                                                                                                                                        |
@@ -196,6 +206,16 @@ Die meisten Accessibility-Overlays da draußen **täuschen** entweder vor, unzug
 Es gibt **End-Usern** ein leichtgewichtiges Präferenz-Panel — Schriftgröße, Kontrast, Lesehilfen, TTS, Struktur-Navigation — ohne die DOM-Semantik der Host-Seite anzufassen. Präferenzen persistieren im `localStorage`, werden bei Folgebesuchen angewendet, sobald der Loader läuft — mit dem optionalen [Prepaint-Skript](docs/usage.md#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript) **vor First Paint** — und lassen sich vom Host vollständig über sowohl eine deklarative Config als auch eine Runtime-API steuern.
 
 Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Website selbst muss die für sie geltenden Anforderungen aus BFSG / EN 301 549 / WCAG 2.2 AA weiterhin erfüllen.
+
+### Nicht-Ziele
+
+Was das Widget bewusst nicht tut, und warum:
+
+- **Keine automatische Reparatur des Host-Markups („KI-Auto-Fix“).** Geratene Alternativtexte, Beschriftungen oder Rollen können unbemerkt falsch sein und verdecken Mängel, die nur Korrekturen im Code und in den Inhalten der Website selbst beheben.
+- **Kein Überschreiben von ARIA oder DOM-Semantik der Host-Seite.** Assistive Technologien verlassen sich auf die Semantik, die die Autor:innen der Website geschrieben und geprüft haben; deshalb ändert das Widget keine Rolle, keinen Namen und kein ARIA-Attribut der Seite; es wirkt über CSS, das an `data-aw-*`-Attributen von `<html>` hängt, und über eigene Elemente.
+- **Kein Tracking, keine Analytics.** Die gewählten Einstellungen können Rückschlüsse auf die Gesundheit zulassen, die Art. 9 DSGVO als besondere Kategorie personenbezogener Daten schützt; deshalb bleiben sie im `localStorage` der Besucher:innen, und das Widget setzt kein Cookie und sendet sie nirgendwohin ([Datenschutz](./docs/privacy.md#-deutsch)).
+- **Keine Konformität durch Einbindung.** Konformität mit WCAG, EN 301 549 oder BFSG ist eine Eigenschaft von Code, Inhalten und Prüfungen der Website selbst, die ein aufgesetztes Widget nicht liefern kann.
+- **Kein Ersatz für Screenreader.** Blinde Besucher:innen nutzen bereits einen Screenreader mit eigenen Einstellungen, Tastenkürzeln und Navigation, den ein Panel in der Seite nicht ersetzen kann; Vorlesen und Strukturnavigation sind für Besucher:innen ohne Screenreader gedacht.
 
 ### Auf einen Blick
 
