@@ -108,7 +108,7 @@ Take `'sha256-…'` from `criticalCssHash` in the `integrity.json` of **the vers
 
 ## Trusted Types
 
-With `require-trusted-types-for 'script'`, a URL assigned to `script.src` must come from a Trusted Types policy. The loader creates one policy, **`accessibility-widget`**, on its first core request. It only passes the core URL the loader computed itself and throws for every other URL, so it cannot vouch for a foreign script. Add the name to your `trusted-types` directive next to your own policies; `'allow-duplicates'` is not needed — a second loader tag on the same page is a no-op and creates no second policy.
+With `require-trusted-types-for 'script'`, a URL assigned to `script.src` must come from a Trusted Types policy. The loader creates one policy, **`accessibility-widget`**, on its first core request. It only passes the core URL the loader computed itself and throws for every other URL, so it cannot vouch for a foreign script. Add the name to your `trusted-types` directive next to your own policies; `'allow-duplicates'` is not needed: a second loader tag on the same page creates no second policy. It only asks the first loader to `mount()`, which brings the widget back after `destroy()`.
 
 If your `trusted-types` directive does not allow the name, the loader dispatches an `accessibility-widget:error` event with `phase: 'trusted-types'` (plus a console warning with `debug: true`) and assigns the plain URL. A [default policy](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API#the_default_policy) of yours may accept it; otherwise the browser blocks the core and the loader also reports `phase: 'core-load'`.
 
@@ -248,7 +248,7 @@ Content-Security-Policy:
 
 ### Trusted Types
 
-Mit `require-trusted-types-for 'script'` muss eine URL für `script.src` aus einer Trusted-Types-Policy stammen. Der Loader legt bei der ersten Core-Anfrage eine Policy an: **`accessibility-widget`**. Sie lässt nur die vom Loader selbst berechnete Core-URL durch und wirft bei jeder anderen URL, kann also für kein fremdes Script bürgen. Ergänze den Namen in deiner `trusted-types`-Direktive neben deinen eigenen Policies; `'allow-duplicates'` ist nicht nötig — ein zweites Loader-Tag auf derselben Seite bleibt wirkungslos und legt keine zweite Policy an.
+Mit `require-trusted-types-for 'script'` muss eine URL für `script.src` aus einer Trusted-Types-Policy stammen. Der Loader legt bei der ersten Core-Anfrage eine Policy an: **`accessibility-widget`**. Sie lässt nur die vom Loader selbst berechnete Core-URL durch und wirft bei jeder anderen URL, kann also für kein fremdes Script bürgen. Ergänze den Namen in deiner `trusted-types`-Direktive neben deinen eigenen Policies; `'allow-duplicates'` ist nicht nötig: Ein zweites Loader-Tag auf derselben Seite legt keine zweite Policy an. Es bittet nur den ersten Loader um `mount()`, was das Widget nach `destroy()` zurückbringt.
 
 Erlaubt deine `trusted-types`-Direktive den Namen nicht, dispatcht der Loader ein `accessibility-widget:error`-Event mit `phase: 'trusted-types'` (mit `debug: true` zusätzlich eine Konsolenwarnung) und weist die URL als einfachen String zu. Eine eigene [Default-Policy](https://developer.mozilla.org/docs/Web/API/Trusted_Types_API#the_default_policy) kann sie akzeptieren; sonst blockiert der Browser den Core, und der Loader meldet zusätzlich `phase: 'core-load'`.
 
