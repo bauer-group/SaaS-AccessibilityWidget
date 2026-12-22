@@ -1474,6 +1474,37 @@ describe('structure navigation view (PLAT-10)', () => {
     expect(loadState(STORAGE).features.structureNav).toBe(false);
   });
 
+  // WCAG 3.1.2: a heading or landmark name is page text, in the language of
+  // its place in the page, not in the panel's.
+  it("marks each name with the language of the page text, not the panel's", () => {
+    document.documentElement.lang = 'de';
+    document.body.innerHTML =
+      '<main><h1>Willkommen</h1>' +
+      '<section lang="fr" aria-label="Accueil"><h2>Bonjour</h2></section></main>';
+    try {
+      mounted = mount().handle;
+      tile().click();
+      const names = entries().map((b) => b.querySelector('span:not(.aw-feat-badge)'));
+      expect(names.map((n) => n && [n.textContent, n.getAttribute('lang')])).toEqual([
+        null,
+        ['Willkommen', 'de'],
+        ['Accueil', 'fr'],
+        ['Bonjour', 'fr'],
+      ]);
+      expect(names[1]!.getAttribute('dir')).toBe('auto');
+      // A page that names no language: unknown, not the panel's.
+      mounted.destroy();
+      document.documentElement.removeAttribute('lang');
+      mounted = mount().handle;
+      tile().click();
+      expect(entries()[1]!.querySelector('span:not(.aw-feat-badge)')!.getAttribute('lang')).toBe(
+        '',
+      );
+    } finally {
+      document.documentElement.removeAttribute('lang');
+    }
+  });
+
   it('shows the empty message and focuses the back button on a page without structure', () => {
     document.body.innerHTML = '<p>Just text.</p>';
     mounted = mount().handle;

@@ -604,15 +604,19 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   /**
    * A heading ("H2" and its text) or a landmark (its type and name) as a
-   * button that closes the dialog and moves focus there.
+   * button that closes the dialog and moves focus there. The name is page
+   * text: it carries the language of its place in the page, '' (unknown)
+   * where the page names none, not the panel's (WCAG 3.1.2), and its own
+   * direction.
    */
   function navEntry({ el, name, level, role }: StructureEntry): HTMLLIElement {
+    const lang = el.closest('[lang]')?.getAttribute('lang') ?? '';
     const button = make('button', {
       class: 'aw-btn',
       attrs: { type: 'button' },
       children: [
         make('span', { class: 'aw-feat-badge', text: role ? T.landmarks[role] : `H${level}` }),
-        name ? make('span', { text: name }) : null,
+        name ? make('span', { text: name, attrs: { lang, dir: 'auto' } }) : null,
       ],
       on: {
         click: () => {
