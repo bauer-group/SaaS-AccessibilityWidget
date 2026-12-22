@@ -163,7 +163,11 @@ describe('CRITICAL_CSS', () => {
   // allow it by hash; configured values arrive as custom properties.
   it('is static and takes the configured values from custom properties with defaults', () => {
     expect(CRITICAL_CSS).not.toMatch(/undefined|NaN|\$\{/);
-    expect(CRITICAL_CSS).toContain('background:var(--aw-primary,#0058a3)');
+    expect(CRITICAL_CSS).toContain('background:none;background-color:var(--aw-primary,#0058a3)');
+    // SEC-07: only a longhand that takes no image reads the colour.
+    expect(CRITICAL_CSS.match(/[\w-]+:[^;{}]*--aw-primary/g)).toEqual([
+      'background-color:var(--aw-primary',
+    ]);
     expect(CRITICAL_CSS).toContain('z-index:var(--aw-z,2147483646)');
     expect(CRITICAL_CSS).toContain('@media print{.aw-fab{display:var(--aw-print,none)!important}}');
   });

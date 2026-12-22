@@ -9,7 +9,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { WidgetConfig } from '../../src/types/index.js';
-import { emulateMedia, mountWidget, type Host, type MountOptions } from './helpers.js';
+import { isPlainColor } from '../../src/shared/config.js';
+import { emulateMedia, mountWidget, nextFrame, type Host, type MountOptions } from './helpers.js';
 
 // The test server's origin instead of 'self': Firefox does not match 'self'
 // against the inherited origin of a srcdoc frame.
@@ -75,6 +76,64 @@ describe('strict CSP + Trusted Types (SEC-02)', () => {
       const urls = win.performance.getEntriesByType('resource').map((e) => e.name);
       expect(urls.filter((u) => u.includes('aw-beacon'))).toEqual([]);
     }
+  });
+
+  // SEC-07: a substitution function is valid at parse time for any
+  // property, so CSS.supports('color') accepts it whatever its arguments, and
+  // the FAB's background shorthand loaded the url() of a var() fallback: a
+  // request that only img-src restricts.
+  it('keeps the default colour for a substitution function, loading nothing', async () => {
+    for (const primaryColor of [
+      'var(--x,url(/aw-beacon.png))',
+      'v\\61r(--x,url(/aw-beacon.png))',
+    ]) {
+      const { host, win } = await mountStrict({ primaryColor });
+      const fab = win.getComputedStyle(host.fab);
+      expect(fab.backgroundColor, primaryColor).toBe('rgb(0, 88, 163)');
+      expect(fab.backgroundImage, primaryColor).toBe('none');
+      // After a rendering update the FAB's image request would be under way;
+      // a later request to the same server completing stands for it.
+      await nextFrame(win);
+      await new Promise((resolve) => {
+        const img = new win.Image();
+        img.onload = img.onerror = resolve;
+        img.src = '/aw-sentinel.png';
+      });
+      const urls = win.performance.getEntriesByType('resource').map((e) => e.name);
+      expect(urls.filter((u) => u.includes('aw-sentinel'))).toHaveLength(1);
+      expect(
+        urls.filter((u) => u.includes('aw-beacon')),
+        primaryColor,
+      ).toEqual([]);
+    }
+  });
+
+  // SEC-07: the check of loader and core against this engine's parser.
+  it('accepts plain colours and rejects substitution functions and escapes', () => {
+    const plain = [
+      '#0058a3',
+      'rebeccapurple',
+      'rgb(0 0 0 / .5)',
+      'hsl(210 100% 32%)',
+      'oklch(0.7 0.2 250)',
+      'color-mix(in srgb, red 50%, blue)',
+      'light-dark(#000, #fff)',
+      'transparent',
+      'currentcolor',
+    ];
+    const substituted = [
+      'var(--x,url(/p.png))',
+      'VAR(--x,url(/p.png))',
+      'v\\61r(--x,url(/p.png))',
+      'env(x,url(/p.png))',
+      'attr(data-x type(<color>),red)',
+      'if(media(print):red;else:blue)',
+      'color-mix(in srgb, var(--x), red)',
+      'rgb(from var(--x) r g b)',
+      '--f(url(/p.png))',
+    ];
+    for (const color of plain) expect(isPlainColor(color), color).toBe(true);
+    for (const color of substituted) expect(isPlainColor(color), color).toBe(false);
   });
 
   // ARCH-03: no element, no request; the constructed sheet needs no style-src.

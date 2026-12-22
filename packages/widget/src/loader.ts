@@ -27,7 +27,7 @@ import { CRITICAL_CSS, FAB_CSS } from './styles/critical.js';
 import { applyHostEffects } from './shared/host-effects.js';
 import { readStored, sanitizeState } from './shared/state.js';
 import { resolveLocale } from './shared/locale.js';
-import { positionOf, storageKeyOf } from './shared/config.js';
+import { isPlainColor, positionOf, storageKeyOf } from './shared/config.js';
 import {
   dispatchWidgetEvent,
   onWidgetEvent,
@@ -126,11 +126,12 @@ const offset = userCfg.offset || {};
  * The configured custom properties the critical CSS reads: [name, value,
  * whether it is set]. Only configured, valid ones, so a default embed
  * leaves <html> alone and the CSS default applies for anything else. The
- * colour must be one (SEC-07): a custom property takes any balanced value,
- * and `url(…)` would fetch an image, a word make the FAB transparent.
+ * colour must be a plain one, checked as the core checks it (SEC-07,
+ * shared/config.ts): a custom property takes any balanced value, and a
+ * word, or a var() that falls back to one, makes the FAB transparent.
  */
 const PROPS: [string, unknown, boolean][] = [
-  ['primary', primaryColor, !!primaryColor && CSS.supports('color', primaryColor)],
+  ['primary', primaryColor, isPlainColor(primaryColor)],
   ['print', 'flex', userCfg.hideOnPrint === false],
   ['z', zIndex, Number.isFinite(zIndex)],
   ['ox', offset.x, Number.isFinite(offset.x)],

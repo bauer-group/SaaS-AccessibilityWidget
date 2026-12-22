@@ -126,11 +126,32 @@ describe('resolveConfig — color', () => {
     try {
       for (const value of values) resolveConfig({ primaryColor: value, debug: true }, 'de');
       expect(warn.mock.calls.map(([msg]) => String(msg))).toEqual(
-        values.map((v) => `[aw] config.primaryColor "${v}" is not a CSS colour; using default`),
+        values.map(
+          (v) => `[aw] config.primaryColor "${v}" is not a plain CSS colour; using default`,
+        ),
       );
     } finally {
       delete window.AccessibilityWidgetConfig;
       warn.mockRestore();
+    }
+  });
+
+  // SEC-07: like the loader. A substitution function is valid at parse time
+  // for any property, so CSS.supports('color') accepts it whatever its
+  // arguments; an escape spells var() too.
+  it.each([
+    'var(--x,url(/aw-beacon.png))',
+    'var(--x,notacolor)',
+    'v\\61r(--x,url(/p.png))',
+    'env(x,url(/p.png))',
+  ])('falls back for %s, a substitution function', (primaryColor) => {
+    expect(CSS.supports('color', primaryColor)).toBe(true);
+    expect(resolveConfig({ primaryColor }, 'de').primaryColor).toBe('#0058a3');
+  });
+
+  it('keeps plain colours, trimmed', () => {
+    for (const color of ['rebeccapurple', 'rgb(0 0 0 / .5)', 'hsl(210 100% 32%)', 'transparent']) {
+      expect(resolveConfig({ primaryColor: ` ${color} ` }, 'de').primaryColor).toBe(color);
     }
   });
 });

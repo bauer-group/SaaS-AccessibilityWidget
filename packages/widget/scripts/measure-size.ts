@@ -106,7 +106,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +48 B for FEAT-14 (align text: the critical CSS rule that starts
   // running text at the line start, its attribute, the feature id). The
   // 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 746 },
+  // +42 B for SEC-07 (with the baked digests, which changed too): a
+  // security fix beats the budget. primaryColor must be a plain colour (a
+  // var() passed CSS.supports('color') with any argument, an escape hid
+  // the name), and the FAB reads it with background-color, which takes no
+  // image (a url() fallback was fetched). The slack for the digests stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 788 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for

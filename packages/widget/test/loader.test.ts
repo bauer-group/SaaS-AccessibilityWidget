@@ -1355,6 +1355,21 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     },
   );
 
+  // SEC-07: a substitution function is valid at parse time for any
+  // property, so CSS.supports('color') accepts it whatever its arguments;
+  // an escape spells var() too.
+  it.each([
+    'var(--x,url(/aw-beacon.png))',
+    'var(--x,notacolor)',
+    'v\\61r(--x,url(/p.png))',
+    'env(x,url(/p.png))',
+  ])('sets no --aw-primary for %s, a substitution function', async (primaryColor) => {
+    expect(CSS.supports('color', primaryColor)).toBe(true);
+    await bootLoader({ primaryColor });
+    expect(htmlVar('primary')).toBe('');
+    expect(document.documentElement.hasAttribute('style')).toBe(false);
+  });
+
   it('falls back to a <style> with the loader nonce without constructable stylesheets', async () => {
     // Before Chromium 99 adoptedStyleSheets was a frozen array.
     Object.defineProperty(document, 'adoptedStyleSheets', {

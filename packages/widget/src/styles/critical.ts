@@ -17,12 +17,15 @@
  *   --aw-ox/-oy   offset.x / offset.y, unitless pixels (FAB and panel)
  *   --aw-print    `flex` keeps the FAB in print (hideOnPrint: false)
  *
- * Only valid values are set (loader.ts, PROPS): a colour CSS.supports()
- * accepts, finite numbers. For anything else the property stays unset and
- * the default applies; a value that were set but invalid where it is used
- * would not fall back to it (SEC-07: `url(…)` fetched an image, a word made
- * the FAB transparent). Nothing becomes CSS text: setProperty() also
- * rejects a break-out such as `red}body{display:none`.
+ * Only valid values are set (loader.ts, PROPS): a plain colour
+ * (isPlainColor() in shared/config.ts: no var() or other substitution
+ * function, no escape), finite numbers. For anything else the property
+ * stays unset and the default applies; a value that were set but invalid
+ * where it is used would not fall back to it (SEC-07: a word made the FAB
+ * transparent). The FAB reads --aw-primary with background-color, never
+ * the background shorthand, which takes an image too: `url(…)`, also as the
+ * fallback of a var(), fetched it. Nothing becomes CSS text: setProperty()
+ * also rejects a break-out such as `red}body{display:none`.
  */
 /** Everything the widget appends to <body>: FAB, panel, reading aids. */
 const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
@@ -141,7 +144,10 @@ export const HOST_CSS: string =
 
 /** The FAB rules, which only the loader needs: it renders the FAB. */
 export const FAB_CSS: string =
-  '.aw-fab{position:fixed;width:48px;height:48px;border-radius:50%;background:var(--aw-primary,#0058a3);color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:var(--aw-z,2147483646);padding:0;transition:transform .15s}' +
+  // background-color, not the shorthand (SEC-07): whatever --aw-primary
+  // holds, it loads no image. `background:none` resets the other longhands
+  // as the shorthand did.
+  '.aw-fab{position:fixed;width:48px;height:48px;border-radius:50%;background:none;background-color:var(--aw-primary,#0058a3);color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:var(--aw-z,2147483646);padding:0;transition:transform .15s}' +
   '.aw-fab:hover,.aw-fab:focus-visible{transform:scale(1.05)}' +
   '.aw-fab:focus-visible{outline:3px solid #1a1a1a;outline-offset:0;box-shadow:0 0 0 6px #fff}' +
   '.aw-fab svg{width:28px;height:28px;fill:currentColor}' +

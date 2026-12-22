@@ -8,7 +8,7 @@ import {
 } from './types/widget.js';
 import { isLocale, type Locale } from './types/locale.js';
 import { resolveLocale as uiLocale } from './shared/locale.js';
-import { positionOf, storageKeyOf } from './shared/config.js';
+import { isPlainColor, positionOf, storageKeyOf } from './shared/config.js';
 import { warnIfDebug } from './util/debug.js';
 import { safeUrl } from './util/url.js';
 
@@ -114,14 +114,17 @@ function resolveZIndex(requested: WidgetConfig['zIndex'], debug: boolean): numbe
 }
 
 /**
- * Any colour the browser parses, as the loader checks it before it sets
- * --aw-primary (SEC-07); the default for anything else.
+ * A plain CSS colour, with the check the loader applies before it sets
+ * --aw-primary (SEC-07, shared/config.ts: no var() or other substitution
+ * function, no escape); the default for anything else.
  */
 function resolvePrimaryColor(requested: WidgetConfig['primaryColor'], debug: boolean): string {
   if (requested === undefined) return DEFAULTS.primaryColor;
-  const trimmed = String(requested).trim();
-  if (CSS.supports('color', trimmed)) return trimmed;
-  if (debug) warnIfDebug(`config.primaryColor "${trimmed}" is not a CSS colour; using default`);
+  if (isPlainColor(requested)) return requested.trim();
+  if (debug)
+    warnIfDebug(
+      `config.primaryColor "${String(requested)}" is not a plain CSS colour; using default`,
+    );
   return DEFAULTS.primaryColor;
 }
 

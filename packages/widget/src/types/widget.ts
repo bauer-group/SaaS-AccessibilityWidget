@@ -182,8 +182,9 @@ export interface WidgetConfig {
    */
   zIndex?: number;
   /**
-   * FAB background color. Default: `#0058a3` (BAUER GROUP blue). Any CSS
-   * colour the browser parses; anything else is ignored and the default
+   * FAB background color. Default: `#0058a3` (BAUER GROUP blue). A plain
+   * CSS colour; anything else, also a substitution function (`var()`,
+   * `env()`, `attr()`, `if()`) or an escape, is ignored and the default
    * applies (with `debug: true`, a warning).
    */
   primaryColor?: string;
