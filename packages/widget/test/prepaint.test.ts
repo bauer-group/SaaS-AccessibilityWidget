@@ -210,4 +210,21 @@ describe('loader after the prepaint script', () => {
     expect(sheets()).toEqual([serialised(CRITICAL_CSS)]);
     expect(html.getAttribute('data-aw-grayscale')).toBe('1');
   });
+
+  // SEC-02: a prototype-pollution bug elsewhere on the page can set a
+  // string on Object.prototype, which window inherits. Taken for the flag,
+  // the loader skipped the host rules, and no setting showed any effect.
+  it('does it all when the flag is inherited from a polluted Object.prototype', async () => {
+    reset(saved({ features: { grayscale: true } as never }));
+    const proto = Object.prototype as Record<string, unknown>;
+    proto.__accessibilityWidgetPrepaint = __AW_VERSION__;
+    try {
+      expect(window.__accessibilityWidgetPrepaint).toBe(__AW_VERSION__);
+      await runLoader();
+    } finally {
+      delete proto.__accessibilityWidgetPrepaint;
+    }
+    expect(sheets()).toEqual([serialised(CRITICAL_CSS)]);
+    expect(html.getAttribute('data-aw-grayscale')).toBe('1');
+  });
 });

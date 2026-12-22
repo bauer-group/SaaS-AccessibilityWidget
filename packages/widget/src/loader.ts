@@ -251,21 +251,29 @@ const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
 ];
 
 /**
+ * A flag global that a script of the widget set (SEC-02): an own property
+ * of window. Markup defines named properties too (DOM clobbering), but on
+ * the window's prototype chain, as does a polluted Object.prototype (from
+ * a bug elsewhere on the page), so neither counts.
+ */
+function flag(name: string): unknown {
+  const own = Object.getOwnPropertyDescriptor(window, name);
+  return own && own.value;
+}
+/**
  * A second loader tag on the page boots nothing and leaves the public API
  * alone (its own core promise and Trusted Types policy would collide with
  * the first copy's); it only asks the first copy to mount(), which changes
- * nothing while the widget is mounted. `=== true`, as markup can define
- * the global too (DOM clobbering) and an element is no flag.
+ * nothing while the widget is mounted. `=== true`: an element is no flag.
  */
-const isFirstCopy = window.__accessibilityWidgetLoaded !== true;
+const isFirstCopy = flag('__accessibilityWidgetLoaded') !== true;
 /**
  * Whether the prepaint script of this build ran (prepaint.ts): it injected
  * the host rules of the critical CSS and applied the stored state, so the
- * loader adds only the FAB rules. `===` the version, as markup can define
- * the global too (DOM clobbering), and another build's script may have
- * injected other rules.
+ * loader adds only the FAB rules. `===` the version: another build's
+ * script may have injected other rules.
  */
-const prepainted = window.__accessibilityWidgetPrepaint === __AW_VERSION__;
+const prepainted = flag('__accessibilityWidgetPrepaint') === __AW_VERSION__;
 
 /**
  * Owns every listener the loader adds outside the FAB while the widget is

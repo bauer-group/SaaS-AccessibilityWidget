@@ -61,4 +61,21 @@ describe('settings before first paint (ARCH-03)', () => {
     expect(host.win.getComputedStyle(host.fab).position).toBe('fixed');
     expect(filterOf(host)).toContain('grayscale(1)');
   });
+
+  // SEC-02: a prototype-pollution bug elsewhere on the page can put the
+  // flags on Object.prototype, which window inherits. Taken for them, the
+  // loader left out the host rules (no setting showed an effect) or did
+  // not boot at all.
+  it('ignores flags that a polluted Object.prototype carries', async () => {
+    const { version } = (await mountWidget()).win.AccessibilityWidget!;
+    const host = await mountWidget({
+      state: STATE,
+      head:
+        '<script>Object.prototype.__accessibilityWidgetLoaded=true;' +
+        `Object.prototype.__accessibilityWidgetPrepaint=${JSON.stringify(version)}</script>`,
+    });
+    expect(host.doc.adoptedStyleSheets).toHaveLength(1);
+    expect(filterOf(host)).toContain('grayscale(1)');
+    expect(host.win.AccessibilityWidget!.version).toBe(version);
+  });
 });

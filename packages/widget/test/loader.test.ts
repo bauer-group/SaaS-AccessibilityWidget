@@ -1128,6 +1128,25 @@ describe('public API — AccessibilityWidget global', () => {
     }
   });
 
+  // So can a prototype-pollution bug elsewhere on the page, which window
+  // inherits: no flag either.
+  it('boots although a polluted Object.prototype carries the load flag', async () => {
+    resetPage();
+    Reflect.deleteProperty(window, '__accessibilityWidgetLoaded');
+    const proto = Object.prototype as Record<string, unknown>;
+    proto.__accessibilityWidgetLoaded = true;
+    try {
+      expect(window.__accessibilityWidgetLoaded).toBe(true);
+      vi.resetModules();
+      await import('../src/loader.js');
+    } finally {
+      delete proto.__accessibilityWidgetLoaded;
+    }
+    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    expect(typeof window.AccessibilityWidget?.mount).toBe('function');
+    expect(Object.prototype.hasOwnProperty.call(window, '__accessibilityWidgetLoaded')).toBe(true);
+  });
+
   // Markup can define the load flag too: <a id="__accessibilityWidgetLoaded">.
   it('boots although markup defines the load flag', async () => {
     document.body.replaceChildren();

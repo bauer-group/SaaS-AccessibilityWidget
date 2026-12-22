@@ -114,7 +114,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +7 B for PLAT-11 (a review finding on 1.7.0): mount() after destroy()
   // asks a loaded core to apply the stored settings again, else the
   // reading aids and paused animations stayed off. The 8 B slack stays.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 795 },
+  // +28 B for SEC-02 (a review finding on 1.7.0; with the baked digests,
+  // which changed too): the load and prepaint flags count only as own
+  // properties of window, read through Object.getOwnPropertyDescriptor. A
+  // string on a polluted Object.prototype made the loader skip the host
+  // rules (no setting showed an effect) or not boot. The 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 823 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
