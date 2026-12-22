@@ -32,11 +32,17 @@ The loader loads the core and the stylesheet in parallel and used to open the pa
 
 ### Languages other than German and English load as packs
 
-The core used to embed all 29 panel languages; it now embeds German and English and fetches the other 27 when the panel shows one of them: `i18n/<code>.json` next to the core, checked against the SRI digest baked into the core. The core shrinks from ~34 KB to ~18 KB gzip; a pack adds one small request. Until the pack has loaded, the panel shows its strings in English (or in the language it showed before), dims its settings after 0.2 s and announces that it is loading.
+The core used to embed all 29 panel languages; it now embeds German and English and fetches every other language when the panel shows it: `i18n/<code>.json` next to the core, checked against the SRI digest baked into the core. The core shrinks from ~34 KB to ~18 KB gzip; a pack adds one small request. Until the pack has loaded, the panel shows its strings in English (or in the language it showed before), dims its settings after 0.2 s and announces that it is loading.
 
 - **CDN embed:** nothing to do, unless your CSP restricts `connect-src` (or `default-src` without a `connect-src`): allow the CDN origin there, see [csp.md](./csp.md).
 - **Self-hosted:** copy the new `i18n/` folder of `dist/` next to the core, best the whole `dist/` directory ([usage.md](./usage.md#2-npm--self-hosted)). From another origin, serve it with CORS headers.
 - **A pack that cannot be loaded** — missing, blocked, or not matching its digest — leaves the panel in English for that page view, with `lang="en"` on the panel, and dispatches `accessibility-widget:error` with the new `phase: 'locale-load'`. The visitor's choice of language stays stored.
+
+### Ten more panel languages
+
+The panel now covers every official EU language: Bulgarian, Croatian, Danish, Estonian, Finnish, Irish, Lithuanian, Maltese, Slovak and Slovenian (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) come as packs, translated without native-speaker review — corrections welcome. With `locale: 'auto'` (the default), a page or browser in one of these languages used to get the German panel, the fallback for unsupported languages; it now gets its own language, loaded as a pack as described above, and the button's name in that language. A host that sets `locale` gets the language it sets, as before.
+
+- **Self-hosted:** the ten new packs are in `dist/i18n/`; copy the whole folder again.
 
 ### The panel is non-modal
 
@@ -110,11 +116,17 @@ Der Loader lädt Core und Stylesheet parallel und öffnete das Panel bisher, sob
 
 #### Sprachen außer Deutsch und Englisch als nachgeladene Pakete
 
-Der Core enthielt alle 29 Panel-Sprachen; jetzt enthält er Deutsch und Englisch und lädt die übrigen 27 nach, sobald das Panel eine davon zeigt: `i18n/<code>.json` neben dem Core, geprüft gegen den in den Core eingebackenen SRI-Digest. Der Core schrumpft von ~34 KB auf ~18 KB gzip; ein Paket kostet einen kleinen Request. Bis das Paket geladen ist, zeigt das Panel seine Texte auf Englisch (oder in der Sprache, die es vorher zeigte), blendet seine Einstellungen nach 0,2 s ab und sagt an, dass es lädt.
+Der Core enthielt alle 29 Panel-Sprachen; jetzt enthält er Deutsch und Englisch und lädt jede andere Sprache nach, sobald das Panel sie zeigt: `i18n/<code>.json` neben dem Core, geprüft gegen den in den Core eingebackenen SRI-Digest. Der Core schrumpft von ~34 KB auf ~18 KB gzip; ein Paket kostet einen kleinen Request. Bis das Paket geladen ist, zeigt das Panel seine Texte auf Englisch (oder in der Sprache, die es vorher zeigte), blendet seine Einstellungen nach 0,2 s ab und sagt an, dass es lädt.
 
 - **CDN-Einbindung:** nichts zu tun, außer deine CSP beschränkt `connect-src` (oder `default-src` ohne `connect-src`): dort den CDN-Origin erlauben, siehe [csp.md](./csp.md#-deutsch).
 - **Self-Hosting:** den neuen Ordner `i18n/` aus `dist/` neben den Core kopieren, am besten das ganze `dist/`-Verzeichnis ([usage.md](./usage.md#-deutsch)). Von einem fremden Origin mit CORS-Headern ausliefern.
 - **Ein Paket, das nicht geladen werden kann** — fehlend, blockiert oder mit abweichendem Digest —, lässt das Panel für diesen Seitenaufruf englisch, mit `lang="en"` am Panel, und dispatcht `accessibility-widget:error` mit der neuen `phase: 'locale-load'`. Die gewählte Sprache bleibt gespeichert.
+
+#### Zehn weitere Panel-Sprachen
+
+Das Panel deckt jetzt alle EU-Amtssprachen ab: Bulgarisch, Kroatisch, Dänisch, Estnisch, Finnisch, Irisch, Litauisch, Maltesisch, Slowakisch und Slowenisch (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) kommen als Pakete hinzu, übersetzt ohne Muttersprachler-Review — Korrekturen willkommen. Mit `locale: 'auto'` (Standard) bekam eine Seite oder ein Browser in einer dieser Sprachen bisher das deutsche Panel, den Fallback für nicht unterstützte Sprachen; jetzt bekommt sie ihre eigene Sprache, als Paket geladen wie oben beschrieben, und den Namen des Buttons in dieser Sprache. Wer `locale` setzt, bekommt wie bisher die gesetzte Sprache.
+
+- **Self-Hosting:** Die zehn neuen Pakete liegen in `dist/i18n/`; den ganzen Ordner erneut kopieren.
 
 #### Das Panel ist nicht modal
 

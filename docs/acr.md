@@ -19,7 +19,7 @@ BAUER GROUP Accessibility Widget (`@bauer-group/accessibility-widget`), version 
 
 ## Product description
 
-A lazy-loading JavaScript widget that website operators embed with one script tag. Visitors open a panel through the FAB (or `Alt`+`Shift`+`K`) and adjust text size, spacing, contrast, colour filters, a readable font, link highlighting, animations, cursor size, focus ring, reading mask and guide, read aloud and a structure navigation of the page. Settings are stored in the visitor's browser only. The panel is available in 29 languages, four of them right to left.
+A lazy-loading JavaScript widget that website operators embed with one script tag. Visitors open a panel through the FAB (or `Alt`+`Shift`+`K`) and adjust text size, spacing, contrast, colour filters, a readable font, link highlighting, animations, cursor size, focus ring, reading mask and guide, read aloud and a structure navigation of the page. Settings are stored in the visitor's browser only. The panel is available in 39 languages, four of them right to left; most of them are translated without native-speaker review.
 
 Evaluated user interface: the FAB; the panel (a non-modal dialog) with its toolbar (language, XL mode), profiles, feature tiles (switches, steppers, the contrast-mode radio group, tooltips), read-aloud controls, the structure navigation view, the position control and the footer (reset, statement link, disclaimer, "Powered by" line); the full-screen sheet on narrow or short viewports; light, dark and forced-colours presentation.
 
@@ -76,7 +76,7 @@ EN 301 549 V4.1.1 was published in September 2026; until its citation in the Off
 | 4.2.7 Usage with limited manipulation or strength         | Supports           | Fully keyboard operable; single clicks or key presses only; targets ≥ 24×24 CSS px; dragging has corner buttons and keys as alternatives. The open shortcut is a key combination, the FAB is not. |
 | 4.2.8 Usage with limited reach                            | Supports           | The FAB can be placed in any corner by the host (`position`, `offset`) and by the visitor (position control).                                                                                     |
 | 4.2.9 Minimize photosensitive seizure triggers            | Supports           | Nothing flashes; transitions are short and switched off under `prefers-reduced-motion`.                                                                                                           |
-| 4.2.10 Usage with limited cognition, language or learning | Supports           | Consistent layout, plain labels, profiles that set several features at once and take them back, descriptions per feature (tooltips, as text in XL mode), read aloud, 29 languages.                |
+| 4.2.10 Usage with limited cognition, language or learning | Supports           | Consistent layout, plain labels, profiles that set several features at once and take them back, descriptions per feature (tooltips, as text in XL mode), read aloud, 39 languages.                |
 | 4.2.11 Privacy                                            | Supports           | Settings stay in the visitor's browser; the widget sends no settings, usage or tracking data anywhere. See [privacy.md](./privacy.md).                                                            |
 
 ### Chapter 5: Generic requirements

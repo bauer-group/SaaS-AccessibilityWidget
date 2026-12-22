@@ -83,19 +83,23 @@ The widget has **hard size budgets** (gzip, enforced by `scripts/measure-size.ts
 
 Every build prints the sizes at the end (`scripts/measure-size.ts`) and writes them to `packages/widget/dist/size.json`. Sizes quoted in README, docs or the demo must stay within 15 % of that file; `pnpm docs:check` (CI) fails otherwise. If you make a feature PR that exceeds the budget, a discussion is due **before** any code is merged.
 
-## i18n (29 locales)
+## i18n (39 locales)
 
-Currently supported (29 locales: all languages with ≥ 8 million speakers & reliably renderable typefaces, plus community-contributed exceptions — currently: Latvian):
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
+Policy: every official EU language, plus every language with at least ~8 million speakers whose script renders with the standard system fonts of current browsers. Currently supported (39 locales):
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
+
+**Translation quality:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` and `sl` (new in 1.7) are translated without native-speaker review — corrections welcome. No native-speaker review is on record for the other locales either, except `de` and `en` (the project's source languages) and `lv` (a community contribution); corrections are just as welcome there. See [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md).
 
 RTL locales: `ar`, `fa`, `ur`, `he` (the panel flips automatically via `isRtl()`).
 
 Add a new locale:
 
 1. `packages/widget/src/types/locale.ts` — add the locale code to `SUPPORTED_LOCALES`
-2. `packages/widget/src/i18n/` — new file `<code>.ts` following the pattern of `de.ts`
+2. `packages/widget/src/i18n/` — new file `<code>.ts` following the pattern of `de.ts`, with every string of `en.ts` translated
 3. `packages/widget/src/i18n/all.ts` — register it; the build writes its pack `dist/i18n/<code>.json` (only `de` and `en` are embedded in the core, `index.ts`)
-4. Test in `packages/widget/test/i18n.test.ts`
+4. `packages/widget/src/loader.ts` (`LABELS`, the FAB's name, in the order of `SUPPORTED_LOCALES`) and `packages/widget/src/util/language-names.ts` (the native name for the language switcher); `pnpm typecheck` fails until both have the locale
+5. Tests: add the FAB name to `FAB_LABELS` in `packages/widget/test/loader.test.ts`. `test/i18n.test.ts` (missing strings, untranslated sentences) and the all-locales layout test in `test/browser/layout.browser.test.ts` pick the locale up by themselves
+6. The demo's language lists: `apps/demo/src/main.ts` and `apps/demo/configuration.html`
 
 ## Accessibility self-test
 
@@ -215,19 +219,23 @@ Das Widget hat **harte Größenbudgets** (gzip, erzwungen von `scripts/measure-s
 
 Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`) und schreibt sie nach `packages/widget/dist/size.json`. In README, Doku oder Demo genannte Größen dürfen höchstens 15 % davon abweichen; sonst schlägt `pnpm docs:check` (CI) fehl. Wenn Sie einen Feature-PR machen, der das Budget überschreitet, ist eine Diskussion fällig, **bevor** Code gemergt wird.
 
-### i18n (29 Locales)
+### i18n (39 Locales)
 
-Aktuell unterstützt (29 Locales: alle Sprachen mit ≥ 8 Mio Sprechern & zuverlässig renderbarer Schrift, plus von der Community beigesteuerte Ausnahmen — aktuell: Lettisch):
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
+Grundsatz: alle EU-Amtssprachen, dazu alle Sprachen mit mindestens ~8 Mio. Sprechern, deren Schrift mit den Standard-Systemschriften aktueller Browser dargestellt wird. Aktuell unterstützt (39 Locales):
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
+
+**Übersetzungsqualität:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` und `sl` (neu in 1.7) sind ohne Muttersprachler-Review übersetzt — Korrekturen willkommen. Auch für die übrigen Locales ist kein Muttersprachler-Review belegt, außer für `de` und `en` (die Ausgangssprachen des Projekts) und `lv` (ein Community-Beitrag); Korrekturen sind dort ebenso willkommen. Siehe [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md#-deutsch).
 
 RTL-Locales: `ar`, `fa`, `ur`, `he` (Panel dreht automatisch via `isRtl()`).
 
 Neue Locale hinzufügen:
 
 1. `packages/widget/src/types/locale.ts` — Locale-Code in `SUPPORTED_LOCALES` aufnehmen
-2. `packages/widget/src/i18n/` — neue Datei `<code>.ts` nach dem Muster von `de.ts`
+2. `packages/widget/src/i18n/` — neue Datei `<code>.ts` nach dem Muster von `de.ts`, mit allen Strings aus `en.ts` übersetzt
 3. `packages/widget/src/i18n/all.ts` — registrieren; der Build schreibt sein Paket `dist/i18n/<code>.json` (nur `de` und `en` stecken im Core, `index.ts`)
-4. Test in `packages/widget/test/i18n.test.ts`
+4. `packages/widget/src/loader.ts` (`LABELS`, der Name des FAB, in der Reihenfolge von `SUPPORTED_LOCALES`) und `packages/widget/src/util/language-names.ts` (der Name in der eigenen Sprache für die Sprachauswahl); `pnpm typecheck` schlägt fehl, bis beide die Locale haben
+5. Tests: den FAB-Namen in `FAB_LABELS` in `packages/widget/test/loader.test.ts` eintragen. `test/i18n.test.ts` (fehlende Strings, unübersetzte Sätze) und der Layout-Test über alle Locales in `test/browser/layout.browser.test.ts` erfassen die Locale von selbst
+6. Die Sprachlisten der Demo: `apps/demo/src/main.ts` und `apps/demo/configuration.html`
 
 ### Accessibility-Eigentest
 

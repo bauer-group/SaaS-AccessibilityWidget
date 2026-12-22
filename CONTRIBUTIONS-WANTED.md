@@ -10,19 +10,18 @@ The widget has a solid technical foundation. In **three areas** your hands-on kn
 
 ---
 
-## 🟢 Contribution 1 — Native review for new i18n locales or additional locales
+## 🟢 Contribution 1 — Native review of the i18n locales or additional locales
 
 **File**: `packages/widget/src/i18n/` (one file per locale, then import in `all.ts`)
 
-**Currently supported** (29, incl. the community-contributed exception `lv`): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
+**Currently supported** (39: every official EU language plus every language with at least ~8 million speakers whose script renders with standard system fonts): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 **Where you have impact**:
 
-1. **Native review** for the 20 most recently added locales. A11y terminology ("screen reader", "focus ring", "contrast mode", "reading mask", "structure navigation") has an established form in every language that only a native speaker with a11y experience reliably gets right. Patch PRs for individual strings are welcome.
-2. **Further locales < 8 million speakers, a11y-relevant**: `da` (Danish), `fi` (Finnish), `nb` / `no` (Norwegian), `sk` (Slovak), `hr` (Croatian), `sr` (Serbian), `bg` (Bulgarian), `lt` (Lithuanian), `et` (Estonian), `sl` (Slovenian) — Northern and South-Eastern Europe.
-3. **Further > 8 million speakers with special rendering requirements**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmese), `am` (Amharic) — depending on script support, these need additional font-pipeline considerations.
+1. **Native review** of every locale except `de`, `en` and `lv`: none of them has a native-speaker review on record. The ten EU languages added in 1.7 — `bg` (Bulgarian), `hr` (Croatian), `da` (Danish), `et` (Estonian), `fi` (Finnish), `ga` (Irish), `lt` (Lithuanian), `mt` (Maltese), `sk` (Slovak), `sl` (Slovenian) — are translated without native-speaker review; corrections welcome. A11y terminology ("screen reader", "focus ring", "contrast mode", "reading mask", "structure navigation") has an established form in every language that only a native speaker with a11y experience reliably gets right. Patch PRs for individual strings are welcome.
+2. **Further > 8 million speakers with special rendering requirements**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmese), `am` (Amharic) — depending on script support, these need additional font-pipeline considerations.
 
-**Effort**: ~30 minutes for a native review per locale, ~45 minutes for a new locale file (40 strings, 1:1 port from `de.ts` or `en.ts`).
+**Effort**: ~30 minutes for a native review per locale, ~45 minutes for a new locale file (75 strings, 1:1 port from `de.ts` or `en.ts`).
 
 **Template**:
 
@@ -37,9 +36,9 @@ export const nl: Translation = {
 };
 ```
 
-Register in `i18n/all.ts`, test case in `test/i18n.test.ts`.
+Register it as [CONTRIBUTING.md](./CONTRIBUTING.md) describes (locale list, `all.ts`, FAB name, native name); the tests in `test/i18n.test.ts` pick it up by themselves.
 
-**Trade-offs**: The initial translations for the 20 new locales were created without native review — technical terms preserve meaning but are not guaranteed to be idiomatic. This is exactly where your contribution helps the most.
+**Trade-offs**: The 20 locales added under the 8-million rule and the ten EU languages added in 1.7 were translated without native-speaker review, and none is on record for `fr`, `es`, `it`, `pl`, `tr` and `ar` either — technical terms preserve meaning but are not guaranteed to be idiomatic. This is exactly where your contribution helps the most.
 
 ---
 
@@ -139,19 +138,18 @@ Das Widget hat eine solide technische Basis. An **drei Stellen** macht Ihr Praxi
 
 ---
 
-### 🟢 Beitrag 1 — Native-Review für neue i18n-Locales oder zusätzliche Locales
+### 🟢 Beitrag 1 — Native-Review der i18n-Locales oder zusätzliche Locales
 
 **Datei**: `packages/widget/src/i18n/` (pro Locale eine Datei, dann Import in `all.ts`)
 
-**Aktuell unterstützt** (29, inkl. der von der Community beigesteuerten Ausnahme `lv`): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
+**Aktuell unterstützt** (39: alle EU-Amtssprachen plus alle Sprachen mit mindestens ~8 Mio. Sprechern, deren Schrift mit Standard-Systemschriften dargestellt wird): `de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 **Wo Sie Wirkung haben**:
 
-1. **Native-Review** für die 20 zuletzt hinzugefügten Locales. A11y-Fachterminologie („Screenreader", „Fokusrahmen", „Kontrastmodus", „Lesemaske", „Strukturnavigation") hat in jeder Sprache eine etablierte Form, die nur ein Muttersprachler mit A11y-Erfahrung sicher trifft. Patch-PRs für einzelne Strings sind willkommen.
-2. **Weitere Locales < 8 Mio Sprecher, A11y-relevant**: `da` (Dänisch), `fi` (Finnisch), `nb` / `no` (Norwegisch), `sk` (Slowakisch), `hr` (Kroatisch), `sr` (Serbisch), `bg` (Bulgarisch), `lt` (Litauisch), `et` (Estnisch), `sl` (Slowenisch) — Nordeuropa und Südosteuropa.
-3. **Weitere > 8 Mio Sprecher mit speziellen Rendering-Anforderungen**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmesisch), `am` (Amharisch) — brauchen je nach Script-Unterstützung zusätzliche Font-Pipeline-Überlegungen.
+1. **Native-Review** aller Locales außer `de`, `en` und `lv`: Für keine von ihnen ist ein Muttersprachler-Review belegt. Die zehn in 1.7 hinzugekommenen EU-Sprachen — `bg` (Bulgarisch), `hr` (Kroatisch), `da` (Dänisch), `et` (Estnisch), `fi` (Finnisch), `ga` (Irisch), `lt` (Litauisch), `mt` (Maltesisch), `sk` (Slowakisch), `sl` (Slowenisch) — sind ohne Muttersprachler-Review übersetzt; Korrekturen willkommen. A11y-Fachterminologie („Screenreader", „Fokusrahmen", „Kontrastmodus", „Lesemaske", „Strukturnavigation") hat in jeder Sprache eine etablierte Form, die nur ein Muttersprachler mit A11y-Erfahrung sicher trifft. Patch-PRs für einzelne Strings sind willkommen.
+2. **Weitere > 8 Mio Sprecher mit speziellen Rendering-Anforderungen**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmesisch), `am` (Amharisch) — brauchen je nach Script-Unterstützung zusätzliche Font-Pipeline-Überlegungen.
 
-**Aufwand**: ~30 Minuten für native Review je Locale, ~45 Minuten für eine neue Locale-Datei (40 Strings, 1:1 Port von `de.ts` oder `en.ts`).
+**Aufwand**: ~30 Minuten für native Review je Locale, ~45 Minuten für eine neue Locale-Datei (75 Strings, 1:1 Port von `de.ts` oder `en.ts`).
 
 **Template**:
 
@@ -166,9 +164,9 @@ export const nl: Translation = {
 };
 ```
 
-Registrieren in `i18n/all.ts`, Test-Case in `test/i18n.test.ts`.
+Registrieren, wie es [CONTRIBUTING.md](./CONTRIBUTING.md#-deutsch) beschreibt (Locale-Liste, `all.ts`, FAB-Name, Name in der eigenen Sprache); die Tests in `test/i18n.test.ts` erfassen sie von selbst.
 
-**Trade-offs**: Die initialen Translations für die 20 neuen Locales entstanden ohne Native-Review — Fachtermini sind sinnerhaltend, aber nicht garantiert idiomatisch. Genau hier hilft Ihr Beitrag am meisten.
+**Trade-offs**: Die 20 unter der 8-Millionen-Regel hinzugekommenen Locales und die zehn in 1.7 hinzugekommenen EU-Sprachen entstanden ohne Muttersprachler-Review, und auch für `fr`, `es`, `it`, `pl`, `tr` und `ar` ist keins belegt — Fachtermini sind sinnerhaltend, aber nicht garantiert idiomatisch. Genau hier hilft Ihr Beitrag am meisten.
 
 ---
 

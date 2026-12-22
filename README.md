@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — they complement, never replace, the accessibility of your website.
-> Lazy-loading, CDN-ready, zero-tracking. Loader ~8 KB gzip, Core ~18 KB gzip (German and English embedded, 27 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
+> Lazy-loading, CDN-ready, zero-tracking. Loader ~8 KB gzip, Core ~18 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
 
 > [!IMPORTANT]
 > Embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
@@ -15,7 +15,7 @@ Built by [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only or commercial (
 [![npm version](https://img.shields.io/npm/v/@bauer-group/accessibility-widget?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bauer-group/accessibility-widget)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only%20or%20commercial-0058a3)](./LICENSING.md)
 ![loader size](https://img.shields.io/badge/loader-~8%20KB%20gzip-success)
-![locales](https://img.shields.io/badge/locales-29-success)
+![locales](https://img.shields.io/badge/locales-39-success)
 ![runtime deps](https://img.shields.io/badge/runtime%20deps-0-success)
 
 📖 **[Documentation](./docs/)** &nbsp;·&nbsp; 🧩 **[Integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations)** (React, Vue, … · WordPress, Shopify, …)
@@ -30,17 +30,17 @@ It is an **addition** to an accessible website, not a substitute for one: the si
 
 ## At a glance
 
-|                          |                                                                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Role**                 | User settings that complement the site's accessibility — no auto-fix                                                              |
-| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                                                                                        |
-| **Bundle sizes**         | Loader ~8 KB · Core ~18 KB · CSS ~3.5 KB (gzip), plus a ~1–2 KB pack for a language other than German and English                 |
-| **Locales**              | 29 — all languages with ≥ 8 M speakers, plus community-contributed exceptions (currently: Latvian) + RTL support (ar, fa, ur, he) |
-| **Runtime dependencies** | 0                                                                                                                                 |
-| **Tracking**             | none — no cookies, no requests beyond loading its own files ([privacy](./docs/privacy.md))                                        |
-| **Persistence**          | localStorage only, single key (configurable)                                                                                      |
-| **Framework wrappers**   | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separate repo][int]                                                          |
-| **CMS/Shop plugins**     | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [same repo][int]                                                          |
+|                          |                                                                                                                                                                                                                                                                                        |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Role**                 | User settings that complement the site's accessibility — no auto-fix                                                                                                                                                                                                                   |
+| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                                                                                                                                                                                                                                             |
+| **Bundle sizes**         | Loader ~8 KB · Core ~18 KB · CSS ~3.5 KB (gzip), plus a ~1–2 KB pack for a language other than German and English                                                                                                                                                                      |
+| **Locales**              | 39 — every official EU language plus every language with ≥ ~8 M speakers whose script renders with standard system fonts; RTL support (ar, fa, ur, he). Most are translated without native-speaker review — corrections welcome ([CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md)) |
+| **Runtime dependencies** | 0                                                                                                                                                                                                                                                                                      |
+| **Tracking**             | none — no cookies, no requests beyond loading its own files ([privacy](./docs/privacy.md))                                                                                                                                                                                             |
+| **Persistence**          | localStorage only, single key (configurable)                                                                                                                                                                                                                                           |
+| **Framework wrappers**   | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separate repo][int]                                                                                                                                                                                                               |
+| **CMS/Shop plugins**     | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [same repo][int]                                                                                                                                                                                                               |
 
 [int]: https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations
 
@@ -146,7 +146,7 @@ To build a new integration, see [docs/authoring-integrations.md](./docs/authorin
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup conventions, [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md) for concrete high-impact ways to help (native-speaker review of the 20 auto-translated locales, new framework/CMS integrations, refined accessibility profiles), and [TESTING.md](./TESTING.md) for the test strategy.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup conventions, [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md) for concrete high-impact ways to help (native-speaker review of the locales translated without one, new framework/CMS integrations, refined accessibility profiles), and [TESTING.md](./TESTING.md) for the test strategy.
 
 ## Security
 
@@ -172,7 +172,7 @@ Details: [LICENSING.md](./LICENSING.md). Contributions require a signed [CLA](./
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für Ihre Besucher:innen** — ergänzt die Barrierefreiheit Ihrer Website, ersetzt sie nicht.
-> Lazy-loading, CDN-ready, tracking-frei. Loader ~8 KB gzip, Core ~18 KB gzip (Deutsch und Englisch eingebettet, 27 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Lazy-loading, CDN-ready, tracking-frei. Loader ~8 KB gzip, Core ~18 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > [!IMPORTANT]
 > Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
@@ -184,7 +184,7 @@ Entwickelt von [BAUER GROUP](https://bauer-group.com) · AGPL-3.0-only oder komm
 [![npm version](https://img.shields.io/npm/v/@bauer-group/accessibility-widget?logo=npm&color=cb3837)](https://www.npmjs.com/package/@bauer-group/accessibility-widget)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only%20or%20commercial-0058a3)](./LICENSING.md)
 ![loader size](https://img.shields.io/badge/loader-~8%20KB%20gzip-success)
-![locales](https://img.shields.io/badge/locales-29-success)
+![locales](https://img.shields.io/badge/locales-39-success)
 ![runtime deps](https://img.shields.io/badge/runtime%20deps-0-success)
 
 📖 **[Dokumentation](./docs/)** &nbsp;·&nbsp; 🧩 **[Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations)** (React, Vue, … · WordPress, Shopify, …)
@@ -199,17 +199,17 @@ Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Web
 
 ### Auf einen Blick
 
-|                          |                                                                                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix                                                          |
-| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                                                                                     |
-| **Bundle-Größen**        | Loader ~8 KB · Core ~18 KB · CSS ~3.5 KB (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                      |
-| **Locales**              | 29 — alle Sprachen mit ≥ 8 Mio. Sprechern, plus von der Community beigesteuerte Ausnahmen (aktuell: Lettisch) + RTL-Support (ar, fa, ur, he) |
-| **Runtime-Dependencies** | 0                                                                                                                                            |
-| **Tracking**             | keines — kein Cookie, keine Requests außer zum Laden der eigenen Dateien ([Datenschutz](./docs/privacy.md#-deutsch))                         |
-| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                                                                                             |
-| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]                                                                    |
-| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int]                                                                 |
+|                          |                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix                                                                                                                                                                                                                              |
+| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                                                                                                                                                                                                                                                         |
+| **Bundle-Größen**        | Loader ~8 KB · Core ~18 KB · CSS ~3.5 KB (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                                                                                                                                                                                          |
+| **Locales**              | 39 — alle EU-Amtssprachen plus alle Sprachen mit ≥ ~8 Mio. Sprechern, deren Schrift mit Standard-Systemschriften dargestellt wird; RTL-Support (ar, fa, ur, he). Die meisten sind ohne Muttersprachler-Review übersetzt — Korrekturen willkommen ([CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md#-deutsch)) |
+| **Runtime-Dependencies** | 0                                                                                                                                                                                                                                                                                                                |
+| **Tracking**             | keines — kein Cookie, keine Requests außer zum Laden der eigenen Dateien ([Datenschutz](./docs/privacy.md#-deutsch))                                                                                                                                                                                             |
+| **Persistenz**           | nur localStorage, einzelner Key (konfigurierbar)                                                                                                                                                                                                                                                                 |
+| **Framework-Wrapper**    | React, Vue, Angular, Svelte, Next.js, Nuxt, Astro — [separates Repo][int]                                                                                                                                                                                                                                        |
+| **CMS-/Shop-Plugins**    | WordPress, TYPO3, Drupal · Shopify, Shopware, Magento — [gleiches Repo][int]                                                                                                                                                                                                                                     |
 
 ### 1-Zeilen-Integration
 
@@ -313,7 +313,7 @@ Zum Bau einer neuen Integration siehe [docs/authoring-integrations.md](./docs/au
 
 ### Mitwirken
 
-Siehe [CONTRIBUTING.md](./CONTRIBUTING.md) für Setup-Konventionen, [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md) für konkrete, wirkungsvolle Möglichkeiten zu helfen (Muttersprachler-Review der 20 automatisch übersetzten Locales, neue Framework-/CMS-Integrationen, verfeinerte Accessibility-Profile) und [TESTING.md](./TESTING.md) für die Teststrategie.
+Siehe [CONTRIBUTING.md](./CONTRIBUTING.md) für Setup-Konventionen, [CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md) für konkrete, wirkungsvolle Möglichkeiten zu helfen (Muttersprachler-Review der Locales, die ohne ein solches übersetzt wurden, neue Framework-/CMS-Integrationen, verfeinerte Accessibility-Profile) und [TESTING.md](./TESTING.md) für die Teststrategie.
 
 ### Security
 

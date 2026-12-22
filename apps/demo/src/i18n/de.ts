@@ -17,7 +17,7 @@ export const de: Dict = {
       scanner: 'Scanner-Testziel — Accessibility Widget',
     },
     description:
-      'Barrierefreiheits-Einstellungen für deine Besucher:innen: ein lazy-loading Widget, das die Barrierefreiheit deiner Website ergänzt — nicht ersetzt. 29 Sprachen, ~8 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
+      'Barrierefreiheits-Einstellungen für deine Besucher:innen: ein lazy-loading Widget, das die Barrierefreiheit deiner Website ergänzt — nicht ersetzt. 39 Sprachen, ~8 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
   },
 
   nav: {
@@ -40,7 +40,7 @@ export const de: Dict = {
     eyebrow: 'Barrierefreiheits-Einstellungen für deine Besucher:innen',
     title: 'Ergänzt die Barrierefreiheit deiner Website —',
     titleAccent: 'ersetzt sie nicht',
-    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~8 KB Loader, ~18 KB Core, <strong>29 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
+    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~8 KB Loader, ~18 KB Core, <strong>39 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
     codeCaption: 'Einbinden mit einem Script-Tag:',
     copy: 'Kopieren',
     copied: 'Kopiert ✓',
@@ -57,7 +57,7 @@ export const de: Dict = {
     coreV: '~18 KB',
     coreU: 'gzip',
     localesT: 'Sprachen',
-    localesV: '29',
+    localesV: '39',
     localesU: 'Locales',
     depsT: 'Dependencies',
     depsV: '0',
@@ -76,9 +76,9 @@ export const de: Dict = {
     privacyT: 'Kein Tracking, keine Cookies',
     privacyB:
       'Keine Analytics, keine Cookies, keine Tracking-Requests. Präferenzen liegen im <code>localStorage</code> auf dem Gerät der Besucher:innen. Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von unserem CDN — per Self-Hosting entfällt dieser Request.',
-    i18nT: '29 Sprachen, RTL-fähig',
+    i18nT: '39 Sprachen, RTL-fähig',
     i18nB:
-      'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu.',
+      'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
     profilesT: 'Kuratierte Profile',
     profilesB:
       'Sechs Ein-Klick-Presets (Sehen, Motorik, Kognition, anfallsicher, ADHS, Screenreader) bündeln die passenden Features für echte Bedürfnisse.',
@@ -112,7 +112,7 @@ export const de: Dict = {
     localeKicker: 'Live, ohne Reload',
     localeTitle: 'Sprache wechseln',
     localeBody:
-      '29 Sprachen verfügbar. Das Panel rerendert live via <code>AccessibilityWidget.setLocale()</code>, persistiert im Widget-State.',
+      '39 Sprachen verfügbar, die meisten ohne Muttersprachler-Review übersetzt. Das Panel rerendert live via <code>AccessibilityWidget.setLocale()</code>, persistiert im Widget-State.',
     localeLabel: 'Widget-Sprache',
     resetKicker: 'Alles zurück',
     resetTitle: 'Präferenzen löschen',

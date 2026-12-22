@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — a lazy-loading widget that complements, never replaces, the accessibility of your website.
-> Loader ~8 KB gzip · Core ~18 KB gzip (German and English embedded, 27 more languages as packs loaded on demand). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> Loader ~8 KB gzip · Core ~18 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No tracking, no cookies, no DOM/ARIA overrides of the host page.
 
 > **Important:** embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
@@ -76,13 +76,15 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 | Field    | Type               | Default  | Purpose                                                                                                  |
 | -------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 29 locales supported (below). |
+| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 39 locales supported (below). |
 
-<details><summary>List of the 29 supported locales</summary>
+<details><summary>List of the 39 supported locales</summary>
 
-`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`.
+`de`, `en`, `fr`, `es`, `it`, `pl`, `tr`, `ar`, `zh`, `hi`, `pt`, `bn`, `ru`, `ja`, `ko`, `vi`, `fa`, `ur`, `th`, `id`, `he`, `nl`, `sv`, `cs`, `el`, `hu`, `ro`, `uk`, `lv`, `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`.
 
 RTL: `ar`, `fa`, `ur`, `he`.
+
+Every official EU language plus every language with at least ~8 million speakers whose script renders with standard system fonts. **Translation quality:** `bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk` and `sl` (new in 1.7) are translated without native-speaker review — corrections welcome. No native-speaker review is on record for the other locales either, except `de` and `en` (the project's source languages) and `lv` (a community contribution); corrections are just as welcome there ([CONTRIBUTIONS-WANTED.md](../../CONTRIBUTIONS-WANTED.md)).
 
 </details>
 
@@ -311,7 +313,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für deine Besucher:innen** — ein Lazy-Loading-Widget, das die Barrierefreiheit deiner Website ergänzt, nicht ersetzt.
-> Loader ~8 KB gzip · Core ~18 KB gzip (Deutsch und Englisch eingebettet, 27 weitere Sprachen als nachgeladene Pakete). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~8 KB gzip · Core ~18 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > **Wichtig:** Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
@@ -384,7 +386,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 | Feld     | Typ                | Default  | Zweck                                                                                                        |
 | -------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 29 Locales (siehe oben). |
+| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 39 Locales (siehe oben). |
 
 #### UI / Branding
 
