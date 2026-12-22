@@ -202,7 +202,7 @@ export const en = {
     cleared: 'Log cleared. New events appear here.',
     empty: 'No events yet. Click in the API explorer or in the panel.',
     refLead:
-      'Subscribe with <code>AccessibilityWidget.on(name, cb)</code> — it returns an unsubscribe function.',
+      'Subscribe with <code>AccessibilityWidget.on(name, cb)</code> — it returns an unsubscribe function. A change fires the same events from the panel and the API; <code>source</code> says which: <code>panel</code>, <code>api</code> or <code>loader</code>.',
   },
 
   state: {

@@ -178,7 +178,9 @@
             <h2 id="h-events-ref" data-i18n="api.eventsTitle">Events</h2>
             <p data-i18n-html="events.refLead">
               Subscribe with <code>AccessibilityWidget.on(name, cb)</code> — it returns an
-              unsubscribe function.
+              unsubscribe function. A change fires the same events from the panel and the API;
+              <code>source</code> says which: <code>panel</code>, <code>api</code> or
+              <code>loader</code>.
             </p>
           </header>
           <div class="api-tables">
@@ -194,32 +196,32 @@
                 <tbody>
                   <tr>
                     <td><code>stateChange</code></td>
-                    <td><code>{ state }</code></td>
+                    <td><code>{ state, source }</code></td>
                     <td data-i18n="api.eStateChange">Every state change</td>
                   </tr>
                   <tr>
                     <td><code>open</code></td>
-                    <td><code>{ trigger }</code></td>
+                    <td><code>{ trigger, source }</code></td>
                     <td data-i18n="api.eOpen">The panel opens</td>
                   </tr>
                   <tr>
                     <td><code>close</code></td>
-                    <td><code>{}</code></td>
+                    <td><code>{ source }</code></td>
                     <td data-i18n="api.eClose">The panel closes</td>
                   </tr>
                   <tr>
                     <td><code>profileApplied</code></td>
-                    <td><code>{ profile, state }</code></td>
+                    <td><code>{ profile, state, source }</code></td>
                     <td data-i18n="api.eProfile">A profile is applied</td>
                   </tr>
                   <tr>
                     <td><code>localeChanged</code></td>
-                    <td><code>{ locale }</code></td>
+                    <td><code>{ locale, source }</code></td>
                     <td data-i18n="api.eLocale">The locale changes</td>
                   </tr>
                   <tr>
                     <td><code>reset</code></td>
-                    <td><code>{}</code></td>
+                    <td><code>{ source }</code></td>
                     <td data-i18n="api.eReset">All preferences cleared</td>
                   </tr>
                 </tbody>

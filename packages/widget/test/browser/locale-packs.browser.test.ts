@@ -81,7 +81,11 @@ describe('locale packs (ARCH-09)', () => {
     const panel = await host.openPanel();
     expect([panel.lang, panel.dir, title(panel)]).toEqual(['en', 'ltr', 'Accessibility']);
     expect(seen).toEqual([
-      { phase: 'locale-load', url: new URL('/i18n/ar.json', location.origin).href },
+      {
+        phase: 'locale-load',
+        url: new URL('/i18n/ar.json', location.origin).href,
+        source: 'loader',
+      },
     ]);
     // The choice stays the visitor's.
     expect(panel.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('ar');

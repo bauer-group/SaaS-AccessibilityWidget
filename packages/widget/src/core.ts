@@ -84,7 +84,7 @@ function resolveActiveLocale(
   return config.locale;
 }
 
-function open(options: WidgetOpenOptions | undefined): void {
+function open(options: WidgetOpenOptions | undefined, source: WidgetEventSource): void {
   if (panel) return;
   // Own properties only, on a null prototype like readGlobalConfig(): a
   // polluted Object.prototype must not supply an option or config value
@@ -113,10 +113,10 @@ function open(options: WidgetOpenOptions | undefined): void {
     statementUrl: safeUrl(opts.statementUrl) ?? cfg.statementUrl ?? undefined,
     dispatch: (action) => void dispatch(action, 'panel'),
   });
-  dispatchWidgetEvent('open', { trigger: lastTrigger });
+  dispatchWidgetEvent('open', { trigger: lastTrigger, source });
 }
 
-function close(): void {
+function close(source: WidgetEventSource): void {
   // Focus returns to the trigger from inside the panel, or when it is
   // nowhere. The panel is non-modal (PLAT-06): focus the visitor moved on
   // to the page stays there.
@@ -127,7 +127,7 @@ function close(): void {
   panel = panelConfig = null;
   if (refocus) lastTrigger?.focus();
   lastTrigger = null;
-  dispatchWidgetEvent('close', {});
+  dispatchWidgetEvent('close', { source });
 }
 
 /** The level fields set() writes, and the feature each one switches. */
@@ -149,9 +149,10 @@ function stopReading(): void {
 
 /**
  * Read aloud on or off (PLAT-09), a session toggle that is never stored
- * (ARCH-06). Reading starts only from the open panel: closing it stops
- * reading, so nothing reads without a control to stop it. Its end, at the
- * end of the text or on an error, dispatches the state without it.
+ * (ARCH-06). Reading starts only while the panel is open: closing it
+ * stops reading, so nothing reads without a control to stop it. Its end,
+ * at the end of the text or on an error, dispatches the state without it,
+ * with the source that started it.
  */
 function read(
   on: boolean,
@@ -161,7 +162,7 @@ function read(
 ): void {
   if (!on) {
     if (ttsActive()) stopReading();
-  } else if (panel && source === 'panel' && !ttsActive()) {
+  } else if (panel && !ttsActive()) {
     // Unmarked text is read in the panel's language.
     const [text, lang] = readableText(resolveActiveLocale(cfg, next));
     ttsStart(text, lang, next.ttsRate ?? 1, () => {
@@ -224,17 +225,25 @@ function setting(
   return (T) => settingStatus(control, next, T);
 }
 
+/** A FAB coordinate clamped into the viewport extent `max` (the FAB is 48 px). */
+const clamp = (v: number, max: number): string =>
+  `${Math.min(Math.max(0, v), Math.max(0, max - 48))}px`;
+
 /**
- * Show the FAB where `s` puts it: in its chosen corner, else the configured
- * `corner`, no longer at a dragged position (A11Y-11).
+ * Show the FAB where `s` puts it: at its free position, clamped into the
+ * viewport as the loader does, else in its chosen corner or the
+ * configured `corner` (A11Y-11).
  */
 function placeFab(s: WidgetState, corner: Position): void {
   const fab = document.querySelector<HTMLElement>('[data-aw-fab]');
   if (!fab) return;
+  const p = s.fabPosition;
   fab.className = fab.className.replace(/aw-fab--\S+/, `aw-fab--${s.fabCorner ?? corner}`);
-  fab.removeAttribute('data-aw-fab-pos');
-  fab.style.removeProperty('--aw-fab-x');
-  fab.style.removeProperty('--aw-fab-y');
+  if (p) fab.setAttribute('data-aw-fab-pos', 'custom');
+  else fab.removeAttribute('data-aw-fab-pos');
+  // An empty value removes the property.
+  fab.style.setProperty('--aw-fab-x', p ? clamp(p.x, innerWidth) : '');
+  fab.style.setProperty('--aw-fab-y', p ? clamp(p.y, innerHeight) : '');
 }
 
 /**
@@ -247,11 +256,11 @@ function placeFab(s: WidgetState, corner: Position): void {
  */
 function dispatch(action: Action, source: WidgetEventSource): boolean {
   if (action.type === 'open') {
-    open(action.options);
+    open(action.options, source);
     return true;
   }
   if (action.type === 'close') {
-    close();
+    close(source);
     return true;
   }
   const cfg = config();
@@ -305,9 +314,7 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
               .map((f) => T.features[f as FeatureId])
               .join(', ')
           : T.profiles[profile];
-      if (source !== 'panel') {
-        event = () => dispatchWidgetEvent('profileApplied', { profile, state: next });
-      }
+      event = () => dispatchWidgetEvent('profileApplied', { profile, state: next, source });
       break;
     }
     case 'locale': {
@@ -327,16 +334,26 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
       // The open panel loads the locale's pack itself; for a closed one it
       // is fetched now, so that the panel opens in it (ARCH-09).
       if (!panel) void loadLocale(locale);
-      if (source !== 'panel') event = () => dispatchWidgetEvent('localeChanged', { locale });
+      event = () => dispatchWidgetEvent('localeChanged', { locale, source });
       break;
     }
     case 'position': {
-      // A corner button, or the reset (no corner): FAB and panel go there,
-      // forgetting where they were dragged to (A11Y-11).
       const { to } = action;
+      if (to && typeof to === 'object') {
+        // setPosition({ x, y }): the FAB alone moves.
+        if (!Number.isFinite(to.x) || !Number.isFinite(to.y)) {
+          if (cfg.debug) console.warn('[aw] setPosition: x and y must be finite numbers');
+          return false;
+        }
+        next.fabPosition = { x: to.x, y: to.y };
+        placeFab(next, cfg.position);
+        break;
+      }
+      // A corner, or the configured one (null): FAB and panel go there,
+      // forgetting where they were dragged to (A11Y-11).
       if (to && !POSITIONS.includes(to)) return false;
       const corner = to ?? cfg.position;
-      next.fabPosition = null;
+      delete next.fabPosition;
       if (to) next.fabCorner = to;
       else delete next.fabCorner;
       savePanelPosition(cfg.storageKey, null);
@@ -357,8 +374,8 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
         clearState(cfg.storageKey);
         next = sanitizeState(null, cfg.initialFeatures);
         store = false;
-        event = () => dispatchWidgetEvent('reset', {});
       }
+      event = () => dispatchWidgetEvent('reset', { source });
       placeFab(next, cfg.position);
       panel?.place(cfg.position);
       message = (T) => T.resetDone;
@@ -374,7 +391,7 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
   applyState(next, cfg.textSizeMode);
   panel?.update(next, message, lang);
   event?.();
-  dispatchWidgetEvent('stateChange', { state: next });
+  dispatchWidgetEvent('stateChange', { state: next, source });
   return true;
 }
 
@@ -405,20 +422,24 @@ function mount(): void {
  * stay.
  */
 function destroy(): void {
-  if (panel) close();
+  if (panel) close('api');
   applyState(createDefaultState());
 }
 
 /**
  * The core's API for the loader: each method hands its action to
- * dispatch(), as an API call unless the loader names another source.
+ * dispatch(), as an API call unless the loader names another source (its
+ * button opens and closes the panel).
  */
 const api = {
-  open: (options?: WidgetOpenOptions): void => void dispatch({ type: 'open', options }, 'api'),
-  close: (): void => void dispatch({ type: 'close' }, 'api'),
+  open: (options?: WidgetOpenOptions, source: WidgetEventSource = 'api'): void =>
+    void dispatch({ type: 'open', options }, source),
+  close: (source: WidgetEventSource = 'api'): void => void dispatch({ type: 'close' }, source),
   set: (id: string, value: unknown): void => void dispatch({ type: 'set', id, value }, 'api'),
   applyProfile: (id: string): boolean => dispatch({ type: 'profile', id }, 'api'),
   setLocale: (locale: string): boolean => dispatch({ type: 'locale', locale }, 'api'),
+  setPosition: (to: { x: number; y: number } | null): void =>
+    void dispatch({ type: 'position', to }, 'api'),
   reset: (): void => void dispatch({ type: 'reset' }, 'api'),
   getState: (): WidgetState => current(config()),
   apply: applyCurrent,

@@ -11,6 +11,7 @@ import type {
   ProfileId,
   WidgetConfig,
   WidgetEventMap,
+  WidgetEventSource,
   WidgetState,
 } from '@bauer-group/accessibility-widget';
 import { init, type InitOptions } from '@bauer-group/accessibility-widget/esm';
@@ -36,8 +37,8 @@ export async function useApi(): Promise<WidgetState | null> {
   await aw.set('contrastMode', 'dark');
   const applied: boolean = await aw.applyProfile('visionImpaired');
   const switched: boolean = await aw.setLocale('fr');
-  aw.setPosition({ x: 40, y: 200 });
-  aw.setPosition(null);
+  await aw.setPosition({ x: 40, y: 200 });
+  await aw.setPosition(null);
   aw.destroy();
   aw.mount();
   const off: () => void = aw.on('stateChange', ({ state }) => {
@@ -71,6 +72,13 @@ document.addEventListener('accessibility-widget:localeChanged', (e) => {
   return locale;
 });
 document.addEventListener('accessibility-widget:open', (e) => e.detail.trigger?.focus());
+// ARCH-07: every event says who caused it.
+document.addEventListener('accessibility-widget:reset', (e) => {
+  const source: WidgetEventSource = e.detail.source;
+  // @ts-expect-error not a source
+  const other: 'host' = e.detail.source;
+  return [source, other];
+});
 document.addEventListener('accessibility-widget:error', (e) => {
   const detail: WidgetEventMap['error'] = e.detail;
   const phase: 'core-load' | 'css-load' | 'trusted-types' | 'locale-load' = detail.phase;

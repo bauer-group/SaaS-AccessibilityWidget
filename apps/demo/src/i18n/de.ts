@@ -199,7 +199,7 @@ export const de: Dict = {
     cleared: 'Log geleert. Neue Events erscheinen hier.',
     empty: 'Noch keine Events. Klicke im API-Explorer oder im Panel.',
     refLead:
-      'Abonniere mit <code>AccessibilityWidget.on(name, cb)</code> — es gibt eine Unsubscribe-Funktion zurück.',
+      'Abonniere mit <code>AccessibilityWidget.on(name, cb)</code> — es gibt eine Unsubscribe-Funktion zurück. Eine Änderung sendet aus dem Panel und über die API dieselben Events; <code>source</code> sagt, woher: <code>panel</code>, <code>api</code> oder <code>loader</code>.',
   },
 
   state: {

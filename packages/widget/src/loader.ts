@@ -413,7 +413,7 @@ function onStorage(e: StorageEvent): void {
       /* silent — user can click FAB to retry */
     });
   }
-  dispatchWidgetEvent('stateChange', { state: s });
+  dispatchWidgetEvent('stateChange', { state: s, source: 'loader' });
 }
 
 /** Observe the childList of <html> and of the <body> in place now, no subtree. */
@@ -584,7 +584,7 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
     // We read aria-expanded off the FAB itself — it's the single source of
     // truth, kept in sync with panel state via the widget's open/close events.
     if (btn.getAttribute('aria-expanded') === 'true') {
-      window.AccessibilityWidgetCore?.close();
+      window.AccessibilityWidgetCore?.close('loader');
       return;
     }
     setBusy(true);
@@ -595,7 +595,7 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
         if (fab !== btn) return;
         btn.setAttribute('aria-expanded', 'true');
         // The core reads the config global itself, fresh on every open.
-        core.open({ trigger: btn });
+        core.open({ trigger: btn }, 'loader');
       })
       .catch((err) => {
         setBusy(false);
@@ -788,7 +788,7 @@ function coreScriptUrl(): string {
     } catch (err) {
       policy = null;
       warn('Trusted Types policy failed', err);
-      dispatchWidgetEvent('error', { phase: 'trusted-types', url });
+      dispatchWidgetEvent('error', { phase: 'trusted-types', url, source: 'loader' });
     }
   }
   return (policy ? policy.createScriptURL(url) : url) as string;
@@ -827,7 +827,7 @@ function loadCore(): Promise<CoreApi> {
       link.onload = settle;
       link.onerror = () => {
         link.remove(); // lets the next attempt re-add it
-        dispatchWidgetEvent('error', { phase: 'css-load', url: cfg.cssPath });
+        dispatchWidgetEvent('error', { phase: 'css-load', url: cfg.cssPath, source: 'loader' });
         settle(0);
       };
       setTimeout(settle, 3000);
@@ -865,7 +865,7 @@ function loadCore(): Promise<CoreApi> {
     // Any failure, also a synchronous one: forget the attempt so the next
     // click or API call retries instead of replaying the rejection.
     corePromise = null;
-    dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath });
+    dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath, source: 'loader' });
     throw err;
   });
   return corePromise;
@@ -919,38 +919,16 @@ const publicApi: AccessibilityWidgetApi = {
   mount,
   destroy,
   /**
-   * Programmatically move the FAB to viewport-pixel coords (from top-left)
-   * or reset to the config-anchor via `null` (which also drops a corner the
-   * visitor chose in the panel). Works independently of `draggableFab` —
-   * the host is always allowed to set the position.
+   * Move the FAB to viewport-pixel coords (from top-left), or back to the
+   * configured corner with `null`, as the panel's "Reset position" does
+   * (ARCH-07). Works independently of `draggableFab` — the host is always
+   * allowed to set the position.
    */
-  setPosition(pos: { x: number; y: number } | null): void {
-    const btn = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
-    if (!btn) return;
-    if (pos === null) {
-      btn.removeAttribute('data-aw-fab-pos');
-      btn.className = 'aw-fab aw-fab--' + cfg.position;
-      btn.style.removeProperty('--aw-fab-x');
-      btn.style.removeProperty('--aw-fab-y');
-      try {
-        const raw = localStorage.getItem(cfg.storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw) as Record<string, unknown>;
-          delete parsed.fabPosition;
-          delete parsed.fabCorner;
-          localStorage.setItem(cfg.storageKey, JSON.stringify(parsed));
-        }
-      } catch (err) {
-        warn('setPosition(null) clear failed', err);
-      }
-      return;
-    }
-    if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
-      warn('setPosition: x and y must be finite numbers');
-      return;
-    }
-    setFabPos(btn, pos.x, pos.y);
-    persistFab(pos.x, pos.y);
+  setPosition(pos: { x: number; y: number } | null): Promise<void> {
+    mount();
+    return loadCore().then((c) => {
+      if (mounted) c.setPosition(pos);
+    });
   },
   getState(): WidgetState | null {
     return readState();

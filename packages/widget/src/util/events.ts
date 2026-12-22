@@ -11,15 +11,17 @@ export type WidgetEventSource = 'panel' | 'api' | 'loader';
  * Public event map. Events are dispatched as `CustomEvent` on `document`
  * under the prefixed type name (`accessibility-widget:<name>`). Using
  * the DOM event system keeps loader and core decoupled — neither needs
- * to share a listener registry.
+ * to share a listener registry. A change fires the same events whether
+ * the panel, the API or the loader caused it; `source` says which
+ * (ARCH-07).
  */
 export interface WidgetEventMap {
-  stateChange: { state: WidgetState };
-  open: { trigger?: HTMLElement | null };
-  close: Record<string, never>;
-  profileApplied: { profile: ProfileId; state: WidgetState };
-  localeChanged: { locale: Locale };
-  reset: Record<string, never>;
+  stateChange: { state: WidgetState; source: WidgetEventSource };
+  open: { trigger?: HTMLElement | null; source: WidgetEventSource };
+  close: { source: WidgetEventSource };
+  profileApplied: { profile: ProfileId; state: WidgetState; source: WidgetEventSource };
+  localeChanged: { locale: Locale; source: WidgetEventSource };
+  reset: { source: WidgetEventSource };
   /**
    * A widget asset failed to load (network error, 404, SRI mismatch, or the
    * core script ran without registering itself). The loader retries on the
@@ -30,7 +32,11 @@ export interface WidgetEventMap {
    * not match its SRI digest; the panel shows English for the rest of the
    * page's life.
    */
-  error: { phase: 'core-load' | 'css-load' | 'trusted-types' | 'locale-load'; url: string };
+  error: {
+    phase: 'core-load' | 'css-load' | 'trusted-types' | 'locale-load';
+    url: string;
+    source: 'loader';
+  };
 }
 
 export type WidgetEventName = keyof WidgetEventMap;

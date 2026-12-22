@@ -133,7 +133,7 @@ describe('text size via zoom on <body> (PLAT-02)', () => {
     expect(fab.right).toBeCloseTo(ref.right, 1);
     expect(fab.bottom).toBeCloseTo(ref.bottom, 1);
 
-    host.win.AccessibilityWidget!.setPosition({ x: 100, y: 120 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 100, y: 120 });
     const moved = host.fab.getBoundingClientRect();
     expect(moved.left).toBeCloseTo(100, 1);
     expect(moved.top).toBeCloseTo(120, 1);

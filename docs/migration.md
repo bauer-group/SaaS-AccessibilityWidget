@@ -49,7 +49,19 @@ What to do, in short; the sections below explain each point.
 - **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
 - **Removals:** the profile `blind`, the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 - **English as fallback language, with a `fallbackLocale` option:** with `locale: 'auto'`, a page whose language the widget does not support gets the German panel today (`<html lang>`, else the browser language, else German). 2.0 is planned to fall back to English and to add a `fallbackLocale` option for another fallback, e.g. `'de'`.
-- **One event and reset contract:** today `AccessibilityWidget.reset()` clears the stored settings and reloads the page, while "Reset all settings" in the panel resets in place and dispatches `stateChange`, but not the documented `reset` event. 2.0 is planned to unify both: `reset()` without a page reload and one consistent set of events. If your code relies on the reload after `reset()`, plan to update your page on the `reset` or `stateChange` event instead.
+- **One reset:** today `AccessibilityWidget.reset()` clears the stored settings and reloads the page, while "Reset all settings" in the panel resets in place. 2.0 is planned to unify both: `reset()` without a page reload. If your code relies on the reload after `reset()`, plan to update your page on the `reset` or `stateChange` event instead.
+
+## 2.0.0
+
+### The same events from the panel and the API
+
+A change made in the panel now fires the same events as the API call that makes it. Before, `profileApplied` and `localeChanged` fired only for `applyProfile()` and `setLocale()`, and a profile, a language or a reset chosen in the panel fired only `stateChange`. Every event's `detail` also has a new field, `source`: `'panel'` (the visitor in the panel), `'api'` (your script) or `'loader'` (the button and its keyboard shortcut, a change in another tab, a failed load). The [event table](../packages/widget/README.md#events) lists when each event fires.
+
+- A listener of `profileApplied`, `localeChanged` or `reset` now also runs for the visitor's choices in the panel. If it should react only to your own calls, check `detail.source === 'api'`.
+- Code that compares a whole `detail` (`{}` for `close` and `reset`) now gets `{ source }`.
+- `setPosition()` takes the path of the panel's position buttons: it returns a promise, loads the core like `set()`, dispatches `stateChange`, and `setPosition(null)` also forgets where the visitor dragged the panel, as "Reset position" does. Await the promise before you read the button's position.
+- `set('tts', true)` starts reading aloud while the panel is open, as the panel's tile does; with the panel closed it still does nothing.
+- New: `set('ttsRate', 1.25)` sets the read-aloud speed (0.75, 1, 1.25 or 1.5), as the panel's speed buttons do.
 
 ## 1.7.0
 
@@ -264,7 +276,19 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 - **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
 - **Entfernt werden:** das Profil `blind`, die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 - **Englisch als Fallback-Sprache, mit Option `fallbackLocale`:** Mit `locale: 'auto'` bekommt eine Seite, deren Sprache das Widget nicht unterstützt, heute das deutsche Panel (`<html lang>`, sonst die Browsersprache, sonst Deutsch). 2.0 soll auf Englisch zurückfallen und eine Option `fallbackLocale` für einen anderen Fallback ergänzen, z. B. `'de'`.
-- **Ein Vertrag für Events und Reset:** Heute löscht `AccessibilityWidget.reset()` die gespeicherten Einstellungen und lädt die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzt und `stateChange` sendet, aber nicht das dokumentierte Event `reset`. 2.0 soll beides vereinheitlichen: `reset()` ohne Neuladen und ein einheitlicher Satz von Events. Verlässt sich dein Code auf das Neuladen nach `reset()`, plane, deine Seite stattdessen beim Event `reset` oder `stateChange` zu aktualisieren.
+- **Ein Reset:** Heute löscht `AccessibilityWidget.reset()` die gespeicherten Einstellungen und lädt die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzt. 2.0 soll beides vereinheitlichen: `reset()` ohne Neuladen. Verlässt sich dein Code auf das Neuladen nach `reset()`, plane, deine Seite stattdessen beim Event `reset` oder `stateChange` zu aktualisieren.
+
+### 2.0.0
+
+#### Dieselben Events aus dem Panel und über die API
+
+Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der sie vornimmt. Bisher kamen `profileApplied` und `localeChanged` nur bei `applyProfile()` und `setLocale()`, und ein im Panel gewähltes Profil, eine Sprache oder ein Reset sendete nur `stateChange`. Das `detail` jedes Events hat außerdem ein neues Feld `source`: `'panel'` (die Besucher:in im Panel), `'api'` (dein Skript) oder `'loader'` (der Button und sein Tastenkürzel, eine Änderung in einem anderen Tab, ein fehlgeschlagener Ladevorgang). Die [Event-Tabelle](../packages/widget/README.md#events-1) nennt, wann jedes Event kommt.
+
+- Ein Listener von `profileApplied`, `localeChanged` oder `reset` läuft jetzt auch bei den Entscheidungen der Besucher:innen im Panel. Soll er nur auf deine eigenen Aufrufe reagieren, prüfe `detail.source === 'api'`.
+- Code, der ein ganzes `detail` vergleicht (`{}` bei `close` und `reset`), bekommt jetzt `{ source }`.
+- `setPosition()` nimmt den Weg der Positions-Buttons im Panel: Es gibt ein Promise zurück, lädt den Core wie `set()`, sendet `stateChange`, und `setPosition(null)` vergisst auch, wohin die Besucher:in das Panel gezogen hat, wie „Position zurücksetzen“. Warte auf das Promise, bevor du die Position des Buttons liest.
+- `set('tts', true)` startet das Vorlesen, solange das Panel offen ist, wie die Kachel im Panel; bei geschlossenem Panel tut es weiterhin nichts.
+- Neu: `set('ttsRate', 1.25)` setzt die Vorlesegeschwindigkeit (0.75, 1, 1.25 oder 1.5) wie die Tempo-Buttons im Panel.
 
 ### 1.7.0
 

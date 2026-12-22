@@ -61,7 +61,7 @@ async function fetchPack(locale: Locale): Promise<Translation> {
     return (translations[locale] = pack);
   } catch (err) {
     warnIfDebug(`locale pack "${locale}" failed to load; using English`, err);
-    dispatchWidgetEvent('error', { phase: 'locale-load', url });
+    dispatchWidgetEvent('error', { phase: 'locale-load', url, source: 'loader' });
     return (translations[locale] = en);
   } finally {
     clearTimeout(timer);

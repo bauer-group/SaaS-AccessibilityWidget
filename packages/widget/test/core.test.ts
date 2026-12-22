@@ -610,6 +610,7 @@ describe('core.sync (PLAT-11)', () => {
     off();
     expect(changes).toHaveBeenCalledWith({
       state: expect.objectContaining({ fabCorner: 'top-left' }),
+      source: 'loader',
     });
     expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
     expect(panel.querySelector('[data-feature="grayscale"]')!.getAttribute('aria-checked')).toBe(
@@ -644,6 +645,171 @@ describe('core.mount (PLAT-11)', () => {
     expect(fab.nextSibling).toBe(panel);
     api().set('readingMask', false);
     api().set('readingGuide', false);
+  });
+});
+
+// ARCH-07: one action path. A change fires the same events whether the
+// panel or the API made it; only `source` tells them apart.
+describe('one action path (ARCH-07)', () => {
+  type Logged = [name: string, detail: Record<string, unknown>];
+  const NAMES = [
+    'stateChange',
+    'open',
+    'close',
+    'profileApplied',
+    'localeChanged',
+    'reset',
+  ] as const;
+
+  /** Every widget event `run` dispatches, in order. */
+  function record(run: () => void): Logged[] {
+    const log: Logged[] = [];
+    const offs = NAMES.map((name) =>
+      onWidgetEvent(name, (detail) => log.push([name, detail as Record<string, unknown>])),
+    );
+    try {
+      run();
+    } finally {
+      for (const off of offs) off();
+    }
+    return log;
+  }
+  const withoutSource = (log: Logged[]): Logged[] =>
+    log.map(([name, { source: _, ...rest }]) => [name, rest]);
+  const sources = (log: Logged[]): unknown[] => log.map(([, detail]) => detail.source);
+  const click = (selector: string): void => document.querySelector<HTMLElement>(selector)!.click();
+  const chooseLanguage = (locale: string): void => {
+    const select = document.querySelector<HTMLSelectElement>('select.aw-lang')!;
+    select.value = locale;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  const CASES: [string, () => void, () => unknown][] = [
+    ['a switch', () => click('[data-feature="grayscale"]'), () => api().set('grayscale', true)],
+    [
+      'a stepper button',
+      () => click('[data-feature="fontSize"] [data-v="1"]'),
+      () => api().set('fontSizeLevel', 1.2),
+    ],
+    [
+      'a contrast mode',
+      () => click('[data-feature="contrast"] [data-v="dark"]'),
+      () => api().set('contrastMode', 'dark'),
+    ],
+    ['XL mode', () => click('[data-aw-action="oversized"]'), () => api().set('oversized', true)],
+    ['a profile', () => click('[data-profile="motor"]'), () => api().applyProfile('motor')],
+    ['the language', () => chooseLanguage('fr'), () => api().setLocale('fr')],
+    [
+      'the position reset',
+      () => click('[data-aw-action="position"]:not([data-v])'),
+      () => api().setPosition(null),
+    ],
+    ['the reset', () => click('[data-aw-action="reset"]'), () => api().reset()],
+  ];
+
+  it.each(CASES)('%s fires the same events from the panel and the API', (_, inPanel, call) => {
+    api().open({ locale: 'en' });
+    const fromPanel = record(inPanel);
+    api().close();
+    localStorage.clear();
+    api().open({ locale: 'en' });
+    const fromApi = record(() => void call());
+    expect(fromPanel.length).toBeGreaterThan(0);
+    expect(withoutSource(fromApi)).toEqual(withoutSource(fromPanel));
+    expect(new Set(sources(fromPanel))).toEqual(new Set(['panel']));
+    expect(new Set(sources(fromApi))).toEqual(new Set(['api']));
+  });
+
+  it('names the source of opening and closing', () => {
+    const named = (log: Logged[]): unknown[][] => log.map(([name, d]) => [name, d.source]);
+    const escape = (): boolean =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    // The loader's button opens and closes the panel as 'loader'.
+    expect(named(record(() => api().open({}, 'loader')))).toEqual([['open', 'loader']]);
+    expect(named(record(() => click('[data-aw-action="close"]')))).toEqual([['close', 'panel']]);
+    api().open({});
+    expect(named(record(escape))).toEqual([['close', 'panel']]);
+    api().open({});
+    expect(named(record(() => api().close('loader')))).toEqual([['close', 'loader']]);
+    expect(named(record(() => api().open({})))).toEqual([['open', 'api']]);
+    expect(named(record(() => api().close()))).toEqual([['close', 'api']]);
+  });
+
+  it('dispatches a change from another tab as the loader', () => {
+    saveState(STORAGE, { ...loadState(STORAGE), oversized: true });
+    const log = record(() => api().sync());
+    expect(log).toEqual([['stateChange', { state: loadState(STORAGE), source: 'loader' }]]);
+  });
+
+  it('fires profileApplied only for applying, not for taking back', () => {
+    api().open({});
+    click('[data-profile="motor"]');
+    const log = record(() => click('[data-profile="motor"]'));
+    expect(log.map(([name]) => name)).toEqual(['stateChange']);
+    expect(loadState(STORAGE).features.bigCursor).toBe(false);
+  });
+
+  it('dispatches nothing for a rejected action', () => {
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, disabledFeatures: ['grayscale'] };
+    expect(
+      record(() => {
+        api().set('grayscale', true);
+        api().set('nope', true);
+        api().applyProfile('nope');
+        api().setLocale('xx');
+        api().setPosition({ x: Infinity, y: 0 });
+      }),
+    ).toEqual([]);
+  });
+
+  it('setPosition({ x, y }) moves the FAB, clamped into the viewport, and stores it', () => {
+    const fab = document.createElement('button');
+    fab.className = 'aw-fab aw-fab--bottom-right';
+    fab.setAttribute('data-aw-fab', '1');
+    document.body.append(fab);
+    const log = record(() => api().setPosition({ x: 40, y: 99_999 }));
+    expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
+    expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('40px');
+    expect(fab.style.getPropertyValue('--aw-fab-y')).toBe(`${window.innerHeight - 48}px`);
+    expect(loadState(STORAGE).fabPosition).toEqual({ x: 40, y: 99_999 });
+    expect(log).toEqual([
+      [
+        'stateChange',
+        { state: expect.objectContaining({ fabPosition: { x: 40, y: 99_999 } }), source: 'api' },
+      ],
+    ]);
+    api().setPosition(null);
+    expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
+    expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
+    expect(loadState(STORAGE).fabPosition).toBeUndefined();
+  });
+
+  // PLAT-09: read aloud starts in the open panel, from the tile or the API,
+  // and its end carries the source that started it.
+  it('reads aloud on set("tts", true) while the panel is open, and ends as the API', () => {
+    const speech = stubSpeech();
+    document.body.innerHTML = '<main><p>One.</p></main>';
+    try {
+      api().set('tts', true);
+      expect(ttsActive()).toBe(false);
+      api().open({ locale: 'en' });
+      api().set('tts', true);
+      expect(ttsActive()).toBe(true);
+      const log = record(() => speech.finish());
+      expect(ttsActive()).toBe(false);
+      expect(log).toEqual([
+        [
+          'stateChange',
+          {
+            state: expect.objectContaining({ features: expect.objectContaining({ tts: false }) }),
+            source: 'api',
+          },
+        ],
+      ]);
+    } finally {
+      ttsStop();
+      vi.unstubAllGlobals();
+    }
   });
 });
 

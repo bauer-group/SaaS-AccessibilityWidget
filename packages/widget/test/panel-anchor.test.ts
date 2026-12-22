@@ -113,7 +113,7 @@ describe('panel anchoring to the FAB', () => {
       state: createDefaultState(),
       // A corner button's action, as the core carries it out for the panel.
       dispatch: (action) => {
-        if (action.type === 'position' && action.to) handle!.place(action.to);
+        if (action.type === 'position' && typeof action.to === 'string') handle!.place(action.to);
       },
     });
     return handle.root;

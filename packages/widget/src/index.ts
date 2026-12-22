@@ -9,4 +9,4 @@
  */
 export type * from './types/index.js';
 export type * from './types/global.js';
-export type { WidgetEventMap, WidgetEventName } from './util/events.js';
+export type { WidgetEventMap, WidgetEventName, WidgetEventSource } from './util/events.js';

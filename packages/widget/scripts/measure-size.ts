@@ -162,7 +162,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +219 B for ARCH-07 (one action path): the core grew 237 B for the
   // dispatch() every panel control and API method now goes through, with
   // the FAB placement moved in from the panel; the slack took 18 B of it.
-  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 763 },
+  // +197 B for ARCH-07: the FAB placement moved in from the loader too
+  // (setPosition() goes through the core), and the source in every event.
+  // The loader shrank 117 B with it.
+  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 960 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

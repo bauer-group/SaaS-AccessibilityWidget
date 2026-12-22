@@ -18,8 +18,11 @@ export type Action =
   /** Apply a profile; `toggle` (a panel button) takes an applied one back. */
   | { type: 'profile'; id: string; toggle?: boolean }
   | { type: 'locale'; locale: string }
-  /** The FAB to a corner, or back to the configured one (null), with the panel. */
-  | { type: 'position'; to: Position | null }
+  /**
+   * The FAB to a corner, or back to the configured one (null), with the
+   * panel; or to a free position in viewport pixels from the top left.
+   */
+  | { type: 'position'; to: Position | { x: number; y: number } | null }
   | { type: 'reset' }
   /** Show what another tab stored (PLAT-11); stores nothing. */
   | { type: 'sync' };

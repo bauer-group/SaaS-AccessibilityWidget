@@ -293,6 +293,13 @@ const cssLink = (): HTMLLinkElement | null =>
   document.head.querySelector<HTMLLinkElement>('link[data-aw-css]');
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
+/** Make an API call that loads the core, let the core script it added load, and wait for it. */
+function withCore<T>(call: () => Promise<T>): Promise<T> {
+  const done = call();
+  coreScripts()[0]?.dispatchEvent(new Event('load'));
+  return done;
+}
+
 describe('FAB click — open path', () => {
   it('marks the FAB busy via ARIA while core is loading, keeping it focusable (A11Y-14)', async () => {
     const fab = await bootLoader({ debug: false });
@@ -325,7 +332,8 @@ describe('FAB click — open path', () => {
     expect(fab.hasAttribute('aria-busy')).toBe(false);
     expect(fab.hasAttribute('aria-disabled')).toBe(false);
     expect(fab.getAttribute('aria-expanded')).toBe('true');
-    expect(openSpy).toHaveBeenCalledWith(expect.objectContaining({ trigger: fab }));
+    // The loader's button opens the panel as 'loader' (ARCH-07).
+    expect(openSpy).toHaveBeenCalledWith(expect.objectContaining({ trigger: fab }), 'loader');
     openSpy.mockRestore();
   });
 
@@ -521,6 +529,7 @@ describe('core load failure → retry (ARCH-05)', () => {
       {
         phase: 'core-load',
         url: '/accessibility-widget/accessibility-widget-core.min.js',
+        source: 'loader',
       },
     ]);
     expect(fab.hasAttribute('aria-busy')).toBe(false);
@@ -555,7 +564,11 @@ describe('core load failure → retry (ARCH-05)', () => {
     link.dispatchEvent(new Event('error'));
     expect(cssLink()).toBeNull();
     expect(errors).toEqual([
-      { phase: 'css-load', url: '/accessibility-widget/accessibility-widget.min.css' },
+      {
+        phase: 'css-load',
+        url: '/accessibility-widget/accessibility-widget.min.css',
+        source: 'loader',
+      },
     ]);
     coreScripts()[0]!.dispatchEvent(new Event('error'));
     await flush();
@@ -613,6 +626,7 @@ describe('FAB click — toggle close path (bug #7 regression)', () => {
     const closeSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'close');
     fab.click();
     expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(closeSpy).toHaveBeenCalledWith('loader');
     closeSpy.mockRestore();
   });
 });
@@ -996,7 +1010,7 @@ describe('FAB drag (config.draggableFab)', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1000, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
     const fab = await bootLoader({ draggableFab: true });
-    window.AccessibilityWidget!.setPosition({ x: 300, y: 400 });
+    await withCore(() => window.AccessibilityWidget!.setPosition({ x: 300, y: 400 }));
     expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('300px');
     expect(fab.style.getPropertyValue('--aw-fab-y')).toBe('400px');
     const stored = JSON.parse(localStorage.getItem('accessibility-widget')!) as {
@@ -1014,7 +1028,7 @@ describe('FAB drag (config.draggableFab)', () => {
       contrastMode: 'off',
       fabPosition: { x: 200, y: 150 },
     } as unknown as WidgetState);
-    window.AccessibilityWidget!.setPosition(null);
+    await withCore(() => window.AccessibilityWidget!.setPosition(null));
     expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
     expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
     const stored = JSON.parse(localStorage.getItem('accessibility-widget')!) as {
@@ -1040,7 +1054,7 @@ describe('FAB drag (config.draggableFab)', () => {
 
   it('setPosition(null) also drops a chosen corner', async () => {
     const fab = await bootLoader({}, { fabCorner: 'top-left' } as WidgetState);
-    window.AccessibilityWidget!.setPosition(null);
+    await withCore(() => window.AccessibilityWidget!.setPosition(null));
     expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
     expect(JSON.parse(localStorage.getItem('accessibility-widget')!).fabCorner).toBeUndefined();
   });
@@ -1061,7 +1075,7 @@ describe('FAB drag (config.draggableFab)', () => {
 
   it('setPosition() with non-finite coords is a no-op (silently rejected)', async () => {
     const fab = await bootLoader({ draggableFab: true });
-    window.AccessibilityWidget!.setPosition({ x: NaN, y: 50 });
+    await withCore(() => window.AccessibilityWidget!.setPosition({ x: NaN, y: 50 }));
     expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
   });
 });
@@ -1540,7 +1554,7 @@ describe('Trusted Types (SEC-02)', () => {
     const fab = await bootLoader({ debug: true });
     const errors = collectErrors();
     fab.click();
-    expect(errors).toEqual([{ phase: 'trusted-types', url: CORE_URL }]);
+    expect(errors).toEqual([{ phase: 'trusted-types', url: CORE_URL, source: 'loader' }]);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('Trusted Types'),
       expect.any(TypeError),
@@ -1569,8 +1583,8 @@ describe('Trusted Types (SEC-02)', () => {
       const errors = collectErrors();
       await expect(window.AccessibilityWidget!.open()).rejects.toThrow(TypeError);
       expect(errors).toEqual([
-        { phase: 'trusted-types', url: CORE_URL },
-        { phase: 'core-load', url: CORE_URL },
+        { phase: 'trusted-types', url: CORE_URL, source: 'loader' },
+        { phase: 'core-load', url: CORE_URL, source: 'loader' },
       ]);
       expect(coreScripts()).toHaveLength(0);
       // No cached rejection: the next click tries again and clears its busy state.

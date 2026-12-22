@@ -131,7 +131,9 @@ describe('loadLocale', () => {
       net.fail();
       expect(await loaded).toBe(ALL_TRANSLATIONS.en);
       expect(translations.pl).toBe(ALL_TRANSLATIONS.en);
-      expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}pl.json` }]);
+      expect(seen).toEqual([
+        { phase: 'locale-load', url: `${DEFAULT_BASE}pl.json`, source: 'loader' },
+      ]);
       // Reported once: no second request, no second event.
       expect(await loadLocale('pl')).toBe(ALL_TRANSLATIONS.en);
       expect(net.fetch).toHaveBeenCalledTimes(1);
@@ -143,7 +145,9 @@ describe('loadLocale', () => {
       const loaded = loadLocale('tr');
       net.respond('Not found', 404);
       expect(await loaded).toBe(ALL_TRANSLATIONS.en);
-      expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}tr.json` }]);
+      expect(seen).toEqual([
+        { phase: 'locale-load', url: `${DEFAULT_BASE}tr.json`, source: 'loader' },
+      ]);
     });
 
     it('on a body that is no JSON, or no pack', async () => {
@@ -167,7 +171,7 @@ describe('loadLocale', () => {
       const net = stubFetch();
       expect(await loadLocale('ro')).toBe(ALL_TRANSLATIONS.en);
       expect(net.fetch).not.toHaveBeenCalled();
-      expect(seen).toEqual([{ phase: 'locale-load', url: '' }]);
+      expect(seen).toEqual([{ phase: 'locale-load', url: '', source: 'loader' }]);
     });
 
     it('when the request hangs for 10 s', async () => {
@@ -188,7 +192,9 @@ describe('loadLocale', () => {
         expect(seen).toEqual([]);
         await vi.advanceTimersByTimeAsync(1);
         expect(await loaded).toBe(ALL_TRANSLATIONS.en);
-        expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}hu.json` }]);
+        expect(seen).toEqual([
+          { phase: 'locale-load', url: `${DEFAULT_BASE}hu.json`, source: 'loader' },
+        ]);
       } finally {
         vi.useRealTimers();
       }
@@ -333,7 +339,9 @@ describe('the panel while a pack loads', () => {
     expect(root.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('he');
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(live()).toBe('English');
-    expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}he.json` }]);
+    expect(seen).toEqual([
+      { phase: 'locale-load', url: `${DEFAULT_BASE}he.json`, source: 'loader' },
+    ]);
   });
 
   it('shows the last choice when an earlier pack arrives late', async () => {

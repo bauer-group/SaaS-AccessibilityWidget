@@ -1,5 +1,6 @@
 import type { WidgetState } from './types/index.js';
 import type { WidgetOpenOptions } from './types/global.js';
+import type { WidgetEventSource } from './util/events.js';
 
 export {};
 
@@ -37,13 +38,18 @@ declare global {
   // declared in types/global.ts, which the package publishes; these are the
   // internal ones.
   interface Window {
-    /** Internal — set by the core bundle once loaded. */
+    /**
+     * Internal — set by the core bundle once loaded. Each method goes
+     * through the core's dispatch() (ARCH-07); `source` (default 'api')
+     * names the caller in the events.
+     */
     AccessibilityWidgetCore?: {
-      open(opts: WidgetOpenOptions): void;
-      close(): void;
+      open(opts?: WidgetOpenOptions, source?: WidgetEventSource): void;
+      close(source?: WidgetEventSource): void;
       set(id: string, value: unknown): void;
       applyProfile(id: string): boolean;
       setLocale(locale: string): boolean;
+      setPosition(pos: { x: number; y: number } | null): void;
       reset(): void;
       getState(): WidgetState;
       /** Apply the stored settings again, without an event (the loader's mount()). */
