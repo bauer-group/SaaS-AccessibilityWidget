@@ -2,8 +2,9 @@
 # Release & NPM Publish Workflow
 # =============================================================================
 # Build & Test calls the local reusable build-test.yml, the same gates as
-# nodejs-pr.yml, so nothing is released that a PR would reject, except for
-# the Markdown link check (lychee): it stays PR-only, as it depends on
+# nodejs-pr.yml, and the release job releases exactly the commit they
+# tested, so nothing is released that a PR would reject, except for the
+# Markdown link check (lychee): it stays PR-only, as it depends on
 # external sites. (automation-templates' nodejs-build.yml can't be used, see
 # the header of build-test.yml.) The release itself uses the shared
 # semantic-release reusable; the npm publish (OIDC, workspace sub-package)
@@ -30,10 +31,16 @@
 #                     root + the floating v<major>/ alias (independent of
 #                     the npm publish)
 # All three build the release TAG, not this run's commit (github.sha):
-# semantic-release releases the tip of main as it is when its job starts,
-# which includes any push that landed during this run, and tags its own
-# release commit (with the bumped package.json) on top. Each checks that the
-# version at the tag is the released one before it publishes.
+# semantic-release tags its own release commit (with the bumped
+# package.json) on top of it. Each checks that the version at the tag is
+# the released one before it publishes.
+# The release job pins semantic-release to github.sha, the commit
+# build-test tested (input `ref`). If a push landed on main during this
+# run, that commit is behind the remote branch: semantic-release then
+# releases nothing and the run stays green; the run of that push, queued
+# behind this one, releases both after its own gates. A push that touches
+# only paths-ignore paths queues no run: then release with a manual run
+# (workflow_dispatch).
 # A run that releases nothing touches neither npm nor the CDN, so a published
 # version root is never rebuilt from a later commit. deploy-pages.yml
 # re-publishes the demo when this workflow completes successfully
@@ -84,6 +91,9 @@ jobs:
     uses: bauer-group/automation-templates/.github/workflows/modules-semantic-release.yml@main
     with:
       target-branch: 'main'
+      # The tested commit, not the tip of main when this job starts (see
+      # the header).
+      ref: ${{ github.sha }}
       dry-run: false
       extra-plugins: '@semantic-release/npm'
     secrets: inherit
