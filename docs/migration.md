@@ -6,6 +6,50 @@
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
+## Upgrading from 1.4 or 1.5
+
+What to do, in short; the sections below explain each point.
+
+**Every embed**
+
+- Remove `respectReducedMotion` from your config. It never had an effect; deprecated in 1.7, removed in 2.0.
+- Replace `applyProfile('blind')` (deprecated in 1.6, removed in 2.0; it logs a warning once per page) with the settings you need, e.g. `set('highlightLinks', true)` and `set('focusOutline', true)`.
+- The default shortcut that opens the panel is `Alt`+`Shift`+`K` since 1.6. If a help text or your accessibility statement names `Ctrl`+`Alt`+`A`, update it, or keep the old combo with `keyboardShortcut: 'ctrl+alt+a'`.
+- `statementUrl` must be an absolute `https://` (or `http://`, `mailto:`) URL or a relative path; `//host/…` renders no link since 1.5.1.
+- `primaryColor` must be a colour value; anything else falls back to the default ([theming.md](./theming.md#primarycolor)).
+- Set `window.AccessibilityWidgetConfig` from a script, as a plain object; only its own properties are read (1.6).
+- Do not style or script the widget's internals (`.aw-*` classes, `data-aw-*` attributes, `--aw-*` properties): 1.6 and 1.7 changed the panel's markup and its place in the DOM ([theming.md](./theming.md#public-theming-api)). Update your own end-to-end tests that drive the panel.
+
+**Self-hosted (npm, `dist/`)**
+
+- Replace the whole `dist/` directory of one build: loader, core, stylesheet, the `i18n/` folder of locale packs (1.7) and, if you use it, the prepaint script (1.7). Keep core and stylesheet next to the loader, or set `corePath` / `cssPath` (1.5.1).
+- Let the browser revalidate core and packs after an upgrade, or serve each release from its own directory; from another origin, send CORS headers ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-core--css)).
+
+**Content Security Policy**
+
+- Allow the core's origin in `connect-src` for the locale packs (1.7).
+- If you enforce Trusted Types, add `accessibility-widget` to your `trusted-types` directive (1.6).
+- The widget needs no `'unsafe-inline'` since 1.6 ([csp.md](./csp.md)).
+
+**TypeScript**
+
+- Remove your own `Window` declarations of `AccessibilityWidget` and `AccessibilityWidgetConfig`; with a different type they now fail with TS2717 (1.7).
+
+**Optional**
+
+- `textSizeMode: 'rem'` if text size offsets overlays that your scripts place (1.7); the prepaint script for settings before first paint (1.7); `init()` from the ESM entry for bundled apps (1.7); `destroy()` and `mount()` for single-page apps (1.7, [spa.md](./spa.md)); `disabledFeatures` for the new tiles `textSpacing` (1.6) and `hideImages` (1.7) if you do not want them.
+
+## Planned for 2.0
+
+> [!NOTE]
+> **Planned, not released.** 2.0 is the next major release. This list shows what is planned so that you can prepare; details can change until it ships, and nothing here applies to 1.x.
+
+- **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
+- **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
+- **Removals:** the profile `blind` and every option deprecated in 1.x, today `respectReducedMotion`.
+- **English as fallback language, with a `fallbackLocale` option:** with `locale: 'auto'`, a page whose language the widget does not support gets the German panel today (`<html lang>`, else the browser language, else German). 2.0 is planned to fall back to English and to add a `fallbackLocale` option for another fallback, e.g. `'de'`.
+- **One event and reset contract:** today `AccessibilityWidget.reset()` clears the stored settings and reloads the page, while "Reset all settings" in the panel resets in place and dispatches `stateChange`, but not the documented `reset` event. 2.0 is planned to unify both: `reset()` without a page reload and one consistent set of events. If your code relies on the reload after `reset()`, plan to update your page on the `reset` or `stateChange` event instead.
+
 ## 1.7.0
 
 ### `getState()` returns a validated state
@@ -17,6 +61,10 @@ Before first paint the loader now applies only checked values as well. A hand-ed
 ### `storageKey` and `position` resolved like the core
 
 The loader now resolves both as the core always did: `storageKey` trimmed, a blank one replaced by the default; a `position` that is not one of the four corners replaced by `bottom-right`. Before, the loader read such a key as it was, so it missed the settings the core had stored under the trimmed or default key, and gave the FAB the class of an unknown corner, which no style places.
+
+### `primaryColor` applies only when it is a colour
+
+`primaryColor` reaches the button as a CSS custom property. The loader used to set any value, and a custom property accepts almost anything: `url(…)` made the browser fetch an image, a word such as `notacolor` left the button transparent. Loader and core now use the value only when the browser parses it as a colour; anything else is ignored and the default `#0058a3` applies (with `debug: true`, the core logs a warning). If your button shows the default colour after the update, your value was no colour: see [theming.md](./theming.md#primarycolor).
 
 ### Optional prepaint script
 
@@ -43,6 +91,10 @@ The core used to embed all 29 panel languages; it now embeds German and English 
 The panel now covers every official EU language: Bulgarian, Croatian, Danish, Estonian, Finnish, Irish, Lithuanian, Maltese, Slovak and Slovenian (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) come as packs, translated without native-speaker review — corrections welcome. With `locale: 'auto'` (the default), a page or browser in one of these languages used to get the German panel, the fallback for unsupported languages; it now gets its own language, loaded as a pack as described above, and the button's name in that language. A host that sets `locale` gets the language it sets, as before.
 
 - **Self-hosted:** the ten new packs are in `dist/i18n/`; copy the whole folder again.
+
+### Hide images setting
+
+New setting with its own tile after "Pause animations", feature ID `hideImages`: images (`<img>`, also in `<picture>`, and elements with `role="img"`) turn transparent and CSS background images are removed, on the whole page except the widget's own UI. The layout does not move, and text alternatives stay available to screen readers. The ID is additive: a stored state without it reads it as off, and `initialFeatures` and `disabledFeatures` accept it. To keep the tile out of the panel, set `disabledFeatures: ['hideImages']`.
 
 ### The panel is non-modal
 
@@ -86,6 +138,64 @@ New option `textSizeMode` (default `'zoom'`, unchanged): with `'rem'`, the text 
 
 The widget never read this option, so it never had an effect. The widget follows `prefers-reduced-motion` without it: the FAB and the panel's tiles and buttons lose their transitions, and structure navigation jumps instead of scrolling smoothly. The option is still accepted and is removed in 2.0. Remove it from your configuration; nothing changes for visitors.
 
+## 1.6.0
+
+### Default shortcut `Alt`+`Shift`+`K`
+
+The default shortcut that opens the panel changed from `Ctrl`+`Alt`+`A` to `Alt`+`Shift`+`K`: `Ctrl`+`Alt`+`A` is VoiceOver's "read all" on macOS (VO = `Control`+`Option`), and Windows reports AltGr as `Ctrl`+`Alt`. Pages without `keyboardShortcut` get the new combo. Update help texts or an accessibility statement that names the old one, or keep it with `keyboardShortcut: 'ctrl+alt+a'`. The button announces its shortcut through `aria-keyshortcuts`. Details: [configuration.md](./configuration.md#keyboard-shortcuts).
+
+### Profile `blind` deprecated; profiles are toggles
+
+- The panel no longer offers "Blind (screen reader)": it only switched visual aids and structure navigation, which a screen reader user does not need. `applyProfile('blind')` still works, logs a `console.warn` once per page (also without `debug`) and is removed in 2.0. Replace it with the settings you need, e.g. `set('highlightLinks', true)`.
+- Pressing a pressed profile in the panel undoes it: the settings it changed return to their earlier values, which persist in the new optional state field `profileUndo`. Stored states without it load unchanged. `applyProfile()` still only applies.
+- `seizureSafe` (ID unchanged) is labelled "Reduce motion".
+
+### New and changed settings
+
+- **Text spacing**, new feature ID `textSpacing` (additive): line height 1.5, paragraph spacing 2 em, letter spacing 0.12 em and word spacing 0.16 em (WCAG 1.4.12). The top letter-spacing step is 0.12 em instead of 0.1 em; a stored 0.1 is read as 0.12.
+- **Readable font** (ID `dyslexiaFont` unchanged) instead of the dyslexia font: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif instead of OpenDyslexic and Comic Sans. Nothing is downloaded; Atkinson Hyperlegible applies only where it is installed. Icon fonts and code keep their fonts.
+- **Steppers and a radio group:** font size, line height and letter spacing have decrease and increase buttons instead of sliders that wrapped back to off; the four contrast modes are a radio group. Stored levels keep their format.
+- **Move panel:** a section with one button per corner and "Reset position", as an alternative to dragging (WCAG 2.5.7). The chosen corner persists in the new optional state field `fabCorner`.
+- **Read aloud** reads in the page's language (the closest `lang` attribute), prefers a voice on the device, offers pause and speed (stored as `ttsRate`) and switches off when the text ends. It uses a network voice only when the device has none for the language ([privacy.md](./privacy.md#text-to-speech-web-speech-api)).
+- **Structure navigation** is a view inside the panel. It lists the headings and landmarks of your page and no longer writes IDs or the URL hash into it.
+
+### Effects on your page
+
+- **Text size zooms `<body>`** with CSS `zoom`: the page scales like browser zoom, and host classes keep their proportions; the widget's own UI stays at 100 %. Overlays that scripts place from `getBoundingClientRect()` are offset by the zoom factor ([package README](../packages/widget/README.md#features), footnote 1); for such pages 1.7 adds `textSizeMode: 'rem'`.
+- **Only active settings touch your page.** Up to 1.5, a stored or opened state applied typography rules to your text even with every setting off. Now no widget rule matches with every setting off; line height and letter spacing apply only while their setting is on. A stored level without its setting has no effect, and `set()` with a level switches its setting on.
+- **Colour settings combine:** contrast, grayscale and inversion form one filter chain instead of overwriting each other. High contrast now darkens every tone except white.
+- **Read aloud and structure navigation are no longer stored:** after a reload they are off.
+
+### Loading, storage and security
+
+- **No `'unsafe-inline'`:** the critical CSS is static and injected as a constructed stylesheet (fallback: `<style id="aw-critical-css">` with the loader's nonce), and `integrity.json` publishes its hash as `criticalCssHash`. The loader copies its nonce onto the core script and the stylesheet. Recipes: [csp.md](./csp.md).
+- **Trusted Types:** the loader creates the policy `accessibility-widget` for the core URL. If you enforce Trusted Types, add the name to your `trusted-types` directive.
+- **The config must be a plain object set by a script:** the loader ignores a global that markup defines (DOM clobbering) and reads only the object's own properties, so a polluted `Object.prototype` cannot choose the core URL. Keys a config inherits from a prototype (`Object.create(…)`) are not read.
+- **A second loader tag does nothing:** with two tags on a page, e.g. a CMS plugin and a manual snippet, the first copy runs and the second is a no-op. Before, the last copy replaced `window.AccessibilityWidget`.
+- **`initialFeatures` are not stored on a first visit:** they apply from memory until the visitor changes a setting and are stored with that change. `getState()` still reports them.
+
+## 1.5.x
+
+### Core and stylesheet load next to the loader (1.5.1)
+
+Loaders up to 1.5.0 took core and stylesheet from `/accessibility-widget/` on the page's origin, so the CDN one-liner requested the core from your own site: the button rendered, but the panel never opened unless `corePath` / `cssPath` were set. Since 1.5.1 the loader takes both from its own directory; from the CDN's `v<major>/` alias, from the immutable directory of its release, pinned with the SRI hashes baked into it. Self-hosted, set `corePath` / `cssPath` if the loader lives in another directory than core and stylesheet. A bundled or inlined loader, which cannot see its own URL, keeps the old default. Self-hosted default URLs get no baked SRI hash; set `coreIntegrity` / `cssIntegrity` to pin them ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-core--css)).
+
+### Failed loads are retried (1.5.1)
+
+A failed core or stylesheet load dispatches `accessibility-widget:error` (`{ phase, url }`) and is retried on the next click or API call. Before, a failed core load stayed failed until the page was reloaded.
+
+### `statementUrl` allowlist (1.5.1, 1.5.2)
+
+`statementUrl`, also passed to `open({ statementUrl })`, accepts only absolute `http(s)` and `mailto:` URLs and relative paths. Other schemes (`javascript:`, `data:`, `vbscript:`, `file:`) and scheme-relative values such as `//host/…` render no link; link a statement on another host with an absolute `https://` URL. A rejected `open()` value falls back to the configured `statementUrl`.
+
+### Profiles keep language, XL mode and button position (1.5.1)
+
+A profile, from the panel or `applyProfile()`, used to drop the chosen language, the "Oversized widget" mode and a moved button. It now keeps them.
+
+### Latvian (1.5.0)
+
+1.5.0 added Latvian (`lv`) as a panel language. Nothing to do.
+
 ---
 
 <a id="-deutsch"></a>
@@ -95,6 +205,50 @@ The widget never read this option, so it never had an effect. The widget follows
 > Was beim Update des Widgets zu prüfen ist: veraltete Optionen und Verhaltensänderungen, die Integratoren bemerken können. Minor- und Patch-Releases lassen die öffentliche API funktionieren; erst ein Major-Release entfernt, was veraltet ist.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
+
+### Update von 1.4 oder 1.5
+
+Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
+
+**Jede Einbindung**
+
+- `respectReducedMotion` aus der Config entfernen. Die Option hatte nie eine Wirkung; veraltet seit 1.7, entfällt in 2.0.
+- `applyProfile('blind')` (veraltet seit 1.6, entfällt in 2.0; schreibt einmal pro Seite eine Warnung) durch die Einstellungen ersetzen, die du brauchst, z. B. `set('highlightLinks', true)` und `set('focusOutline', true)`.
+- Das Standardkürzel, das das Panel öffnet, ist seit 1.6 `Alt`+`Umschalt`+`K`. Nennt ein Hilfetext oder deine Erklärung zur Barrierefreiheit `Strg`+`Alt`+`A`, aktualisiere sie, oder behalte das alte Kürzel mit `keyboardShortcut: 'ctrl+alt+a'`.
+- `statementUrl` muss eine absolute `https://`-URL (oder `http://`, `mailto:`) oder ein relativer Pfad sein; `//host/…` erzeugt seit 1.5.1 keinen Link.
+- `primaryColor` muss ein Farbwert sein; alles andere fällt auf den Standard zurück ([theming.md](./theming.md#primarycolor-1)).
+- `window.AccessibilityWidgetConfig` per Script als einfaches Objekt setzen; nur seine eigenen Properties werden gelesen (1.6).
+- Die Interna des Widgets nicht gestalten oder per Script ansprechen (`.aw-*`-Klassen, `data-aw-*`-Attribute, `--aw-*`-Properties): 1.6 und 1.7 haben das Markup des Panels und seinen Platz im DOM geändert ([theming.md](./theming.md#öffentliche-theming-api)). Eigene End-to-End-Tests, die das Panel bedienen, anpassen.
+
+**Self-Hosting (npm, `dist/`)**
+
+- Das ganze `dist/`-Verzeichnis eines Builds ersetzen: Loader, Core, Stylesheet, den Ordner `i18n/` mit den Sprachpaketen (1.7) und, falls genutzt, das Prepaint-Skript (1.7). Core und Stylesheet neben dem Loader lassen oder `corePath` / `cssPath` setzen (1.5.1).
+- Den Browser Core und Pakete nach einem Update revalidieren lassen oder jedes Release aus einem eigenen Verzeichnis ausliefern; von einem fremden Origin mit CORS-Headern ([usage.md](./usage.md#self-hosting-wo-der-loader-core--css-sucht)).
+
+**Content Security Policy**
+
+- Den Origin des Cores in `connect-src` für die Sprachpakete erlauben (1.7).
+- Wer Trusted Types erzwingt, ergänzt `accessibility-widget` in der Direktive `trusted-types` (1.6).
+- Das Widget braucht seit 1.6 kein `'unsafe-inline'` ([csp.md](./csp.md#-deutsch)).
+
+**TypeScript**
+
+- Eigene `Window`-Deklarationen von `AccessibilityWidget` und `AccessibilityWidgetConfig` entfernen; mit abweichendem Typ scheitern sie jetzt mit TS2717 (1.7).
+
+**Optional**
+
+- `textSizeMode: 'rem'`, wenn die Textgröße Overlays versetzt, die deine Skripte platzieren (1.7); das Prepaint-Skript für Einstellungen vor dem ersten Paint (1.7); `init()` aus dem ESM-Einstieg für gebündelte Apps (1.7); `destroy()` und `mount()` für Single-Page-Apps (1.7, [spa.md](./spa.md#-deutsch)); `disabledFeatures` für die neuen Kacheln `textSpacing` (1.6) und `hideImages` (1.7), wenn du sie nicht willst.
+
+### Geplant für 2.0
+
+> [!NOTE]
+> **Geplant, nicht veröffentlicht.** 2.0 ist das nächste Major-Release. Diese Liste zeigt, was geplant ist, damit du dich vorbereiten kannst; Details können sich bis zur Veröffentlichung ändern, und nichts davon gilt für 1.x.
+
+- **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
+- **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
+- **Entfernt werden:** das Profil `blind` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
+- **Englisch als Fallback-Sprache, mit Option `fallbackLocale`:** Mit `locale: 'auto'` bekommt eine Seite, deren Sprache das Widget nicht unterstützt, heute das deutsche Panel (`<html lang>`, sonst die Browsersprache, sonst Deutsch). 2.0 soll auf Englisch zurückfallen und eine Option `fallbackLocale` für einen anderen Fallback ergänzen, z. B. `'de'`.
+- **Ein Vertrag für Events und Reset:** Heute löscht `AccessibilityWidget.reset()` die gespeicherten Einstellungen und lädt die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzt und `stateChange` sendet, aber nicht das dokumentierte Event `reset`. 2.0 soll beides vereinheitlichen: `reset()` ohne Neuladen und ein einheitlicher Satz von Events. Verlässt sich dein Code auf das Neuladen nach `reset()`, plane, deine Seite stattdessen beim Event `reset` oder `stateChange` zu aktualisieren.
 
 ### 1.7.0
 
@@ -107,6 +261,10 @@ Vor dem ersten Paint wendet der Loader nun ebenfalls nur geprüfte Werte an. Ein
 #### `storageKey` und `position` wie im Core aufgelöst
 
 Der Loader löst beide nun auf, wie es der Core schon immer tat: `storageKey` getrimmt, ein leerer durch den Standard ersetzt; eine `position`, die keine der vier Ecken ist, durch `bottom-right`. Bisher las der Loader einen solchen Schlüssel unverändert und übersah so die Einstellungen, die der Core unter dem getrimmten oder dem Standard-Schlüssel gespeichert hatte, und gab dem FAB die Klasse einer unbekannten Ecke, die kein Stil platziert.
+
+#### `primaryColor` greift nur, wenn es eine Farbe ist
+
+`primaryColor` erreicht den Button als CSS-Custom-Property. Der Loader setzte bisher jeden Wert, und eine Custom Property nimmt fast alles an: `url(…)` ließ den Browser ein Bild laden, ein Wort wie `notacolor` machte den Button durchsichtig. Loader und Core verwenden den Wert jetzt nur, wenn der Browser ihn als Farbe versteht; alles andere wird ignoriert, und der Standard `#0058a3` greift (mit `debug: true` schreibt der Core eine Warnung). Zeigt dein Button nach dem Update die Standardfarbe, war dein Wert keine Farbe: siehe [theming.md](./theming.md#primarycolor-1).
 
 #### Optionales Prepaint-Skript
 
@@ -133,6 +291,10 @@ Der Core enthielt alle 29 Panel-Sprachen; jetzt enthält er Deutsch und Englisch
 Das Panel deckt jetzt alle EU-Amtssprachen ab: Bulgarisch, Kroatisch, Dänisch, Estnisch, Finnisch, Irisch, Litauisch, Maltesisch, Slowakisch und Slowenisch (`bg`, `hr`, `da`, `et`, `fi`, `ga`, `lt`, `mt`, `sk`, `sl`) kommen als Pakete hinzu, übersetzt ohne Muttersprachler-Review — Korrekturen willkommen. Mit `locale: 'auto'` (Standard) bekam eine Seite oder ein Browser in einer dieser Sprachen bisher das deutsche Panel, den Fallback für nicht unterstützte Sprachen; jetzt bekommt sie ihre eigene Sprache, als Paket geladen wie oben beschrieben, und den Namen des Buttons in dieser Sprache. Wer `locale` setzt, bekommt wie bisher die gesetzte Sprache.
 
 - **Self-Hosting:** Die zehn neuen Pakete liegen in `dist/i18n/`; den ganzen Ordner erneut kopieren.
+
+#### Einstellung „Bilder ausblenden“
+
+Neue Einstellung mit eigener Kachel nach „Animationen pausieren“, Feature-ID `hideImages`: Bilder (`<img>`, auch in `<picture>`, und Elemente mit `role="img"`) werden durchsichtig, und CSS-Hintergrundbilder entfallen, auf der ganzen Seite außer der Oberfläche des Widgets. Das Layout verschiebt sich nicht, und Textalternativen bleiben für Screenreader erhalten. Die ID ist additiv: Ein gespeicherter State ohne sie liest sie als aus, und `initialFeatures` und `disabledFeatures` akzeptieren sie. Um die Kachel aus dem Panel herauszuhalten, setze `disabledFeatures: ['hideImages']`.
 
 #### Das Panel ist nicht modal
 
@@ -175,3 +337,61 @@ Neue Option `textSizeMode` (Standard `'zoom'`, unverändert): Mit `'rem'` skalie
 #### `respectReducedMotion` veraltet
 
 Das Widget hat diese Option nie gelesen, sie hatte also nie eine Wirkung. Das Widget folgt `prefers-reduced-motion` auch ohne sie: Der FAB und die Kacheln und Buttons des Panels verlieren ihre Übergänge, und die Strukturnavigation springt, statt sanft zu scrollen. Die Option wird weiterhin akzeptiert und in 2.0 entfernt. Entferne sie aus deiner Konfiguration; für Besucher:innen ändert sich nichts.
+
+### 1.6.0
+
+#### Standardkürzel `Alt`+`Umschalt`+`K`
+
+Das Standardkürzel, das das Panel öffnet, wechselte von `Strg`+`Alt`+`A` zu `Alt`+`Umschalt`+`K`: `Strg`+`Alt`+`A` ist unter macOS „Alles vorlesen“ von VoiceOver (VO = `Control`+`Option`), und Windows meldet AltGr als `Strg`+`Alt`. Seiten ohne `keyboardShortcut` bekommen die neue Kombination. Aktualisiere Hilfetexte oder eine Erklärung zur Barrierefreiheit, die die alte nennen, oder behalte sie mit `keyboardShortcut: 'ctrl+alt+a'`. Der Button sagt sein Kürzel über `aria-keyshortcuts` an. Details: [configuration.md](./configuration.md#tastenkürzel).
+
+#### Profil `blind` veraltet; Profile schalten um
+
+- Das Panel bietet „Blind (Screenreader)“ nicht mehr an: Es schaltete nur visuelle Hilfen und die Strukturnavigation, die Screenreader-Nutzer:innen nicht brauchen. `applyProfile('blind')` funktioniert weiter, schreibt einmal pro Seite eine `console.warn` (auch ohne `debug`) und entfällt in 2.0. Ersetze es durch die Einstellungen, die du brauchst, z. B. `set('highlightLinks', true)`.
+- Ein erneuter Klick auf ein aktives Profil im Panel macht es rückgängig: Die Einstellungen, die es geändert hat, bekommen ihre früheren Werte zurück, die im neuen optionalen State-Feld `profileUndo` gespeichert werden. Gespeicherte States ohne das Feld laden unverändert. `applyProfile()` wendet weiterhin nur an.
+- `seizureSafe` (ID unverändert) heißt „Weniger Bewegung“.
+
+#### Neue und geänderte Einstellungen
+
+- **Textabstände**, neue Feature-ID `textSpacing` (additiv): Zeilenhöhe 1,5, Absatzabstand 2 em, Zeichenabstand 0,12 em und Wortabstand 0,16 em (WCAG 1.4.12). Die oberste Stufe des Zeichenabstands ist 0,12 em statt 0,1 em; ein gespeicherter Wert 0,1 wird als 0,12 gelesen.
+- **Lesefreundliche Schrift** (ID `dyslexiaFont` unverändert) statt der Legasthenie-Schrift: „Atkinson Hyperlegible“, Verdana, Tahoma, sans-serif statt OpenDyslexic und Comic Sans. Nichts wird heruntergeladen; Atkinson Hyperlegible greift nur, wo sie installiert ist. Icon-Fonts und Code behalten ihre Schrift.
+- **Stepper und eine Radiogruppe:** Schriftgröße, Zeilenhöhe und Zeichenabstand haben Buttons zum Verringern und Erhöhen statt Slidern, die nach der höchsten Stufe auf „Aus“ sprangen; die vier Kontrastmodi sind eine Radiogruppe. Gespeicherte Stufen behalten ihr Format.
+- **Panel verschieben:** ein Abschnitt mit einem Button pro Ecke und „Position zurücksetzen“, als Alternative zum Ziehen (WCAG 2.5.7). Die gewählte Ecke wird im neuen optionalen State-Feld `fabCorner` gespeichert.
+- **Vorlesen** liest in der Sprache der Seite (das nächstgelegene `lang`-Attribut), bevorzugt eine Stimme auf dem Gerät, bietet Pause und Geschwindigkeit (gespeichert als `ttsRate`) und schaltet sich am Textende ab. Eine Netzwerk-Stimme nutzt es nur, wenn das Gerät keine für die Sprache hat ([privacy.md](./privacy.md#vorlesefunktion-web-speech-api)).
+- **Die Strukturnavigation** ist eine Ansicht im Panel. Sie listet die Überschriften und Landmarks deiner Seite und schreibt keine IDs und keinen URL-Hash mehr in sie.
+
+#### Wirkung auf deine Seite
+
+- **Die Textgröße zoomt `<body>`** mit CSS `zoom`: Die Seite skaliert wie beim Browser-Zoom, und Host-Klassen behalten ihre Proportionen; die Oberfläche des Widgets bleibt bei 100 %. Overlays, die Skripte nach `getBoundingClientRect()` platzieren, sind um den Zoomfaktor versetzt ([Paket-README](../packages/widget/README.md#features), Fußnote 1); für solche Seiten bringt 1.7 `textSizeMode: 'rem'`.
+- **Nur aktive Einstellungen wirken auf deine Seite.** Bis 1.5 wendete ein gespeicherter oder geöffneter State Typografie-Regeln auf deinen Text an, auch wenn alle Einstellungen aus waren. Jetzt greift bei ausgeschalteten Einstellungen keine Widget-Regel; Zeilenhöhe und Zeichenabstand wirken nur, solange ihre Einstellung an ist. Eine gespeicherte Stufe ohne ihre Einstellung hat keine Wirkung, und `set()` mit einer Stufe schaltet ihre Einstellung ein.
+- **Farbeinstellungen kombinieren sich:** Kontrast, Graustufen und Invertierung bilden eine Filterkette, statt einander zu überschreiben. Hoher Kontrast dunkelt jetzt jeden Ton außer Weiß ab.
+- **Vorlesen und Strukturnavigation werden nicht mehr gespeichert:** Nach einem Neuladen sind sie aus.
+
+#### Laden, Speichern und Sicherheit
+
+- **Kein `'unsafe-inline'`:** Das kritische CSS ist statisch und wird als Constructed Stylesheet eingefügt (Fallback: `<style id="aw-critical-css">` mit der Nonce des Loaders), und `integrity.json` veröffentlicht seinen Hash als `criticalCssHash`. Der Loader kopiert seine Nonce auf das Core-Script und das Stylesheet. Rezepte: [csp.md](./csp.md#-deutsch).
+- **Trusted Types:** Der Loader legt für die Core-URL die Policy `accessibility-widget` an. Wer Trusted Types erzwingt, ergänzt den Namen in der Direktive `trusted-types`.
+- **Die Config muss ein einfaches, per Script gesetztes Objekt sein:** Der Loader ignoriert ein Global, das Markup definiert (DOM Clobbering), und liest nur die eigenen Properties des Objekts, damit ein verschmutztes `Object.prototype` nicht die Core-URL bestimmt. Schlüssel, die eine Config von einem Prototyp erbt (`Object.create(…)`), werden nicht gelesen.
+- **Ein zweites Loader-Tag tut nichts:** Mit zwei Tags auf einer Seite, z. B. einem CMS-Plugin und einem manuellen Snippet, läuft die erste Kopie, die zweite ist wirkungslos. Bisher ersetzte die letzte Kopie `window.AccessibilityWidget`.
+- **`initialFeatures` werden beim ersten Besuch nicht gespeichert:** Sie wirken aus dem Speicher, bis die Besucher:in eine Einstellung ändert, und werden mit dieser Änderung gespeichert. `getState()` meldet sie weiterhin.
+
+### 1.5.x
+
+#### Core und Stylesheet laden neben dem Loader (1.5.1)
+
+Loader bis 1.5.0 holten Core und Stylesheet von `/accessibility-widget/` auf dem Origin der Seite, die CDN-Einzeiler-Einbindung forderte den Core also von deiner eigenen Website an: Der Button erschien, das Panel öffnete aber nie, außer `corePath` / `cssPath` waren gesetzt. Seit 1.5.1 holt der Loader beide aus seinem eigenen Verzeichnis; vom Alias `v<major>/` des CDN aus dem unveränderlichen Verzeichnis seines Releases, gepinnt mit den eingebackenen SRI-Hashes. Beim Self-Hosting `corePath` / `cssPath` setzen, wenn der Loader in einem anderen Verzeichnis liegt als Core und Stylesheet. Ein gebündelter oder inline eingefügter Loader, der seine eigene URL nicht sieht, behält den alten Standard. Self-Hosted-Standard-URLs bekommen keinen eingebackenen SRI-Hash; zum Pinnen `coreIntegrity` / `cssIntegrity` setzen ([usage.md](./usage.md#self-hosting-wo-der-loader-core--css-sucht)).
+
+#### Fehlgeschlagene Ladevorgänge werden wiederholt (1.5.1)
+
+Ein fehlgeschlagenes Laden von Core oder Stylesheet sendet `accessibility-widget:error` (`{ phase, url }`) und wird beim nächsten Klick oder API-Aufruf wiederholt. Bisher blieb ein fehlgeschlagener Core bis zum Neuladen der Seite fehlgeschlagen.
+
+#### Allowlist für `statementUrl` (1.5.1, 1.5.2)
+
+`statementUrl`, auch über `open({ statementUrl })`, akzeptiert nur absolute `http(s)`- und `mailto:`-URLs und relative Pfade. Andere Schemata (`javascript:`, `data:`, `vbscript:`, `file:`) und schema-relative Werte wie `//host/…` erzeugen keinen Link; eine Erklärung auf einem anderen Host verlinkst du mit einer absoluten `https://`-URL. Ein abgelehnter `open()`-Wert fällt auf die konfigurierte `statementUrl` zurück.
+
+#### Profile behalten Sprache, XL-Modus und Button-Position (1.5.1)
+
+Ein Profil, aus dem Panel oder per `applyProfile()`, verwarf bisher die gewählte Sprache, den Modus „Vergrößerte Darstellung“ und einen verschobenen Button. Jetzt behält es sie.
+
+#### Lettisch (1.5.0)
+
+1.5.0 brachte Lettisch (`lv`) als Panel-Sprache. Nichts zu tun.

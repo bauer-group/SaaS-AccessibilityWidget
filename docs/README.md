@@ -27,7 +27,7 @@ The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors
 | [accessibility-statement-template.md](./accessibility-statement-template.md) | German template for your own accessibility statement (Anlage 3 BFSG)                      |
 | [acr.md](./acr.md)                                                           | Accessibility Conformance Report (VPAT 2.5 EU, EN 301 549 V4.1.1) for the widget's own UI |
 | [authoring-integrations.md](./authoring-integrations.md)                     | Building a **new** integration (wrapper / plugin)                                         |
-| [migration.md](./migration.md)                                               | What to check when updating: deprecations and behaviour changes                           |
+| [migration.md](./migration.md)                                               | Upgrading from 1.4 / 1.5: deprecations, behaviour changes, planned 2.0 changes            |
 | [npm-publishing.md](./npm-publishing.md)                                     | (Maintainers) how the core is published to npm                                            |
 
 ## The two integration paths at a glance
@@ -78,7 +78,7 @@ Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besuche
 | [accessibility-statement-template.md](./accessibility-statement-template.md) | Vorlage für die eigene Erklärung zur Barrierefreiheit (Anlage 3 BFSG)                    |
 | [acr.md](./acr.md)                                                           | Konformitätsbericht (ACR, VPAT 2.5 EU, EN 301 549 V4.1.1) für die Oberfläche des Widgets |
 | [authoring-integrations.md](./authoring-integrations.md)                     | Bau einer **neuen** Integration (Wrapper / Plugin)                                       |
-| [migration.md](./migration.md#-deutsch)                                      | Was beim Update zu prüfen ist: veraltete Optionen und Verhaltensänderungen               |
+| [migration.md](./migration.md#-deutsch)                                      | Update von 1.4 / 1.5: veraltete Optionen, Verhaltensänderungen, geplante 2.0-Änderungen  |
 | [npm-publishing.md](./npm-publishing.md)                                     | (Maintainer) wie der Core auf npm veröffentlicht wird                                    |
 
 ### Die zwei Integrationswege auf einen Blick
