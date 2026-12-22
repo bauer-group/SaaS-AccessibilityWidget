@@ -654,6 +654,7 @@ function savedByCore(on: Partial<Record<string, boolean>> = {}): WidgetState {
       textSpacing: false,
       contrast: false,
       grayscale: false,
+      saturation: false,
       invertColors: false,
       dyslexiaFont: false,
       highlightLinks: false,
@@ -670,6 +671,7 @@ function savedByCore(on: Partial<Record<string, boolean>> = {}): WidgetState {
     fontSizeLevel: 1,
     lineHeightLevel: 1.5,
     letterSpacingLevel: 0,
+    saturationLevel: 1,
     contrastMode: 'off',
     oversized: false,
   };

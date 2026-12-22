@@ -75,6 +75,7 @@ describe('host page with every feature off (PLAT-02)', () => {
       'textSpacing',
       'contrast',
       'grayscale',
+      'saturation',
       'invertColors',
       'dyslexiaFont',
       'highlightLinks',
@@ -88,6 +89,8 @@ describe('host page with every feature off (PLAT-02)', () => {
     }
     await api.set('fontSizeLevel', 1.6);
     await api.set('fontSizeLevel', 1);
+    await api.set('saturationLevel', 2);
+    await api.set('saturationLevel', 1);
     // Polled: under load Firefox and WebKit can report the <html> filter of
     // an earlier attribute state for a frame or two after the attributes
     // are gone (checked: the attributes were already removed).
@@ -302,11 +305,16 @@ const COLOURS =
   "%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E" +
   "%3Crect width='40' height='40' fill='%23e00000'/%3E%3C/svg%3E\">";
 
-const colour = (features: Partial<WidgetState['features']>, contrastMode = 'off') => ({
+const colour = (
+  features: Partial<WidgetState['features']>,
+  contrastMode = 'off',
+  saturationLevel = 1,
+) => ({
   features: features as WidgetState['features'],
   fontSizeLevel: 1,
   lineHeightLevel: 1.5,
   letterSpacingLevel: 0,
+  saturationLevel,
   contrastMode: contrastMode as WidgetState['contrastMode'],
 });
 
@@ -343,6 +351,27 @@ describe('colour filters (PLAT-03)', () => {
     expect(r).toBeLessThan(100);
     expect(Math.abs(r - g)).toBeLessThan(10);
     expect(Math.abs(r - b)).toBeLessThan(10);
+  });
+
+  // FEAT-14: saturation halves or doubles colour as one step of the chain.
+  it('lowers and raises saturation, and grayscale still removes all colour', async () => {
+    const red = async (features: Partial<WidgetState['features']>, level: number) => {
+      const host = await mountWidget({ body: COLOURS, state: colour(features, 'off', level) });
+      const photo = host.doc.getElementById('photo') as HTMLImageElement;
+      await photo.decode();
+      const filter = host.win.getComputedStyle(host.doc.documentElement).filter;
+      return { filter, rgb: await pixel(host, photo) };
+    };
+    // #e00000 at half saturation is about rgb(136, 24, 24).
+    const low = await red({ saturation: true }, 0.5);
+    expect(low.filter).toContain('saturate(0.5)');
+    expect(low.rgb[0] - low.rgb[1], `rgb(${low.rgb})`).toBeLessThan(150);
+    expect(low.rgb[1], `rgb(${low.rgb})`).toBeGreaterThan(10);
+    const high = await red({ saturation: true }, 2);
+    expect(high.filter).toContain('saturate(2)');
+    expect(high.rgb[0], `rgb(${high.rgb})`).toBeGreaterThanOrEqual(250);
+    const gray = await red({ saturation: true, grayscale: true }, 2);
+    expect(Math.abs(gray.rgb[0] - gray.rgb[1]), `rgb(${gray.rgb})`).toBeLessThan(10);
   });
 
   it('re-inverts media only while the chain inverts', async () => {

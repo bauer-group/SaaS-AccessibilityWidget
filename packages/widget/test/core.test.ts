@@ -198,6 +198,27 @@ describe('core.set', () => {
     expect(loadState(STORAGE).fontSizeLevel).toBe(1.4);
   });
 
+  // FEAT-14: saturation lower or higher, or back to its default (off).
+  it('sets the saturation level and switches the feature with it', () => {
+    const html = document.documentElement;
+    api().set('saturationLevel', 0.5);
+    expect(loadState(STORAGE)).toMatchObject({
+      saturationLevel: 0.5,
+      features: { saturation: true },
+    });
+    expect(html.getAttribute('data-aw-saturation')).toBe('low');
+    api().set('saturationLevel', 1.5);
+    expect(loadState(STORAGE).saturationLevel).toBe(0.5);
+    api().set('saturationLevel', 2);
+    expect(html.getAttribute('data-aw-saturation')).toBe('high');
+    api().set('saturationLevel', 1);
+    expect(loadState(STORAGE)).toMatchObject({
+      saturationLevel: 1,
+      features: { saturation: false },
+    });
+    expect(html.hasAttribute('data-aw-saturation')).toBe(false);
+  });
+
   // A level only applies while its feature is on, so the level setters
   // switch the feature: on above the base step, off at it.
   it('switches the feature with its level so the level takes effect', () => {

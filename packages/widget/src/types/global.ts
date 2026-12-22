@@ -40,7 +40,8 @@ export interface AccessibilityWidgetApi {
   reset(): void;
   /**
    * Turn a feature on or off (`set('fontSize', true)`), or set `contrastMode`,
-   * `fontSizeLevel`, `lineHeightLevel`, `letterSpacingLevel` or `oversized`.
+   * `fontSizeLevel`, `lineHeightLevel`, `letterSpacingLevel`,
+   * `saturationLevel` (0.5, 1 or 2) or `oversized`.
    * Unknown ids are ignored.
    */
   set(id: string, value: unknown): Promise<void>;

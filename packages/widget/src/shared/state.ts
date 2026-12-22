@@ -23,12 +23,15 @@ const FONT_SIZE = [1, 1.2, 1.4, 1.6] as const;
 const LINE_HEIGHT = [1.5, 1.8, 2.0] as const;
 // Top step 0.12 em = WCAG 1.4.12 (was 0.1 em before 1.6; see migrateLetterSpacing).
 const LETTER_SPACING = [0, 0.05, 0.12] as const;
+// Colour saturation (FEAT-14): the default first, then lower and higher.
+const SATURATION = [1, 0.5, 2] as const;
 
 /** The steps of each level setting; the first is the default. */
 export const STEPS = {
   fontSize: FONT_SIZE,
   lineHeight: LINE_HEIGHT,
   letterSpacing: LETTER_SPACING,
+  saturation: SATURATION,
   contrast: CONTRAST_MODES,
 };
 
@@ -38,11 +41,12 @@ export const TTS_RATES = [0.75, 1, 1.25, 1.5] as const;
 /** Fields with a fixed set of values: [key, values]. */
 type Fields = [string, readonly unknown[]][];
 
-/** The four levels, whose first value is the default. */
+/** The levels and the contrast mode, whose first value is the default. */
 const LEVELS: Fields = [
   ['fontSizeLevel', FONT_SIZE],
   ['lineHeightLevel', LINE_HEIGHT],
   ['letterSpacingLevel', LETTER_SPACING],
+  ['saturationLevel', SATURATION],
   ['contrastMode', CONTRAST_MODES],
 ];
 
@@ -106,7 +110,12 @@ function copyFields(fields: Fields, src: Rec, out: Rec, fill?: boolean): void {
 /** The part of a state that shows on the host page (shared/host-effects.ts). */
 export type HostState = Pick<
   WidgetState,
-  'features' | 'fontSizeLevel' | 'lineHeightLevel' | 'letterSpacingLevel' | 'contrastMode'
+  | 'features'
+  | 'fontSizeLevel'
+  | 'lineHeightLevel'
+  | 'letterSpacingLevel'
+  | 'saturationLevel'
+  | 'contrastMode'
 >;
 
 /**

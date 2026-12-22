@@ -282,6 +282,46 @@ describe('stepper (font size, line height, letter spacing)', () => {
     expect(loadState(STORAGE).fontSizeLevel).toBe(1.6);
   });
 
+  // FEAT-14: saturation steps down to lower and up to higher, off between.
+  it('steps saturation both ways from off in the middle', () => {
+    mounted = mount().handle;
+    const sat = (): HTMLElement =>
+      document.querySelector<HTMLElement>('[data-feature="saturation"]')!;
+    const btn = (v: string): HTMLButtonElement =>
+      sat().querySelector<HTMLButtonElement>(`[data-v="${v}"]`)!;
+    const badge = (): string | null | undefined =>
+      sat().querySelector('.aw-feat-badge')?.textContent;
+    const filled = (): number[] =>
+      Array.from(sat().querySelectorAll('.aw-stage-dot'), (d, i) =>
+        d.classList.contains('is-filled') ? i : -1,
+      ).filter((i) => i >= 0);
+    expect(badge()).toBe(T.values.off);
+    expect(btn('-1').getAttribute('aria-disabled')).toBe('false');
+    expect(btn('1').getAttribute('aria-disabled')).toBe('false');
+    expect(filled()).toEqual([]);
+
+    btn('-1').click();
+    expect(badge()).toBe('0.5');
+    expect(btn('-1').getAttribute('aria-disabled')).toBe('true');
+    expect(filled()).toEqual([0, 1]);
+    expect(loadState(STORAGE)).toMatchObject({
+      saturationLevel: 0.5,
+      features: { saturation: true },
+    });
+
+    btn('1').click();
+    expect(badge()).toBe(T.values.off);
+    expect(loadState(STORAGE)).toMatchObject({
+      saturationLevel: 1,
+      features: { saturation: false },
+    });
+    btn('1').click();
+    expect(badge()).toBe('2');
+    expect(btn('1').getAttribute('aria-disabled')).toBe('true');
+    expect(filled()).toEqual([1, 2]);
+    expect(sat().classList.contains('is-on')).toBe(true);
+  });
+
   it('steps down to off and keeps the buttons focusable at the ends', () => {
     const seed = { ...createDefaultState(), fontSizeLevel: 1.2 };
     seed.features = { ...seed.features, fontSize: true };

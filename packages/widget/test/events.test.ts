@@ -11,6 +11,7 @@ describe('widget events', () => {
         fontSizeLevel: 1,
         lineHeightLevel: 1.5,
         letterSpacingLevel: 0,
+        saturationLevel: 1,
         contrastMode: 'off',
       },
     });

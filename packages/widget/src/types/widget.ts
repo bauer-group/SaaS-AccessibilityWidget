@@ -7,6 +7,7 @@ export const FEATURE_IDS = [
   'textSpacing',
   'contrast',
   'grayscale',
+  'saturation',
   'invertColors',
   'dyslexiaFont',
   'highlightLinks',
@@ -53,6 +54,11 @@ export interface WidgetState {
   fontSizeLevel: number;
   lineHeightLevel: number;
   letterSpacingLevel: number;
+  /**
+   * Colour saturation while `saturation` is on (FEAT-14): 0.5 (lower) or 2
+   * (higher); 1, the default, changes nothing.
+   */
+  saturationLevel: number;
   contrastMode: ContrastMode;
   /** Enlarges panel controls & tap targets — independent from font-size feature. */
   oversized?: boolean;
@@ -88,7 +94,12 @@ export interface WidgetState {
 
 /** Settings a profile replaced, with their values before it (see `profileUndo`). */
 export type ProfileSnapshot = Partial<Record<FeatureId, boolean>> &
-  Partial<Pick<WidgetState, 'fontSizeLevel' | 'lineHeightLevel' | 'letterSpacingLevel'>> & {
+  Partial<
+    Pick<
+      WidgetState,
+      'fontSizeLevel' | 'lineHeightLevel' | 'letterSpacingLevel' | 'saturationLevel'
+    >
+  > & {
     contrastMode?: ContrastMode;
   };
 

@@ -184,6 +184,7 @@ The widget provides **user-preference features** — it **never** alters the hos
 | `textSpacing`                 | WCAG 1.4.12: line 1.5, paragraph 2em, letter 0.12em, word 0.16em                                                                     |
 | `contrast`                    | off / high / dark / inverted ²                                                                                                       |
 | `grayscale`, `invertColors`   | colour filters ²                                                                                                                     |
+| `saturation`                  | lower (`0.5`) / off / higher (`2`), set with `saturationLevel` ²                                                                     |
 | `dyslexiaFont`                | readable font ⁴                                                                                                                      |
 | `highlightLinks`              | underline, outline, yellow background                                                                                                |
 | `pauseAnimations`             | animations jump to their end state, media pauses ³                                                                                   |
@@ -198,7 +199,7 @@ The widget provides **user-preference features** — it **never** alters the hos
 
 With `textSizeMode: 'rem'` the widget scales the root font size instead, starting from the page's own (read once when the setting applies: at 1.4, a page whose root is 62.5 %, 10 px, gets 14 px). No zoom applies, so nothing placed by script is offset and nothing sized in `vw` overflows. Only text sized in `rem`, `em` or `%` grows; text sized in `px` keeps its size, as do boxes sized in `px`. Pick it for pages whose text is sized in `rem` and whose overlays come from a library.
 
-² `contrast`, `grayscale` and `invertColors` form one CSS filter chain on `<html>`, so they combine instead of replacing each other. High contrast darkens every tone except white (`brightness(.834) contrast(1.5)`): dark text on light backgrounds, light-grey text included, always gains contrast; dark grey on black can lose some. Dark, inverted and `invertColors` invert the page and re-invert images, videos and canvases; CSS background images stay inverted.
+² `contrast`, `saturation`, `grayscale` and `invertColors` form one CSS filter chain on `<html>`, so they combine instead of replacing each other. Saturation halves or doubles colour (`saturate(.5)` / `saturate(2)`) before grayscale removes it. High contrast darkens every tone except white (`brightness(.834) contrast(1.5)`): dark text on light backgrounds, light-grey text included, always gains contrast; dark grey on black can lose some. Dark, inverted and `invertColors` invert the page and re-invert images, videos and canvases; CSS background images stay inverted.
 
 ³ CSS animations and transitions are shortened to 0.001 ms, so faded-in content still appears. Web Animations, SVG (SMIL) animations and playing video / audio are paused and resumed when the feature is switched off. Animated GIFs keep playing.
 
@@ -490,6 +491,7 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 | `textSpacing`                 | WCAG 1.4.12: Zeile 1,5, Absatz 2em, Buchstaben 0,12em, Wort 0,16em                                                                        |
 | `contrast`                    | off / hoch / dunkel / invertiert ²                                                                                                        |
 | `grayscale`, `invertColors`   | Farbfilter ²                                                                                                                              |
+| `saturation`                  | niedriger (`0.5`) / aus / höher (`2`), gesetzt über `saturationLevel` ²                                                                   |
 | `dyslexiaFont`                | lesefreundliche Schrift ⁴                                                                                                                 |
 | `highlightLinks`              | Unterstreichen, Rahmen, gelber Hintergrund                                                                                                |
 | `pauseAnimations`             | Animationen springen in den Endzustand, Medien pausieren ³                                                                                |
@@ -504,7 +506,7 @@ Das Widget stellt **User-Preference-Features** bereit — es verändert **niemal
 
 Mit `textSizeMode: 'rem'` skaliert das Widget stattdessen die Root-Schriftgröße, ausgehend von der der Seite (einmal gelesen, wenn die Einstellung greift: bei 1,4 bekommt eine Seite mit einem Root von 62,5 %, 10 px, 14 px). Es wirkt kein Zoom, also wird nichts per Skript Platziertes versetzt und nichts in `vw` Bemessenes läuft über. Nur Text in `rem`, `em` oder `%` wächst; Text in `px` behält seine Größe, ebenso in `px` bemessene Boxen. Geeignet für Seiten, deren Text in `rem` gesetzt ist und deren Overlays aus einer Bibliothek kommen.
 
-² `contrast`, `grayscale` und `invertColors` bilden eine gemeinsame CSS-Filterkette auf `<html>` und ergänzen sich, statt sich zu ersetzen. Hoher Kontrast dunkelt jeden Ton außer Weiß ab (`brightness(.834) contrast(1.5)`): Dunkle Schrift auf hellem Grund, auch hellgraue, gewinnt immer Kontrast; Dunkelgrau auf Schwarz kann etwas verlieren. Dunkel, invertiert und `invertColors` invertieren die Seite und invertieren Bilder, Videos und Canvas zurück; CSS-Hintergrundbilder bleiben invertiert.
+² `contrast`, `saturation`, `grayscale` und `invertColors` bilden eine gemeinsame CSS-Filterkette auf `<html>` und ergänzen sich, statt sich zu ersetzen. Die Sättigung halbiert oder verdoppelt die Farbe (`saturate(.5)` / `saturate(2)`), bevor Graustufen sie entfernen. Hoher Kontrast dunkelt jeden Ton außer Weiß ab (`brightness(.834) contrast(1.5)`): Dunkle Schrift auf hellem Grund, auch hellgraue, gewinnt immer Kontrast; Dunkelgrau auf Schwarz kann etwas verlieren. Dunkel, invertiert und `invertColors` invertieren die Seite und invertieren Bilder, Videos und Canvas zurück; CSS-Hintergrundbilder bleiben invertiert.
 
 ³ CSS-Animationen und -Übergänge werden auf 0,001 ms verkürzt, eingeblendete Inhalte erscheinen also trotzdem. Web Animations, SVG-(SMIL-)Animationen und laufende Videos / Audios werden pausiert und beim Ausschalten fortgesetzt. Animierte GIFs laufen weiter.
 

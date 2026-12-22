@@ -37,7 +37,10 @@ export function applyHostEffects(s: HostState, rem?: boolean): void {
   // Colour features share ONE filter chain (critical CSS); "invert" marks a
   // chain that inverts, so media gets re-inverted only then.
   const inverted = f.invertColors || contrast === 'dark' || contrast === 'invert';
-  const filter = inverted ? 'invert' : (!!contrast || f.grayscale) && '1';
+  // Saturation (FEAT-14): a step of the same chain, lower or higher.
+  const sat = s.saturationLevel;
+  const saturation = f.saturation && sat !== 1 && (sat < 1 ? 'low' : 'high');
+  const filter = inverted ? 'invert' : (!!contrast || f.grayscale || !!saturation) && '1';
 
   // [attribute / property suffix, value or false]. The first three also set
   // the custom property of the same name.
@@ -49,6 +52,7 @@ export function applyHostEffects(s: HostState, rem?: boolean): void {
     ['text-spacing', on('textSpacing')],
     ['contrast', contrast],
     ['grayscale', on('grayscale')],
+    ['saturation', saturation],
     ['invert', on('invertColors')],
     ['filter', filter],
     ['dyslexia', on('dyslexiaFont')],

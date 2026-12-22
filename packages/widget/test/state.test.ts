@@ -13,6 +13,20 @@ describe('state module', () => {
     expect(Object.values(s.features).some(Boolean)).toBe(false);
   });
 
+  // FEAT-14: a saturation level is one of its steps, else the default.
+  it('keeps a valid saturation level and drops any other', () => {
+    expect(createDefaultState().saturationLevel).toBe(1);
+    for (const [stored, read] of [
+      [0.5, 0.5],
+      [2, 2],
+      [3, 1],
+      ['2', 1],
+    ] as const) {
+      localStorage.setItem('aw-sat', JSON.stringify({ saturationLevel: stored }));
+      expect(loadState('aw-sat').saturationLevel, String(stored)).toBe(read);
+    }
+  });
+
   it('round-trips through localStorage', () => {
     const s = createDefaultState();
     s.features.fontSize = true;

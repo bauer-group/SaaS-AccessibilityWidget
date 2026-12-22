@@ -51,10 +51,12 @@ const BUSY: Partial<WidgetState> = {
     focusOutline: true,
     pauseAnimations: true,
     hideImages: true,
+    saturation: true,
   } as WidgetState['features'],
   fontSizeLevel: 2,
   lineHeightLevel: 2,
   letterSpacingLevel: 0.12,
+  saturationLevel: 2,
 };
 
 const NAV_BODY =

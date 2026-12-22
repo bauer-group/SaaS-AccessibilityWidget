@@ -78,9 +78,12 @@ export const HOST_CSS: string =
   // contrast 1.5), so light-grey text on white gains contrast instead of
   // losing it as with contrast(1.35). Media is re-inverted only while the
   // chain inverts, so no mode combination shows photo negatives (<img>, not
-  // <picture>: re-inverting both would cancel out).
-  'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))}' +
+  // <picture>: re-inverting both would cancel out). Saturation (FEAT-14)
+  // halves or doubles colour, before grayscale removes it.
+  'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fs,saturate(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))}' +
   'html[data-aw-contrast=high]{--aw-fc:brightness(.834) contrast(1.5)}' +
+  'html[data-aw-saturation=low]{--aw-fs:saturate(.5)}' +
+  'html[data-aw-saturation=high]{--aw-fs:saturate(2)}' +
   'html[data-aw-grayscale]{--aw-fg:grayscale(1)}' +
   'html[data-aw-filter=invert]{--aw-fi:invert(1) hue-rotate(180deg)}' +
   'html[data-aw-filter=invert] :is(img,video,canvas,image){filter:invert(1) hue-rotate(180deg)}' +

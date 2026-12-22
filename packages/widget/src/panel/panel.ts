@@ -56,16 +56,22 @@ const LEVELS = {
   fontSize: ['fontSizeLevel', STEPS.fontSize],
   lineHeight: ['lineHeightLevel', STEPS.lineHeight],
   letterSpacing: ['letterSpacingLevel', STEPS.letterSpacing],
+  // FEAT-14: lower, off (the default, STEPS.saturation[0]), higher.
+  saturation: ['saturationLevel', [0.5, 1, 2]],
 } as const;
 type LevelFeature = keyof typeof LEVELS;
 
 const levelOf = (id: FeatureId): (typeof LEVELS)[LevelFeature] | undefined =>
   LEVELS[id as LevelFeature];
 
-/** Index of the active step of a multi-level feature: 0 while it is off. */
+/** The step a multi-level feature shows while off: its default (shared/state.ts). */
+const baseOf = (id: LevelFeature): number => STEPS[id][0];
+
+/** Index of the active step of a multi-level feature: its default's while it is off. */
 function stepIndex(id: LevelFeature, state: WidgetState): number {
   const [key, steps] = LEVELS[id];
-  return state.features[id] ? Math.max(0, (steps as readonly number[]).indexOf(state[key])) : 0;
+  const v = state.features[id] ? state[key] : baseOf(id);
+  return Math.max(0, (steps as readonly number[]).indexOf(v));
 }
 
 /**
@@ -749,7 +755,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       const i = stepIndex(id as LevelFeature, state);
       down!.setAttribute('aria-disabled', String(i === 0));
       up!.setAttribute('aria-disabled', String(i === dots.length - 1));
-      dots.forEach((dot, n) => dot.classList.toggle('is-filled', i > 0 && n <= i));
+      // The dots from the default to the active step: 1.2 fills two of font
+      // size's four, a lower saturation the two left of its middle.
+      const b = (level[1] as readonly number[]).indexOf(baseOf(id as LevelFeature));
+      dots.forEach((dot, n) =>
+        dot.classList.toggle('is-filled', i !== b && (n - b) * (n - i) <= 0),
+      );
     });
 
     const item = make('div', {
@@ -866,7 +877,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         const i = stepIndex(id as LevelFeature, state) + Number(value);
         if (i < 0 || i >= steps.length) return;
         next[key] = steps[i]!;
-        next.features[id] = i > 0;
+        next.features[id] = steps[i] !== baseOf(id as LevelFeature);
       } else {
         next.contrastMode = value as ContrastMode;
         next.features.contrast = value !== 'off';

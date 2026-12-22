@@ -175,8 +175,12 @@ describe('panel side and insets', () => {
     const host = await mountWidget({ viewport: vp, config: { locale: 'ar' } });
     const panel = await host.openPanel();
     const p = panel.getBoundingClientRect();
-    for (const id of ['textSpacing', 'invertColors']) {
-      const tile = panel.querySelector<HTMLElement>(`[data-feature="${id}"]`)!;
+    // An on / off switch in the leftmost and one in the rightmost column.
+    const switches = Array.from(panel.querySelectorAll<HTMLElement>('button.aw-feat'));
+    const lefts = switches.map((tile) => tile.getBoundingClientRect().left);
+    const edges = [Math.min(...lefts), Math.max(...lefts)].map((x) => switches[lefts.indexOf(x)]!);
+    for (const tile of edges) {
+      const id = tile.dataset.feature!;
       tile.focus();
       const tip = tile.closest('.aw-feat-wrap')!.querySelector('.aw-feat-tooltip')!;
       const t = tip.getBoundingClientRect();

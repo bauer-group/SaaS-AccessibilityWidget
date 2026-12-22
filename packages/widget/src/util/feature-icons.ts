@@ -49,6 +49,14 @@ export const FEATURE_ICONS: Record<FeatureId, SvgIconOptions> = {
       },
     ],
   },
+  // Lucide "blend": two overlapping circles.
+  saturation: {
+    stroke: true,
+    circles: [
+      { cx: 9, cy: 9, r: 7 },
+      { cx: 15, cy: 15, r: 7 },
+    ],
+  },
   invertColors: {
     stroke: true,
     paths: [{ d: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z' }],

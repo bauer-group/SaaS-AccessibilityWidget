@@ -114,6 +114,14 @@ function close(): void {
   dispatchWidgetEvent('close', {});
 }
 
+/** The level fields set() writes, and the feature each one switches. */
+const LEVEL_SETTERS = {
+  fontSizeLevel: 'fontSize',
+  lineHeightLevel: 'lineHeight',
+  letterSpacingLevel: 'letterSpacing',
+  saturationLevel: 'saturation',
+} as const;
+
 function set(id: string, value: unknown): void {
   const cfg = resolved();
   if (cfg.disabledFeatures.has(id as never)) {
@@ -136,22 +144,12 @@ function set(id: string, value: unknown): void {
     control = 'contrast';
     state.contrastMode = coerceStep(value, STEPS.contrast, state.contrastMode);
     state.features.contrast = state.contrastMode !== 'off';
-  } else if (id === 'fontSizeLevel') {
-    control = 'fontSize';
-    state.fontSizeLevel = coerceStep<number>(value, STEPS.fontSize, state.fontSizeLevel);
-    state.features.fontSize = state.fontSizeLevel !== STEPS.fontSize[0];
-  } else if (id === 'lineHeightLevel') {
-    control = 'lineHeight';
-    state.lineHeightLevel = coerceStep<number>(value, STEPS.lineHeight, state.lineHeightLevel);
-    state.features.lineHeight = state.lineHeightLevel !== STEPS.lineHeight[0];
-  } else if (id === 'letterSpacingLevel') {
-    control = 'letterSpacing';
-    state.letterSpacingLevel = coerceStep<number>(
-      migrateLetterSpacing(value),
-      STEPS.letterSpacing,
-      state.letterSpacingLevel,
-    );
-    state.features.letterSpacing = state.letterSpacingLevel !== STEPS.letterSpacing[0];
+  } else if (Object.prototype.hasOwnProperty.call(LEVEL_SETTERS, id)) {
+    const key = id as keyof typeof LEVEL_SETTERS;
+    const feature = (control = LEVEL_SETTERS[key]);
+    // A letter spacing of 0.1 means 0.12; no other level has either step.
+    state[key] = coerceStep<number>(migrateLetterSpacing(value), STEPS[feature], state[key]);
+    state.features[feature] = state[key] !== STEPS[feature][0];
   } else if (id === 'oversized') {
     control = 'oversized';
     state.oversized = Boolean(value);

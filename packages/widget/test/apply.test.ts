@@ -133,6 +133,23 @@ describe('applyState', () => {
     expect(html.style.getPropertyValue('--aw-root-fs')).toBe('');
   });
 
+  // FEAT-14: saturation lower or higher, a step of the shared filter chain.
+  it('marks the saturation step and runs the filter chain for it', () => {
+    applyState(stateWith({ saturationLevel: 0.5 }, ['saturation']));
+    expect(awAttrs()).toEqual({ 'data-aw-saturation': 'low', 'data-aw-filter': '1' });
+    applyState(stateWith({ saturationLevel: 2 }, ['saturation', 'invertColors']));
+    expect(awAttrs()).toEqual({
+      'data-aw-saturation': 'high',
+      'data-aw-invert': '1',
+      'data-aw-filter': 'invert',
+    });
+    // The default level, or the feature off, sets nothing.
+    applyState(stateWith({ saturationLevel: 1 }, ['saturation']));
+    expect(awAttrs()).toEqual({});
+    applyState(stateWith({ saturationLevel: 2 }, []));
+    expect(awAttrs()).toEqual({});
+  });
+
   it('treats the base text size as inactive', () => {
     applyState(stateWith({ fontSizeLevel: 1 }, ['fontSize']));
     expect(html.hasAttribute('data-aw-font-scale')).toBe(false);

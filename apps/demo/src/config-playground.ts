@@ -22,7 +22,7 @@
 export const DEMO_CONFIG_KEY = 'aw-demo-config';
 
 /**
- * The 17 feature ids — kept in sync with `FEATURE_IDS` in
+ * The 18 feature ids — kept in sync with `FEATURE_IDS` in
  * `packages/widget/src/types/widget.ts` (same convention as the LOCALES map in
  * main.ts: the widget bundle ships no value export, so the demo mirrors it).
  */
@@ -33,6 +33,7 @@ const FEATURE_IDS = [
   'textSpacing',
   'contrast',
   'grayscale',
+  'saturation',
   'invertColors',
   'dyslexiaFont',
   'highlightLinks',

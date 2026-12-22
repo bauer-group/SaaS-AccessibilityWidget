@@ -57,10 +57,13 @@ describe('CRITICAL_CSS', () => {
     const css = CRITICAL_CSS;
     const filterRules = css.split('}').filter((r) => /\{filter:/.test(r));
     expect(filterRules).toEqual([
-      'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))',
+      'html[data-aw-filter]{filter:var(--aw-fc,contrast(1)) var(--aw-fs,saturate(1)) var(--aw-fg,grayscale(0)) var(--aw-fi,invert(0))',
       'html[data-aw-filter=invert] :is(img,video,canvas,image){filter:invert(1) hue-rotate(180deg)',
     ]);
     expect(css).not.toContain('contrast(1.35)');
+    // FEAT-14: saturation is one more step of the chain.
+    expect(css).toContain('html[data-aw-saturation=low]{--aw-fs:saturate(.5)}');
+    expect(css).toContain('html[data-aw-saturation=high]{--aw-fs:saturate(2)}');
   });
 
   // FEAT-07: animations run to their end state instead of being removed.
