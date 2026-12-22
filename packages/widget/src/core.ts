@@ -230,7 +230,11 @@ function getState(): WidgetState {
   return current(resolved());
 }
 
-/** Apply the state in force, with the host's text size mode, and return it. */
+/**
+ * Apply the state in force, with the host's text size mode, and return it.
+ * Also the loader's mount() after destroy() (PLAT-11), with the core
+ * loaded: no event, as nothing changed.
+ */
 function applyCurrent(): WidgetState {
   const cfg = resolved();
   const state = current(cfg);
@@ -278,6 +282,7 @@ const api = {
   setLocale,
   reset,
   getState,
+  apply: applyCurrent,
   sync,
   mount,
   destroy,

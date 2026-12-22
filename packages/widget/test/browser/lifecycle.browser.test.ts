@@ -91,6 +91,45 @@ describe('destroy() (PLAT-11)', () => {
     expect(host.doc.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
     expect(filterOf(host)).toContain('invert(1)');
   });
+
+  it('brings back what only the loaded core applies, with mount() and the loader run again', async () => {
+    const host = await mountWidget({
+      state: { features: { readingMask: true, readingGuide: true } as never },
+      body: `<main>${MAIN}</main>`,
+    });
+    const api = host.win.AccessibilityWidget!;
+    // The loader warms the core for the reading aids, which only it applies.
+    await expect
+      .poll(() => host.doc.querySelector('.aw-reading-mask'), { timeout: 10_000 })
+      .not.toBeNull();
+    const animation = host.doc
+      .getElementById('spin')!
+      .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100_000 });
+    await animation.ready;
+    await api.set('pauseAnimations', true);
+    expect(animation.playState).toBe('paused');
+    const aidsBack = (): void => {
+      expect(host.doc.querySelector('.aw-reading-mask')).not.toBeNull();
+      expect(host.doc.querySelector('.aw-reading-guide')).not.toBeNull();
+      expect(animation.playState).toBe('paused');
+    };
+
+    api.destroy();
+    expect(host.doc.querySelector('.aw-reading-mask,.aw-reading-guide')).toBeNull();
+    expect(animation.playState).toBe('running');
+    api.mount();
+    aidsBack();
+
+    api.destroy();
+    expect(animation.playState).toBe('running');
+    const script = host.doc.createElement('script');
+    script.src = new URL('/accessibility-widget-loader.min.js', location.origin).href;
+    await new Promise((resolve) => {
+      script.onload = resolve;
+      host.doc.body.append(script);
+    });
+    aidsBack();
+  });
 });
 
 /** A new <body> in place of the current one, as Turbo Drive swaps it. */

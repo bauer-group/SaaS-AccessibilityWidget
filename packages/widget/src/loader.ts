@@ -318,6 +318,9 @@ function mount(): void {
   const show = (): void => {
     renderFab(state, signal);
     watch();
+    // After destroy(), a loaded core puts back what only it applies: the
+    // reading aids and the script part of pause animations.
+    if (core) core.apply();
     // Saved by the core, which always writes `oversized` with the features
     // (V1-03).
     if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
