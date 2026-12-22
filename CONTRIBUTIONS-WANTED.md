@@ -21,7 +21,7 @@ The widget has a solid technical foundation. In **three areas** your hands-on kn
 1. **Native review** of every locale except `de`, `en` and `lv`: none of them has a native-speaker review on record. The ten EU languages added in 1.7 — `bg` (Bulgarian), `hr` (Croatian), `da` (Danish), `et` (Estonian), `fi` (Finnish), `ga` (Irish), `lt` (Lithuanian), `mt` (Maltese), `sk` (Slovak), `sl` (Slovenian) — are translated without native-speaker review; corrections welcome. A11y terminology ("screen reader", "focus ring", "contrast mode", "reading mask", "structure navigation") has an established form in every language that only a native speaker with a11y experience reliably gets right. Patch PRs for individual strings are welcome.
 2. **Further > 8 million speakers with special rendering requirements**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmese), `am` (Amharic) — depending on script support, these need additional font-pipeline considerations.
 
-**Effort**: ~30 minutes for a native review per locale, ~45 minutes for a new locale file (75 strings, 1:1 port from `de.ts` or `en.ts`).
+**Effort**: ~30 minutes for a native review per locale, ~45 minutes for a new locale file (all strings, 1:1 port from `de.ts` or `en.ts`).
 
 **Template**:
 
@@ -149,7 +149,7 @@ Das Widget hat eine solide technische Basis. An **drei Stellen** macht Ihr Praxi
 1. **Native-Review** aller Locales außer `de`, `en` und `lv`: Für keine von ihnen ist ein Muttersprachler-Review belegt. Die zehn in 1.7 hinzugekommenen EU-Sprachen — `bg` (Bulgarisch), `hr` (Kroatisch), `da` (Dänisch), `et` (Estnisch), `fi` (Finnisch), `ga` (Irisch), `lt` (Litauisch), `mt` (Maltesisch), `sk` (Slowakisch), `sl` (Slowenisch) — sind ohne Muttersprachler-Review übersetzt; Korrekturen willkommen. A11y-Fachterminologie („Screenreader", „Fokusrahmen", „Kontrastmodus", „Lesemaske", „Strukturnavigation") hat in jeder Sprache eine etablierte Form, die nur ein Muttersprachler mit A11y-Erfahrung sicher trifft. Patch-PRs für einzelne Strings sind willkommen.
 2. **Weitere > 8 Mio Sprecher mit speziellen Rendering-Anforderungen**: `ta` (Tamil), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `pa` (Punjabi), `ms` (Malay), `ha` (Hausa), `yo` (Yoruba), `sw` (Swahili), `my` (Burmesisch), `am` (Amharisch) — brauchen je nach Script-Unterstützung zusätzliche Font-Pipeline-Überlegungen.
 
-**Aufwand**: ~30 Minuten für native Review je Locale, ~45 Minuten für eine neue Locale-Datei (75 Strings, 1:1 Port von `de.ts` oder `en.ts`).
+**Aufwand**: ~30 Minuten für native Review je Locale, ~45 Minuten für eine neue Locale-Datei (alle Strings, 1:1 Port von `de.ts` oder `en.ts`).
 
 **Template**:
 
