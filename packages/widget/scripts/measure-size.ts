@@ -149,7 +149,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // FAB's transform would move the panel).
   // +2 B for PLAT-02: the panel's text sizes in px instead of rem, so
   // textSizeMode 'rem' and a page's own root font size leave them alone.
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 725 },
+  // +63 B for A11Y-04 and A11Y-01: stepper buttons floated to the start and
+  // end with the value between them, or above them where it does not fit
+  // (the lines turned round by scaleY(-1)), in place of the wrap that put
+  // the increase button under the row.
+  'accessibility-widget.min.css': { gzip: 3 * 1024 + 788 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical

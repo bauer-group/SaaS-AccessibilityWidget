@@ -331,34 +331,48 @@ button.aw-feat:hover,
   background: var(--aw-feat-hover, #eaf1f9);
   border-color: #0058a3;
 }
-/* A11Y-04: stepper (decrease, value, increase) and contrast modes. */
-.aw-step,
-.aw-seg {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* A11Y-04: stepper (decrease, increase, value; panel.ts) and contrast
+   modes. The buttons float to the start and end of the stepper and the
+   value sits between them where it fits. A value too wide for that
+   (Latvian "Izslēgts", French "Désactivé" in the 380px wide panel)
+   drops below the pair, and scaleY(-1) on the stepper and again on its
+   children turns the two lines round: the value shows above - and +.
+   The flip reverses only the lines; text, hit testing and focus rings
+   are unchanged. The buttons keep 28px. */
+.aw-step {
+  display: flow-root;
+  line-height: 28px;
+  text-align: center;
+  transform: scaleY(-1);
+}
+.aw-step > * {
+  transform: scaleY(-1);
 }
 .aw-step .aw-btn {
+  float: left;
+  float: inline-start;
   width: 28px;
   height: 28px;
   padding: 0;
   font-size: 16px;
 }
-/* Fits a third of the panel with every font (DejaVu on Linux is wider);
-   where it still cannot, the increase button wraps instead of being cut. */
-.aw-step {
-  gap: 2px;
-  flex-wrap: wrap;
-  justify-content: center;
+.aw-step .aw-btn + .aw-btn {
+  float: right;
+  float: inline-end;
 }
 .aw-step .aw-feat-badge {
   min-width: 0;
+  margin-inline: 2px;
   padding-inline: 4px;
+  vertical-align: middle;
 }
 .aw-wide {
   grid-column: 1 / -1;
 }
 .aw-seg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
   /* Modes that no longer fit side by side (spaced text, 320 px) wrap. */
   flex-wrap: wrap;

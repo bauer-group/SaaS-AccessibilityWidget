@@ -262,7 +262,41 @@ describe('feature grid in every panel language', () => {
         }
       }
       problems.push(...clipped(host, panel).map((c) => `${locale} ${c}`));
+      for (const step of panel.querySelectorAll<HTMLElement>('.aw-step')) {
+        problems.push(...stepperProblems(step, locale));
+      }
     }
     expect(problems.join('\n')).toBe('');
   });
 });
+
+/**
+ * A11Y-04: a stepper keeps its 28px buttons side by side, with the value
+ * between them, or above both where it does not fit there (a long "off"
+ * word such as Latvian "Izslēgts"). English always fits in one row.
+ */
+function stepperProblems(step: HTMLElement, locale: string): string[] {
+  const id = `${locale} ${step.closest<HTMLElement>('[data-feature]')!.dataset.feature}`;
+  const [down, up, value] = Array.from(step.children, (c) => c.getBoundingClientRect()) as [
+    DOMRect,
+    DOMRect,
+    DOMRect,
+  ];
+  const out: string[] = [];
+  for (const b of [down, up]) {
+    if (Math.round(b.width) !== 28 || Math.round(b.height) !== 28) {
+      out.push(`${id} stepper button ${box(b)} is not 28px`);
+    }
+  }
+  if (Math.abs(down.top - up.top) > 0.5) out.push(`${id} stepper buttons ${box(down)} ${box(up)}`);
+  const [first, last] = down.left < up.left ? [down, up] : [up, down];
+  const between =
+    value.left >= first.right - 0.5 &&
+    value.right <= last.left + 0.5 &&
+    value.top >= down.top - 0.5 &&
+    value.bottom <= down.bottom + 0.5;
+  const above = value.bottom <= down.top + 0.5;
+  if (!between && !above) out.push(`${id} stepper value ${box(value)} not between or above`);
+  if (locale === 'en' && !between) out.push(`${id} stepper stacked though its value fits`);
+  return out;
+}

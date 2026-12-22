@@ -645,8 +645,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   /**
    * One feature tile. On/off features are a switch; the multi-level ones a
-   * stepper group (decrease, value, increase; aria-disabled at the ends, no
-   * wrap-around); contrast a radiogroup of its modes with a roving tabindex
+   * stepper group (decrease and increase with the value between or above
+   * them; aria-disabled at the ends, no wrap-around); contrast a radiogroup of its modes with a roving tabindex
    * (A11Y-04). All are named by their visible label. Structure
    * navigation is a plain button that opens its view (PLAT-10).
    */
@@ -714,7 +714,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
             })
           : null,
         level
-          ? make('span', { class: 'aw-step', children: [down, badge, up] })
+          ? // Value last: it sits between the floated buttons, or above
+            // them where it does not fit (widget.css).
+            make('span', { class: 'aw-step', children: [down, up, badge] })
           : radios
             ? make('span', { class: 'aw-seg', children: options })
             : opens
