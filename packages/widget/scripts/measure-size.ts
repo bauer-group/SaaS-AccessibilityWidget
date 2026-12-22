@@ -84,7 +84,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // that reads the changed state back through the shared checks, applies
   // it, moves the FAB and loads the core for a reading aid, or leaves all
   // of it to a loaded core; it writes nothing.
-  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 195 },
+  // +181 B for FEAT-10 (the ten remaining EU official languages: their codes
+  // in the locale list the loader checks stored state against, and their
+  // FAB labels, the Bulgarian one as \u escapes in the ASCII-only bundle).
+  // The 8 B slack stays.
+  'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 376 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
   // string ships in all 29 locales, ~280 B gzip per string. +3152 B for
@@ -110,6 +114,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // ARCH-09 then moved every locale but de and en into packs (below): the
   // core fell from 34928 to 18210 B. The budget is that plus ~10 % for the
   // rest of Phase 3, no longer the 30 KB cap plus overruns.
+  // FEAT-10 added ten packs and no strings to the core, which still grew
+  // 754 B: 627 B for the ten pack digests it bakes (sha384, incompressible
+  // base64), the rest for the codes and native names of the switcher. Each
+  // further pack costs the core about 75 B the same way.
   'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 512 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
@@ -149,7 +157,8 @@ const BUDGETS: Record<string, { gzip: number }> = {
  * ARCH-09: a locale pack, dist/i18n/<code>.json, is fetched once when the
  * panel shows its language. The largest weighed 1399 B gzip (lv, then the
  * only pack with the feature descriptions); with the descriptions FEAT-10
- * added to the other 26 it is el at 1818 B.
+ * added to the other 26 it is el at 1818 B. The ten EU language packs
+ * FEAT-10 added weigh 1307-1671 B (bg largest).
  */
 const PACK_BUDGET = { gzip: 2 * 1024 + 512 };
 for (const name of await readdir(resolve(dist, 'i18n'))) {

@@ -167,7 +167,7 @@ Production — both tags pinned to one immutable version with SRI:
 - **Self-hosted:** copy `accessibility-widget-prepaint.min.js` (package export `@bauer-group/accessibility-widget/prepaint`) next to the loader and load it the same way.
 - **CSP:** the tag needs `script-src` like the loader — the CDN origin or `'self'`, or a nonce on the tag. It needs no `style-src` and no Trusted Types policy: its CSS is a constructed stylesheet, and it adds no element (see [csp.md](./csp.md)).
 - **Browsers without constructable stylesheets** (Safari before 16.4, Firefox before 101, Chromium before 99): the script does nothing, and the loader applies the settings as without it.
-- A loader tag **without** `defer` in `<head>` applies the settings before first paint as well, but then the whole loader (~7.6 KB gzip) blocks rendering; the prepaint script is the smaller blocking part.
+- A loader tag **without** `defer` in `<head>` applies the settings before first paint as well, but then the whole loader (~8.4 KB gzip) blocks rendering; the prepaint script is the smaller blocking part.
 
 ---
 
@@ -340,4 +340,4 @@ Produktion — beide Tags auf eine unveränderliche Version gepinnt, mit SRI:
 - **Self-Hosted:** `accessibility-widget-prepaint.min.js` (Paket-Export `@bauer-group/accessibility-widget/prepaint`) neben den Loader kopieren und genauso laden.
 - **CSP:** Das Tag braucht `script-src` wie der Loader — den CDN-Origin oder `'self'`, oder eine Nonce am Tag. Es braucht kein `style-src` und keine Trusted-Types-Policy: Sein CSS ist ein konstruiertes Stylesheet, und es fügt kein Element ein (siehe [csp.md](./csp.md#-deutsch)).
 - **Browser ohne konstruierbare Stylesheets** (Safari vor 16.4, Firefox vor 101, Chromium vor 99): Das Skript tut nichts, und der Loader wendet die Einstellungen an wie ohne es.
-- Ein Loader-Tag **ohne** `defer` im `<head>` wendet die Einstellungen ebenfalls vor dem ersten Paint an, dann blockiert aber der ganze Loader (~7,6 KB gzip) das Rendern; das Prepaint-Skript ist der kleinere blockierende Teil.
+- Ein Loader-Tag **ohne** `defer` im `<head>` wendet die Einstellungen ebenfalls vor dem ersten Paint an, dann blockiert aber der ganze Loader (~8,4 KB gzip) das Rendern; das Prepaint-Skript ist der kleinere blockierende Teil.

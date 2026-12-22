@@ -42,6 +42,16 @@ const LOCALES: Record<string, string> = {
   ro: 'Română',
   uk: 'Українська',
   lv: 'Latviešu',
+  bg: 'Български',
+  hr: 'Hrvatski',
+  da: 'Dansk',
+  et: 'Eesti',
+  fi: 'Suomi',
+  ga: 'Gaeilge',
+  lt: 'Lietuvių',
+  mt: 'Malti',
+  sk: 'Slovenčina',
+  sl: 'Slovenščina',
 };
 
 // ---------------------------------------------------------------------------

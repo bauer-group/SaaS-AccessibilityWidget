@@ -232,6 +232,16 @@ const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
   'Setări de accesibilitate', // ro
   'Налаштування доступності', // uk
   'Pieejamības iestatījumi', // lv
+  'Настройки за достъпност', // bg
+  'Postavke pristupačnosti', // hr
+  'Tilgængelighedsindstillinger', // da
+  'Juurdepääsetavuse seaded', // et
+  'Saavutettavuusasetukset', // fi
+  'Socruithe inrochtaineachta', // ga
+  'Prieinamumo nustatymai', // lt
+  'Issettjar tal-aċċessibbiltà', // mt
+  'Nastavenia prístupnosti', // sk
+  'Nastavitve dostopnosti', // sl
 ];
 
 /**

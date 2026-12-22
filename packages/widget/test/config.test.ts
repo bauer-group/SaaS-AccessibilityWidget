@@ -37,6 +37,13 @@ describe('resolveConfig — locale', () => {
     expect(resolveConfig({ locale: 'auto' }, 'lv-LV').locale).toBe('lv');
   });
 
+  it('resolves the other EU languages from the navigator language (FEAT-10)', () => {
+    const tags = ['bg-BG', 'hr-HR', 'da-DK', 'et-EE', 'fi-FI', 'ga-IE', 'lt-LT', 'mt-MT'];
+    for (const tag of [...tags, 'sk-SK', 'sl-SI']) {
+      expect(resolveConfig({ locale: 'auto' }, tag).locale).toBe(tag.slice(0, 2));
+    }
+  });
+
   it('respects BCP47 primary subtag', () => {
     expect(resolveConfig({ locale: 'auto' }, 'pt-BR').locale).toBe('pt');
     expect(resolveConfig({ locale: 'auto' }, 'zh-Hans-CN').locale).toBe('zh');

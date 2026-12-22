@@ -31,8 +31,18 @@ import { el } from './el.js';
 import { hu } from './hu.js';
 import { ro } from './ro.js';
 import { uk } from './uk.js';
-// Community-contributed exception to the ≥ 8M rule
+// EU official languages with fewer than 8M speakers
 import { lv } from './lv.js';
+import { bg } from './bg.js';
+import { hr } from './hr.js';
+import { da } from './da.js';
+import { et } from './et.js';
+import { fi } from './fi.js';
+import { ga } from './ga.js';
+import { lt } from './lt.js';
+import { mt } from './mt.js';
+import { sk } from './sk.js';
+import { sl } from './sl.js';
 
 /**
  * Every locale's translation, for the build, which writes the packs
@@ -70,4 +80,14 @@ export const ALL_TRANSLATIONS: Record<Locale, Translation> = {
   ro,
   uk,
   lv,
+  bg,
+  hr,
+  da,
+  et,
+  fi,
+  ga,
+  lt,
+  mt,
+  sk,
+  sl,
 };

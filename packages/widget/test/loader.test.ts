@@ -232,6 +232,16 @@ describe('locale detection', () => {
     ro: 'Setări de accesibilitate',
     uk: 'Налаштування доступності',
     lv: 'Pieejamības iestatījumi',
+    bg: 'Настройки за достъпност',
+    hr: 'Postavke pristupačnosti',
+    da: 'Tilgængelighedsindstillinger',
+    et: 'Juurdepääsetavuse seaded',
+    fi: 'Saavutettavuusasetukset',
+    ga: 'Socruithe inrochtaineachta',
+    lt: 'Prieinamumo nustatymai',
+    mt: 'Issettjar tal-aċċessibbiltà',
+    sk: 'Nastavenia prístupnosti',
+    sl: 'Nastavitve dostopnosti',
   };
 
   it('has a FAB name for every supported locale', () => {
@@ -266,7 +276,7 @@ describe('locale detection', () => {
 
     it('falls back to German when neither is supported', async () => {
       document.documentElement.lang = 'is';
-      vi.spyOn(navigator, 'language', 'get').mockReturnValue('fi-FI');
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
       const fab = await bootLoader();
       expect(fab.getAttribute('aria-label')).toBe('Barrierefreiheit einstellen');
     });

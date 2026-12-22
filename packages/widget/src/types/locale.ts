@@ -1,3 +1,10 @@
+/**
+ * The panel languages (FEAT-10): every official language of the EU, plus
+ * every language with at least ~8 million speakers whose script renders with
+ * the standard system fonts of current browsers. de and en are in the core,
+ * the others are packs (dist/i18n/<code>.json, ARCH-09). The order is the
+ * order of the language switcher and of the loader's FAB labels.
+ */
 export const SUPPORTED_LOCALES = [
   // Original set (≥ 8M speakers, EU focus)
   'de',
@@ -30,8 +37,18 @@ export const SUPPORTED_LOCALES = [
   'hu', // Hungarian
   'ro', // Romanian
   'uk', // Ukrainian
-  // Community-contributed exception to the ≥ 8M rule (accepted case by case).
+  // EU official languages with fewer than 8M speakers.
   'lv', // Latvian
+  'bg', // Bulgarian (Cyrillic)
+  'hr', // Croatian
+  'da', // Danish
+  'et', // Estonian
+  'fi', // Finnish
+  'ga', // Irish
+  'lt', // Lithuanian
+  'mt', // Maltese
+  'sk', // Slovak
+  'sl', // Slovenian
 ] as const;
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
