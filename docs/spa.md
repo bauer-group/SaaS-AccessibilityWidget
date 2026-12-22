@@ -121,19 +121,33 @@ const SRC =
   'https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js';
 let loading;
 
+/**
+ * The API the loader set. An element with id="AccessibilityWidget" shows up
+ * as window.AccessibilityWidget too, but its mount is never a function.
+ */
+function runningWidget() {
+  const widget = window.AccessibilityWidget;
+  return typeof widget?.mount === 'function' ? widget : undefined;
+}
+
 /** Load the widget once; mount it again if it was destroyed. */
 export function loadAccessibilityWidget() {
-  loading ||= window.AccessibilityWidget
-    ? Promise.resolve(window.AccessibilityWidget)
+  const running = runningWidget();
+  loading ||= running
+    ? Promise.resolve(running)
     : new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = SRC;
-        script.onload = () => resolve(window.AccessibilityWidget);
-        script.onerror = () => {
-          loading = undefined; // the next call tries again
-          reject(new Error(`Failed to load ${SRC}`));
+        script.onload = () => {
+          const widget = runningWidget();
+          if (widget) resolve(widget);
+          else reject(new Error(`${SRC} did not start the widget`));
         };
+        script.onerror = () => reject(new Error(`Failed to load ${SRC}`));
         document.head.append(script);
+      }).catch((error) => {
+        loading = undefined; // the next call tries again
+        throw error;
       });
   return loading.then((widget) => {
     widget.mount();
@@ -321,19 +335,33 @@ const SRC =
   'https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js';
 let loading;
 
+/**
+ * Die API, die der Loader gesetzt hat. Ein Element mit id="AccessibilityWidget"
+ * erscheint auch als window.AccessibilityWidget, sein mount ist aber nie eine Funktion.
+ */
+function runningWidget() {
+  const widget = window.AccessibilityWidget;
+  return typeof widget?.mount === 'function' ? widget : undefined;
+}
+
 /** Das Widget einmal laden; nach destroy() wieder einbinden. */
 export function loadAccessibilityWidget() {
-  loading ||= window.AccessibilityWidget
-    ? Promise.resolve(window.AccessibilityWidget)
+  const running = runningWidget();
+  loading ||= running
+    ? Promise.resolve(running)
     : new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = SRC;
-        script.onload = () => resolve(window.AccessibilityWidget);
-        script.onerror = () => {
-          loading = undefined; // der nächste Aufruf versucht es erneut
-          reject(new Error(`Failed to load ${SRC}`));
+        script.onload = () => {
+          const widget = runningWidget();
+          if (widget) resolve(widget);
+          else reject(new Error(`${SRC} did not start the widget`));
         };
+        script.onerror = () => reject(new Error(`Failed to load ${SRC}`));
         document.head.append(script);
+      }).catch((error) => {
+        loading = undefined; // der nächste Aufruf versucht es erneut
+        throw error;
       });
   return loading.then((widget) => {
     widget.mount();
