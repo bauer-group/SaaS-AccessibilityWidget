@@ -6,7 +6,7 @@
   "author": "BAUER GROUP <info@ge.bauer-group.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bauer-group/SaaS-AccessibilityWidget.git",
+    "url": "git+https://github.com/bauer-group/SaaS-AccessibilityWidget.git",
     "directory": "packages/widget"
   },
   "homepage": "https://github.com/bauer-group/SaaS-AccessibilityWidget/tree/main/packages/widget",
