@@ -124,6 +124,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // is parsed; a prepaint script or loader tag in <head> before the page's
   // stylesheets read the browser default, and text stayed too large. The
   // 8 B slack stays.
+  // V2-02 (the FAB label falls back to fallbackLocale, English unless
+  // configured) costs the loader 14 B with the baked digests; it fits
+  // without a raise since ARCH-07 moved setPosition() into the core.
   'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 846 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
@@ -168,7 +171,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +27 B for ARCH-07 (one reset, in place, for reset() and the panel's
   // button: the panel back in the configured language, no empty style
   // attribute left on <html>); the loader dropped its reload path.
-  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 987 },
+  // +41 B for V2-02: resolveConfig() passes fallbackLocale to the shared
+  // locale rule, which falls back to English, and with debug warns about
+  // an unsupported value.
+  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 4 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

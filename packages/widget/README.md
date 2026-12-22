@@ -74,9 +74,10 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 
 ### Localization
 
-| Field    | Type               | Default  | Purpose                                                                                                  |
-| -------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 39 locales supported (below). |
+| Field            | Type               | Default  | Purpose                                                                                                                                      |
+| ---------------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`         | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`, else `fallbackLocale`. 39 locales supported (below).              |
+| `fallbackLocale` | `Locale`           | `'en'`   | Language when neither `locale`, the visitor's choice, `<html lang>` nor `navigator.language` is supported. `'de'` keeps the fallback of 1.x. |
 
 <details><summary>List of the 39 supported locales</summary>
 
@@ -395,9 +396,10 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### Lokalisierung
 
-| Feld     | Typ                | Default  | Zweck                                                                                                        |
-| -------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 39 Locales (siehe oben). |
+| Feld             | Typ                | Default  | Zweck                                                                                                                                                        |
+| ---------------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `locale`         | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`, sonst `fallbackLocale`. 39 Locales (siehe oben).                         |
+| `fallbackLocale` | `Locale`           | `'en'`   | Sprache, wenn weder `locale`, die Wahl der Besucher:innen, `<html lang>` noch `navigator.language` unterstützt wird. `'de'` behält den Fallback von 1.x bei. |
 
 #### UI / Branding
 

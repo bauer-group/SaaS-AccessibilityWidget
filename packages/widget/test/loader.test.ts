@@ -274,11 +274,42 @@ describe('locale detection', () => {
       expect(fab.getAttribute('aria-label')).toBe('Tillgänglighetsinställningar');
     });
 
-    it('falls back to German when neither is supported', async () => {
+    // V2-02: English, not German as in 1.x, unless fallbackLocale says otherwise.
+    it('falls back to English when neither is supported', async () => {
       document.documentElement.lang = 'is';
       vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
       const fab = await bootLoader();
-      expect(fab.getAttribute('aria-label')).toBe('Barrierefreiheit einstellen');
+      expect(fab.getAttribute('aria-label')).toBe('Accessibility settings');
+      expect(fab.lang).toBe('en');
+    });
+
+    it('falls back to a configured fallbackLocale', async () => {
+      document.documentElement.lang = 'is';
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
+      const fab = await bootLoader({ fallbackLocale: 'pl' });
+      expect(fab.getAttribute('aria-label')).toBe('Ustawienia dostępności');
+      expect(fab.lang).toBe('pl');
+    });
+
+    it('prefers a supported page language over fallbackLocale', async () => {
+      document.documentElement.lang = 'fr';
+      const fab = await bootLoader({ fallbackLocale: 'de' });
+      expect(fab.lang).toBe('fr');
+    });
+
+    // The FAB is labelled before the core loads, the panel by the core.
+    it.each([
+      [undefined, 'en'],
+      ['de', 'de'],
+      ['xx', 'en'],
+    ])('names FAB and panel alike for fallbackLocale %s', async (fallbackLocale, lang) => {
+      document.documentElement.lang = 'is';
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
+      const fab = await bootLoader({ fallbackLocale: fallbackLocale as never });
+      const core = window.AccessibilityWidgetCore!;
+      onTestFinished(() => core.close());
+      core.open({});
+      expect([fab.lang, document.getElementById('aw-panel')?.lang]).toEqual([lang, lang]);
     });
   });
 });

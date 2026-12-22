@@ -36,9 +36,46 @@ describe('resolveConfig — locale', () => {
     expect(resolveConfig({ locale: 'de' }, 'en-US').locale).toBe('de');
   });
 
-  it('falls back to de for unsupported navigator language', () => {
+  // V2-02: English since 2.0 (German in 1.x).
+  it('falls back to en for unsupported navigator language', () => {
     // is (Icelandic) is intentionally NOT in SUPPORTED_LOCALES.
-    expect(resolveConfig({ locale: 'auto' }, 'is-IS').locale).toBe('de');
+    expect(resolveConfig({ locale: 'auto' }, 'is-IS').locale).toBe('en');
+    expect(resolveConfig({}, 'is-IS').locale).toBe('en');
+  });
+
+  it('falls back to a supported fallbackLocale instead', () => {
+    expect(resolveConfig({ fallbackLocale: 'de' }, 'is-IS').locale).toBe('de');
+    expect(resolveConfig({ locale: 'auto', fallbackLocale: 'lv' }, 'is-IS').locale).toBe('lv');
+    expect(resolveConfig({ locale: 'xx' as never, fallbackLocale: 'fr' }, 'is').locale).toBe('fr');
+  });
+
+  it('applies fallbackLocale only when nothing else matches', () => {
+    expect(resolveConfig({ locale: 'it', fallbackLocale: 'de' }, 'is-IS').locale).toBe('it');
+    expect(resolveConfig({ fallbackLocale: 'de' }, 'sv-SE').locale).toBe('sv');
+  });
+
+  it('ignores an unsupported fallbackLocale, with a debug warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const values = ['de-AT', 'DE', 'auto', 7];
+    for (const value of values) {
+      expect(resolveConfig({ fallbackLocale: value as never }, 'is-IS').locale).toBe('en');
+    }
+    expect(warn).not.toHaveBeenCalled();
+    window.AccessibilityWidgetConfig = { debug: true };
+    try {
+      for (const value of values) {
+        resolveConfig({ fallbackLocale: value as never, debug: true }, 'is-IS');
+      }
+      expect(warn.mock.calls.map(([msg]) => String(msg))).toEqual(
+        values.map((v) => `[aw] config.fallbackLocale "${v}" is not supported; using 'en'`),
+      );
+      warn.mockClear();
+      resolveConfig({ fallbackLocale: 'de', debug: true }, 'is-IS');
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      delete window.AccessibilityWidgetConfig;
+      warn.mockRestore();
+    }
   });
 
   it('resolves Latvian from the navigator language', () => {

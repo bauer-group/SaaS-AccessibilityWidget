@@ -159,9 +159,16 @@ export interface WidgetConfig {
   // ─── localization ─────────────────────────────────────────────────
   /**
    * Widget locale. `'auto'` (default) picks from `document.documentElement.lang`
-   * or `navigator.language`, falling back to `de`. Set explicitly to override.
+   * or `navigator.language`, falling back to `fallbackLocale`. Set explicitly to override.
    */
   locale?: Locale | 'auto';
+  /**
+   * Widget locale when neither `locale`, the visitor's choice,
+   * `document.documentElement.lang` nor `navigator.language` is a supported
+   * locale. Default: `en` (1.x: `de`). An unsupported value is ignored and
+   * `en` applies (with `debug: true`, a warning).
+   */
+  fallbackLocale?: Locale;
 
   // ─── UI / branding ────────────────────────────────────────────────
   /**

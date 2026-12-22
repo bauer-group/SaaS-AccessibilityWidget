@@ -59,7 +59,7 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
     cssPath: cfg.cssPath ?? DEFAULTS.cssPath,
     coreIntegrity: cfg.coreIntegrity ?? null,
     cssIntegrity: cfg.cssIntegrity ?? null,
-    locale: resolveLocale(cfg.locale, navLang, debug),
+    locale: resolveLocale(cfg, navLang, debug),
     position: resolvePosition(cfg.position, debug),
     offset: resolveOffset(cfg.offset, debug),
     zIndex: resolveZIndex(cfg.zIndex, debug),
@@ -83,12 +83,16 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
 // Locale, position and storage key are resolved in shared/ (ARCH-11): the
 // loader resolves them too, before the core loads, and must agree.
 
-function resolveLocale(requested: WidgetConfig['locale'], navLang: string, debug: boolean): Locale {
-  if (debug && requested && requested !== 'auto' && !isLocale(requested))
-    warnIfDebug(
-      `config.locale "${String(requested)}" is not supported; falling back to auto-detect`,
-    );
-  return uiLocale(requested, navLang);
+function resolveLocale(
+  { locale, fallbackLocale }: WidgetConfig,
+  navLang: string,
+  debug: boolean,
+): Locale {
+  if (debug && locale && locale !== 'auto' && !isLocale(locale))
+    warnIfDebug(`config.locale "${String(locale)}" is not supported; falling back to auto-detect`);
+  if (debug && fallbackLocale !== undefined && !isLocale(fallbackLocale))
+    warnIfDebug(`config.fallbackLocale "${String(fallbackLocale)}" is not supported; using 'en'`);
+  return uiLocale(locale, fallbackLocale, navLang);
 }
 
 function resolvePosition(requested: WidgetConfig['position'], debug: boolean): Position {

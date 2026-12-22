@@ -40,17 +40,11 @@ What to do, in short; the sections below explain each point.
 
 - `textSizeMode: 'rem'` if text size offsets overlays that your scripts place (1.7); the prepaint script for settings before first paint (1.7); `init()` from the ESM entry for bundled apps (1.7); `destroy()` and `mount()` for single-page apps (1.7, [spa.md](./spa.md)); `disabledFeatures` for the new tiles `textSpacing` (1.6), `hideImages`, `saturation` and `textAlign` (1.7) if you do not want them.
 
-## Planned for 2.0
-
-> [!NOTE]
-> **Planned, not released.** 2.0 is the next major release. This list shows what is planned so that you can prepare; details can change until it ships, and nothing here applies to 1.x.
-
-- **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
-- **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
-- **Removals:** the profile `blind`, the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
-- **English as fallback language, with a `fallbackLocale` option:** with `locale: 'auto'`, a page whose language the widget does not support gets the German panel today (`<html lang>`, else the browser language, else German). 2.0 is planned to fall back to English and to add a `fallbackLocale` option for another fallback, e.g. `'de'`.
-
 ## 2.0.0
+
+### English as fallback language; `fallbackLocale`
+
+With `locale: 'auto'`, the default, the widget takes its language from `<html lang>`, else from the browser language. When neither is one of the supported locales, 1.x labelled the button and opened the panel in German; 2.0 uses English. The new option `fallbackLocale` sets another fallback: a supported locale such as `'de'`; any other value is ignored and English applies (with `debug: true`, the core logs a warning). A configured `locale` and a language the visitor chose in the panel still win. **To keep the German fallback of 1.x, set `fallbackLocale: 'de'`.**
 
 ### The same events from the panel and the API
 
@@ -69,6 +63,15 @@ A change made in the panel now fires the same events as the API call that makes 
 - `reset()` no longer reloads the page and returns a promise that resolves once the reset is done; it loads the core like `set()`. If your page relied on the reload, update it on the `reset` or `stateChange` event instead.
 - With `initialFeatures`, the panel's reset button now brings them back, as the reload after `reset()` always did; it used to switch them off and store that.
 - The panel's reset button now also returns the panel to the configured language; it used to keep the chosen one until the next page.
+
+## Planned for 2.0
+
+> [!NOTE]
+> **Planned, not released.** 2.0 is the next major release. This list shows what is planned so that you can prepare; details can change until it ships, and nothing here applies to 1.x.
+
+- **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
+- **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
+- **Removals:** the profile `blind`, the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 
 ## 1.7.0
 
@@ -274,17 +277,11 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 
 - `textSizeMode: 'rem'`, wenn die Textgröße Overlays versetzt, die deine Skripte platzieren (1.7); das Prepaint-Skript für Einstellungen vor dem ersten Paint (1.7); `init()` aus dem ESM-Einstieg für gebündelte Apps (1.7); `destroy()` und `mount()` für Single-Page-Apps (1.7, [spa.md](./spa.md#-deutsch)); `disabledFeatures` für die neuen Kacheln `textSpacing` (1.6), `hideImages`, `saturation` und `textAlign` (1.7), wenn du sie nicht willst.
 
-### Geplant für 2.0
-
-> [!NOTE]
-> **Geplant, nicht veröffentlicht.** 2.0 ist das nächste Major-Release. Diese Liste zeigt, was geplant ist, damit du dich vorbereiten kannst; Details können sich bis zur Veröffentlichung ändern, und nichts davon gilt für 1.x.
-
-- **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
-- **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
-- **Entfernt werden:** das Profil `blind`, die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
-- **Englisch als Fallback-Sprache, mit Option `fallbackLocale`:** Mit `locale: 'auto'` bekommt eine Seite, deren Sprache das Widget nicht unterstützt, heute das deutsche Panel (`<html lang>`, sonst die Browsersprache, sonst Deutsch). 2.0 soll auf Englisch zurückfallen und eine Option `fallbackLocale` für einen anderen Fallback ergänzen, z. B. `'de'`.
-
 ### 2.0.0
+
+#### Englisch als Fallback-Sprache; `fallbackLocale`
+
+Mit `locale: 'auto'`, dem Standard, nimmt das Widget seine Sprache aus `<html lang>`, sonst aus der Browsersprache. Ist keine davon eine der unterstützten Locales, beschriftete 1.x den Button und öffnete das Panel auf Deutsch; 2.0 nimmt Englisch. Die neue Option `fallbackLocale` setzt einen anderen Fallback: eine unterstützte Locale wie `'de'`; jeder andere Wert wird ignoriert, und Englisch gilt (mit `debug: true` meldet der Core eine Warnung). Eine konfigurierte `locale` und eine von Besucher:innen im Panel gewählte Sprache gehen weiterhin vor. **Wer den deutschen Fallback von 1.x behalten will, setzt `fallbackLocale: 'de'`.**
 
 #### Dieselben Events aus dem Panel und über die API
 
@@ -303,6 +300,15 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 - `reset()` lädt die Seite nicht mehr neu und gibt ein Promise zurück, das sich erfüllt, sobald der Reset fertig ist; es lädt den Core wie `set()`. Hat sich deine Seite auf das Neuladen verlassen, aktualisiere sie stattdessen beim Event `reset` oder `stateChange`.
 - Mit `initialFeatures` bringt der Reset-Button im Panel sie jetzt zurück, wie es das Neuladen nach `reset()` immer tat; bisher schaltete er sie aus und speicherte das.
 - Der Reset-Button im Panel stellt jetzt auch die konfigurierte Sprache des Panels wieder her; bisher blieb die gewählte bis zur nächsten Seite.
+
+### Geplant für 2.0
+
+> [!NOTE]
+> **Geplant, nicht veröffentlicht.** 2.0 ist das nächste Major-Release. Diese Liste zeigt, was geplant ist, damit du dich vorbereiten kannst; Details können sich bis zur Veröffentlichung ändern, und nichts davon gilt für 1.x.
+
+- **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
+- **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
+- **Entfernt werden:** das Profil `blind`, die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 
 ### 1.7.0
 

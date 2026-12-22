@@ -44,12 +44,32 @@ afterEach(() => {
 });
 
 describe('core.open — language (PLAT-09)', () => {
-  afterEach(() => document.documentElement.removeAttribute('lang'));
+  afterEach(() => {
+    document.documentElement.removeAttribute('lang');
+    vi.restoreAllMocks();
+  });
+  const panelLang = (): string | null | undefined =>
+    document.getElementById('aw-panel')?.getAttribute('lang');
 
   it('opens in the page language, the rule the loader labels the FAB by', () => {
     document.documentElement.lang = 'fr-CA';
     api().open({});
-    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('fr');
+    expect(panelLang()).toBe('fr');
+  });
+
+  // V2-02: neither the page nor the browser language is supported.
+  it('opens in English, else in the configured fallbackLocale', () => {
+    document.documentElement.lang = 'is';
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
+    api().open({});
+    expect(panelLang()).toBe('en');
+    api().close();
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, fallbackLocale: 'fr' };
+    api().open({});
+    expect(panelLang()).toBe('fr');
+    api().close();
+    api().open({ config: { fallbackLocale: 'de' } });
+    expect(panelLang()).toBe('de');
   });
 });
 

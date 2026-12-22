@@ -534,7 +534,8 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
   // Runtime override wins: setLocale() persists the visitor's choice to
   // state.locale, so the FAB label matches the language the panel will
   // render in. Then the core's rule (PLAT-09).
-  const locale = ((s && s.locale) || resolveLocale(userCfg.locale)) as Locale;
+  const locale = ((s && s.locale) ||
+    resolveLocale(userCfg.locale, userCfg.fallbackLocale)) as Locale;
   const label = userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(locale)]!;
 
   const btn = (fab = document.createElement('button'));

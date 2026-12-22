@@ -29,6 +29,11 @@ window.AccessibilityWidgetConfig = { respectReducedMotion: true };
 type DefaultState = typeof DEFAULT_STATE;
 export const asDefaults = (state: WidgetState): DefaultState => state;
 
+// The 1.x fallback language; 'auto' is for `locale` only.
+window.AccessibilityWidgetConfig = { locale: 'auto', fallbackLocale: 'de' };
+// @ts-expect-error not a fallback locale
+window.AccessibilityWidgetConfig = { fallbackLocale: 'auto' };
+
 /** Every method of the runtime API, the Phase 2 and 3 additions included. */
 export async function useApi(): Promise<WidgetState | null> {
   const aw: AccessibilityWidgetApi | undefined = window.AccessibilityWidget;
