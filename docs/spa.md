@@ -123,11 +123,16 @@ let loading;
 
 /**
  * The API the loader set. An element with id="AccessibilityWidget" shows up
- * as window.AccessibilityWidget too, but its mount is never a function.
+ * as window.AccessibilityWidget too, but its mount is never a function. So
+ * does a frame of that name; from another origin, reading its mount throws.
  */
 function runningWidget() {
-  const widget = window.AccessibilityWidget;
-  return typeof widget?.mount === 'function' ? widget : undefined;
+  try {
+    const widget = window.AccessibilityWidget;
+    return typeof widget?.mount === 'function' ? widget : undefined;
+  } catch {
+    return undefined; // the global the loader sets hides the frame
+  }
 }
 
 /** Load the widget once; mount it again if it was destroyed. */
@@ -338,10 +343,15 @@ let loading;
 /**
  * Die API, die der Loader gesetzt hat. Ein Element mit id="AccessibilityWidget"
  * erscheint auch als window.AccessibilityWidget, sein mount ist aber nie eine Funktion.
+ * Ebenso ein Frame dieses Namens; von einem fremden Origin wirft schon das Lesen seines mount.
  */
 function runningWidget() {
-  const widget = window.AccessibilityWidget;
-  return typeof widget?.mount === 'function' ? widget : undefined;
+  try {
+    const widget = window.AccessibilityWidget;
+    return typeof widget?.mount === 'function' ? widget : undefined;
+  } catch {
+    return undefined; // das globale Objekt des Loaders verdeckt den Frame
+  }
 }
 
 /** Das Widget einmal laden; nach destroy() wieder einbinden. */
