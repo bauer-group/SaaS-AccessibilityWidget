@@ -39,6 +39,7 @@ export async function useApi(): Promise<WidgetState | null> {
   const switched: boolean = await aw.setLocale('fr');
   await aw.setPosition({ x: 40, y: 200 });
   await aw.setPosition(null);
+  await aw.reset();
   aw.destroy();
   aw.mount();
   const off: () => void = aw.on('stateChange', ({ state }) => {

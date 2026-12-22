@@ -120,8 +120,8 @@ export const en = {
     resetKicker: 'Back to zero',
     resetTitle: 'Clear preferences',
     resetBody:
-      'Clears the <code>localStorage</code> key and reloads the page. The widget returns to its <em>never-configured</em> state.',
-    resetBtn: 'Reset & reload',
+      'Calls <code>AccessibilityWidget.reset()</code>: clears the <code>localStorage</code> key and returns the page to its <em>never-configured</em> state in place, without a reload.',
+    resetBtn: 'Reset all settings',
   },
 
   sample: {
@@ -176,7 +176,7 @@ export const en = {
     colPurpose: 'Purpose',
     mOpen: 'Open the panel (loads the core on demand)',
     mClose: 'Close the panel',
-    mReset: 'Clear all preferences + reload the page',
+    mReset: 'Reset all settings in place, without reloading the page',
     mSet: 'Toggle a single feature',
     mApply: 'Apply a profile preset',
     mLocale: 'Switch language at runtime (persistent, panel re-renders live)',

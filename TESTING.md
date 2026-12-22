@@ -96,7 +96,7 @@ Automation covers opening the panel, Escape with focus return, the focus order o
 - [ ] Walk through the panel with NVDA and VoiceOver — are all controls and status messages announced?
 - [ ] Is `prefers-reduced-motion` respected?
 - [ ] Does the RTL layout (`ar`, `he`) work?
-- [ ] Does persistence survive a reload, and does `window.AccessibilityWidget.reset()` restore the initial state?
+- [ ] Does persistence survive a reload? (That `reset()` and the panel's reset button restore a fresh page is checked by `reset.browser.test.ts`.)
 - [ ] Safari on macOS/iOS and a real mobile device (WebKit in CI is not Safari).
 
 ---
@@ -199,5 +199,5 @@ Automatisiert sind das Öffnen des Panels, Escape mit Fokus-Rückgabe, die Fokus
 - [ ] Panel mit NVDA und VoiceOver durchgehen — werden alle Bedienelemente und Statusmeldungen angesagt?
 - [ ] Wird `prefers-reduced-motion` respektiert?
 - [ ] Funktioniert das RTL-Layout (`ar`, `he`)?
-- [ ] Übersteht die Persistenz einen Reload, und stellt `window.AccessibilityWidget.reset()` den Ausgangszustand her?
+- [ ] Übersteht die Persistenz einen Reload? (Dass `reset()` und der Reset-Button im Panel eine frische Seite herstellen, prüft `reset.browser.test.ts`.)
 - [ ] Safari auf macOS/iOS und ein echtes Mobilgerät (WebKit in der CI ist kein Safari).

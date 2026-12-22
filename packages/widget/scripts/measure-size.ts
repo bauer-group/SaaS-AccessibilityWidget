@@ -165,7 +165,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +197 B for ARCH-07: the FAB placement moved in from the loader too
   // (setPosition() goes through the core), and the source in every event.
   // The loader shrank 117 B with it.
-  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 960 },
+  // +27 B for ARCH-07 (one reset, in place, for reset() and the panel's
+  // button: the panel back in the configured language, no empty style
+  // attribute left on <html>); the loader dropped its reload path.
+  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 987 },
   // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),

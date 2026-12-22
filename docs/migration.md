@@ -49,7 +49,6 @@ What to do, in short; the sections below explain each point.
 - **Functional profile names:** profiles are planned to be named for what they do rather than for a disability or condition, as the panel already does for `seizureSafe` ("Reduce motion") since 1.6. If you call `applyProfile()` with today's IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), expect to change them; the 2.0 release notes will name the new IDs.
 - **Removals:** the profile `blind`, the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 - **English as fallback language, with a `fallbackLocale` option:** with `locale: 'auto'`, a page whose language the widget does not support gets the German panel today (`<html lang>`, else the browser language, else German). 2.0 is planned to fall back to English and to add a `fallbackLocale` option for another fallback, e.g. `'de'`.
-- **One reset:** today `AccessibilityWidget.reset()` clears the stored settings and reloads the page, while "Reset all settings" in the panel resets in place. 2.0 is planned to unify both: `reset()` without a page reload. If your code relies on the reload after `reset()`, plan to update your page on the `reset` or `stateChange` event instead.
 
 ## 2.0.0
 
@@ -62,6 +61,14 @@ A change made in the panel now fires the same events as the API call that makes 
 - `setPosition()` takes the path of the panel's position buttons: it returns a promise, loads the core like `set()`, dispatches `stateChange`, and `setPosition(null)` also forgets where the visitor dragged the panel, as "Reset position" does. Await the promise before you read the button's position.
 - `set('tts', true)` starts reading aloud while the panel is open, as the panel's tile does; with the panel closed it still does nothing.
 - New: `set('ttsRate', 1.25)` sets the read-aloud speed (0.75, 1, 1.25 or 1.5), as the panel's speed buttons do.
+
+### `reset()` resets in place
+
+`AccessibilityWidget.reset()` used to clear the stored settings and reload the page, while "Reset all settings" in the panel reset in place but stored a state with every feature off. Both now do the same, in place: the stored settings and the dragged panel position are cleared, the page looks as on a first visit (the host's `initialFeatures` included), read aloud stops, the reading aids go, the button returns to its configured corner, and an open panel shows the defaults in the configured language.
+
+- `reset()` no longer reloads the page and returns a promise that resolves once the reset is done; it loads the core like `set()`. If your page relied on the reload, update it on the `reset` or `stateChange` event instead.
+- With `initialFeatures`, the panel's reset button now brings them back, as the reload after `reset()` always did; it used to switch them off and store that.
+- The panel's reset button now also returns the panel to the configured language; it used to keep the chosen one until the next page.
 
 ## 1.7.0
 
@@ -276,7 +283,6 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 - **Funktionale Profilnamen:** Profile sollen nach dem benannt werden, was sie tun, statt nach einer Behinderung oder Erkrankung, wie es das Panel seit 1.6 schon für `seizureSafe` („Weniger Bewegung“) tut. Wer `applyProfile()` mit den heutigen IDs aufruft (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd`), sollte mit Änderungen rechnen; die Release Notes von 2.0 nennen die neuen IDs.
 - **Entfernt werden:** das Profil `blind`, die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 - **Englisch als Fallback-Sprache, mit Option `fallbackLocale`:** Mit `locale: 'auto'` bekommt eine Seite, deren Sprache das Widget nicht unterstützt, heute das deutsche Panel (`<html lang>`, sonst die Browsersprache, sonst Deutsch). 2.0 soll auf Englisch zurückfallen und eine Option `fallbackLocale` für einen anderen Fallback ergänzen, z. B. `'de'`.
-- **Ein Reset:** Heute löscht `AccessibilityWidget.reset()` die gespeicherten Einstellungen und lädt die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzt. 2.0 soll beides vereinheitlichen: `reset()` ohne Neuladen. Verlässt sich dein Code auf das Neuladen nach `reset()`, plane, deine Seite stattdessen beim Event `reset` oder `stateChange` zu aktualisieren.
 
 ### 2.0.0
 
@@ -289,6 +295,14 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 - `setPosition()` nimmt den Weg der Positions-Buttons im Panel: Es gibt ein Promise zurück, lädt den Core wie `set()`, sendet `stateChange`, und `setPosition(null)` vergisst auch, wohin die Besucher:in das Panel gezogen hat, wie „Position zurücksetzen“. Warte auf das Promise, bevor du die Position des Buttons liest.
 - `set('tts', true)` startet das Vorlesen, solange das Panel offen ist, wie die Kachel im Panel; bei geschlossenem Panel tut es weiterhin nichts.
 - Neu: `set('ttsRate', 1.25)` setzt die Vorlesegeschwindigkeit (0.75, 1, 1.25 oder 1.5) wie die Tempo-Buttons im Panel.
+
+#### `reset()` setzt ohne Neuladen zurück
+
+`AccessibilityWidget.reset()` löschte bisher die gespeicherten Einstellungen und lud die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzte, dabei aber einen State mit allen Features aus speicherte. Beide tun jetzt dasselbe, ohne Neuladen: Die gespeicherten Einstellungen und die gezogene Panel-Position werden gelöscht, die Seite sieht aus wie beim ersten Besuch (einschließlich der `initialFeatures` der Website), das Vorlesen stoppt, die Lesehilfen verschwinden, der Button kehrt in seine konfigurierte Ecke zurück, und ein offenes Panel zeigt die Standardwerte in der konfigurierten Sprache.
+
+- `reset()` lädt die Seite nicht mehr neu und gibt ein Promise zurück, das sich erfüllt, sobald der Reset fertig ist; es lädt den Core wie `set()`. Hat sich deine Seite auf das Neuladen verlassen, aktualisiere sie stattdessen beim Event `reset` oder `stateChange`.
+- Mit `initialFeatures` bringt der Reset-Button im Panel sie jetzt zurück, wie es das Neuladen nach `reset()` immer tat; bisher schaltete er sie aus und speicherte das.
+- Der Reset-Button im Panel stellt jetzt auch die konfigurierte Sprache des Panels wieder her; bisher blieb die gewählte bis zur nächsten Seite.
 
 ### 1.7.0
 

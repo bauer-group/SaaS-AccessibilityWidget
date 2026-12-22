@@ -117,8 +117,8 @@ export const de: Dict = {
     resetKicker: 'Alles zurück',
     resetTitle: 'Präferenzen löschen',
     resetBody:
-      'Löscht den <code>localStorage</code>-Key und lädt die Seite neu. Das Widget kommt zurück in den <em>niemals-konfigurierten</em>-Zustand.',
-    resetBtn: 'Zurücksetzen & neu laden',
+      'Ruft <code>AccessibilityWidget.reset()</code> auf: löscht den <code>localStorage</code>-Key und bringt die Seite ohne Neuladen zurück in den <em>niemals-konfigurierten</em> Zustand.',
+    resetBtn: 'Alle Einstellungen zurücksetzen',
   },
 
   sample: {
@@ -173,7 +173,7 @@ export const de: Dict = {
     colPurpose: 'Zweck',
     mOpen: 'Panel öffnen (lädt den Core bei Bedarf)',
     mClose: 'Panel schließen',
-    mReset: 'Alle Präferenzen löschen + Seite neu laden',
+    mReset: 'Alle Einstellungen ohne Neuladen der Seite zurücksetzen',
     mSet: 'Einzelnes Feature umschalten',
     mApply: 'Profil-Preset anwenden',
     mLocale: 'Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)',

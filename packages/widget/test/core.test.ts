@@ -266,6 +266,62 @@ describe('core.set', () => {
 });
 
 describe('core.reset', () => {
+  // ARCH-07: one reset, in place, whoever asks.
+  const click = (selector: string): void => document.querySelector<HTMLElement>(selector)!.click();
+
+  it('the panel button clears the stored state too, and the initialFeatures come back', () => {
+    window.AccessibilityWidgetConfig = {
+      storageKey: STORAGE,
+      initialFeatures: { focusOutline: true },
+    };
+    api().open({});
+    click('[data-feature="focusOutline"]');
+    click('[data-feature="grayscale"]');
+    expect(loadState(STORAGE).features.focusOutline).toBe(false);
+    const events: unknown[] = [];
+    const off = onWidgetEvent('reset', (d) => events.push(d));
+    click('[data-aw-action="reset"]');
+    off();
+    expect(events).toEqual([{ source: 'panel' }]);
+    expect(localStorage.getItem(STORAGE)).toBeNull();
+    const html = document.documentElement;
+    expect(html.getAttribute('data-aw-focus')).toBe('1');
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+    expect(
+      document.querySelector('[data-feature="focusOutline"]')!.getAttribute('aria-checked'),
+    ).toBe('true');
+  });
+
+  it('shows the open panel in the configured language again', () => {
+    api().open({});
+    api().setLocale('de');
+    expect(document.getElementById('aw-panel')!.lang).toBe('de');
+    api().reset();
+    expect(document.getElementById('aw-panel')!.lang).toBe('en');
+  });
+
+  it('puts the FAB back in the configured corner with the panel closed', () => {
+    const fab = document.createElement('button');
+    fab.className = 'aw-fab aw-fab--top-left';
+    fab.setAttribute('data-aw-fab', '1');
+    document.body.append(fab);
+    api().setPosition({ x: 10, y: 20 });
+    expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
+    api().reset();
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+    expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
+    expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
+  });
+
+  it('leaves no empty style attribute on <html>', () => {
+    const html = document.documentElement;
+    html.removeAttribute('style');
+    api().set('fontSizeLevel', 1.4);
+    expect(html.style.getPropertyValue('--aw-font-scale')).toBe('1.4');
+    api().reset();
+    expect(html.hasAttribute('style')).toBe(false);
+  });
+
   it('clears persisted state and dispatches reset + stateChange', () => {
     // Prime with some customised state.
     saveState(STORAGE, {

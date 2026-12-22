@@ -363,22 +363,20 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
       break;
     }
     case 'reset': {
-      // Reset spans feature toggles AND positions: FAB and panel return to
-      // the configured corner, dragged positions included (A11Y-11).
+      // One reset, in place (ARCH-07): back to what a fresh page shows —
+      // the initialFeatures, stored nowhere —, read aloud stopped, FAB and
+      // panel in the configured corner, dragged positions forgotten
+      // (A11Y-11), the panel in the configured language.
       stopReading();
+      clearState(cfg.storageKey);
       savePanelPosition(cfg.storageKey, null);
-      if (source === 'panel') {
-        next = createDefaultState();
-      } else {
-        // Back to what a first visit shows: the initialFeatures, stored nowhere.
-        clearState(cfg.storageKey);
-        next = sanitizeState(null, cfg.initialFeatures);
-        store = false;
-      }
-      event = () => dispatchWidgetEvent('reset', { source });
+      next = sanitizeState(null, cfg.initialFeatures);
+      store = false;
+      lang = cfg.locale;
       placeFab(next, cfg.position);
       panel?.place(cfg.position);
       message = (T) => T.resetDone;
+      event = () => dispatchWidgetEvent('reset', { source });
       break;
     }
     default:
@@ -389,6 +387,10 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
 
   if (store) saveState(cfg.storageKey, next);
   applyState(next, cfg.textSizeMode);
+  // An empty style="" stays on <html> once its last custom property is
+  // removed; a fresh page has none. Read first: Chromium writes it lazily.
+  const html = document.documentElement;
+  if (html.getAttribute('style') === '') html.removeAttribute('style');
   panel?.update(next, message, lang);
   event?.();
   dispatchWidgetEvent('stateChange', { state: next, source });

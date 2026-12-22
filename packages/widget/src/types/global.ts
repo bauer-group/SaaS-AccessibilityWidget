@@ -36,8 +36,14 @@ export interface AccessibilityWidgetApi {
   open(opts?: WidgetOpenOptions): Promise<void>;
   /** Close the panel; focus returns to its trigger only from inside the panel. */
   close(): void;
-  /** Clear the stored settings and reload the page. */
-  reset(): void;
+  /**
+   * Reset every setting in place, as the panel's reset button does: the
+   * stored settings are cleared and the page returns to what a first visit
+   * shows (the host's `initialFeatures` included), read aloud stops, the
+   * button returns to its configured corner. No reload; loads the core like
+   * `set()`.
+   */
+  reset(): Promise<void>;
   /**
    * Turn a feature on or off (`set('fontSize', true)`), or set `contrastMode`,
    * `fontSizeLevel`, `lineHeightLevel`, `letterSpacingLevel`,
@@ -60,8 +66,8 @@ export interface AccessibilityWidgetApi {
   /**
    * Mount the widget again after `destroy()`, with the settings stored by
    * then. Idempotent: while the widget is mounted it changes nothing.
-   * `open()`, `set()`, `applyProfile()`, `setLocale()` and `setPosition()`
-   * mount it too.
+   * `open()`, `set()`, `applyProfile()`, `setLocale()`, `setPosition()` and
+   * `reset()` mount it too.
    */
   mount(): void;
   /**

@@ -1059,18 +1059,26 @@ describe('FAB drag (config.draggableFab)', () => {
     expect(JSON.parse(localStorage.getItem('accessibility-widget')!).fabCorner).toBeUndefined();
   });
 
-  it('reset() also forgets the dragged panel position', async () => {
-    await bootLoader();
+  // ARCH-07: reset() goes through the core and resets in place.
+  it('reset() clears the settings and the dragged panel position without a reload', async () => {
+    await bootLoader(undefined, savedByCore({ grayscale: true }));
+    expect(document.documentElement.hasAttribute('data-aw-grayscale')).toBe(true);
     localStorage.setItem('accessibility-widget-pos', JSON.stringify({ x: 1, y: 2 }));
     const reload = vi.fn();
     vi.spyOn(window, 'location', 'get').mockReturnValue({ reload } as unknown as Location);
+    const resets: unknown[] = [];
+    const off = window.AccessibilityWidget!.on('reset', (d) => resets.push(d));
     try {
-      window.AccessibilityWidget!.reset();
+      await withCore(() => window.AccessibilityWidget!.reset());
     } finally {
+      off();
       vi.restoreAllMocks();
     }
-    expect(reload).toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+    expect(resets).toEqual([{ source: 'api' }]);
+    expect(localStorage.getItem('accessibility-widget')).toBeNull();
     expect(localStorage.getItem('accessibility-widget-pos')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-aw-grayscale')).toBe(false);
   });
 
   it('setPosition() with non-finite coords is a no-op (silently rejected)', async () => {

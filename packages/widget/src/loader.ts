@@ -892,15 +892,16 @@ const publicApi: AccessibilityWidgetApi = {
   close(): void {
     window.AccessibilityWidgetCore?.close();
   },
-  reset(): void {
-    try {
-      localStorage.removeItem(cfg.storageKey);
-      // The dragged panel position too (A11Y-11).
-      localStorage.removeItem(cfg.storageKey + '-pos');
-    } catch (err) {
-      warn('loader.reset clear failed', err);
-    }
-    location.reload();
+  /**
+   * Reset every setting in place, as the panel's reset button does
+   * (ARCH-07): the core clears the stored settings and returns the page to
+   * what a first visit shows. No reload.
+   */
+  reset(): Promise<void> {
+    mount();
+    return loadCore().then((c) => {
+      if (mounted) c.reset();
+    });
   },
   set(id: string, value: unknown): Promise<void> {
     mount();
