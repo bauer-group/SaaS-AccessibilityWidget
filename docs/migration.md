@@ -37,7 +37,7 @@ What to do, in short; the sections below explain each point.
 
 **Optional**
 
-- `textSizeMode: 'rem'` if text size offsets overlays that your scripts place (1.7); the prepaint script for settings before first paint (1.7); `init()` from the ESM entry for bundled apps (1.7); `destroy()` and `mount()` for single-page apps (1.7, [spa.md](./spa.md)); `disabledFeatures` for the new tiles `textSpacing` (1.6) and `hideImages` (1.7) if you do not want them.
+- `textSizeMode: 'rem'` if text size offsets overlays that your scripts place (1.7); the prepaint script for settings before first paint (1.7); `init()` from the ESM entry for bundled apps (1.7); `destroy()` and `mount()` for single-page apps (1.7, [spa.md](./spa.md)); `disabledFeatures` for the new tiles `textSpacing` (1.6), `hideImages`, `saturation` and `textAlign` (1.7) if you do not want them.
 
 ## Planned for 2.0
 
@@ -64,7 +64,7 @@ The loader now resolves both as the core always did: `storageKey` trimmed, a bla
 
 ### `primaryColor` applies only when it is a colour
 
-`primaryColor` reaches the button as a CSS custom property. The loader used to set any value, and a custom property accepts almost anything: `url(…)` made the browser fetch an image, a word such as `notacolor` left the button transparent. Loader and core now use the value only when the browser parses it as a colour; anything else is ignored and the default `#0058a3` applies (with `debug: true`, the core logs a warning). If your button shows the default colour after the update, your value was no colour: see [theming.md](./theming.md#primarycolor).
+`primaryColor` reaches the button as a CSS custom property. The loader used to set any value, and a custom property accepts almost anything: `url(…)` made the browser fetch an image, a word such as `notacolor` left the button transparent. Loader and core now use the value only when it is a plain colour that the browser parses as one; anything else, including values built with `var()`, `env()`, `attr()` or `if()` and CSS escapes, is ignored and the default `#0058a3` applies (with `debug: true`, the core logs a warning). If your button shows the default colour after the update, your value was no colour: see [theming.md](./theming.md#primarycolor).
 
 ### Optional prepaint script
 
@@ -95,6 +95,14 @@ The panel now covers every official EU language: Bulgarian, Croatian, Danish, Es
 ### Hide images setting
 
 New setting with its own tile after "Pause animations", feature ID `hideImages`: images (`<img>`, also in `<picture>`, and elements with `role="img"`) turn transparent and CSS background images are removed, on the whole page except the widget's own UI. The layout does not move, and text alternatives stay available to screen readers. The ID is additive: a stored state without it reads it as off, and `initialFeatures` and `disabledFeatures` accept it. To keep the tile out of the panel, set `disabledFeatures: ['hideImages']`.
+
+### Saturation setting
+
+New setting with its own tile after "Grayscale", feature ID `saturation` with the level `saturationLevel`: a stepper lowers the page's colour saturation to 0.5 or raises it to 2; 1, the middle, is off. It is a step of the colour filter chain, so it combines with the contrast modes and inversion, and grayscale still removes all colour. The ID and the level are additive: a stored state without them reads off and 1, and `initialFeatures`, `disabledFeatures` and `set('saturationLevel', …)` accept them. To keep the tile out of the panel, set `disabledFeatures: ['saturation']`.
+
+### "Align text left" setting
+
+New setting with its own tile after "Text spacing", feature ID `textAlign`: paragraphs, list items, quotes, captions and headings start at the start of each line instead of being justified or centred (WCAG 1.4.8); on right-to-left pages that is the right edge, and the tile reads "Align text right". Table cells keep their alignment, and text placed directly in a `<div>` keeps the page's. The ID is additive: a stored state without it reads it as off. To keep the tile out of the panel, set `disabledFeatures: ['textAlign']`.
 
 ### The panel is non-modal
 
@@ -237,7 +245,7 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 
 **Optional**
 
-- `textSizeMode: 'rem'`, wenn die Textgröße Overlays versetzt, die deine Skripte platzieren (1.7); das Prepaint-Skript für Einstellungen vor dem ersten Paint (1.7); `init()` aus dem ESM-Einstieg für gebündelte Apps (1.7); `destroy()` und `mount()` für Single-Page-Apps (1.7, [spa.md](./spa.md#-deutsch)); `disabledFeatures` für die neuen Kacheln `textSpacing` (1.6) und `hideImages` (1.7), wenn du sie nicht willst.
+- `textSizeMode: 'rem'`, wenn die Textgröße Overlays versetzt, die deine Skripte platzieren (1.7); das Prepaint-Skript für Einstellungen vor dem ersten Paint (1.7); `init()` aus dem ESM-Einstieg für gebündelte Apps (1.7); `destroy()` und `mount()` für Single-Page-Apps (1.7, [spa.md](./spa.md#-deutsch)); `disabledFeatures` für die neuen Kacheln `textSpacing` (1.6), `hideImages`, `saturation` und `textAlign` (1.7), wenn du sie nicht willst.
 
 ### Geplant für 2.0
 
@@ -264,7 +272,7 @@ Der Loader löst beide nun auf, wie es der Core schon immer tat: `storageKey` ge
 
 #### `primaryColor` greift nur, wenn es eine Farbe ist
 
-`primaryColor` erreicht den Button als CSS-Custom-Property. Der Loader setzte bisher jeden Wert, und eine Custom Property nimmt fast alles an: `url(…)` ließ den Browser ein Bild laden, ein Wort wie `notacolor` machte den Button durchsichtig. Loader und Core verwenden den Wert jetzt nur, wenn der Browser ihn als Farbe versteht; alles andere wird ignoriert, und der Standard `#0058a3` greift (mit `debug: true` schreibt der Core eine Warnung). Zeigt dein Button nach dem Update die Standardfarbe, war dein Wert keine Farbe: siehe [theming.md](./theming.md#primarycolor-1).
+`primaryColor` erreicht den Button als CSS-Custom-Property. Der Loader setzte bisher jeden Wert, und eine Custom Property nimmt fast alles an: `url(…)` ließ den Browser ein Bild laden, ein Wort wie `notacolor` machte den Button durchsichtig. Loader und Core verwenden den Wert jetzt nur, wenn er eine schlichte Farbe ist, die der Browser als solche versteht; alles andere, auch Werte mit `var()`, `env()`, `attr()` oder `if()` und CSS-Escapes, wird ignoriert, und der Standard `#0058a3` greift (mit `debug: true` schreibt der Core eine Warnung). Zeigt dein Button nach dem Update die Standardfarbe, war dein Wert keine Farbe: siehe [theming.md](./theming.md#primarycolor-1).
 
 #### Optionales Prepaint-Skript
 
@@ -295,6 +303,14 @@ Das Panel deckt jetzt alle EU-Amtssprachen ab: Bulgarisch, Kroatisch, Dänisch, 
 #### Einstellung „Bilder ausblenden“
 
 Neue Einstellung mit eigener Kachel nach „Animationen pausieren“, Feature-ID `hideImages`: Bilder (`<img>`, auch in `<picture>`, und Elemente mit `role="img"`) werden durchsichtig, und CSS-Hintergrundbilder entfallen, auf der ganzen Seite außer der Oberfläche des Widgets. Das Layout verschiebt sich nicht, und Textalternativen bleiben für Screenreader erhalten. Die ID ist additiv: Ein gespeicherter State ohne sie liest sie als aus, und `initialFeatures` und `disabledFeatures` akzeptieren sie. Um die Kachel aus dem Panel herauszuhalten, setze `disabledFeatures: ['hideImages']`.
+
+#### Einstellung „Sättigung“
+
+Neue Einstellung mit eigener Kachel nach „Graustufen“, Feature-ID `saturation` mit der Stufe `saturationLevel`: Ein Stepper senkt die Farbsättigung der Seite auf 0,5 oder hebt sie auf 2; 1, die Mitte, ist aus. Sie ist ein Glied der Farbfilter-Kette und wirkt daher zusammen mit den Kontrastmodi und der Invertierung; Graustufen nehmen weiterhin alle Farbe. ID und Stufe sind additiv: Ein gespeicherter State ohne sie liest aus und 1, und `initialFeatures`, `disabledFeatures` und `set('saturationLevel', …)` akzeptieren sie. Um die Kachel aus dem Panel herauszuhalten, setze `disabledFeatures: ['saturation']`.
+
+#### Einstellung „Text linksbündig“
+
+Neue Einstellung mit eigener Kachel nach „Textabstände“, Feature-ID `textAlign`: Absätze, Listenpunkte, Zitate, Beschriftungen und Überschriften beginnen am Zeilenanfang statt im Blocksatz oder zentriert (WCAG 1.4.8); auf Seiten von rechts nach links ist das der rechte Rand. Tabellenzellen behalten ihre Ausrichtung, und Text direkt in einem `<div>` behält die der Seite. Die ID ist additiv: Ein gespeicherter State ohne sie liest sie als aus. Um die Kachel aus dem Panel herauszuhalten, setze `disabledFeatures: ['textAlign']`.
 
 #### Das Panel ist nicht modal
 
