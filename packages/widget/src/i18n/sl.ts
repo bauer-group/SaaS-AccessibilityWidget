@@ -55,7 +55,7 @@ export const sl: Translation = {
     readingMask: 'Zatemni stran razen vodoravnega bralnega pasu.',
     readingGuide: 'Vodoravno ravnilo sledi miški.',
     tts: 'Na glas prebere izbrano besedilo ali stran v njenem jeziku.',
-    structureNav: 'Navede naslove in območja strani, na katera lahko skočite.',
+    structureNav: 'Navede naslove in mejnike strani, na katere lahko skočite.',
   },
   textAlignRight: 'Poravnaj besedilo desno',
   values: { off: 'Izkl.', on: 'Vkl.' },
@@ -89,5 +89,5 @@ export const sl: Translation = {
     form: 'Obrazec',
     search: 'Iskanje',
   },
-  structureNavEmpty: 'Na tej strani ni bilo najdenih naslovov ali območij.',
+  structureNavEmpty: 'Na tej strani ni bilo najdenih naslovov ali mejnikov.',
 };

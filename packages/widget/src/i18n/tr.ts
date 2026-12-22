@@ -55,7 +55,7 @@ export const tr: Translation = {
     readingMask: 'Yatay bir okuma şeridi dışında sayfayı karartır.',
     readingGuide: 'Yatay bir kılavuz çubuğu fareyi takip eder.',
     tts: 'Seçili metni veya sayfayı kendi dilinde sesli okur.',
-    structureNav: 'Atlanabilecek başlıkları ve yer işaretlerini listeler.',
+    structureNav: 'Atlanabilecek başlıkları ve sınır imlerini listeler.',
   },
   textAlignRight: 'Metni sağa hizala',
   values: { off: 'Kapalı', on: 'Açık' },
@@ -89,5 +89,5 @@ export const tr: Translation = {
     form: 'Form',
     search: 'Arama',
   },
-  structureNavEmpty: 'Bu sayfada başlık veya yer işareti bulunamadı.',
+  structureNavEmpty: 'Bu sayfada başlık veya sınır imi bulunamadı.',
 };

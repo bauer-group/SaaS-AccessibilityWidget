@@ -53,9 +53,9 @@ export const et: Translation = {
     bigCursor: 'Asendab kursori suurema versiooniga.',
     focusOutline: 'Joonistab fookuses oleva elemendi ümber paksu raami.',
     readingMask: 'Tumendab lehe, välja arvatud horisontaalse lugemisriba.',
-    readingGuide: 'Horisontaalne juhtriba järgib hiirt.',
+    readingGuide: 'Horisontaalne lugemisjoonlaud järgib hiirt.',
     tts: 'Loeb valitud teksti või lehe ette selle keeles.',
-    structureNav: 'Loetleb pealkirjad ja lehe piirkonnad, kuhu saab liikuda.',
+    structureNav: 'Loetleb lehe pealkirjad ja orientiirid, kuhu saab liikuda.',
   },
   textAlignRight: 'Joonda tekst paremale',
   values: { off: 'Väljas', on: 'Sees' },
@@ -89,5 +89,5 @@ export const et: Translation = {
     form: 'Vorm',
     search: 'Otsing',
   },
-  structureNavEmpty: 'Sellelt lehelt ei leitud pealkirju ega piirkondi.',
+  structureNavEmpty: 'Sellelt lehelt ei leitud pealkirju ega orientiire.',
 };
