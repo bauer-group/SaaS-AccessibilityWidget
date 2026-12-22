@@ -86,6 +86,7 @@ In-depth guides live in [`docs/`](./docs/):
 - [**Usage**](./docs/usage.md) — CDN (preferred) and npm / self-hosted
 - [**Versioning**](./docs/versioning.md) — the immutable/floating CDN path scheme + SRI
 - [**Configuration**](./docs/configuration.md) — `window.AccessibilityWidgetConfig` + the runtime API
+- [**Theming**](./docs/theming.md) — `primaryColor`, dark pages, forced colours, z-index and the top layer; which styling hooks are public
 - [**Single-page apps**](./docs/spa.md) — React, Vue, Next.js, Nuxt, Astro, Turbo and htmx without a framework package; `destroy()` and view transitions
 - [**Privacy**](./docs/privacy.md) — what is stored and transmitted, plus a model text for your privacy policy
 - [**CSP**](./docs/csp.md) — Content Security Policy and Trusted Types recipes (nonce, hash, self-hosted)
@@ -263,6 +264,7 @@ Ausführliche Guides liegen in [`docs/`](./docs/):
 - [**Usage**](./docs/usage.md) — CDN (bevorzugt) und npm / Self-Hosted
 - [**Versioning**](./docs/versioning.md) — das Schema unveränderlicher/gleitender CDN-Pfade + SRI
 - [**Configuration**](./docs/configuration.md) — `window.AccessibilityWidgetConfig` + die Runtime-API
+- [**Theming**](./docs/theming.md#-deutsch) — `primaryColor`, dunkle Seiten, Forced Colors, z-index und Top Layer; welche Styling-Hooks öffentlich sind
 - [**Single-Page-Apps**](./docs/spa.md#-deutsch) — React, Vue, Next.js, Nuxt, Astro, Turbo und htmx ohne Framework-Paket; `destroy()` und View Transitions
 - [**Privacy**](./docs/privacy.md#-deutsch) — was gespeichert und übertragen wird, plus Mustertext für die Datenschutzerklärung
 - [**CSP**](./docs/csp.md#-deutsch) — Rezepte für Content Security Policy und Trusted Types (Nonce, Hash, Self-Hosted)

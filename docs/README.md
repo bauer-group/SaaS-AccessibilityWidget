@@ -20,6 +20,7 @@ The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors
 | [usage.md](./usage.md)                                                       | Embedding the widget — **CDN (preferred)** or npm / self-hosted                           |
 | [versioning.md](./versioning.md)                                             | Versioning, the immutable/floating CDN path scheme, SRI                                   |
 | [configuration.md](./configuration.md)                                       | `window.AccessibilityWidgetConfig` + the runtime API                                      |
+| [theming.md](./theming.md)                                                   | `primaryColor`, dark pages, forced colours, z-index and the top layer; what is public     |
 | [spa.md](./spa.md)                                                           | Single-page apps: React, Vue, Next.js, Nuxt, Astro, Turbo, htmx, view transitions         |
 | [privacy.md](./privacy.md)                                                   | What is stored / transmitted, TTS voices, privacy-policy model text                       |
 | [csp.md](./csp.md)                                                           | Content Security Policy + Trusted Types recipes                                           |
@@ -70,6 +71,7 @@ Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besuche
 | [usage.md](./usage.md)                                                       | Einbinden des Widgets — **CDN (bevorzugt)** oder npm / Self-Hosted                       |
 | [versioning.md](./versioning.md)                                             | Versionierung, das Schema unveränderlicher/gleitender CDN-Pfade, SRI                     |
 | [configuration.md](./configuration.md)                                       | `window.AccessibilityWidgetConfig` + die Runtime-API                                     |
+| [theming.md](./theming.md#-deutsch)                                          | `primaryColor`, dunkle Seiten, Forced Colors, z-index und Top Layer; was öffentlich ist  |
 | [spa.md](./spa.md#-deutsch)                                                  | Single-Page-Apps: React, Vue, Next.js, Nuxt, Astro, Turbo, htmx, View Transitions        |
 | [privacy.md](./privacy.md#-deutsch)                                          | Was gespeichert / übertragen wird, TTS-Stimmen, Mustertext Datenschutzerklärung          |
 | [csp.md](./csp.md#-deutsch)                                                  | Rezepte für Content Security Policy + Trusted Types                                      |
