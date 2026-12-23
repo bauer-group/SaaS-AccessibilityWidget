@@ -384,8 +384,8 @@ describe('the panel while a pack loads', () => {
   it('says a status at once while a pack loads, and no older reset after it', async () => {
     // A visitor's German, French configured: the reset loads the fr pack
     // and holds its confirmation. A switch turned on meanwhile is said at
-    // once, in German; the arriving pack said the stale "Réglages
-    // réinitialisés." after it, as if the switch were undone.
+    // once, in German, and the pack then names its language; it said the
+    // stale "Réglages réinitialisés." last, as if the switch were undone.
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
     localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
     const net = stubFetch();
@@ -404,7 +404,7 @@ describe('the panel while a pack loads', () => {
     await settle();
     expect(root.lang).toBe('fr');
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+    expect(live()).toBe('Français');
   });
 
   it('says every stepper press at once while a pack loads', async () => {
@@ -421,54 +421,96 @@ describe('the panel while a pack loads', () => {
     expect(first).toMatch(/^Font size/);
     plus.click();
     await new Promise((resolve) => setTimeout(resolve, 150));
-    const second = live();
-    expect(second).toMatch(/^Font size/);
-    expect(second).not.toBe(first);
-
-    net.respond(pack('fr'));
-    await settle();
-    expect(root.lang).toBe('fr');
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(second);
-  });
-
-  it('confirms a reset made while the pack of the language it keeps still loads', async () => {
-    // French configured and shown, its pack still loading: the reset keeps
-    // the language and is said at once in English, the language shown; the
-    // arriving pack said "Français" over it.
-    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
-    const net = stubFetch();
-    const { root } = open('fr');
-    core().reset();
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.en.resetDone);
-    net.respond(pack('fr'));
-    await settle();
-    expect(root.lang).toBe('fr');
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.en.resetDone);
-  });
-
-  it('drops a held reset message when another tab changes the settings', async () => {
-    // Said once the pack came, the reset's confirmation contradicted the
-    // switch another tab had turned on meanwhile (PLAT-11).
-    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
-    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
-    const net = stubFetch();
-    core().open({});
-    const root = ui().getElementById('aw-panel')!;
-    core().reset();
-    localStorage.setItem(STORAGE, JSON.stringify({ features: { grayscale: true } }));
-    core().sync();
-    expect(root.querySelector('[data-feature="grayscale"]')?.getAttribute('aria-checked')).toBe(
-      'true',
-    );
+    expect(live()).toMatch(/^Font size/);
+    expect(live()).not.toBe(first);
 
     net.respond(pack('fr'));
     await settle();
     expect(root.lang).toBe('fr');
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(live()).toBe('Français');
+  });
+
+  it('writes a status the pack overtakes in its strings, under no language name', async () => {
+    // A pack arriving within announce()'s delay switched the panel's lang
+    // under a status still put in the old language's words; or it said
+    // the language's name over the status (ARCH-04).
+    const net = stubFetch();
+    const handle = open('de');
+    handle.setLocale('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Wird geladen …');
+    handle.root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    net.respond(pack('fr'));
+    await settle();
+    expect(handle.root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.features.grayscale);
+  });
+
+  it('confirms a reset that follows a status within the delay, not the status', async () => {
+    // The status waited in announce()'s delay, and the reset, back to a
+    // language in memory, applied at once: its confirmation was dropped
+    // and the status, which the reset had undone, was written instead.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'de' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'en' }));
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    expect(root.lang).toBe('en');
+    root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    core().reset();
+    expect(root.lang).toBe('de');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.de.resetDone);
+  });
+
+  it('confirms a reset made while the pack of the language it keeps still loads', async () => {
+    // French configured and shown, its pack still loading: the reset keeps
+    // the language, and the pack, arriving within announce()'s delay, said
+    // "Français" over its confirmation.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const { root } = open('fr');
+    core().reset();
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
+  it('keeps a held reset message when the host sets the configured language meanwhile', async () => {
+    // An update without a message, here setLocale() of the language the
+    // panel already loads, dropped the reset's confirmation for the
+    // language's name.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
+    const net = stubFetch();
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    core().reset();
+    void core().setLocale('fr');
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
+  it('says English when the pack fails after a status was said', async () => {
+    // A status said while the pack loaded silenced its arrival, also the
+    // fall back to English after a failed load.
+    const net = stubFetch();
+    const handle = open('de');
+    handle.setLocale('fr');
+    handle.root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+    net.fail();
+    await settle();
+    expect(handle.root.lang).toBe('en');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('English');
   });
 
   it('renders nothing after it was closed', async () => {

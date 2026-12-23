@@ -153,9 +153,10 @@ export interface PanelHandle {
    * another tab stored (PLAT-11) — and re-sync every control in place, the
    * corner too, and the language when it changed or `lang` names one. The
    * panel keeps no older copy, so its next action builds on this change
-   * instead of reverting it. `message` yields the status to announce, at
-   * once in the language shown; without it nothing is announced, and a
-   * message held for a loading pack is dropped. Stores nothing.
+   * instead of reverting it. `message` yields the status to announce: at
+   * once, in place of a message held for a loading pack, or, with a switch
+   * of the language, once its strings show. Without it only a switch of
+   * the language is announced, by its name. Stores nothing.
    */
   update(next: WidgetState, message?: Message, lang?: Locale): void;
   /** Put the panel next to the FAB in `corner`, forgetting where it was dragged (A11Y-11). */
@@ -222,9 +223,10 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   let state = ctx.state;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
   // The message of an action that switched the language, said once its
-  // strings show (showLocale()); null once a status was said meanwhile, so
-  // that the arriving strings say nothing over it.
-  let said: Message | null | undefined;
+  // strings show (showLocale()).
+  let said: Message | undefined;
+  // What announce() writes next.
+  let pending: Message | string | undefined;
   // showLocale() calls so far: a pack that arrives applies only for the
   // latest (a locale changes only through it).
   let shows = 0;
@@ -818,13 +820,17 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     for (const apply of syncs) apply();
   }
 
-  function announce(text: string): void {
+  function announce(text: Message | string): void {
     // Clear now, write on a later task: setting the same text twice in a row
-    // ("Grayscale", "Grayscale") is otherwise no change and stays silent.
+    // ("Grayscale", "Grayscale") is otherwise no change and stays silent. A
+    // message is put in words then, in the strings that show by that time,
+    // so a pack arriving meanwhile gets its text in the panel's language.
     liveEl.textContent = '';
     clearTimeout(liveTimer);
+    pending = text;
     liveTimer = setTimeout(() => {
-      liveEl.textContent = text;
+      liveEl.textContent = typeof text == 'string' ? text : text(T, shownLang());
+      pending = undefined;
     }, 100);
   }
 
@@ -1060,9 +1066,10 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     sync();
     // The action's message in place of the language's name: a pack that
     // arrived within announce()'s delay replaced "Settings reset." with
-    // "Français" (ARCH-04, WCAG 4.1.3). Nothing over a status said while
-    // the pack loaded.
-    if (said !== null) announce(said ? said(T, shownLang()) : LANGUAGE_NAMES[shownLang()]);
+    // "Français" (ARCH-04, WCAG 4.1.3). No language's name while a status
+    // still waits to be written: it is written in these strings. A held
+    // message came after that status (a status drops it), so it wins.
+    if (said || typeof pending != 'function') announce(said || LANGUAGE_NAMES[shownLang()]);
     said = undefined;
   }
 
@@ -1089,13 +1096,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         locale = lang;
         said = message;
         showLocale();
-      } else {
-        if (message) announce(message(T, shownLang()));
-        // While a pack loads, the arriving strings say nothing over a status
-        // said meanwhile, and a change from another tab (no message) drops
-        // a held message it can have made untrue: said last, a reset's
-        // message contradicted the controls.
-        if (mainView.hasAttribute('aria-busy')) said = message && null;
+      } else if (message) {
+        // At once, also while a pack loads, and in place of a message held
+        // for it: said after this one, a reset's message read as if this
+        // change were undone.
+        said = undefined;
+        announce(message);
       }
     },
     place,
