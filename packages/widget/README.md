@@ -14,7 +14,7 @@
 ```html
 <!-- Latest within a major — auto patch/minor updates (no SRI pin): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -24,17 +24,19 @@ That's enough in 95 % of cases. The widget auto-detects the language, renders th
 For production, **pin an immutable version** and secure it with Subresource Integrity:
 
 ```html
-<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Placeholders: replace 2.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`); the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes.
+The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`); the floating [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) always names the current version and its hashes.
+
+`…/v2/…` and npm `^2` follow the current major, 2.x; `…/v1/…` stays on the last 1.x release. Upgrading from 1.x: [docs/migration.md](../../docs/migration.md#upgrading-from-1x-to-20).
 
 The deferred loader applies a returning visitor's stored settings once the page is parsed. To apply them before first paint, add the optional prepaint script synchronously in `<head>`; it blocks rendering, so weigh it first: [docs/usage.md](../../docs/usage.md#3-settings-before-first-paint-optional-prepaint-script).
 
@@ -348,7 +350,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ```html
 <!-- Neueste Version eines Majors — automatische Patch/Minor-Updates (ohne SRI): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -358,17 +360,19 @@ Das reicht in 95 % der Fälle. Das Widget erkennt die Sprache automatisch, rende
 Für Produktion eine **unveränderliche Version pinnen** und per Subresource Integrity absichern:
 
 ```html
-<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Platzhalter: 2.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`); die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes.
+Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`); die gleitende [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) nennt stets die aktuelle Version samt Hashes.
+
+`…/v2/…` und npm `^2` folgen dem aktuellen Major, 2.x; `…/v1/…` bleibt auf dem letzten Release von 1.x. Update von 1.x: [docs/migration.md](../../docs/migration.md#update-von-1x-auf-20).
 
 Der deferred Loader wendet die gespeicherten Einstellungen wiederkehrender Besucher:innen an, sobald die Seite geparst ist. Um sie vor dem ersten Paint anzuwenden, binde das optionale Prepaint-Skript synchron im `<head>` ein; es blockiert das Rendern, also vorher abwägen: [docs/usage.md](../../docs/usage.md#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript).
 

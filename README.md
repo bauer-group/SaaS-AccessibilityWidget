@@ -59,7 +59,7 @@ What the widget leaves out on purpose, and why:
 ```html
 <!-- Latest within a major — auto-applies patch/minor updates (no SRI pin): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -67,17 +67,21 @@ What the widget leaves out on purpose, and why:
 For production, **pin an immutable version** and verify it with Subresource Integrity:
 
 ```html
-<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Placeholders: replace 2.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-The immutable `…/<version>/…` paths never change (safe to pin SRI); the floating `…/v<major>/…` alias always serves the latest release in that major. SRI hashes for each release are published at `…/<version>/integrity.json`; the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes. For optional configuration (pre-selected locale, branding, feature-gating, statement URL, draggable FAB, …) see the [full config reference](./packages/widget/README.md#vollständige-config-referenz) in the widget package README.
+The immutable `…/<version>/…` paths never change (safe to pin SRI); the floating `…/v<major>/…` alias always serves the latest release in that major. SRI hashes for each release are published at `…/<version>/integrity.json`; the floating [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) always names the current version and its hashes.
+
+**Versions:** 2.x is the current major — `…/v2/…` on the CDN, `@bauer-group/accessibility-widget@^2` on npm ([usage](./docs/usage.md#2-npm--self-hosted)). `…/v1/…` stays on the last 1.x release, which gets no new features ([SECURITY.md](./SECURITY.md#supported-versions)); coming from 1.x, see the [migration guide](./docs/migration.md#upgrading-from-1x-to-20). Pinning an immutable `…/<x.y.z>/…` path with its SRI hash is the stable way: its bytes never change.
+
+For optional configuration (pre-selected locale, branding, feature-gating, statement URL, draggable FAB, …) see the [full config reference](./packages/widget/README.md#vollständige-config-referenz) in the widget package README.
 
 ## Documentation
 
@@ -94,7 +98,7 @@ In-depth guides live in [`docs/`](./docs/):
 - [**Accessibility Conformance Report**](./docs/acr.md) — EN 301 549 / WCAG 2.2 conformance of the widget's own UI (VPAT 2.5 EU format); not a statement about your site
 - [**FAQ**](./docs/faq.md#english) — does the widget make a site BFSG-conformant (no), privacy, CSP, single-page apps, self-hosting, translations
 - [**Authoring integrations**](./docs/authoring-integrations.md) — the contract for building a wrapper / plugin
-- [**Migration**](./docs/migration.md) — what to check when upgrading from 1.4 or later, and the changes planned for 2.0
+- [**Migration**](./docs/migration.md) — upgrading from 1.x to 2.0 (every breaking change with the code before and after), and from 1.4 or later
 
 ## Repository layout
 
@@ -138,7 +142,7 @@ window.AccessibilityWidgetConfig = {
 // API — imperative, after the script has loaded
 await AccessibilityWidget.applyProfile('easierToSee');
 await AccessibilityWidget.setLocale('ja');
-AccessibilityWidget.setPosition({ x: 40, y: 200 });
+await AccessibilityWidget.setPosition({ x: 40, y: 200 });
 AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // keep it local
 ```
 
@@ -239,7 +243,7 @@ Was das Widget bewusst nicht tut, und warum:
 ```html
 <!-- Neueste Version eines Majors — automatische Patch/Minor-Updates (ohne SRI): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -247,17 +251,21 @@ Was das Widget bewusst nicht tut, und warum:
 Für Produktion eine **unveränderliche Version pinnen** und per Subresource Integrity verifizieren:
 
 ```html
-<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Platzhalter: 2.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Die unveränderlichen `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der gleitende `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release werden unter `…/<version>/integrity.json` veröffentlicht; die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes. Für die optionale Konfiguration (vorausgewählte Locale, Branding, Feature-Gating, Statement-URL, verschiebbarer FAB, …) siehe die [vollständige Config-Referenz](./packages/widget/README.md#vollständige-config-referenz) im README des Widget-Pakets.
+Die unveränderlichen `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der gleitende `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release werden unter `…/<version>/integrity.json` veröffentlicht; die gleitende [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) nennt stets die aktuelle Version samt Hashes.
+
+**Versionen:** 2.x ist das aktuelle Major — `…/v2/…` auf dem CDN, `@bauer-group/accessibility-widget@^2` auf npm ([Usage](./docs/usage.md#2-npm--self-hosted-1)). `…/v1/…` bleibt auf dem letzten Release von 1.x, das keine neuen Features mehr bekommt ([SECURITY.md](./SECURITY.md#unterstützte-versionen)); wer von 1.x kommt, siehe den [Migrationsleitfaden](./docs/migration.md#update-von-1x-auf-20). Ein unveränderlicher `…/<x.y.z>/…`-Pfad mit seinem SRI-Hash ist der stabile Weg: Seine Bytes ändern sich nie.
+
+Für die optionale Konfiguration (vorausgewählte Locale, Branding, Feature-Gating, Statement-URL, verschiebbarer FAB, …) siehe die [vollständige Config-Referenz](./packages/widget/README.md#vollständige-config-referenz) im README des Widget-Pakets.
 
 ### Dokumentation
 
@@ -274,7 +282,7 @@ Ausführliche Guides liegen in [`docs/`](./docs/):
 - [**Konformitätsbericht (ACR)**](./docs/acr.md#-deutsch) — EN-301-549-/WCAG-2.2-Konformität der Widget-Oberfläche (VPAT-2.5-EU-Format); keine Aussage über Ihre Website
 - [**FAQ**](./docs/faq.md) — macht das Widget eine Website BFSG-konform (nein), Datenschutz, CSP, Single-Page-Apps, Self-Hosting, Übersetzungen
 - [**Authoring integrations**](./docs/authoring-integrations.md) — der Vertrag zum Bau eines Wrappers / Plugins
-- [**Migration**](./docs/migration.md#-deutsch) — was beim Update ab 1.4 zu prüfen ist, und die für 2.0 geplanten Änderungen
+- [**Migration**](./docs/migration.md#-deutsch) — Update von 1.x auf 2.0 (jeder Breaking Change mit dem Code vorher und nachher) und ab 1.4
 
 ### Repository-Aufbau
 
@@ -318,7 +326,7 @@ window.AccessibilityWidgetConfig = {
 // API — imperativ, nachdem das Script geladen ist
 await AccessibilityWidget.applyProfile('easierToSee');
 await AccessibilityWidget.setLocale('ja');
-AccessibilityWidget.setPosition({ x: 40, y: 200 });
+await AccessibilityWidget.setPosition({ x: 40, y: 200 });
 AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // lokal halten
 ```
 

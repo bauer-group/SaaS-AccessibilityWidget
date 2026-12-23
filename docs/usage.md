@@ -14,12 +14,14 @@ There are two ways to add the widget to a page. **The CDN is the preferred path.
 
 ```html
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
 
 The `v<major>` alias always serves the latest release of that major (automatic patch/minor updates). The lightweight loader detects the language, renders the floating action button (FAB) in the bottom-right corner, and lazy-loads the core, which carries the panel's CSS, only when the user opens the panel — from the **immutable** `…/<version>/…` directory of its own release, checked against the SRI hash baked into the loader. A loader still cached from an older release therefore always pairs with its own core.
+
+`v2` is the current major. `…/v1/…` keeps serving the last 1.x release and never switches to 2.x by itself; move to `v2` with the [migration guide](./migration.md#upgrading-from-1x-to-20). Pinning an immutable `…/<x.y.z>/…` path (below) is the stable way: its bytes never change.
 
 Button, panel and reading aids live in a shadow root, under one element `<accessibility-widget-root>` at the end of `<body>` (since 2.0): the CSS of your page does not change them, and theirs does not leak into your page. Style the widget through the config fields in [theming.md](./theming.md#public-theming-api).
 
@@ -28,17 +30,17 @@ Button, panel and reading aids live in a shadow root, under one element `<access
 For production, **pin an immutable version** and protect it with Subresource Integrity:
 
 ```html
-<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Placeholders: replace 2.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json`; the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes. **Important:** only pin SRI against an **immutable** `…/<version>/…` URL — see [versioning.md](./versioning.md).
+Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json`; the floating [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) always names the current version and its hashes. **Important:** only pin SRI against an **immutable** `…/<version>/…` URL — see [versioning.md](./versioning.md).
 
 > The loader fetches the core from the **same** `…/<version>/…` directory it was loaded from and verifies it against the SRI hash baked into it at build time, so a pinned loader implies a pinned core, and with it the widget CSS the core carries — no extra config needed. `coreIntegrity` (see [configuration.md](./configuration.md)) overrides the baked hash.
 
@@ -47,10 +49,10 @@ Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json
 For build pipelines with their own asset hosting, or a strict CSP that forbids external scripts:
 
 ```bash
-pnpm add @bauer-group/accessibility-widget
+pnpm add @bauer-group/accessibility-widget@^2
 ```
 
-The package ships the prebuilt bundles under `dist/` plus TypeScript types:
+`^2` follows the current major, 2.x; 1.x stays on npm at its last release. The package ships the prebuilt bundles under `dist/` plus TypeScript types:
 
 | Export                                               | File                                                                                                                         |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -129,12 +131,12 @@ The optional prepaint script closes that gap. Loaded **synchronously in `<head>`
 ```html
 <head>
   <!-- your AccessibilityWidgetConfig, if any, comes first -->
-  <script src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-prepaint.min.js"></script>
+  <script src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-prepaint.min.js"></script>
 </head>
 <body>
   …
   <script
-    src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+    src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
     defer
   ></script>
 </body>
@@ -143,11 +145,11 @@ The optional prepaint script closes that gap. Loaded **synchronously in `<head>`
 Production — both tags pinned to one immutable version with SRI:
 
 ```html
-<!-- Placeholders: replace 1.x.y with "version" and each sha384-… with the hash of that file from
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Placeholders: replace 2.x.y with "version" and each sha384-… with the hash of that file from
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <head>
   <script
-    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-prepaint.min.js"
+    src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-prepaint.min.js"
     integrity="sha384-…"
     crossorigin="anonymous"
   ></script>
@@ -155,7 +157,7 @@ Production — both tags pinned to one immutable version with SRI:
 <body>
   …
   <script
-    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+    src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
     integrity="sha384-…"
     crossorigin="anonymous"
     defer
@@ -163,7 +165,7 @@ Production — both tags pinned to one immutable version with SRI:
 </body>
 ```
 
-- **Both tags from one release.** The loader leaves the work to a prepaint script of its own version only. With another version (e.g. right after the `v1/` alias switched releases) it applies the settings again itself: still correct, only without the saving.
+- **Both tags from one release.** The loader leaves the work to a prepaint script of its own version only. With another version (e.g. right after the `v2/` alias switched releases) it applies the settings again itself: still correct, only without the saving.
 - **Config first.** The prepaint script reads `storageKey`, `initialFeatures` and `textSizeMode` from `window.AccessibilityWidgetConfig`; set it before the prepaint tag.
 - **With `textSizeMode: 'rem'`,** put the prepaint tag after the stylesheets that set the page's root font size (such as `html { font-size: 62.5% }`). The script reads that size when it runs; before those stylesheets it reads the browser's default, and enlarged text shows too large until the loader reads the size again once the page is parsed.
 - **Self-hosted:** copy `accessibility-widget-prepaint.min.js` (package export `@bauer-group/accessibility-widget/prepaint`) next to the loader and load it the same way.
@@ -189,12 +191,14 @@ Es gibt zwei Wege, das Widget in eine Seite einzubinden. **Das CDN ist der bevor
 
 ```html
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
 
 Der `v<major>`-Alias liefert stets das neueste Release dieses Majors (automatische Patch/Minor-Updates). Der leichtgewichtige Loader erkennt die Sprache, rendert den Floating Action Button (FAB) unten rechts und lädt den Core, der das CSS des Panels mitbringt, erst per Lazy-Load, wenn der User das Panel öffnet — aus dem **unveränderlichen** `…/<version>/…`-Verzeichnis seines eigenen Releases, geprüft gegen den in den Loader eingebackenen SRI-Hash. Ein noch aus einem älteren Release gecachter Loader passt dadurch immer zu seinem eigenen Core.
+
+`v2` ist das aktuelle Major. `…/v1/…` liefert weiter das letzte Release von 1.x und wechselt nie von selbst auf 2.x; wechsle mit dem [Migrationsleitfaden](./migration.md#update-von-1x-auf-20) auf `v2`. Ein unveränderlicher `…/<x.y.z>/…`-Pfad (unten) ist der stabile Weg: Seine Bytes ändern sich nie.
 
 Button, Panel und Lesehilfen liegen in einem Shadow Root, unter einem Element `<accessibility-widget-root>` am Ende von `<body>` (seit 2.0): Das CSS deiner Seite verändert sie nicht, und ihres wirkt nicht in deine Seite hinein. Gestalte das Widget über die Config-Felder in [theming.md](./theming.md#öffentliche-theming-api).
 
@@ -203,17 +207,17 @@ Button, Panel und Lesehilfen liegen in einem Shadow Root, unter einem Element `<
 Für Produktion eine **unveränderliche Version pinnen** und mit Subresource Integrity schützen:
 
 ```html
-<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Platzhalter: 2.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.json`; die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes. **Wichtig:** SRI nur gegen eine **unveränderliche** `…/<version>/…`-URL pinnen — siehe [versioning.md](./versioning.md).
+SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.json`; die gleitende [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) nennt stets die aktuelle Version samt Hashes. **Wichtig:** SRI nur gegen eine **unveränderliche** `…/<version>/…`-URL pinnen — siehe [versioning.md](./versioning.md).
 
 > Der Loader holt den Core aus **demselben** `…/<version>/…`-Verzeichnis, aus dem er geladen wurde, und prüft ihn gegen den beim Build eingebackenen SRI-Hash, sodass ein gepinnter Loader einen gepinnten Core impliziert und mit ihm das Widget-CSS, das der Core mitbringt — ohne zusätzliche Config. `coreIntegrity` (siehe [configuration.md](./configuration.md)) überschreibt den eingebackenen Hash.
 
@@ -222,10 +226,10 @@ SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.js
 Für Build-Pipelines mit eigenem Asset-Hosting oder eine strikte CSP, die externe Scripts verbietet:
 
 ```bash
-pnpm add @bauer-group/accessibility-widget
+pnpm add @bauer-group/accessibility-widget@^2
 ```
 
-Das Paket liefert die vorgebauten Bundles unter `dist/` plus TypeScript-Typen:
+`^2` folgt dem aktuellen Major, 2.x; 1.x bleibt auf npm bei seinem letzten Release. Das Paket liefert die vorgebauten Bundles unter `dist/` plus TypeScript-Typen:
 
 | Export                                               | Datei                                                                                                                                   |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -304,12 +308,12 @@ Das optionale Prepaint-Skript schließt diese Lücke. **Synchron im `<head>`** g
 ```html
 <head>
   <!-- deine AccessibilityWidgetConfig, falls vorhanden, kommt zuerst -->
-  <script src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-prepaint.min.js"></script>
+  <script src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-prepaint.min.js"></script>
 </head>
 <body>
   …
   <script
-    src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+    src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
     defer
   ></script>
 </body>
@@ -318,11 +322,11 @@ Das optionale Prepaint-Skript schließt diese Lücke. **Synchron im `<head>`** g
 Produktion — beide Tags auf eine unveränderliche Version gepinnt, mit SRI:
 
 ```html
-<!-- Platzhalter: 1.x.y durch "version" und jedes sha384-… durch den Hash der jeweiligen Datei ersetzen aus
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Platzhalter: 2.x.y durch "version" und jedes sha384-… durch den Hash der jeweiligen Datei ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <head>
   <script
-    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-prepaint.min.js"
+    src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-prepaint.min.js"
     integrity="sha384-…"
     crossorigin="anonymous"
   ></script>
@@ -330,7 +334,7 @@ Produktion — beide Tags auf eine unveränderliche Version gepinnt, mit SRI:
 <body>
   …
   <script
-    src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+    src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
     integrity="sha384-…"
     crossorigin="anonymous"
     defer
@@ -338,7 +342,7 @@ Produktion — beide Tags auf eine unveränderliche Version gepinnt, mit SRI:
 </body>
 ```
 
-- **Beide Tags aus einem Release.** Der Loader überlässt die Arbeit nur einem Prepaint-Skript seiner eigenen Version. Bei einer anderen Version (z. B. direkt nachdem der `v1/`-Alias das Release gewechselt hat) wendet er die Einstellungen selbst noch einmal an: weiterhin korrekt, nur ohne die Ersparnis.
+- **Beide Tags aus einem Release.** Der Loader überlässt die Arbeit nur einem Prepaint-Skript seiner eigenen Version. Bei einer anderen Version (z. B. direkt nachdem der `v2/`-Alias das Release gewechselt hat) wendet er die Einstellungen selbst noch einmal an: weiterhin korrekt, nur ohne die Ersparnis.
 - **Config zuerst.** Das Prepaint-Skript liest `storageKey`, `initialFeatures` und `textSizeMode` aus `window.AccessibilityWidgetConfig`; setze sie vor dem Prepaint-Tag.
 - **Mit `textSizeMode: 'rem'`** das Prepaint-Tag hinter die Stylesheets setzen, die die Root-Schriftgröße der Seite festlegen (etwa `html { font-size: 62.5% }`). Das Skript liest diese Größe, wenn es läuft; vor diesen Stylesheets liest es die Voreinstellung des Browsers, und vergrößerter Text erscheint zu groß, bis der Loader die Größe nach dem Parsen der Seite erneut liest.
 - **Self-Hosted:** `accessibility-widget-prepaint.min.js` (Paket-Export `@bauer-group/accessibility-widget/prepaint`) neben den Loader kopieren und genauso laden.

@@ -25,7 +25,7 @@ The widget works **with no configuration**. Optionally, the host controls it thr
   };
 </script>
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -137,7 +137,7 @@ Das Widget funktioniert **ohne Konfiguration**. Optional steuert die Host-Seite 
   };
 </script>
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```

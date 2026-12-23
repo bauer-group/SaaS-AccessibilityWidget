@@ -44,7 +44,7 @@ Content-Security-Policy:
   window.AccessibilityWidgetConfig = { primaryColor: '#0058a3' };
 </script>
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   nonce="{RANDOM}"
   defer
 ></script>
@@ -182,7 +182,7 @@ Content-Security-Policy:
   window.AccessibilityWidgetConfig = { primaryColor: '#0058a3' };
 </script>
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   nonce="{RANDOM}"
   defer
 ></script>

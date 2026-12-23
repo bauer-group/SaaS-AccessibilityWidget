@@ -19,7 +19,7 @@ Ready-made wrappers for React, Vue, Angular, Svelte, Next.js, Nuxt and Astro liv
 
 ## Load it once
 
-The examples use the floating `v1` alias. To pin an immutable version with Subresource Integrity, take the tag from [usage.md](./usage.md) instead.
+The examples use the floating `v2` alias. To pin an immutable version with Subresource Integrity, take the tag from [usage.md](./usage.md) instead.
 
 ### Vite, Create React App, Vue CLI and other client-only apps
 
@@ -30,7 +30,7 @@ Put the tags into `index.html`, as on any page:
   window.AccessibilityWidgetConfig = { statementUrl: '/accessibility' };
 </script>
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="aw-config" strategy="beforeInteractive">
           {`window.AccessibilityWidgetConfig = { statementUrl: '/accessibility' };`}
         </Script>
-        <Script src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js" />
+        <Script src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js" />
       </body>
     </html>
   );
@@ -71,7 +71,7 @@ export default defineNuxtConfig({
       script: [
         { innerHTML: "window.AccessibilityWidgetConfig = { statementUrl: '/accessibility' };" },
         {
-          src: 'https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js',
+          src: 'https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js',
           defer: true,
         },
       ],
@@ -98,7 +98,7 @@ import { ClientRouter } from 'astro:transitions';
     </script>
     <script
       is:inline
-      src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+      src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
       defer></script>
   </head>
   <body><slot /></body>
@@ -118,7 +118,7 @@ When you cannot edit the HTML, or want the widget on some views only, load it fr
 ```js
 // accessibility-widget.js
 const SRC =
-  'https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js';
+  'https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js';
 let loading;
 
 /**
@@ -238,7 +238,7 @@ Fertige Wrapper für React, Vue, Angular, Svelte, Next.js, Nuxt und Astro liegen
 
 ### Einmal laden
 
-Die Beispiele nutzen den gleitenden Alias `v1`. Um eine unveränderliche Version mit Subresource Integrity zu pinnen, stattdessen das Tag aus [usage.md](./usage.md#-deutsch) nehmen.
+Die Beispiele nutzen den gleitenden Alias `v2`. Um eine unveränderliche Version mit Subresource Integrity zu pinnen, stattdessen das Tag aus [usage.md](./usage.md#-deutsch) nehmen.
 
 #### Vite, Create React App, Vue CLI und andere reine Client-Apps
 
@@ -249,7 +249,7 @@ Die Tags in die `index.html`, wie auf jeder Seite:
   window.AccessibilityWidgetConfig = { statementUrl: '/barrierefreiheit' };
 </script>
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -270,7 +270,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="aw-config" strategy="beforeInteractive">
           {`window.AccessibilityWidgetConfig = { statementUrl: '/barrierefreiheit' };`}
         </Script>
-        <Script src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js" />
+        <Script src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js" />
       </body>
     </html>
   );
@@ -290,7 +290,7 @@ export default defineNuxtConfig({
       script: [
         { innerHTML: "window.AccessibilityWidgetConfig = { statementUrl: '/barrierefreiheit' };" },
         {
-          src: 'https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js',
+          src: 'https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js',
           defer: true,
         },
       ],
@@ -317,7 +317,7 @@ import { ClientRouter } from 'astro:transitions';
     </script>
     <script
       is:inline
-      src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+      src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
       defer></script>
   </head>
   <body><slot /></body>
@@ -337,7 +337,7 @@ Kannst du das HTML nicht ändern oder willst du das Widget nur in manchen Ansich
 ```js
 // accessibility-widget.js
 const SRC =
-  'https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js';
+  'https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js';
 let loading;
 
 /**
