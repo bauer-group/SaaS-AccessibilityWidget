@@ -1668,4 +1668,20 @@ describe('align text label (FEAT-14)', () => {
       document.body.style.removeProperty('direction');
     }
   });
+
+  // The switch's status line comes from the core's dispatch() (ARCH-07),
+  // not from the panel: it must name the same edge as the label.
+  it('announces the edge its label names when the switch is pressed', () => {
+    vi.useFakeTimers();
+    document.body.style.direction = 'rtl';
+    try {
+      mounted = mount().handle;
+      document.querySelector<HTMLElement>('[data-feature="textAlign"]')!.click();
+      vi.advanceTimersByTime(150);
+      expect(document.querySelector('.aw-live')?.textContent).toBe('Align text right');
+    } finally {
+      vi.useRealTimers();
+      document.body.style.removeProperty('direction');
+    }
+  });
 });
