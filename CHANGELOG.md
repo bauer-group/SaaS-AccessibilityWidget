@@ -4,6 +4,55 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [1.7.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.6.0...v1.7.0) (2026-12-23)
+
+### 🚀 Features
+
+* **config:** added textSizeMode 'rem' for text size without zoom ([eaa40d6](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/eaa40d67fb41968629c184970e604fd53f672d39))
+* **core:** added destroy() and mount() for single-page apps ([894a9c2](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/894a9c2d1ed9262f54f0a1d85862da29d2450ba7))
+* **core:** synced settings across tabs ([b025762](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b02576231591124bd3ccc736542f6ef9fcb8788c))
+* **features:** added a hide images setting ([81710dc](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/81710dc11b31275933adac3e60c1a17a165d4304))
+* **features:** added a saturation setting ([3974b11](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/3974b11002aa26969dbb79c6bc5b2291e6298019))
+* **features:** added an align text setting ([5d87309](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/5d873097764064477d3e825022cf799586955f9f))
+* **i18n:** added the remaining EU official languages as packs ([e8da925](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e8da9256fefc53cf84ffcc7145cda53d2cc1bdc7)), references [#18](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/18)
+* **i18n:** loaded locales other than de and en as packs ([359b736](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/359b7369bf722e9f6e4295c0b7338b35562ec4c7))
+* **loader:** added an optional prepaint script for first paint ([e39ce82](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e39ce82a0e37f65481ed4213ab45e1f2a31a7065))
+* **package:** added ESM init() and export entries ([07ed0cd](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/07ed0cd3fdd43e3b2f1b074bcd10b98e14eeebca))
+* **panel:** anchored the panel to the FAB ([6dee648](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/6dee6487841a912e0d932b295d6fe002a3581662))
+* **panel:** opened the panel as a non-modal popover ([a53683b](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/a53683bae96e94f66d399ecd46d1f35761407892))
+* **types:** declared the global API and events ([739f095](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/739f0959486d6611e15f071d7020cf0ac0795fd9))
+
+### 🐛 Bug Fixes
+
+* **config:** deprecated respectReducedMotion, which had no effect ([38c0159](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/38c01595fa56dbd3dc6918e6d61b9af82554b546))
+* **config:** rejected substitution functions in primaryColor ([619972e](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/619972e00f87e080011cb766a1183f7c900a2a92)), references [#0058a3](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/0058a3)
+* **i18n:** corrected landmark terms and two tooltips in five locales ([e415fad](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e415fada970c786bbcdc1e30dadcd5396e505c61))
+* **i18n:** translated the feature descriptions into every locale ([b451a23](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b451a235d36b05cfaa5cfa1d41f275e8764ff61e))
+* **loader:** applied primaryColor only when it parses as a colour ([5ffac71](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/5ffac713ae0d32a5c3c4d6b88e6d93efbdf6feda)), references [#0058a3](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/0058a3)
+* **loader:** applied stored settings as soon as the loader runs ([27099e8](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/27099e8c25c68f65e74e99675b5f97e5fdf70d4d))
+* **loader:** opened the panel only after its stylesheet settled ([c24982b](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/c24982b2d7b10a0a9e85fda14f93c0c532b9103d))
+* **loader:** re-applied core-only settings when mounted again ([f4cb3e5](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/f4cb3e51c74aee8015e3584fc34d5aac905a897a))
+* **loader:** re-attached the widget after body replacement ([e8531c0](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e8531c09d1056c3ffc3f76d097ac1faaeec7e8e0))
+* **loader:** re-read the root font size once the page's styles apply ([15aafe3](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/15aafe3919f2660b0122310d318440a44d391ed5))
+* **loader:** read its flag globals as own properties of window ([d8be05c](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/d8be05c5e6c9d687d6d5c53a52a13a6314b85af4))
+* **loader:** resolved storageKey and position as the core does ([16645d8](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/16645d8f6999d3fe1809ee9d8ea0fbaa2c5f7d7c))
+* **loader:** validated persisted state before applying it ([fd2b5c0](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/fd2b5c0f8025beb74f2ae6aef5ae4aaaff3fe0a5))
+* **panel:** kept the full-screen sheet modal ([f7fbb6b](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/f7fbb6b6128499aeb391d7b45b0833e00f8263cc))
+* **panel:** marked structure view names with the page's language ([b85666c](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b85666ce145152c8e65917e793186fdf0d2b2a61))
+* **panel:** named the align text edge from the page's direction ([4b2d001](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/4b2d001ef5ec19121932f2800874d4385ba90cd5))
+* **styles:** stacked the stepper value above its buttons where needed ([81c6d01](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/81c6d010701076d7e359fb2628907c72c52dd980))
+* **types:** restored DEFAULT_STATE as a deprecated type export ([eae3134](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/eae31347c1ba80aff42560e0f051c6d374cd6dc7))
+
+### ♻️ Code Refactoring
+
+* **shared:** moved the stored-state model into src/shared ([55f887a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/55f887a381f98e97242b5d4745c8c43fb7d9754f))
+* **widget:** removed dead helpers and reused onceIdle in loader ([077f425](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/077f425490a4673fb6c773fa8f54ea5ebbc767a5))
+
+### 🔧 Maintenance
+
+* **deps:** bump the npm-minor-and-patch group with 8 updates ([#33](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/33)) ([a065be3](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/a065be301c880fbea3fddb58913b8a1040a02fe5))
+* **lint:** ignored local worktrees in ESLint and Prettier ([54fd95f](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/54fd95f243dec82427a0f01636f1fe49abf8179b))
+
 ## [1.6.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.5.2...v1.6.0) (2026-12-16)
 
 ### 🚀 Features
