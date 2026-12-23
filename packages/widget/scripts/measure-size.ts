@@ -250,14 +250,15 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // language requests that wait for the same pack, only the latest applies
   // it, so the second no longer says the language's name over a reset's
   // message.
-  // +13 B for ARCH-07 and ARCH-04 (a review finding on 2.0): while a pack
-  // loads, the newest status message waits for its strings in place of an
-  // older one, so a reset's message is never said after a later change.
+  // +25 B for ARCH-07 and ARCH-04 (review findings on 2.0): while a pack
+  // loads, a status is said at once and the arriving strings say nothing
+  // over it, and a change from another tab drops a held reset message, so
+  // that message is never said after a later change.
   // +6 B for A11Y-07 (a review finding on 2.0): the hover rule of the
   // feature tiles weighs no more than their focus rule, so a hovered on
   // tile keeps its fill, in forced colours its Highlight.
   'accessibility-widget-core.min.js': {
-    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105 + 8 + 13 + 6,
+    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105 + 8 + 25 + 6,
   },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the

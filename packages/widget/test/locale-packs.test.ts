@@ -381,11 +381,11 @@ describe('the panel while a pack loads', () => {
     expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
   });
 
-  it('says the newest message once the pack is there, never an older reset last', async () => {
+  it('says a status at once while a pack loads, and no older reset after it', async () => {
     // A visitor's German, French configured: the reset loads the fr pack
-    // and holds its confirmation. A switch turned on meanwhile was
-    // announced at once in German, and the arriving pack then said the
-    // stale "Réglages réinitialisés." after it, as if the switch were undone.
+    // and holds its confirmation. A switch turned on meanwhile is said at
+    // once, in German; the arriving pack said the stale "Réglages
+    // réinitialisés." after it, as if the switch were undone.
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
     localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
     const net = stubFetch();
@@ -398,28 +398,77 @@ describe('the panel while a pack loads', () => {
       'true',
     );
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe('Wird geladen …');
+    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
 
     net.respond(pack('fr'));
     await settle();
     expect(root.lang).toBe('fr');
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.fr.features.grayscale);
+    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+  });
+
+  it('says every stepper press at once while a pack loads', async () => {
+    // A stepper's buttons change nothing a screen reader reads again: held
+    // until the pack came, up to 10 s on a hanging network, a press went
+    // unheard and only the last one was said.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const { root } = open('fr');
+    const plus = root.querySelector<HTMLElement>('[data-feature="fontSize"] [data-v="1"]')!;
+    plus.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const first = live();
+    expect(first).toMatch(/^Font size/);
+    plus.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const second = live();
+    expect(second).toMatch(/^Font size/);
+    expect(second).not.toBe(first);
+
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(second);
   });
 
   it('confirms a reset made while the pack of the language it keeps still loads', async () => {
     // French configured and shown, its pack still loading: the reset keeps
-    // the language, was said at once in English, and the arriving pack
-    // said "Français" over it.
+    // the language and is said at once in English, the language shown; the
+    // arriving pack said "Français" over it.
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
     const net = stubFetch();
     const { root } = open('fr');
     core().reset();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.en.resetDone);
     net.respond(pack('fr'));
     await settle();
     expect(root.lang).toBe('fr');
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+    expect(live()).toBe(ALL_TRANSLATIONS.en.resetDone);
+  });
+
+  it('drops a held reset message when another tab changes the settings', async () => {
+    // Said once the pack came, the reset's confirmation contradicted the
+    // switch another tab had turned on meanwhile (PLAT-11).
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
+    const net = stubFetch();
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    core().reset();
+    localStorage.setItem(STORAGE, JSON.stringify({ features: { grayscale: true } }));
+    core().sync();
+    expect(root.querySelector('[data-feature="grayscale"]')?.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Français');
   });
 
   it('renders nothing after it was closed', async () => {
