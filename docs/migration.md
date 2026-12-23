@@ -6,14 +6,61 @@
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
-## Upgrading from 1.4 or 1.5
+## Upgrading from 1.x to 2.0
 
-What to do, in short; the sections below explain each point.
+2.0 is the major release that bundles the breaking changes 1.x deferred; everything else keeps working. None of it reaches your site by itself: the floating `…/v1/` alias stays on the last 1.x release, because each release refreshes only the alias of its own major, and an npm range such as `^1.7.0` excludes 2.0. Switch once you have gone through the list below. What 1.x still receives: [SECURITY.md](../SECURITY.md#supported-versions).
+
+| Embed                | 1.x                                             | 2.0                                                                       |
+| -------------------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
+| CDN, floating alias  | `…/accessibility-widget/v1/…`                   | `…/accessibility-widget/v2/…`                                             |
+| CDN, pinned with SRI | `…/accessibility-widget/1.x.y/…` and its hashes | `…/accessibility-widget/2.x.y/…` and the hashes from its `integrity.json` |
+| npm                  | `"@bauer-group/accessibility-widget": "^1.7.0"` | `"@bauer-group/accessibility-widget": "^2.0.0"`                           |
+
+What to do, by what your site uses; the [2.0.0 sections](#200) below show the code before and after for each point.
 
 **Every embed**
 
-- Remove `respectReducedMotion` from your config. It never had an effect; deprecated in 1.7, removed in 2.0.
-- Replace `applyProfile('blind')` (deprecated in 1.6, removed in 2.0; it logs a warning once per page) with the settings you need, e.g. `set('highlightLinks', true)` and `set('focusOutline', true)`.
+- With `locale: 'auto'`, the default, a page whose language and whose visitor's browser language the widget does not support now gets the button label and the panel in English instead of German. To keep German, set `fallbackLocale: 'de'` ([English as fallback language](#english-as-fallback-language-fallbacklocale)).
+- Replace the profile IDs `visionImpaired`, `motor`, `cognitive`, `seizureSafe` and `adhd` with `easierToSee`, `easierToOperate`, `easierToRead`, `reduceMotion` and `fewerDistractions` in your calls, event listeners, code that reads `getState().profileUndo`, types and tests ([profiles](#profiles-named-for-what-they-do)).
+- Replace `applyProfile('blind')`, which now changes nothing, with `set()` calls for the settings you need ([profile `blind`](#profile-blind-removed)).
+- Remove page CSS for `.aw-*` classes or `#aw-panel`, and update scripts and end-to-end tests that look for the widget's elements in `document`: button and panel live in a shadow root. Style the widget with its config fields, drive it with the API or with locators that enter the shadow root ([shadow root](#button-and-panel-in-a-shadow-root-the-css-is-in-the-core)).
+
+**Event listeners and API calls**
+
+- `profileApplied`, `localeChanged` and `reset` also fire for the visitor's choices in the panel, and every `detail` carries `source`. Where only your own calls count, check `detail.source === 'api'`; code that compares a whole `detail` gets `{ source }` instead of `{}` ([events](#the-same-events-from-the-panel-and-the-api)).
+- Await `setPosition()` before you read the button's position: it returns a promise and applies once the core has loaded ([events](#the-same-events-from-the-panel-and-the-api)).
+- `reset()` resets in place instead of reloading the page, and returns a promise. If your page relied on the reload, update it on the `reset` or `stateChange` event ([reset](#reset-resets-in-place)).
+- Remove a branch for the `error` event's `phase: 'css-load'`, which 2.0 never sends ([shadow root](#button-and-panel-in-a-shadow-root-the-css-is-in-the-core)).
+
+**Self-hosted (npm, `dist/`)**
+
+- Copy the loader, the core, the `i18n/` folder and, if you use it, the prepaint script. `accessibility-widget.min.css` and the npm export `./styles` are gone: remove the file from your copy step, its `<link>`, and `cssPath` and `cssIntegrity` from your config ([shadow root](#button-and-panel-in-a-shadow-root-the-css-is-in-the-core)).
+
+**Content Security Policy**
+
+- A policy that allows the `<style>` fallbacks by hash replaces the `criticalCssHash` source with the three `styleHashes` of the version you embed; the CDN origin is no longer needed in `style-src` ([shadow root](#button-and-panel-in-a-shadow-root-the-css-is-in-the-core)).
+
+**TypeScript**
+
+- Delete `respectReducedMotion` from typed configs ([`respectReducedMotion`](#respectreducedmotion-removed)).
+- Replace `typeof DEFAULT_STATE` with the `WidgetState` type ([`DEFAULT_STATE`](#default_state-removed)).
+- `reset()` and `setPosition()` now return `Promise<void>`; a lint rule against floating promises asks for `await` or `void` in front of them.
+
+### Deprecated in 2.0
+
+These still work in 2.x and are removed in a later major release, 3.0 at the earliest:
+
+| Deprecated                                                                                     | What 2.x does                                                                       | Use instead                                                                           |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| The 1.x IDs in `applyProfile()`: `visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd` | applies the renamed preset; with `debug: true` each ID logs a warning once per page | `easierToSee`, `easierToOperate`, `easierToRead`, `reduceMotion`, `fewerDistractions` |
+| `cssPath`, `cssIntegrity`                                                                      | ignored; with `debug: true` the core warns while they are set                       | nothing: the core carries the widget CSS, and `coreIntegrity` covers it               |
+
+## Upgrading from 1.4 or 1.5
+
+Coming from 1.4 or 1.5, the changes up to the last 1.x release in short, then the [2.0 list above](#upgrading-from-1x-to-20); the sections below explain each point.
+
+**Every embed**
+
 - The default shortcut that opens the panel is `Alt`+`Shift`+`K` since 1.6. If a help text or your accessibility statement names `Ctrl`+`Alt`+`A`, update it, or keep the old combo with `keyboardShortcut: 'ctrl+alt+a'`.
 - `statementUrl` must be an absolute `https://` (or `http://`, `mailto:`) URL or a relative path; `//host/…` renders no link since 1.5.1.
 - `primaryColor` must be a colour value; anything else falls back to the default ([theming.md](./theming.md#primarycolor)).
@@ -22,19 +69,18 @@ What to do, in short; the sections below explain each point.
 
 **Self-hosted (npm, `dist/`)**
 
-- Replace the whole `dist/` directory of one build: loader, core, the `i18n/` folder of locale packs (1.7) and, if you use it, the prepaint script (1.7); since 2.0 there is no stylesheet. Keep the core next to the loader, or set `corePath` (1.5.1); remove `cssPath` and `cssIntegrity` (2.0).
+- Replace the whole `dist/` directory of one build: loader, core, the `i18n/` folder of locale packs (1.7) and, if you use it, the prepaint script (1.7). Keep the core next to the loader, or set `corePath` (1.5.1).
 - Let the browser revalidate core and packs after an upgrade, or serve each release from its own directory; from another origin, send CORS headers ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-the-core)).
 
 **Content Security Policy**
 
 - Allow the core's origin in `connect-src` for the locale packs (1.7).
 - If you enforce Trusted Types, add `accessibility-widget` to your `trusted-types` directive (1.6).
-- The widget needs no `'unsafe-inline'` since 1.6 ([csp.md](./csp.md)). A policy that allows the `<style>` fallbacks by hash takes the three `styleHashes` in place of `criticalCssHash` (2.0).
+- The widget needs no `'unsafe-inline'` since 1.6 ([csp.md](./csp.md)).
 
 **TypeScript**
 
 - Remove your own `Window` declarations of `AccessibilityWidget` and `AccessibilityWidgetConfig`; with a different type they now fail with TS2717 (1.7).
-- Replace `typeof DEFAULT_STATE` with the `WidgetState` type; `DEFAULT_STATE` is deprecated in 1.7 and removed in 2.0.
 
 **Optional**
 
@@ -46,6 +92,11 @@ What to do, in short; the sections below explain each point.
 
 With `locale: 'auto'`, the default, the widget takes its language from `<html lang>`, else from the browser language. When neither is one of the supported locales, 1.x labelled the button and opened the panel in German; 2.0 uses English. The new option `fallbackLocale` sets another fallback: a supported locale such as `'de'`; any other value is ignored and English applies (with `debug: true`, the core logs a warning). A configured `locale` and a language the visitor chose in the panel still win. **To keep the German fallback of 1.x, set `fallbackLocale: 'de'`.**
 
+```js
+// 2.0 with the fallback of 1.x: German for languages the widget does not support
+window.AccessibilityWidgetConfig = { fallbackLocale: 'de' };
+```
+
 ### The same events from the panel and the API
 
 A change made in the panel now fires the same events as the API call that makes it. Before, `profileApplied` and `localeChanged` fired only for `applyProfile()` and `setLocale()`, and a profile, a language or a reset chosen in the panel fired only `stateChange`. Every event's `detail` also has a new field, `source`: `'panel'` (the visitor in the panel), `'api'` (your script) or `'loader'` (the button and its keyboard shortcut, a change in another tab, a failed load). The [event table](../packages/widget/README.md#events) lists when each event fires.
@@ -56,6 +107,24 @@ A change made in the panel now fires the same events as the API call that makes 
 - `set('tts', true)` starts reading aloud while the panel is open, as the panel's tile does; with the panel closed it still does nothing.
 - New: `set('ttsRate', 1.25)` sets the read-aloud speed (0.75, 1, 1.25 or 1.5), as the panel's speed buttons do.
 
+```js
+// 1.x: ran only for your own applyProfile() calls (updateMyUi stands for your code)
+AccessibilityWidget.on('profileApplied', ({ profile }) => updateMyUi(profile));
+
+// 2.0: runs for the visitor's choices in the panel too; keep it to your own calls
+AccessibilityWidget.on('profileApplied', ({ profile, source }) => {
+  if (source === 'api') updateMyUi(profile);
+});
+```
+
+```js
+// 1.x: returned nothing; the loader moved the button itself
+AccessibilityWidget.setPosition({ x: 40, y: 200 });
+
+// 2.0: loads the core; await it before you read the button's position
+await AccessibilityWidget.setPosition({ x: 40, y: 200 });
+```
+
 ### `reset()` resets in place
 
 `AccessibilityWidget.reset()` used to clear the stored settings and reload the page, while "Reset all settings" in the panel reset in place but stored a state with every feature off. Both now do the same, in place: the stored settings and the dragged panel position are cleared, the page looks as on a first visit (the host's `initialFeatures` included), read aloud stops, the reading aids go, the button returns to its configured corner, and an open panel shows the defaults in the configured language.
@@ -63,6 +132,15 @@ A change made in the panel now fires the same events as the API call that makes 
 - `reset()` no longer reloads the page and returns a promise that resolves once the reset is done; it loads the core like `set()`. If your page relied on the reload, update it on the `reset` or `stateChange` event instead.
 - With `initialFeatures`, the panel's reset button now brings them back, as the reload after `reset()` always did; it used to switch them off and store that.
 - The panel's reset button now also returns the panel to the configured language; it used to keep the chosen one until the next page.
+
+```js
+// 1.x: cleared the settings and reloaded the page
+AccessibilityWidget.reset();
+
+// 2.0: resets in place and resolves when done; refresh what relied on the reload
+AccessibilityWidget.on('reset', () => refreshMyPage());
+await AccessibilityWidget.reset();
+```
 
 ### Profiles named for what they do
 
@@ -85,9 +163,32 @@ What changes for your code:
 - The `ProfileId` type has only the 2.0 IDs; a 1.x ID typed as `ProfileId` no longer compiles.
 - Replace the 1.x IDs in your calls, listeners and tests with the 2.0 ones.
 
+```js
+// 1.x
+await AccessibilityWidget.applyProfile('seizureSafe');
+AccessibilityWidget.on('profileApplied', ({ profile }) => {
+  if (profile === 'seizureSafe') pauseMyCarousel();
+});
+
+// 2.0: applyProfile('seizureSafe') still works, but the event reports 'reduceMotion'
+await AccessibilityWidget.applyProfile('reduceMotion');
+AccessibilityWidget.on('profileApplied', ({ profile }) => {
+  if (profile === 'reduceMotion') pauseMyCarousel();
+});
+```
+
 ### Profile `blind` removed
 
 `applyProfile('blind')` (deprecated since 1.6) resolves `false` and changes nothing. It switched on structure navigation, link highlighting and the focus ring, visual aids that a screen reader user does not need; the panel stopped offering it in 1.6. The warning it logged once per page, also without `debug`, now appears only with `debug: true`, still once per page. A stored state with an undo record of `blind` (`profileUndo.blind`) loads as before, without that record; the settings it switched on stay until the visitor switches them off. If you call it, replace it with the settings you need, e.g. `set('highlightLinks', true)` and `set('focusOutline', true)`.
+
+```js
+// 1.x
+await AccessibilityWidget.applyProfile('blind');
+
+// 2.0
+await AccessibilityWidget.set('highlightLinks', true);
+await AccessibilityWidget.set('focusOutline', true);
+```
 
 ### Button and panel in a shadow root; the CSS is in the core
 
@@ -100,6 +201,59 @@ The button, the panel and the reading aids now live in an open shadow root of on
 - **`cssPath` and `cssIntegrity` are deprecated and ignored;** with `debug: true` the core warns while they are set, and `coreIntegrity` now covers the CSS. A later major release removes the keys.
 - **The `error` event no longer has `phase: 'css-load'`,** and the `WidgetEventMap` type drops it.
 - **Content Security Policy:** constructed stylesheets need no `style-src` in the shadow root either, and the CDN origin is no longer needed in `style-src`. For browsers without constructed stylesheets `integrity.json` publishes three hashes as `styleHashes`, which replace `criticalCssHash`: the host rules in `<head>`, the FAB rules and the widget CSS in the shadow root ([csp.md](./csp.md#recipe-3--hash-instead-of-a-nonce-static-or-cached-pages)).
+
+```css
+/* 1.x: page CSS that restyled the button; 2.0 ignores it */
+.aw-fab {
+  background: #1a1a1a;
+}
+```
+
+```js
+// 2.0: the config fields style the widget
+window.AccessibilityWidgetConfig = { primaryColor: '#1a1a1a', position: 'bottom-left' };
+```
+
+```js
+// 1.x: a script or test that clicked the button in the document
+document.querySelector('.aw-fab').click();
+
+// 2.0: the API opens the panel
+await AccessibilityWidget.open();
+
+// 2.0 in a Playwright test: locators enter the open shadow root (English label)
+await page.getByRole('button', { name: 'Accessibility settings' }).click();
+```
+
+```js
+// 1.x, self-hosted
+window.AccessibilityWidgetConfig = {
+  corePath: '/assets/a11y/accessibility-widget-core.min.js',
+  cssPath: '/assets/a11y/accessibility-widget.min.css',
+};
+
+// 2.0: the core carries the CSS
+window.AccessibilityWidgetConfig = {
+  corePath: '/assets/a11y/accessibility-widget-core.min.js',
+};
+```
+
+```text
+1.x  style-src 'self' https://widgets.professional-hosting.com 'sha256-…'   (criticalCssHash)
+2.0  style-src 'self' 'sha256-…' 'sha256-…' 'sha256-…'                       (styleHashes)
+```
+
+### `respectReducedMotion` removed
+
+`WidgetConfig` no longer has `respectReducedMotion`, deprecated in 1.7 because no release ever read it. A typed config that sets it no longer compiles (TS2353, "Object literal may only specify known properties"); a plain JavaScript config that still sets it resolves exactly like one without it, without a warning. The widget follows `prefers-reduced-motion` without it, as before. Remove the key.
+
+```ts
+// 1.x
+const config: WidgetConfig = { locale: 'de', respectReducedMotion: true };
+
+// 2.0
+const config: WidgetConfig = { locale: 'de' };
+```
 
 ### `DEFAULT_STATE` removed
 
@@ -285,14 +439,61 @@ A profile, from the panel or `applyProfile()`, used to drop the chosen language,
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
-### Update von 1.4 oder 1.5
+### Update von 1.x auf 2.0
 
-Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
+2.0 ist das Major-Release, das die in 1.x aufgeschobenen Breaking Changes bündelt; alles andere funktioniert weiter. Nichts davon erreicht deine Website von selbst: Der gleitende Alias `…/v1/` bleibt auf dem letzten Release von 1.x, weil jedes Release nur den Alias seines eigenen Majors aktualisiert, und ein npm-Bereich wie `^1.7.0` schließt 2.0 aus. Wechsle, sobald du die Liste unten durchgegangen bist. Was 1.x noch bekommt: [SECURITY.md](../SECURITY.md#unterstützte-versionen).
+
+| Einbindung            | 1.x                                               | 2.0                                                                         |
+| --------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| CDN, gleitender Alias | `…/accessibility-widget/v1/…`                     | `…/accessibility-widget/v2/…`                                               |
+| CDN, mit SRI gepinnt  | `…/accessibility-widget/1.x.y/…` und seine Hashes | `…/accessibility-widget/2.x.y/…` und die Hashes aus seiner `integrity.json` |
+| npm                   | `"@bauer-group/accessibility-widget": "^1.7.0"`   | `"@bauer-group/accessibility-widget": "^2.0.0"`                             |
+
+Was zu tun ist, nach dem, was deine Website nutzt; die [Abschnitte zu 2.0.0](#200-1) unten zeigen zu jedem Punkt den Code vorher und nachher.
 
 **Jede Einbindung**
 
-- `respectReducedMotion` aus der Config entfernen. Die Option hatte nie eine Wirkung; veraltet seit 1.7, entfällt in 2.0.
-- `applyProfile('blind')` (veraltet seit 1.6, entfällt in 2.0; schreibt einmal pro Seite eine Warnung) durch die Einstellungen ersetzen, die du brauchst, z. B. `set('highlightLinks', true)` und `set('focusOutline', true)`.
+- Mit `locale: 'auto'`, dem Standard, bekommt eine Seite, deren Sprache und deren Browsersprache der Besucher:innen das Widget nicht unterstützt, Button-Beschriftung und Panel jetzt auf Englisch statt auf Deutsch. Um Deutsch zu behalten, setze `fallbackLocale: 'de'` ([Englisch als Fallback-Sprache](#englisch-als-fallback-sprache-fallbacklocale)).
+- Ersetze die Profil-IDs `visionImpaired`, `motor`, `cognitive`, `seizureSafe` und `adhd` durch `easierToSee`, `easierToOperate`, `easierToRead`, `reduceMotion` und `fewerDistractions`: in deinen Aufrufen, Event-Listenern, Code, der `getState().profileUndo` liest, Typen und Tests ([Profile](#profile-nach-ihrer-wirkung-benannt)).
+- Ersetze `applyProfile('blind')`, das jetzt nichts mehr ändert, durch `set()`-Aufrufe für die Einstellungen, die du brauchst ([Profil `blind`](#profil-blind-entfernt)).
+- Entferne CSS deiner Seite für `.aw-*`-Klassen oder `#aw-panel`, und passe Skripte und End-to-End-Tests an, die die Elemente des Widgets in `document` suchen: Button und Panel liegen in einem Shadow Root. Gestalte das Widget über seine Config-Felder, bediene es über die API oder über Locators, die in den Shadow Root hineingehen ([Shadow Root](#button-und-panel-in-einem-shadow-root-das-css-ist-im-core)).
+
+**Event-Listener und API-Aufrufe**
+
+- `profileApplied`, `localeChanged` und `reset` kommen auch bei den Entscheidungen der Besucher:innen im Panel, und jedes `detail` trägt `source`. Wo nur deine eigenen Aufrufe zählen, prüfe `detail.source === 'api'`; Code, der ein ganzes `detail` vergleicht, bekommt `{ source }` statt `{}` ([Events](#dieselben-events-aus-dem-panel-und-über-die-api)).
+- Warte mit `await` auf `setPosition()`, bevor du die Position des Buttons liest: Es gibt ein Promise zurück und wirkt, sobald der Core geladen ist ([Events](#dieselben-events-aus-dem-panel-und-über-die-api)).
+- `reset()` setzt zurück, ohne die Seite neu zu laden, und gibt ein Promise zurück. Hat sich deine Seite auf das Neuladen verlassen, aktualisiere sie beim Event `reset` oder `stateChange` ([Reset](#reset-setzt-ohne-neuladen-zurück)).
+- Entferne einen Zweig für `phase: 'css-load'` des Events `error`; 2.0 sendet sie nie ([Shadow Root](#button-und-panel-in-einem-shadow-root-das-css-ist-im-core)).
+
+**Self-Hosting (npm, `dist/`)**
+
+- Kopiere den Loader, den Core, den Ordner `i18n/` und, falls genutzt, das Prepaint-Skript. `accessibility-widget.min.css` und der npm-Export `./styles` entfallen: Nimm die Datei aus deinem Kopierschritt, entferne ihren `<link>` und `cssPath` und `cssIntegrity` aus deiner Config ([Shadow Root](#button-und-panel-in-einem-shadow-root-das-css-ist-im-core)).
+
+**Content Security Policy**
+
+- Eine Policy, die die `<style>`-Fallbacks per Hash erlaubt, ersetzt die Quelle `criticalCssHash` durch die drei `styleHashes` der eingebundenen Version; der CDN-Origin wird in `style-src` nicht mehr gebraucht ([Shadow Root](#button-und-panel-in-einem-shadow-root-das-css-ist-im-core)).
+
+**TypeScript**
+
+- Lösche `respectReducedMotion` aus typisierten Configs ([`respectReducedMotion`](#respectreducedmotion-entfernt)).
+- Ersetze `typeof DEFAULT_STATE` durch den Typ `WidgetState` ([`DEFAULT_STATE`](#default_state-entfernt)).
+- `reset()` und `setPosition()` geben jetzt `Promise<void>` zurück; eine Lint-Regel gegen unbehandelte Promises verlangt `await` oder `void` davor.
+
+#### Veraltet in 2.0
+
+Diese funktionieren in 2.x weiter und entfallen in einem späteren Major-Release, frühestens 3.0:
+
+| Veraltet                                                                                           | Was 2.x tut                                                                       | Stattdessen                                                                           |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Die IDs aus 1.x in `applyProfile()`: `visionImpaired`, `motor`, `cognitive`, `seizureSafe`, `adhd` | wendet das umbenannte Preset an; mit `debug: true` warnt jede ID einmal pro Seite | `easierToSee`, `easierToOperate`, `easierToRead`, `reduceMotion`, `fewerDistractions` |
+| `cssPath`, `cssIntegrity`                                                                          | ignoriert; mit `debug: true` warnt der Core, solange sie gesetzt sind             | nichts: Der Core bringt das Widget-CSS mit, und `coreIntegrity` deckt es ab           |
+
+### Update von 1.4 oder 1.5
+
+Wer von 1.4 oder 1.5 kommt: die Änderungen bis zum letzten Release von 1.x in Kürze, danach die [Liste zu 2.0 oben](#update-von-1x-auf-20); die Abschnitte darunter erklären jeden Punkt.
+
+**Jede Einbindung**
+
 - Das Standardkürzel, das das Panel öffnet, ist seit 1.6 `Alt`+`Umschalt`+`K`. Nennt ein Hilfetext oder deine Erklärung zur Barrierefreiheit `Strg`+`Alt`+`A`, aktualisiere sie, oder behalte das alte Kürzel mit `keyboardShortcut: 'ctrl+alt+a'`.
 - `statementUrl` muss eine absolute `https://`-URL (oder `http://`, `mailto:`) oder ein relativer Pfad sein; `//host/…` erzeugt seit 1.5.1 keinen Link.
 - `primaryColor` muss ein Farbwert sein; alles andere fällt auf den Standard zurück ([theming.md](./theming.md#primarycolor-1)).
@@ -301,19 +502,18 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 
 **Self-Hosting (npm, `dist/`)**
 
-- Das ganze `dist/`-Verzeichnis eines Builds ersetzen: Loader, Core, den Ordner `i18n/` mit den Sprachpaketen (1.7) und, falls genutzt, das Prepaint-Skript (1.7); seit 2.0 gibt es kein Stylesheet. Den Core neben dem Loader lassen oder `corePath` setzen (1.5.1); `cssPath` und `cssIntegrity` entfernen (2.0).
+- Das ganze `dist/`-Verzeichnis eines Builds ersetzen: Loader, Core, den Ordner `i18n/` mit den Sprachpaketen (1.7) und, falls genutzt, das Prepaint-Skript (1.7). Den Core neben dem Loader lassen oder `corePath` setzen (1.5.1).
 - Den Browser Core und Pakete nach einem Update revalidieren lassen oder jedes Release aus einem eigenen Verzeichnis ausliefern; von einem fremden Origin mit CORS-Headern ([usage.md](./usage.md#self-hosting-wo-der-loader-den-core-sucht)).
 
 **Content Security Policy**
 
 - Den Origin des Cores in `connect-src` für die Sprachpakete erlauben (1.7).
 - Wer Trusted Types erzwingt, ergänzt `accessibility-widget` in der Direktive `trusted-types` (1.6).
-- Das Widget braucht seit 1.6 kein `'unsafe-inline'` ([csp.md](./csp.md#-deutsch)). Eine Policy, die die `<style>`-Fallbacks per Hash erlaubt, nimmt die drei `styleHashes` anstelle von `criticalCssHash` (2.0).
+- Das Widget braucht seit 1.6 kein `'unsafe-inline'` ([csp.md](./csp.md#-deutsch)).
 
 **TypeScript**
 
 - Eigene `Window`-Deklarationen von `AccessibilityWidget` und `AccessibilityWidgetConfig` entfernen; mit abweichendem Typ scheitern sie jetzt mit TS2717 (1.7).
-- `typeof DEFAULT_STATE` durch den Typ `WidgetState` ersetzen; `DEFAULT_STATE` ist seit 1.7 veraltet und entfällt in 2.0.
 
 **Optional**
 
@@ -325,6 +525,11 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 
 Mit `locale: 'auto'`, dem Standard, nimmt das Widget seine Sprache aus `<html lang>`, sonst aus der Browsersprache. Ist keine davon eine der unterstützten Locales, beschriftete 1.x den Button und öffnete das Panel auf Deutsch; 2.0 nimmt Englisch. Die neue Option `fallbackLocale` setzt einen anderen Fallback: eine unterstützte Locale wie `'de'`; jeder andere Wert wird ignoriert, und Englisch gilt (mit `debug: true` meldet der Core eine Warnung). Eine konfigurierte `locale` und eine von Besucher:innen im Panel gewählte Sprache gehen weiterhin vor. **Wer den deutschen Fallback von 1.x behalten will, setzt `fallbackLocale: 'de'`.**
 
+```js
+// 2.0 mit dem Fallback von 1.x: Deutsch für Sprachen, die das Widget nicht unterstützt
+window.AccessibilityWidgetConfig = { fallbackLocale: 'de' };
+```
+
 #### Dieselben Events aus dem Panel und über die API
 
 Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der sie vornimmt. Bisher kamen `profileApplied` und `localeChanged` nur bei `applyProfile()` und `setLocale()`, und ein im Panel gewähltes Profil, eine Sprache oder ein Reset sendete nur `stateChange`. Das `detail` jedes Events hat außerdem ein neues Feld `source`: `'panel'` (die Besucher:in im Panel), `'api'` (dein Skript) oder `'loader'` (der Button und sein Tastenkürzel, eine Änderung in einem anderen Tab, ein fehlgeschlagener Ladevorgang). Die [Event-Tabelle](../packages/widget/README.md#events-1) nennt, wann jedes Event kommt.
@@ -335,6 +540,24 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 - `set('tts', true)` startet das Vorlesen, solange das Panel offen ist, wie die Kachel im Panel; bei geschlossenem Panel tut es weiterhin nichts.
 - Neu: `set('ttsRate', 1.25)` setzt die Vorlesegeschwindigkeit (0.75, 1, 1.25 oder 1.5) wie die Tempo-Buttons im Panel.
 
+```js
+// 1.x: lief nur bei deinen eigenen applyProfile()-Aufrufen (updateMyUi steht für deinen Code)
+AccessibilityWidget.on('profileApplied', ({ profile }) => updateMyUi(profile));
+
+// 2.0: läuft auch bei den Entscheidungen im Panel; auf eigene Aufrufe beschränken
+AccessibilityWidget.on('profileApplied', ({ profile, source }) => {
+  if (source === 'api') updateMyUi(profile);
+});
+```
+
+```js
+// 1.x: gab nichts zurück; der Loader verschob den Button selbst
+AccessibilityWidget.setPosition({ x: 40, y: 200 });
+
+// 2.0: lädt den Core; darauf warten, bevor du die Position des Buttons liest
+await AccessibilityWidget.setPosition({ x: 40, y: 200 });
+```
+
 #### `reset()` setzt ohne Neuladen zurück
 
 `AccessibilityWidget.reset()` löschte bisher die gespeicherten Einstellungen und lud die Seite neu, während „Alle Einstellungen zurücksetzen“ im Panel ohne Neuladen zurücksetzte, dabei aber einen State mit allen Features aus speicherte. Beide tun jetzt dasselbe, ohne Neuladen: Die gespeicherten Einstellungen und die gezogene Panel-Position werden gelöscht, die Seite sieht aus wie beim ersten Besuch (einschließlich der `initialFeatures` der Website), das Vorlesen stoppt, die Lesehilfen verschwinden, der Button kehrt in seine konfigurierte Ecke zurück, und ein offenes Panel zeigt die Standardwerte in der konfigurierten Sprache.
@@ -342,6 +565,15 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 - `reset()` lädt die Seite nicht mehr neu und gibt ein Promise zurück, das sich erfüllt, sobald der Reset fertig ist; es lädt den Core wie `set()`. Hat sich deine Seite auf das Neuladen verlassen, aktualisiere sie stattdessen beim Event `reset` oder `stateChange`.
 - Mit `initialFeatures` bringt der Reset-Button im Panel sie jetzt zurück, wie es das Neuladen nach `reset()` immer tat; bisher schaltete er sie aus und speicherte das.
 - Der Reset-Button im Panel stellt jetzt auch die konfigurierte Sprache des Panels wieder her; bisher blieb die gewählte bis zur nächsten Seite.
+
+```js
+// 1.x: löschte die Einstellungen und lud die Seite neu
+AccessibilityWidget.reset();
+
+// 2.0: setzt ohne Neuladen zurück und erfüllt sich danach; aktualisiere, was am Neuladen hing
+AccessibilityWidget.on('reset', () => refreshMyPage());
+await AccessibilityWidget.reset();
+```
 
 #### Profile nach ihrer Wirkung benannt
 
@@ -364,9 +596,32 @@ Was sich für deinen Code ändert:
 - Der Typ `ProfileId` kennt nur die IDs aus 2.0; eine ID aus 1.x als `ProfileId` kompiliert nicht mehr.
 - Ersetze die IDs aus 1.x in deinen Aufrufen, Listenern und Tests durch die aus 2.0.
 
+```js
+// 1.x
+await AccessibilityWidget.applyProfile('seizureSafe');
+AccessibilityWidget.on('profileApplied', ({ profile }) => {
+  if (profile === 'seizureSafe') pauseMyCarousel();
+});
+
+// 2.0: applyProfile('seizureSafe') funktioniert weiter, das Event meldet aber 'reduceMotion'
+await AccessibilityWidget.applyProfile('reduceMotion');
+AccessibilityWidget.on('profileApplied', ({ profile }) => {
+  if (profile === 'reduceMotion') pauseMyCarousel();
+});
+```
+
 #### Profil `blind` entfernt
 
 `applyProfile('blind')` (veraltet seit 1.6) liefert `false` und ändert nichts. Es schaltete Strukturnavigation, Link-Hervorhebung und Fokusrahmen ein, visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen; das Panel bietet es seit 1.6 nicht mehr an. Die Warnung, die es einmal pro Seite schrieb, auch ohne `debug`, erscheint jetzt nur mit `debug: true`, weiterhin einmal pro Seite. Ein gespeicherter State mit einem Undo-Eintrag für `blind` (`profileUndo.blind`) lädt wie bisher, ohne diesen Eintrag; die Einstellungen, die es eingeschaltet hat, bleiben, bis Besucher:innen sie ausschalten. Wenn du es aufrufst, ersetze es durch die Einstellungen, die du brauchst, z. B. `set('highlightLinks', true)` und `set('focusOutline', true)`.
+
+```js
+// 1.x
+await AccessibilityWidget.applyProfile('blind');
+
+// 2.0
+await AccessibilityWidget.set('highlightLinks', true);
+await AccessibilityWidget.set('focusOutline', true);
+```
 
 #### Button und Panel in einem Shadow Root; das CSS ist im Core
 
@@ -379,6 +634,59 @@ Button, Panel und Lesehilfen liegen jetzt in einem offenen Shadow Root eines Ele
 - **`cssPath` und `cssIntegrity` sind veraltet und werden ignoriert;** mit `debug: true` warnt der Core, solange sie gesetzt sind, und `coreIntegrity` deckt jetzt das CSS ab. Ein späteres Major-Release entfernt die Schlüssel.
 - **Das Event `error` kennt kein `phase: 'css-load'` mehr,** und der Typ `WidgetEventMap` lässt es weg.
 - **Content Security Policy:** Konstruierte Stylesheets brauchen auch im Shadow Root kein `style-src`, und der CDN-Origin wird in `style-src` nicht mehr gebraucht. Für Browser ohne konstruierte Stylesheets veröffentlicht `integrity.json` drei Hashes als `styleHashes`, die `criticalCssHash` ersetzen: die Host-Regeln im `<head>`, die FAB-Regeln und das Widget-CSS im Shadow Root ([csp.md](./csp.md#rezept-3--hash-statt-nonce-statische-oder-gecachte-seiten)).
+
+```css
+/* 1.x: CSS der Seite, das den Button umgestaltete; 2.0 ignoriert es */
+.aw-fab {
+  background: #1a1a1a;
+}
+```
+
+```js
+// 2.0: Die Config-Felder gestalten das Widget
+window.AccessibilityWidgetConfig = { primaryColor: '#1a1a1a', position: 'bottom-left' };
+```
+
+```js
+// 1.x: ein Skript oder Test, der den Button im Dokument anklickte
+document.querySelector('.aw-fab').click();
+
+// 2.0: Die API öffnet das Panel
+await AccessibilityWidget.open();
+
+// 2.0 in einem Playwright-Test: Locators gehen in den offenen Shadow Root (englische Beschriftung)
+await page.getByRole('button', { name: 'Accessibility settings' }).click();
+```
+
+```js
+// 1.x, selbst gehostet
+window.AccessibilityWidgetConfig = {
+  corePath: '/assets/a11y/accessibility-widget-core.min.js',
+  cssPath: '/assets/a11y/accessibility-widget.min.css',
+};
+
+// 2.0: Der Core bringt das CSS mit
+window.AccessibilityWidgetConfig = {
+  corePath: '/assets/a11y/accessibility-widget-core.min.js',
+};
+```
+
+```text
+1.x  style-src 'self' https://widgets.professional-hosting.com 'sha256-…'   (criticalCssHash)
+2.0  style-src 'self' 'sha256-…' 'sha256-…' 'sha256-…'                       (styleHashes)
+```
+
+#### `respectReducedMotion` entfernt
+
+`WidgetConfig` kennt `respectReducedMotion` nicht mehr, veraltet seit 1.7, weil kein Release die Option je gelesen hat. Eine typisierte Config, die sie setzt, kompiliert nicht mehr (TS2353, „Object literal may only specify known properties“); eine Config in reinem JavaScript, die sie noch setzt, wird genauso aufgelöst wie eine ohne sie, ohne Warnung. Das Widget folgt `prefers-reduced-motion` auch ohne sie, wie bisher. Entferne den Schlüssel.
+
+```ts
+// 1.x
+const config: WidgetConfig = { locale: 'de', respectReducedMotion: true };
+
+// 2.0
+const config: WidgetConfig = { locale: 'de' };
+```
 
 #### `DEFAULT_STATE` entfernt
 
