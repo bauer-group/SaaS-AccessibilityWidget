@@ -1627,6 +1627,10 @@ describe('destroy() and mount() (PLAT-11)', () => {
     ['set', (api: AwApi) => api.set('grayscale', true)],
     ['applyProfile', (api: AwApi) => api.applyProfile('easierToOperate')],
     ['setLocale', (api: AwApi) => api.setLocale('fr')],
+    // 2.0: both load the core like set() (ARCH-07); 1.x setPosition() did
+    // nothing without a FAB, so docs/migration.md names this change.
+    ['setPosition', (api: AwApi) => api.setPosition({ x: 10, y: 10 })],
+    ['reset', (api: AwApi) => api.reset()],
   ])('%s() mounts a destroyed widget first', async (_name, call) => {
     await bootLoader();
     const api = window.AccessibilityWidget!;

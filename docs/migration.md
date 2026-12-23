@@ -29,6 +29,7 @@ What to do, by what your site uses; the [2.0.0 sections](#200) below show the co
 
 - `profileApplied`, `localeChanged` and `reset` also fire for the visitor's choices in the panel, and every `detail` carries `source`. Where only your own calls count, check `detail.source === 'api'`; code that compares a whole `detail` gets `{ source }` instead of `{}` ([events](#the-same-events-from-the-panel-and-the-api)).
 - Await `setPosition()` before you read the button's position: it returns a promise and applies once the core has loaded ([events](#the-same-events-from-the-panel-and-the-api)).
+- Skip `setPosition()` while your page keeps the widget removed with `destroy()`, for example in a resize or layout hook: like `set()`, it now mounts the widget again first, where 1.x did nothing while the button was gone ([events](#the-same-events-from-the-panel-and-the-api)).
 - `reset()` resets in place instead of reloading the page, and returns a promise. If your page relied on the reload, update it on the `reset` or `stateChange` event ([reset](#reset-resets-in-place)).
 - Remove a branch for the `error` event's `phase: 'css-load'`, which 2.0 never sends ([shadow root](#button-and-panel-in-a-shadow-root-the-css-is-in-the-core)).
 
@@ -103,7 +104,7 @@ A change made in the panel now fires the same events as the API call that makes 
 
 - A listener of `profileApplied`, `localeChanged` or `reset` now also runs for the visitor's choices in the panel. If it should react only to your own calls, check `detail.source === 'api'`.
 - Code that compares a whole `detail` (`{}` for `close` and `reset`) now gets `{ source }`.
-- `setPosition()` takes the path of the panel's position buttons: it returns a promise, loads the core like `set()`, dispatches `stateChange`, and `setPosition(null)` also forgets where the visitor dragged the panel, as "Reset position" does. Await the promise before you read the button's position.
+- `setPosition()` takes the path of the panel's position buttons: it returns a promise, loads the core like `set()`, dispatches `stateChange`, and `setPosition(null)` also forgets where the visitor dragged the panel, as "Reset position" does. Await the promise before you read the button's position. Like `set()`, it mounts a widget removed with `destroy()` again first; 1.x ignored the call while the button was gone, so skip it while your page keeps the widget removed.
 - `set('tts', true)` starts reading aloud while the panel is open, as the panel's tile does; with the panel closed it still does nothing.
 - New: `set('ttsRate', 1.25)` sets the read-aloud speed (0.75, 1, 1.25 or 1.5), as the panel's speed buttons do.
 
@@ -462,6 +463,7 @@ Was zu tun ist, nach dem, was deine Website nutzt; die [Abschnitte zu 2.0.0](#20
 
 - `profileApplied`, `localeChanged` und `reset` kommen auch bei den Entscheidungen der Besucher:innen im Panel, und jedes `detail` trägt `source`. Wo nur deine eigenen Aufrufe zählen, prüfe `detail.source === 'api'`; Code, der ein ganzes `detail` vergleicht, bekommt `{ source }` statt `{}` ([Events](#dieselben-events-aus-dem-panel-und-über-die-api)).
 - Warte mit `await` auf `setPosition()`, bevor du die Position des Buttons liest: Es gibt ein Promise zurück und wirkt, sobald der Core geladen ist ([Events](#dieselben-events-aus-dem-panel-und-über-die-api)).
+- Lass `setPosition()` weg, solange deine Seite das Widget mit `destroy()` entfernt hält, etwa in einem Resize- oder Layout-Hook: Wie `set()` bindet es das Widget jetzt zuerst wieder ein, wo 1.x nichts tat, solange der Button fehlte ([Events](#dieselben-events-aus-dem-panel-und-über-die-api)).
 - `reset()` setzt zurück, ohne die Seite neu zu laden, und gibt ein Promise zurück. Hat sich deine Seite auf das Neuladen verlassen, aktualisiere sie beim Event `reset` oder `stateChange` ([Reset](#reset-setzt-ohne-neuladen-zurück)).
 - Entferne einen Zweig für `phase: 'css-load'` des Events `error`; 2.0 sendet sie nie ([Shadow Root](#button-und-panel-in-einem-shadow-root-das-css-ist-im-core)).
 
@@ -536,7 +538,7 @@ Eine Änderung im Panel sendet jetzt dieselben Events wie der API-Aufruf, der si
 
 - Ein Listener von `profileApplied`, `localeChanged` oder `reset` läuft jetzt auch bei den Entscheidungen der Besucher:innen im Panel. Soll er nur auf deine eigenen Aufrufe reagieren, prüfe `detail.source === 'api'`.
 - Code, der ein ganzes `detail` vergleicht (`{}` bei `close` und `reset`), bekommt jetzt `{ source }`.
-- `setPosition()` nimmt den Weg der Positions-Buttons im Panel: Es gibt ein Promise zurück, lädt den Core wie `set()`, sendet `stateChange`, und `setPosition(null)` vergisst auch, wohin die Besucher:in das Panel gezogen hat, wie „Position zurücksetzen“. Warte auf das Promise, bevor du die Position des Buttons liest.
+- `setPosition()` nimmt den Weg der Positions-Buttons im Panel: Es gibt ein Promise zurück, lädt den Core wie `set()`, sendet `stateChange`, und `setPosition(null)` vergisst auch, wohin die Besucher:in das Panel gezogen hat, wie „Position zurücksetzen“. Warte auf das Promise, bevor du die Position des Buttons liest. Wie `set()` bindet es ein mit `destroy()` entferntes Widget zuerst wieder ein; 1.x ignorierte den Aufruf, solange der Button fehlte. Lass ihn also weg, solange deine Seite das Widget entfernt hält.
 - `set('tts', true)` startet das Vorlesen, solange das Panel offen ist, wie die Kachel im Panel; bei geschlossenem Panel tut es weiterhin nichts.
 - Neu: `set('ttsRate', 1.25)` setzt die Vorlesegeschwindigkeit (0.75, 1, 1.25 oder 1.5) wie die Tempo-Buttons im Panel.
 
