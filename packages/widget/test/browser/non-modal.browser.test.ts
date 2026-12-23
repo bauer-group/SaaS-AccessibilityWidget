@@ -179,7 +179,7 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(host.active()).toBe(summary);
   });
 
-  it('leaves a Tab with Ctrl, Alt or Meta to the browser in the sheet', async () => {
+  it('leaves a Tab with Ctrl or Meta to the browser in the sheet', async () => {
     const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
     const panel = await host.openPanel();
     const close = panel.querySelector<HTMLElement>('[data-aw-action="close"]')!;
@@ -194,7 +194,7 @@ describe('non-modal panel (PLAT-06)', () => {
       close.dispatchEvent(e);
       return e.defaultPrevented;
     };
-    for (const mod of ['ctrlKey', 'altKey', 'metaKey'] as const) {
+    for (const mod of ['ctrlKey', 'metaKey'] as const) {
       expect(taken({ [mod]: true }), mod).toBe(false);
       expect(taken({ [mod]: true, shiftKey: true }), `${mod} + Shift`).toBe(false);
     }
@@ -202,6 +202,24 @@ describe('non-modal panel (PLAT-06)', () => {
     // A plain Tab the sheet moves itself.
     expect(taken({})).toBe(true);
     expect(host.active()).not.toBe(close);
+  });
+
+  it('wraps an Option+Tab around inside the sheet', async () => {
+    // Option+Tab is Safari's Tab through links and buttons (with "Press
+    // Tab to highlight each item" off, the default). Left to WebKit, it
+    // moved focus from the sheet's last stop to a page control it covers.
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const after = host.doc.createElement('button');
+    after.textContent = 'After the widget';
+    host.doc.body.append(after);
+    const panel = await host.openPanel();
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const last = panel.querySelector<HTMLElement>('.aw-poweredby a')!;
+    last.focus();
+    await userEvent.keyboard('{Alt>}{Tab}{/Alt}');
+    expect(host.active()).toBe(close);
+    await userEvent.keyboard('{Alt>}{Shift>}{Tab}{/Shift}{/Alt}');
+    expect(host.active()).toBe(last);
   });
 
   it('keeps the reading mask on the pointer over the page while open', async () => {

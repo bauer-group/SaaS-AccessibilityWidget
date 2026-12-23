@@ -245,7 +245,7 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // full-screen sheet's own Tab takes every stop that can take focus now,
   // the Profiles <summary> too, and skips disabled, inert, hidden and
   // invisible controls and what a closed <details> folds away; a Tab with
-  // Ctrl, Alt or Meta stays the browser's.
+  // Ctrl or Meta stays the browser's.
   // +8 B for ARCH-07 and ARCH-04 (a review finding on 2.0): of two
   // language requests that wait for the same pack, only the latest applies
   // it, so the second no longer says the language's name over a reset's

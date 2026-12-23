@@ -945,7 +945,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // every resize. In the sheet every Tab moves focus itself, through its
   // stops in tree order: WebKit's Tab skips links by default, so the last
   // stop it reached was a button, and the Tab from there left the sheet.
-  // A Tab with Ctrl, Alt or Meta stays the browser's.
+  // A Tab with Ctrl or Meta stays the browser's; Option+Tab, Safari's Tab
+  // through links and buttons, moves through the stops too.
   const modal = (): void => {
     if (isSheet()) root.setAttribute('aria-modal', 'true');
     else root.removeAttribute('aria-modal');
@@ -955,7 +956,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   root.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || !isSheet()) return;
+      if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || !isSheet()) return;
       // The stops Tab reaches now, in tree order: natively focusable or
       // with a tabindex of 0 or more, the Profiles <summary> too; none that
       // is disabled, inert, not rendered or invisible, and nothing a closed
