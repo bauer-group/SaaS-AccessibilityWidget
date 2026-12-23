@@ -237,7 +237,13 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // switches the open panel's language says its message in the new
   // language once the strings show, where the language's name, said when
   // a pack arrived, replaced it.
-  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 },
+  // +13 B for PLAT-04 (a review finding on 2.0): the panel defines the
+  // custom properties of its hover and focus colours, which it read with
+  // fallbacks, so a page's values for them no longer inherit in; the core
+  // grew 16 B, the slack took 3 B.
+  'accessibility-widget-core.min.js': {
+    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13,
+  },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical

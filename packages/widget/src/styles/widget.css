@@ -47,6 +47,13 @@
   overflow-x: hidden;
   background: #fff;
   color: #111;
+  /* Hover and focus backgrounds, dark ones below. Defined here, not only
+     as var() fallbacks: custom properties inherit into the shadow root
+     (all: initial leaves them), so a page's value for an undefined one
+     coloured these states, down to 1:1 for a focused button's text. */
+  --aw-hover: #e5efff;
+  --aw-close-hover: #f0f0f0;
+  --aw-feat-hover: #eaf1f9;
   border-radius: 12px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
   /* Every text size of the panel is in px, from this 16px (PLAT-02): rem
@@ -173,7 +180,7 @@
 }
 .aw-close:hover,
 .aw-close:focus-visible {
-  background: var(--aw-hover, #f0f0f0);
+  background: var(--aw-close-hover);
 }
 .aw-close svg {
   width: 20px;
@@ -278,7 +285,7 @@
 }
 .aw-btn:hover,
 .aw-btn:focus-visible {
-  background: var(--aw-hover, #e5efff);
+  background: var(--aw-hover);
   border-color: #0058a3;
 }
 /* An applied profile (aria-pressed, A11Y-13) and the chosen contrast mode
@@ -333,7 +340,7 @@ button.aw-feat {
 }
 button.aw-feat:hover,
 .aw-feat:focus-visible {
-  background: var(--aw-feat-hover, #eaf1f9);
+  background: var(--aw-feat-hover);
   border-color: #0058a3;
 }
 /* A11Y-04: stepper (decrease, increase, value; panel.ts) and contrast
@@ -843,6 +850,7 @@ button.aw-feat:hover,
     background: #1b1b1b;
     color: #eee;
     --aw-hover: #333;
+    --aw-close-hover: #333;
     --aw-feat-hover: #2c2c2c;
   }
   .aw-title,

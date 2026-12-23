@@ -1,9 +1,11 @@
 /**
  * Style isolation (PLAT-04), in all three engines: FAB, panel and reading
  * aids live in one shadow root. Selectors of the page do not reach them,
- * inherited properties of the page stop at the shadow host, and the host
- * itself adds no box to the page. The widget's host effects (data-aw-* on
- * <html>) reach the page and not the widget's own UI.
+ * inherited CSS properties of the page stop at the shadow host, and the
+ * host itself adds no box to the page. Custom properties inherit through
+ * it (`all` leaves them): the panel defines the ones its colours use. The
+ * widget's host effects (data-aw-* on <html>) reach the page and not the
+ * widget's own UI.
  */
 import { describe, expect, it } from 'vitest';
 import type { WidgetState } from '../../src/types/index.js';
@@ -47,6 +49,27 @@ describe('style isolation (PLAT-04)', () => {
     expect(close.backgroundColor).not.toBe('rgb(255, 0, 0)');
     expect(close.cursor).toBe('pointer');
     expect(host.win.getComputedStyle(panel).textAlign).not.toBe('right');
+  });
+
+  it("keeps the page's custom properties out of the panel's colours", async () => {
+    // A page value for a name the panel read only with a fallback gave a
+    // focused profile button text and background in one colour (1:1).
+    const own = '#0058a3';
+    const host = await mountWidget({
+      head: `<style>:root{--aw-hover:${own};--aw-close-hover:${own};--aw-feat-hover:${own}}</style>`,
+    });
+    const panel = await host.openPanel();
+    const states: [string, string][] = [
+      ['.aw-close', 'rgb(240, 240, 240)'],
+      ['[data-profile]', 'rgb(229, 239, 255)'],
+      ['button.aw-feat', 'rgb(234, 241, 249)'],
+    ];
+    for (const [selector, background] of states) {
+      const el = panel.querySelector(selector)!;
+      await host.locate(el).hover();
+      // Polled: the background has a transition.
+      await expect.poll(() => host.win.getComputedStyle(el).backgroundColor).toBe(background);
+    }
   });
 
   it('adds one shadow host without a box to the page and exposes no parts', async () => {
