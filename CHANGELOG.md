@@ -4,6 +4,92 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [2.0.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.7.0...v2.0.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* **ui:** FAB, panel and reading aids live in a shadow root.
+  Host CSS for .aw-* classes or `#aw-panel` no longer applies and
+  document queries for them return null: style the widget through its
+  config fields (docs/theming.md) and query inside
+  document.querySelector('accessibility-widget-root').shadowRoot. The
+  widget CSS is part of the core: accessibility-widget.min.css and the
+  ./styles export are removed, so self-hosting copies the loader, the
+  core and the i18n/ folder; cssPath and cssIntegrity are ignored. The
+  error event drops phase 'css-load', and integrity.json replaces
+  criticalCssHash with styleHashes for hash-based policies.
+* **events:** profileApplied, localeChanged and reset now also fire
+  for changes the visitor makes in the panel, and every event detail has
+  a source field (close and reset carry { source } instead of {}). A
+  listener that should react only to its own API calls checks
+  detail.source === 'api'. setPosition() now returns a promise, loads
+  the core and applies once it has loaded: await it before reading the
+  button's position. setPosition(null) also forgets the dragged panel
+  position.
+* **core:** reset() no longer reloads the page. It resets in
+  place and returns a promise; a page that relied on the reload updates
+  itself on the reset or stateChange event instead. With
+  initialFeatures, the panel's reset button now brings them back
+  instead of storing them off, and it returns the panel to the
+  configured language.
+* **profiles:** the profile "blind" no longer exists. applyProfile('blind')
+  resolves false and switches nothing, ProfileId no longer includes
+  "blind", and a stored profileUndo.blind record is dropped. Replace the
+  call with the settings you need, e.g. set('highlightLinks', true) and
+  set('focusOutline', true).
+* **profiles:** the profile presets have new IDs. easierToSee,
+  easierToOperate, easierToRead, reduceMotion and fewerDistractions
+  replace visionImpaired, motor, cognitive, seizureSafe and adhd.
+  applyProfile() still accepts the old IDs as deprecated aliases, but the
+  profileApplied event reports the new ID, getState().profileUndo is
+  keyed by the new IDs and the ProfileId type contains only them. Update
+  event listeners, state readers, TypeScript code and tests that use the
+  old IDs.
+* **types:** the type export DEFAULT_STATE is removed, so
+  TypeScript code that imports it fails to compile (TS2305). Use the
+  WidgetState type in its place; nothing changes at runtime.
+* **config:** WidgetConfig no longer has respectReducedMotion, so
+  TypeScript code that sets it in a typed config no longer compiles.
+  Remove the key; it never had an effect, so nothing changes for
+  visitors.
+* **i18n:** with locale 'auto' (the default), a page whose
+  language and whose visitor's browser language the widget does not
+  support now shows the button label and the panel in English instead of
+  German. Set fallbackLocale: 'de' in window.AccessibilityWidgetConfig to
+  keep the German fallback of 1.x.
+
+### 🚀 Features
+
+* **config:** removed the deprecated respectReducedMotion key ([a3d5456](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/a3d54564369cfb0e0eb559a5b53bd96c9b8443f9))
+* **demo:** showed the 2.x embed and the fallback language ([b48af5c](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b48af5cbe868ec34fb73da6757e28f23567ad315))
+* **events:** emitted the same events for panel and API changes ([8ef68b1](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/8ef68b1135c93ea33eed6855ed3f3cf301711feb))
+* **i18n:** fell back to English for unsupported languages ([fcbe536](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/fcbe536187dbe85153a54de2349e3c45dd66d9b6))
+* **panel:** named a profile's settings in its tooltip ([0055bef](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/0055befa68dd7a86ad3638d1076b05526bb5b7fb))
+* **profiles:** removed the deprecated blind profile ([a48b6fe](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/a48b6feeda0d6c2079453e50ca7e77b727b6c79b))
+* **profiles:** renamed the presets after what they do ([35f5e84](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/35f5e84f7c7a225cd8d9faaded66e2de8c27ec5a))
+* **types:** removed the deprecated DEFAULT_STATE declaration ([de8b497](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/de8b4979546fbcc7a6be17a34eb0bc5048c25e4c))
+* **ui:** moved FAB and panel into a shadow root ([521de59](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/521de5990b686c873134cc0295ee68004888ea3c))
+
+### 🐛 Bug Fixes
+
+* **core:** reset the page in place without reload ([2880af7](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/2880af7801e83388b13cfa5ccffd8c2c5abddb93))
+* **loader:** checked the language of a localeChanged event ([df54bcc](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/df54bcc283deb50813e0642c5368a0f8caf1498d))
+* **loader:** named the FAB in the language in force ([33c6d8a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/33c6d8aac5481e6c06e7ec81dc37d8cb7b630c37))
+* **panel:** defined the panel's hover colours inside its shadow root ([e7bba80](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/e7bba8008422b511dc6d5b218933befdf19395a4))
+* **panel:** kept a reset message when two requests await one pack ([bc8b11f](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/bc8b11f8d9498d5d0e128dce2b00e8889f70a9ef))
+* **panel:** kept Option+Tab inside the full-screen sheet ([9102c6f](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/9102c6ff00440f3a546f9737262aa12e13cbaf6d))
+* **panel:** kept Tab inside the full-screen sheet in WebKit ([0d8f51b](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/0d8f51b053a23229aba57e6a311fae367d8041d7))
+* **panel:** kept the fill of a hovered on tile ([57b2c9a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/57b2c9a5afcc9d9de743159fe022165667284c45))
+* **panel:** kept the Profiles summary in the sheet's Tab order ([1555603](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/15556030b625008e8ba875e599d9c5c3ec3a9e5d))
+* **panel:** kept the reset message when the reset changes the language ([155e1dc](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/155e1dce39aa6ce1661847b08bc5ed66e93946a3))
+* **panel:** said a status at once while a language pack loads ([05fe50d](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/05fe50da3d7573476e4bdcec1b5efc8f153488ae))
+* **panel:** said the newest status once a loading pack arrives ([85fefe1](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/85fefe16d925eb3993f7cd8de938a7905f9093f0))
+* **panel:** silenced a pack's arrival only over a pending status ([a7c6ebf](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/a7c6ebfb9483d882ce16b169de7c36934258c2aa))
+
+### ♻️ Code Refactoring
+
+* **core:** routed panel and API through dispatch() ([6b7c791](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/6b7c791befebc2ee7dc088be65c3eb28669bc801))
+
 ## [1.7.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.6.0...v1.7.0) (2026-12-23)
 
 ### 🚀 Features
