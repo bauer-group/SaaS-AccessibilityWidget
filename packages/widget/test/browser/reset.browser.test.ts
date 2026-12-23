@@ -122,6 +122,23 @@ describe('one reset in place (ARCH-07)', () => {
     expect((host.win as unknown as { stays?: boolean }).stays).toBe(true);
   });
 
+  it('names the FAB in the language in force, and in the configured one again', async () => {
+    // A returning visitor who chose French: a fresh page names the FAB in
+    // English (<html lang="en">), a reset must too, as the panel then shows.
+    const name = (host: Host): unknown[] => [host.fab.lang, host.fab.getAttribute('aria-label')];
+    const host = await mountWidget({ body: BODY, state: { locale: 'fr' } });
+    expect(name(host)).toEqual(['fr', 'Réglages d’accessibilité']);
+    const api = host.win.AccessibilityWidget!;
+
+    await api.reset();
+
+    expect(name(host)).toEqual(['en', 'Accessibility settings']);
+    expect((await host.openPanel()).lang).toBe('en');
+    // And the language chosen next.
+    await api.setLocale('de');
+    expect(name(host)).toEqual(['de', 'Barrierefreiheit einstellen']);
+  });
+
   it("brings the host's initialFeatures back, as a fresh page shows them", async () => {
     const config: WidgetConfig = { initialFeatures: { focusOutline: true, grayscale: true } };
     const host = await mountWidget({ body: BODY, config });

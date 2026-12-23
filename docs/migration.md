@@ -127,7 +127,7 @@ await AccessibilityWidget.setPosition({ x: 40, y: 200 });
 
 ### `reset()` resets in place
 
-`AccessibilityWidget.reset()` used to clear the stored settings and reload the page, while "Reset all settings" in the panel reset in place but stored a state with every feature off. Both now do the same, in place: the stored settings and the dragged panel position are cleared, the page looks as on a first visit (the host's `initialFeatures` included), read aloud stops, the reading aids go, the button returns to its configured corner, and an open panel shows the defaults in the configured language.
+`AccessibilityWidget.reset()` used to clear the stored settings and reload the page, while "Reset all settings" in the panel reset in place but stored a state with every feature off. Both now do the same, in place: the stored settings and the dragged panel position are cleared, the page looks as on a first visit (the host's `initialFeatures` included), read aloud stops, the reading aids go, the button returns to its configured corner with its name in the configured language, and an open panel shows the defaults in the configured language.
 
 - `reset()` no longer reloads the page and returns a promise that resolves once the reset is done; it loads the core like `set()`. If your page relied on the reload, update it on the `reset` or `stateChange` event instead.
 - With `initialFeatures`, the panel's reset button now brings them back, as the reload after `reset()` always did; it used to switch them off and store that.

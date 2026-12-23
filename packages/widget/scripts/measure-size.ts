@@ -135,6 +135,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // smaller: no stylesheet to request, wait for and retry, and no CSS
   // digest baked in, which outweighs making the shadow root and adopting
   // the FAB rules into it.
+  // ARCH-07 (a review finding on 2.0) costs the loader 27 B: the FAB's
+  // name follows the language in force (chosen in the panel, by
+  // setLocale() or in another tab; the configured one after a reset, which
+  // no longer reloads). It fits without a raise.
   'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 846 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel

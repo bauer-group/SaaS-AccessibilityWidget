@@ -423,6 +423,7 @@ function onStorage(e: StorageEvent): void {
   const p = s.fabPosition;
   if (fab) {
     fab.className = 'aw-fab aw-fab--' + (s.fabCorner || cfg.position);
+    labelFab(fab, s.locale);
     if (p) setFabPos(fab, p.x, p.y);
     else fab.removeAttribute('data-aw-fab-pos');
   }
@@ -541,24 +542,27 @@ function setProps(on: boolean): void {
   }
 }
 
-function renderFab(s: WidgetState | null, signal: AbortSignal): void {
-  // Runtime override wins: setLocale() persists the visitor's choice to
-  // state.locale, so the FAB label matches the language the panel will
-  // render in. Then the core's rule (PLAT-09).
-  const locale = ((s && s.locale) ||
-    resolveLocale(userCfg.locale, userCfg.fallbackLocale)) as Locale;
-  const label = userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(locale)]!;
+/**
+ * Name the FAB in the language the panel shows: the visitor's choice
+ * (`locale`, from the stored state or the core's event), else the core's
+ * rule (PLAT-09), as on a first visit. WCAG 3.1.2: the built-in name is in
+ * the widget's language, which a configured locale or a visitor's choice
+ * can set apart from the page's; a host's own buttonLabel keeps the page
+ * language.
+ */
+function labelFab(btn: HTMLButtonElement, locale?: string): void {
+  const l = (locale || resolveLocale(userCfg.locale, userCfg.fallbackLocale)) as Locale;
+  btn.setAttribute('aria-label', userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(l)]!);
+  if (!userCfg.buttonLabel) btn.lang = l;
+}
 
+function renderFab(s: WidgetState | null, signal: AbortSignal): void {
   const btn = (fab = document.createElement('button'));
   btn.type = 'button';
   // A corner chosen in the panel's position control (A11Y-11) wins over the
   // configured one. Both are validated: they end up in a class name.
   btn.className = 'aw-fab aw-fab--' + ((s && s.fabCorner) || cfg.position);
-  btn.setAttribute('aria-label', label);
-  // WCAG 3.1.2: the built-in name is in the widget's language, which a
-  // configured locale or a visitor's choice can set apart from the page's.
-  // A host's own buttonLabel keeps the page language.
-  if (!userCfg.buttonLabel) btn.lang = locale;
+  labelFab(btn, s ? s.locale : undefined);
   btn.setAttribute('aria-haspopup', 'dialog');
   btn.setAttribute('aria-controls', 'aw-panel');
   btn.setAttribute('aria-expanded', 'false');
@@ -632,6 +636,11 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
     },
     signal,
   );
+  // The name follows the language in force: a language chosen in the panel
+  // or by setLocale(), and the configured one again after a reset, which
+  // no longer reloads the page (ARCH-07).
+  onWidgetEvent('localeChanged', (d) => labelFab(btn, d.locale), signal);
+  onWidgetEvent('reset', () => labelFab(btn), signal);
 
   const shortcut = parseShortcut(cfg.keyboardShortcut);
   if (!shortcut && cfg.keyboardShortcut !== false) {

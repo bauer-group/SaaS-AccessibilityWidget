@@ -233,6 +233,11 @@ describe('settings across tabs (PLAT-11)', () => {
     expect(tile.getAttribute('aria-checked')).toBe('true');
     await a.win.AccessibilityWidget!.setLocale('de');
     await expect.poll(() => panel.getAttribute('lang')).toBe('de');
+    // The FAB's name follows the language too (WCAG 3.1.2).
+    expect([b.fab.lang, b.fab.getAttribute('aria-label')]).toEqual([
+      'de',
+      'Barrierefreiheit einstellen',
+    ]);
     expect(b.fab.getAttribute('aria-expanded')).toBe('true');
     for (let i = 0; i < 3; i++) await nextFrame(b.win);
     expect(writes).toEqual([]);
