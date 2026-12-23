@@ -28,7 +28,7 @@ describe('profile toggles in a real browser', () => {
     expect(html.getAttribute('data-aw-font-scale')).toBe('1.2');
     expect(html.getAttribute('data-aw-grayscale')).toBe('1');
     await expect.poll(() => host.liveText()).toBe('Easier to see: Off');
-    expect(host.doc.activeElement).toBe(see);
+    expect(host.active()).toBe(see);
   });
 
   it('offers the presets by what they do, and no "blind"', async () => {

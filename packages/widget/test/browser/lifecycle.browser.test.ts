@@ -6,16 +6,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountWidget, nextFrame, stubSpeech, type Host } from './helpers.js';
+import { HOST_TAG, mountWidget, nextFrame, stubSpeech, type Host } from './helpers.js';
 
-/** Everything the widget puts into <body>. */
-const WIDGET_UI = '[data-aw-fab],[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
 const MAIN = '<h1>Host page</h1><p id="spin">Host content.</p>';
 
 const filterOf = (host: Host): string => host.win.getComputedStyle(host.doc.documentElement).filter;
 
 /** The FAB as rendered now: a mount renders a new one. */
-const fabOf = (host: Host): HTMLButtonElement | null => host.doc.querySelector('[data-aw-fab]');
+const fabOf = (host: Host): HTMLButtonElement | null => host.ui.querySelector('[data-aw-fab]');
 
 describe('destroy() (PLAT-11)', () => {
   it('leaves the page without any widget trace', async () => {
@@ -39,7 +37,7 @@ describe('destroy() (PLAT-11)', () => {
     panel.querySelector<HTMLElement>('[data-feature="tts"]')!.focus();
     await userEvent.keyboard('{Enter}');
     expect(speech.spoken.length).toBeGreaterThan(0);
-    expect(host.doc.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(host.ui.querySelector('.aw-reading-mask')).not.toBeNull();
     const cancels = speech.cancels;
 
     host.win.AccessibilityWidget!.destroy();
@@ -47,7 +45,8 @@ describe('destroy() (PLAT-11)', () => {
     expect(Array.from(html.attributes, (a) => `${a.name}=${a.value}`)).toEqual(host.headProbe.root);
     expect(host.doc.head.innerHTML).toBe(host.headProbe.head);
     expect(host.doc.adoptedStyleSheets).toHaveLength(0);
-    expect(host.doc.querySelector(WIDGET_UI)).toBeNull();
+    // The shadow host, which holds FAB, panel and reading aids (PLAT-04).
+    expect(host.doc.querySelector(HOST_TAG)).toBeNull();
     expect(Array.from(host.doc.body.children, (el) => el.localName)).toEqual(['main', 'script']);
     expect(host.doc.querySelector('main')!.innerHTML).toBe(MAIN);
     expect(filterOf(host)).toBe('none');
@@ -88,7 +87,7 @@ describe('destroy() (PLAT-11)', () => {
       host.doc.body.append(script);
     });
     expect(host.win.AccessibilityWidget).toBe(api);
-    expect(host.doc.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(host.ui.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
     expect(filterOf(host)).toContain('invert(1)');
   });
 
@@ -100,7 +99,7 @@ describe('destroy() (PLAT-11)', () => {
     const api = host.win.AccessibilityWidget!;
     // The loader warms the core for the reading aids, which only it applies.
     await expect
-      .poll(() => host.doc.querySelector('.aw-reading-mask'), { timeout: 10_000 })
+      .poll(() => host.ui.querySelector('.aw-reading-mask'), { timeout: 10_000 })
       .not.toBeNull();
     const animation = host.doc
       .getElementById('spin')!
@@ -109,13 +108,13 @@ describe('destroy() (PLAT-11)', () => {
     await api.set('pauseAnimations', true);
     expect(animation.playState).toBe('paused');
     const aidsBack = (): void => {
-      expect(host.doc.querySelector('.aw-reading-mask')).not.toBeNull();
-      expect(host.doc.querySelector('.aw-reading-guide')).not.toBeNull();
+      expect(host.ui.querySelector('.aw-reading-mask')).not.toBeNull();
+      expect(host.ui.querySelector('.aw-reading-guide')).not.toBeNull();
       expect(animation.playState).toBe('paused');
     };
 
     api.destroy();
-    expect(host.doc.querySelector('.aw-reading-mask,.aw-reading-guide')).toBeNull();
+    expect(host.ui.querySelector('.aw-reading-mask,.aw-reading-guide')).toBeNull();
     expect(animation.playState).toBe('running');
     api.mount();
     aidsBack();
@@ -151,7 +150,7 @@ function astroSwap(host: Host): HTMLElement {
   const html = host.doc.documentElement;
   for (const a of Array.from(html.attributes)) html.removeAttribute(a.name);
   html.lang = 'en';
-  for (const el of host.doc.head.querySelectorAll('link[data-aw-css], script[src*="-core"]')) {
+  for (const el of host.doc.head.querySelectorAll('script[src*="-core"]')) {
     el.remove();
   }
   return replaceBody(host);
@@ -162,7 +161,7 @@ describe('single-page navigation (PLAT-11)', () => {
     const host = await mountWidget({ state: { features: { grayscale: true } as never } });
     const panel = await host.openPanel();
     const body = replaceBody(host);
-    await expect.poll(() => host.fab.parentNode).toBe(body);
+    await expect.poll(() => host.ui.host.parentNode).toBe(body);
     expect(host.fab.nextSibling).toBe(panel);
     expect(panel.matches(':popover-open')).toBe(true);
     expect(host.win.getComputedStyle(panel).display).not.toBe('none');
@@ -181,29 +180,28 @@ describe('single-page navigation (PLAT-11)', () => {
     const html = host.doc.documentElement;
     const body = astroSwap(host);
     expect(filterOf(host)).toBe('none');
-    await expect.poll(() => host.fab.parentNode).toBe(body);
+    await expect.poll(() => host.ui.host.parentNode).toBe(body);
     expect(filterOf(host)).toContain('grayscale(1)');
     expect(html.style.getPropertyValue('--aw-primary')).toBe('#123456');
     expect(host.win.getComputedStyle(host.fab).backgroundColor).toBe('rgb(18, 52, 86)');
-    expect(host.doc.querySelector('.aw-reading-mask')!.parentNode).toBe(body);
+    expect(host.ui.querySelector('.aw-reading-mask')!.parentNode).toBe(host.ui);
     expect(panel.matches(':popover-open')).toBe(true);
-    // The stylesheet <head> lost, requested again.
-    await expect
-      .poll(() => host.win.getComputedStyle(panel).boxSizing, { timeout: 10_000 })
-      .toBe('border-box');
+    // The widget CSS lives in the shadow root (PLAT-04): the swap of <head>
+    // cannot drop it.
+    expect(host.win.getComputedStyle(panel).boxSizing).toBe('border-box');
   });
 
   it('puts the FAB back into an emptied <body> once, and then rests', async () => {
     const host = await mountWidget();
     let inserted = 0;
     new host.win.MutationObserver((records) => {
-      for (const r of records) for (const n of r.addedNodes) if (n === host.fab) inserted += 1;
+      for (const r of records) for (const n of r.addedNodes) if (n === host.ui.host) inserted += 1;
     }).observe(host.doc.body, { childList: true });
     // As htmx swaps a boosted page: the children of <body> replaced.
     host.doc.body.replaceChildren(host.doc.createElement('main'));
     for (let i = 0; i < 5; i++) await nextFrame(host.win);
     expect(inserted).toBe(1);
-    expect(host.fab.parentNode).toBe(host.doc.body);
+    expect(host.ui.host.parentNode).toBe(host.doc.body);
   });
 });
 

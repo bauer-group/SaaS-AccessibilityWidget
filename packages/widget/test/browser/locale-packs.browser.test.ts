@@ -71,7 +71,7 @@ describe('locale packs (ARCH-09)', () => {
     await expect.poll(() => panel.lang, { timeout: 10_000 }).toBe('it');
     expect(settings.hasAttribute('aria-busy')).toBe(false);
     expect(host.win.getComputedStyle(settings).opacity).toBe('1');
-    expect(host.doc.activeElement).toBe(select);
+    expect(host.active()).toBe(select);
   });
 
   it('falls back to English, marked as such, for a tampered pack', async () => {
@@ -122,7 +122,7 @@ describe('locale packs (ARCH-09)', () => {
     // de is embedded: no request, at once.
     await host.locate(select).selectOptions('de');
     expect([panel.lang, title(panel)]).toEqual(['de', 'Barrierefreiheit']);
-    expect(host.doc.activeElement).toBe(select);
+    expect(host.active()).toBe(select);
     expect(urls.map((url) => url.slice(-7))).toEqual(['he.json', 'pl.json']);
   });
 

@@ -12,7 +12,7 @@ This repository builds and delivers:
 
 | Component                    | What it is                                                                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Widget package               | `@bauer-group/accessibility-widget` on npm: loader, core and stylesheet ([`packages/widget`](./packages/widget))                                             |
+| Widget package               | `@bauer-group/accessibility-widget` on npm: loader and core, which carries the widget CSS ([`packages/widget`](./packages/widget))                           |
 | CDN delivery                 | `https://widgets.professional-hosting.com/accessibility-widget/` — the same files, plus `integrity.json`, built and uploaded by this repo's release workflow |
 | Demo and documentation site  | `https://accessibility.widget.professional-hosting.com` ([`apps/demo`](./apps/demo)), static pages                                                           |
 | Build, release, deploy tools | The GitHub Actions workflows and the scripts under [`scripts/`](./scripts) that publish to npm and the CDN                                                   |
@@ -39,7 +39,7 @@ We answer within 5 business days. We disclose publicly after the fix is released
 - No network requests beyond loading its own files (CDN or self-hosted), no tracking, no cookies; settings stay in `localStorage` — see [docs/privacy.md](./docs/privacy.md).
 - No configuration value becomes markup: `statementUrl` accepts only absolute `http(s)` / `mailto:` URLs and relative paths (checked again where the link is rendered), `disclaimer` is plain text, and the panel is built with DOM APIs, never `innerHTML`.
 - Works under a strict Content Security Policy without `'unsafe-inline'` or `'unsafe-eval'`, and under Trusted Types with a policy that allows exactly the core URL — see [docs/csp.md](./docs/csp.md).
-- From the official CDN's versioned paths, the loader loads core and stylesheet with the SRI digests of its own build.
+- From the official CDN's versioned paths, the loader loads the core with the SRI digest of its own build.
 - No secrets in the repository: `.env` is git-ignored, `.env.example` documents the variables; npm publishing uses OIDC trusted publishing, no npm token.
 
 ## Verifying releases
@@ -79,7 +79,7 @@ Dieses Repository baut und liefert:
 
 | Komponente                        | Was es ist                                                                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Widget-Paket                      | `@bauer-group/accessibility-widget` auf npm: Loader, Core und Stylesheet ([`packages/widget`](./packages/widget))                                       |
+| Widget-Paket                      | `@bauer-group/accessibility-widget` auf npm: Loader und Core, der das Widget-CSS mitbringt ([`packages/widget`](./packages/widget))                     |
 | CDN-Auslieferung                  | `https://widgets.professional-hosting.com/accessibility-widget/` — dieselben Dateien plus `integrity.json`, gebaut und hochgeladen vom Release-Workflow |
 | Demo- und Dokumentationsseite     | `https://accessibility.widget.professional-hosting.com` ([`apps/demo`](./apps/demo)), statische Seiten                                                  |
 | Build-, Release- und Deploy-Tools | Die GitHub-Actions-Workflows und die Skripte unter [`scripts/`](./scripts), die nach npm und aufs CDN veröffentlichen                                   |
@@ -106,7 +106,7 @@ Antwort innerhalb von 5 Werktagen. Öffentliche Offenlegung nach Veröffentlichu
 - Keine Netzanfragen außer zum Laden der eigenen Dateien (CDN oder Self-Hosting), kein Tracking, keine Cookies; Einstellungen bleiben im `localStorage` — siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
 - Kein Konfigurationswert wird zu Markup: `statementUrl` akzeptiert nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade (beim Rendern des Links erneut geprüft), `disclaimer` ist reiner Text, und das Panel entsteht über DOM-APIs, nie über `innerHTML`.
 - Läuft unter einer strikten Content Security Policy ohne `'unsafe-inline'` oder `'unsafe-eval'` und unter Trusted Types mit einer Policy, die genau die Core-URL erlaubt — siehe [docs/csp.md](./docs/csp.md).
-- Von den versionierten Pfaden des offiziellen CDN lädt der Loader Core und Stylesheet mit den SRI-Digests seines eigenen Builds.
+- Von den versionierten Pfaden des offiziellen CDN lädt der Loader den Core mit dem SRI-Digest seines eigenen Builds.
 - Keine Secrets im Repository: `.env` ist git-ignoriert, `.env.example` dokumentiert die Variablen; npm-Publishing nutzt OIDC Trusted Publishing, kein npm-Token.
 
 ### Releases verifizieren

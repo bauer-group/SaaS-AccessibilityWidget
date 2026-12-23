@@ -6,7 +6,6 @@ describe('resolveConfig — defaults', () => {
   it('applies sensible defaults when given undefined', () => {
     const cfg = resolveConfig(undefined, 'en-US');
     expect(cfg.corePath).toBe('/accessibility-widget/accessibility-widget-core.min.js');
-    expect(cfg.cssPath).toBe('/accessibility-widget/accessibility-widget.min.css');
     expect(cfg.position).toBe('bottom-right');
     expect(cfg.offset).toEqual({ x: 20, y: 20 });
     expect(cfg.zIndex).toBe(2_147_483_646);
@@ -16,7 +15,6 @@ describe('resolveConfig — defaults', () => {
     expect(cfg.debug).toBe(false);
     expect(cfg.locale).toBe('en');
     expect(cfg.coreIntegrity).toBeNull();
-    expect(cfg.cssIntegrity).toBeNull();
     expect(cfg.statementUrl).toBeNull();
     expect(cfg.buttonLabel).toBeNull();
     expect(cfg.initialFeatures).toEqual({});
@@ -363,9 +361,29 @@ describe('resolveConfig — draggableFab', () => {
 });
 
 describe('resolveConfig — SRI', () => {
-  it('keeps user-supplied coreIntegrity + cssIntegrity', () => {
-    const cfg = resolveConfig({ coreIntegrity: 'sha384-CORE', cssIntegrity: 'sha384-CSS' }, 'de');
+  it('keeps a user-supplied coreIntegrity', () => {
+    const cfg = resolveConfig({ coreIntegrity: 'sha384-CORE' }, 'de');
     expect(cfg.coreIntegrity).toBe('sha384-CORE');
-    expect(cfg.cssIntegrity).toBe('sha384-CSS');
+  });
+});
+
+// PLAT-04: the widget CSS is in the core since 2.0; no stylesheet loads.
+describe('resolveConfig — cssPath and cssIntegrity', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(window, 'AccessibilityWidgetConfig');
+  });
+
+  it('ignores them, with a debug warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const input = { cssPath: '/x.css', cssIntegrity: 'sha384-CSS' };
+    const cfg = resolveConfig(input, 'de');
+    expect(Object.keys(cfg).filter((k) => k.startsWith('css'))).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+    window.AccessibilityWidgetConfig = { ...input, debug: true };
+    resolveConfig(window.AccessibilityWidgetConfig, 'de');
+    expect(warn.mock.calls.map(([msg]) => String(msg))).toEqual([
+      '[aw] config.cssPath and config.cssIntegrity are ignored: the CSS is in the core',
+    ]);
   });
 });

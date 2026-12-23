@@ -16,7 +16,7 @@ describe('stepper with the keyboard', () => {
     down!.focus();
     expect(down!.getAttribute('aria-disabled')).toBe('true');
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(up);
+    expect(host.active()).toBe(up);
 
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => html.getAttribute('data-aw-font-scale')).toBe('1.2');
@@ -28,7 +28,7 @@ describe('stepper with the keyboard', () => {
     // No wrap-around at the top: another press changes nothing.
     await userEvent.keyboard(' ');
     expect(html.getAttribute('data-aw-font-scale')).toBe('1.6');
-    expect(host.doc.activeElement).toBe(up);
+    expect(host.active()).toBe(up);
 
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Enter}');
     await expect.poll(() => html.getAttribute('data-aw-font-scale')).toBe('1.4');
@@ -50,16 +50,16 @@ describe('contrast radiogroup with the keyboard', () => {
 
     last.focus();
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(radios[2]);
+    expect(host.active()).toBe(radios[2]);
 
     await userEvent.keyboard('{ArrowRight}');
-    expect(host.doc.activeElement).toBe(radios[3]);
+    expect(host.active()).toBe(radios[3]);
     await expect.poll(() => html.getAttribute('data-aw-contrast')).toBe('invert');
     await userEvent.keyboard('{ArrowDown}');
-    expect(host.doc.activeElement).toBe(radios[0]);
+    expect(host.active()).toBe(radios[0]);
     await expect.poll(() => html.hasAttribute('data-aw-contrast')).toBe(false);
     await userEvent.keyboard('{ArrowUp}{ArrowLeft}');
-    expect(host.doc.activeElement).toBe(radios[2]);
+    expect(host.active()).toBe(radios[2]);
     await expect.poll(() => html.getAttribute('data-aw-contrast')).toBe('dark');
     await expect.poll(() => host.liveText()).toBe('Contrast: Dark');
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual([
@@ -71,9 +71,9 @@ describe('contrast radiogroup with the keyboard', () => {
 
     // One Tab stop for the whole group.
     await userEvent.keyboard('{Tab}');
-    expect(radios).not.toContain(host.doc.activeElement);
+    expect(radios).not.toContain(host.active());
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(radios[2]);
+    expect(host.active()).toBe(radios[2]);
   });
 
   it('follows the reading direction in a right-to-left panel', async () => {
@@ -84,7 +84,7 @@ describe('contrast radiogroup with the keyboard', () => {
     );
     radios[0]!.focus();
     await userEvent.keyboard('{ArrowLeft}');
-    expect(host.doc.activeElement).toBe(radios[1]);
+    expect(host.active()).toBe(radios[1]);
     expect(radios[1]!.getAttribute('aria-checked')).toBe('true');
     // The next mode sits to the left of the current one on screen.
     expect(radios[1]!.getBoundingClientRect().right).toBeLessThanOrEqual(

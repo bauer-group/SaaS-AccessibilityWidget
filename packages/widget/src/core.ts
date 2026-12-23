@@ -44,6 +44,7 @@ import { readGlobalConfig } from './util/global-config.js';
 import { loadLocale } from './i18n/load.js';
 import { readingMaskMount } from './features/reading-mask.js';
 import { readingGuideMount } from './features/reading-guide.js';
+import { ui } from './ui.js';
 
 let panel: PanelHandle | null = null;
 /** The config the open panel was opened with: in force for every action while it is open. */
@@ -100,11 +101,16 @@ function open(options: WidgetOpenOptions | undefined, source: WidgetEventSource)
   const cfg = (panelConfig = resolveConfig(mergedInput, navigator.language));
   const state = current(cfg);
   const locale: Locale = resolveActiveLocale(cfg, state, opts.locale);
+  // The loader's shadow root (PLAT-04), or one of the core's own.
+  const root = ui(undefined, true)!;
 
-  lastTrigger = opts.trigger ?? (document.activeElement as HTMLElement | null);
+  // Focus in the widget's shadow root shows as its host on the document.
+  lastTrigger =
+    opts.trigger ?? ((root.activeElement || document.activeElement) as HTMLElement | null);
   applyState(state, cfg.textSizeMode);
 
   panel = openPanel({
+    ui: root,
     config: cfg,
     locale,
     state,
@@ -120,8 +126,9 @@ function open(options: WidgetOpenOptions | undefined, source: WidgetEventSource)
 function close(source: WidgetEventSource): void {
   // Focus returns to the trigger from inside the panel, or when it is
   // nowhere. The panel is non-modal (PLAT-06): focus the visitor moved on
-  // to the page stays there.
-  const active = document.activeElement;
+  // to the page stays there. Focus in the widget's shadow root (PLAT-04)
+  // shows as its host on the document.
+  const active = ui()?.activeElement || document.activeElement;
   const refocus = !active || active === document.body || !!panel?.root.contains(active);
   // Stops read aloud, whose end dispatches the state without it.
   panel?.destroy();
@@ -243,7 +250,7 @@ function warnOnce(debug: boolean, id: string, message: string): void {
  * configured `corner` (A11Y-11).
  */
 function placeFab(s: WidgetState, corner: Position): void {
-  const fab = document.querySelector<HTMLElement>('[data-aw-fab]');
+  const fab = ui()?.querySelector<HTMLElement>('[data-aw-fab]');
   if (!fab) return;
   const p = s.fabPosition;
   fab.className = fab.className.replace(/aw-fab--\S+/, `aw-fab--${s.fabCorner ?? corner}`);
@@ -413,10 +420,12 @@ function applyCurrent(): void {
 }
 
 /**
- * The core's part of the loader's attach() (PLAT-11): put the open panel
- * and the reading aids back after the host replaced or emptied <body>.
+ * The core's part of the loader's attach() (PLAT-11): take the widget's
+ * shadow root (PLAT-04), and show the open panel and the reading aids again
+ * after the host replaced or emptied <body>.
  */
-function mount(): void {
+function mount(root?: ShadowRoot): void {
+  ui(root);
   panel?.attach();
   readingMaskMount();
   readingGuideMount();

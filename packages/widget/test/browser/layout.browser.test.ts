@@ -20,7 +20,7 @@ function expectFits(host: Host, panel: HTMLElement, size: string): void {
   const close = panel.querySelector<HTMLElement>('[data-aw-action="close"]')!;
   const c = close.getBoundingClientRect();
   expect(insideViewport(host, c), `close button ${box(c)} inside ${size}`).toBe(true);
-  const hit = host.doc.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+  const hit = host.ui.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
   expect(close.contains(hit), 'close button is not covered').toBe(true);
 }
 
@@ -192,10 +192,12 @@ describe('panel side and insets', () => {
 });
 
 /**
- * WCAG 1.4.12 for the widget's own UI (FEAT-11): a visitor's user style
- * sheet or bookmarklet sets the four text-spacing values on every element,
- * the panel included (the widget's own textSpacing feature spares it).
- * No text of the panel may be cut off.
+ * WCAG 1.4.12 for the widget's own UI (FEAT-11): a visitor's tool sets the
+ * four text-spacing values on every element, the panel included (the
+ * widget's own textSpacing feature spares it). No text of the panel may be
+ * cut off. The page's styles do not reach the widget's shadow root
+ * (PLAT-04), so the test adopts them there, as a tool that walks shadow
+ * roots does.
  */
 const SPACING =
   '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}' +
@@ -231,7 +233,10 @@ describe('panel under user text spacing (WCAG 1.4.12)', () => {
     ],
   ] as const) {
     it(`cuts off no text: ${name}`, async () => {
-      const host = await mountWidget({ ...opts, head: `<style>${SPACING}</style>` });
+      const host = await mountWidget(opts);
+      const sheet = new host.win.CSSStyleSheet();
+      sheet.replaceSync(SPACING);
+      host.ui.adoptedStyleSheets.push(sheet);
       const panel = await host.openPanel();
       expect(
         host.win.getComputedStyle(panel.querySelector('.aw-feat-label')!).letterSpacing,

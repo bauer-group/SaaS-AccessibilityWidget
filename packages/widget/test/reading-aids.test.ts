@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readingGuideApply } from '../src/features/reading-guide.js';
 import { readingMaskApply } from '../src/features/reading-mask.js';
+import { ui as setUi } from '../src/ui.js';
+import { makeUi, widgetUi } from './ui.js';
+
+/** The widget's shadow root (PLAT-04), else the document: where its UI is looked for. */
+const ui = (): Document | ShadowRoot => widgetUi() ?? document;
 
 // Logic only (overlay lifecycle, listener cleanup, one write per frame).
 // Real pointer tracking and CSS are covered in
@@ -53,10 +58,13 @@ const cases = [
 
 describe.each(cases)('$name', ({ apply, selector, position, at }) => {
   let flush: () => void;
-  const overlay = (): HTMLElement | null => document.querySelector<HTMLElement>(selector);
+  const overlay = (): HTMLElement | null => ui().querySelector<HTMLElement>(selector);
 
   beforeEach(() => {
     flush = stubRaf();
+    // The overlays live in the widget's shadow root (PLAT-04).
+    document.body.replaceChildren();
+    setUi(makeUi());
   });
 
   afterEach(() => {
@@ -67,7 +75,7 @@ describe.each(cases)('$name', ({ apply, selector, position, at }) => {
   it('adds one aria-hidden overlay, also when switched on twice', () => {
     apply(true);
     apply(true);
-    expect(document.querySelectorAll(selector)).toHaveLength(1);
+    expect(ui().querySelectorAll(selector)).toHaveLength(1);
     expect(overlay()?.getAttribute('aria-hidden')).toBe('true');
   });
 

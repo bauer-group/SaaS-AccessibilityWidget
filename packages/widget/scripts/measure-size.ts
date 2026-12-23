@@ -131,6 +131,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // loader 40 B: the stored-state checks know the new profile IDs and move
   // an undo record stored under a 1.x ID to the new one, so the loader's
   // getState() matches the core's. It fits without a raise, as V2-02 does.
+  // PLAT-04 (2.0, FAB and panel in a shadow root) made the loader 199 B
+  // smaller: no stylesheet to request, wait for and retry, and no CSS
+  // digest baked in, which outweighs making the shadow root and adopting
+  // the FAB rules into it.
   'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 846 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
@@ -185,8 +189,8 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +27 B for FEAT-04: a profile button's title (tooltip and accessible
   // description) lists the settings its preset switches on, built from
   // the feature labels the locales already have.
-  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 86 },
-  // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
+  // The widget CSS (accessibility-widget.min.css, a stylesheet of its own up
+  // to 1.x, budget 3 * 1024 + 812 B): Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),
   // +16 B for A11Y-13 (pressed style of an applied profile), +144 B for
@@ -214,7 +218,15 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // the increase button under the row.
   // +24 B for FEAT-14: the align-text icon mirrored where its label names
   // the right edge (now: on a right-to-left page, by a class).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 812 },
+  // PLAT-04 (2.0) baked the widget CSS into the core, which adopts it into
+  // the widget's shadow root: one request fewer, and the panel never waits
+  // for a stylesheet or opens unstyled. The core budget took the CSS
+  // budget (+3884 B) and +85 B: the core grew 108 B over core and CSS
+  // together, for the shadow root it takes over from the loader (or makes
+  // without one), the adoption with its <style> fallback carrying the
+  // nonce, and the CSS as an escaped string; the read-aloud rule for the
+  // page moved to the critical CSS.
+  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical
@@ -227,6 +239,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +69 B for FEAT-14: hide images applies before first paint too.
   // +97 B for FEAT-14: saturation applies before first paint too.
   // +39 B for FEAT-14: align text applies before first paint too.
+  // PLAT-04 (2.0) made it 31 B smaller: with the widget's UI in a shadow
+  // root, the host rules need no exclusions for it; the read-aloud rule
+  // for aria-hidden content moved in from widget.css.
   'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 712 },
   // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
   // bundle: init() only (config merge, loader tag, this version's CDN URL

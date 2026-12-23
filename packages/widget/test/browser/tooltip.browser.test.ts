@@ -26,7 +26,7 @@ describe('feature tooltips', () => {
 
     // The gap between tile and bubble belongs to the tooltip (hover bridge) …
     const t = tile.getBoundingClientRect();
-    const gap = host.doc.elementFromPoint(t.left + 20, t.bottom + 3);
+    const gap = host.ui.elementFromPoint(t.left + 20, t.bottom + 3);
     expect(tip.contains(gap), 'the gap below the tile hits the tooltip').toBe(true);
     // … and the bubble itself takes the pointer.
     await host.locate(tip).hover();
@@ -39,7 +39,7 @@ describe('feature tooltips', () => {
     tile.focus();
     expect(shown()).toBe(true);
     const r = tip.getBoundingClientRect();
-    const under = host.doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const under = host.ui.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     expect(tip.contains(under)).toBe(false);
   });
 
@@ -48,13 +48,13 @@ describe('feature tooltips', () => {
     const { tile, shown } = await openWithTile(host);
     tile.focus();
     await userEvent.keyboard('{Tab}{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(tile);
+    expect(host.active()).toBe(tile);
     expect(shown()).toBe(true);
 
     await userEvent.keyboard('{Escape}');
     expect(shown()).toBe(false);
     expect(host.panel()).not.toBeNull();
-    expect(host.doc.activeElement).toBe(tile);
+    expect(host.active()).toBe(tile);
 
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => host.panel()).toBeNull();
@@ -78,7 +78,7 @@ describe('feature tooltips', () => {
     await userEvent.keyboard('{Escape}');
     expect(shown()).toBe(false);
     await userEvent.keyboard('{Tab}{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(tile);
+    expect(host.active()).toBe(tile);
     expect(shown()).toBe(true);
   });
 

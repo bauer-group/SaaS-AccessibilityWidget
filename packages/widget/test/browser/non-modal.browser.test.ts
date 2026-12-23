@@ -29,7 +29,7 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(panel.matches(':popover-open')).toBe(true);
     // Where the page overlay and the panel overlap, the panel is on top.
     const r = panel.getBoundingClientRect();
-    const hit = host.doc.elementFromPoint(r.left + 40, r.top + 40);
+    const hit = host.ui.elementFromPoint(r.left + 40, r.top + 40);
     expect(panel.contains(hit), `hit ${hit?.id || hit?.className}`).toBe(true);
   });
 
@@ -54,10 +54,10 @@ describe('non-modal panel (PLAT-06)', () => {
     await host.openPanel();
     const field = host.doc.getElementById('field')!;
     await host.locate(field).click();
-    expect(host.doc.activeElement).toBe(field);
+    expect(host.active()).toBe(field);
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => host.panel()).toBeNull();
-    expect(host.doc.activeElement).toBe(field);
+    expect(host.active()).toBe(field);
     expect(host.fab.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -80,19 +80,19 @@ describe('non-modal panel (PLAT-06)', () => {
     const panel = await host.openPanel();
     expect(panel.previousElementSibling).toBe(host.fab);
     const close = panel.querySelector('[data-aw-action="close"]');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
 
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
 
     // From the last control on into the page, and back.
     panel.querySelector<HTMLElement>('.aw-poweredby a')!.focus();
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(after);
+    expect(host.active()).toBe(after);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(panel.contains(host.doc.activeElement)).toBe(true);
+    expect(panel.contains(host.active())).toBe(true);
     expect(isOpen(host)).toBe(true);
   });
 
@@ -108,24 +108,24 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(panel.getAttribute('aria-modal')).toBe('true');
     const close = panel.querySelector('[data-aw-action="close"]');
     const last = panel.querySelector('.aw-poweredby a');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(last);
+    expect(host.active()).toBe(last);
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
 
     // Wider again: a non-modal dialog next to the FAB.
     await host.setViewport({ width: 1280, height: 800 });
     await expect.poll(() => panel.hasAttribute('aria-modal')).toBe(false);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
   });
 
   it('keeps the reading mask on the pointer over the page while open', async () => {
     const host = await mountWidget({ body: PAGE });
     const panel = await host.openPanel();
     await host.locate(panel.querySelector('[data-feature="readingMask"]')!).click();
-    const mask = host.doc.querySelector<HTMLElement>('.aw-reading-mask')!;
+    const mask = host.ui.querySelector<HTMLElement>('.aw-reading-mask')!;
     const text = host.doc.getElementById('text')!;
     await host.locate(text).hover();
     const r = text.getBoundingClientRect();
@@ -147,9 +147,9 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(host.fab.getBoundingClientRect().right).toBe(panel.getBoundingClientRect().right);
     // The document order alone puts it after the FAB in the focus order.
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     await userEvent.keyboard('{Tab}{Escape}');
     await expect.poll(() => host.panel()).toBeNull();
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
   });
 });

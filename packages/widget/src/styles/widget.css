@@ -1,12 +1,17 @@
 /*!
- * BAUER GROUP Accessibility Widget — Panel CSS (loaded on-demand)
+ * BAUER GROUP Accessibility Widget — Panel CSS
  * SPDX-License-Identifier: AGPL-3.0-only · © 2026 BAUER GROUP
  * AGPL-3.0-only or commercial (info@ge.bauer-group.com) — see LICENSE / LICENSING.md
  */
 
+/* PLAT-04: baked into the core bundle (scripts/build.ts), which adopts it
+   into the widget's shadow root next to the loader's FAB rules
+   (styles/critical.ts). Selectors of the host page do not reach in, and
+   these rules do not reach out: they style the panel, the FAB's anchor and
+   the reading aids only. */
+
 /* A11Y-01: every widget box includes its padding and border in its size, so
-   a panel capped to the viewport stays inside it — whatever box-sizing the
-   host page sets globally. */
+   a panel capped to the viewport stays inside it. */
 .aw-panel,
 .aw-panel * {
   box-sizing: border-box;
@@ -58,8 +63,8 @@
 }
 /* PLAT-13: next to the FAB, on its side of the viewport whatever the page
    or panel direction, at the FAB's own insets (configured offset + safe
-   area, custom properties from the loader's critical CSS; 20px fallback)
-   plus the FAB (48px) and a 12px gap. */
+   area, custom properties from the loader's FAB rules; 20px fallback) plus
+   the FAB (48px) and a 12px gap. */
 .aw-panel--bottom-right,
 .aw-panel--bottom-left {
   bottom: calc(var(--aw-b, 20px) + 60px);
@@ -89,7 +94,7 @@
 /* An anchor's transform moves what is anchored to it, in Chromium and
    WebKit possibly only at the panel's next layout: no hover or focus zoom
    of the FAB while its panel is open, and none fading out as it opens.
-   [data-aw-fab] outweighs the zoom rule of the critical CSS. */
+   [data-aw-fab] outweighs the hover and focus rule of the FAB rules. */
 .aw-fab[data-aw-fab][aria-expanded='true'] {
   transform: none;
   transition: none;
@@ -759,12 +764,6 @@ button.aw-feat:hover,
   display: flex;
   gap: 6px;
   margin-top: 8px;
-}
-/* innerText skips what is invisible: aria-hidden content and the widget's
-   own UI while the text to read is taken (features/tts.ts). */
-html[data-aw-reading] :is([aria-hidden='true'], [data-aw-panel], [data-aw-panel] *),
-html[data-aw-reading] [aria-hidden='true'] * {
-  visibility: hidden !important;
 }
 
 /* PLAT-10: structure navigation view. Chevrons point back and forward in

@@ -3,22 +3,17 @@ import { resolveConfig } from '../config.js';
 import { dispatchWidgetEvent } from '../util/events.js';
 import { warnIfDebug } from '../util/debug.js';
 import { readGlobalConfig } from '../util/global-config.js';
+import { coreScript } from '../util/core-script.js';
 import { en, translations, type Translation } from './index.js';
 
 /**
- * The URL of the core script, read while the core runs for the first time
- * (only then is currentScript set), as the loader reads its own (SEC-02):
- * through the Document.prototype getter, as an injected
- * <img name="currentScript"> shadows document.currentScript, and only from
- * a real <script> with the core's file name. '' for a core bundled into
- * another script: corePath then names the directory.
+ * The URL of the core script (util/core-script.ts, SEC-02), only from a
+ * <script> with the core's file name. '' for a core bundled into another
+ * script: corePath then names the directory.
  */
-const desc =
-  typeof document < 'u' && Object.getOwnPropertyDescriptor(Document.prototype, 'currentScript');
-const me: unknown = desc && desc.get && desc.get.call(document);
 const coreUrl =
-  me instanceof HTMLScriptElement && /\/accessibility-widget-core(\.min)?\.js([?#]|$)/.test(me.src)
-    ? me.src
+  coreScript && /\/accessibility-widget-core(\.min)?\.js([?#]|$)/.test(coreScript.src)
+    ? coreScript.src
     : '';
 
 /** Packs in flight, so that a locale is requested once at a time. */

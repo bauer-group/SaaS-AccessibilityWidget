@@ -132,9 +132,7 @@ export type ProfileSnapshot = Partial<Record<FeatureId, boolean>> &
  * ```ts
  * window.AccessibilityWidgetConfig = {
  *   corePath: '/assets/accessibility-widget-core.min.js',
- *   cssPath:  '/assets/accessibility-widget.min.css',
  *   coreIntegrity: 'sha384-…',
- *   cssIntegrity:  'sha384-…',
  *   position: 'bottom-left',
  *   offset: { x: 24, y: 96 },  // clear the chat widget
  *   zIndex: 9999,
@@ -156,7 +154,12 @@ export interface WidgetConfig {
    * when the loader is bundled / inlined and cannot see its own URL.
    */
   corePath?: string;
-  /** URL to the widget stylesheet. Default: resolved like `corePath` (`accessibility-widget.min.css`). */
+  /**
+   * Ignored since 2.0: the widget CSS is part of the core bundle, which
+   * adopts it into the widget's shadow root, so no stylesheet loads. With
+   * `debug: true` the core warns when it is set.
+   * @deprecated Remove it; a later major release drops the key.
+   */
   cssPath?: string;
   /**
    * SRI hash for the core bundle (`sha384-…`). Matches the value printed in `dist/integrity.txt`.
@@ -164,7 +167,11 @@ export interface WidgetConfig {
    * official CDN (immutable version directory), else none.
    */
   coreIntegrity?: string | null;
-  /** SRI hash for the stylesheet. Default: like `coreIntegrity`, for the CSS. */
+  /**
+   * Ignored since 2.0, like `cssPath`: `coreIntegrity` covers the widget
+   * CSS, which is part of the core bundle.
+   * @deprecated Remove it; a later major release drops the key.
+   */
   cssIntegrity?: string | null;
 
   // ─── localization ─────────────────────────────────────────────────

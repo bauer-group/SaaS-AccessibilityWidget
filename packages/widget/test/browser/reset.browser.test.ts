@@ -80,7 +80,7 @@ describe('one reset in place (ARCH-07)', () => {
     expect(panel.getAttribute('data-aw-moved')).toBe('1');
     await host.locate(panel.querySelector('[data-feature="tts"]')!).click();
     expect(speech.spoken.length).toBeGreaterThan(0);
-    expect(host.doc.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(host.ui.querySelector('.aw-reading-mask')).not.toBeNull();
     expect(snapshot(host)).not.toEqual(fresh);
     const cancels = speech.cancels;
 
@@ -89,7 +89,7 @@ describe('one reset in place (ARCH-07)', () => {
     // Polled: the FAB may move back with a transition.
     await expect.poll(() => snapshot(host)).toEqual(fresh);
     await expect.poll(() => fabOf(host)).toEqual(fab);
-    expect(host.doc.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(host.ui.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
     expect(speech.cancels).toBeGreaterThan(cancels);
     expect(host.win.localStorage.getItem(host.storageKey)).toBeNull();
     expect(host.win.localStorage.getItem(`${host.storageKey}-pos`)).toBeNull();
@@ -117,7 +117,7 @@ describe('one reset in place (ARCH-07)', () => {
     // Polled: the FAB may move back with a transition.
     await expect.poll(() => snapshot(host)).toEqual(fresh);
     await expect.poll(() => fabOf(host)).toEqual(fab);
-    expect(host.doc.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(host.ui.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
     expect(host.win.localStorage.getItem(host.storageKey)).toBeNull();
     expect((host.win as unknown as { stays?: boolean }).stays).toBe(true);
   });

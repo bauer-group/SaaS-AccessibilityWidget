@@ -43,7 +43,7 @@ export const en = {
     eyebrow: 'Accessibility settings for your visitors',
     title: 'Complements your site’s accessibility —',
     titleAccent: 'never replaces it',
-    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~8 KB loader, ~18 KB core, <strong>39 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
+    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~8 KB loader, ~24 KB core, <strong>39 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
     codeCaption: 'Embed it with one script tag:',
     copy: 'Copy',
     copied: 'Copied ✓',
@@ -57,7 +57,7 @@ export const en = {
     loaderV: '~8 KB',
     loaderU: 'gzip',
     coreT: 'Core',
-    coreV: '~18 KB',
+    coreV: '~24 KB',
     coreU: 'gzip',
     localesT: 'Locales',
     localesV: '39',
@@ -232,7 +232,7 @@ export const en = {
     q2: 'Does it change my HTML or ARIA?',
     a2: 'No. The widget never rewrites your DOM or your ARIA attributes. Every preference is applied through its own isolated layer — data attributes on the root element and a scoped stylesheet — so it cannot break an already-accessible page or interfere with assistive technology.',
     q3: 'How big is it really?',
-    a3: 'The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~18 KB core is fetched on demand, only once a visitor actually opens the panel. Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
+    a3: 'The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~24 KB core is fetched on demand, only once a visitor actually opens the panel. Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
     q4: 'Is there any tracking or cookies?',
     a4: 'No tracking, no analytics, no cookies, no fingerprinting — and the widget itself sends nothing anywhere: preferences are stored only in localStorage on the visitor’s device. One caveat: with the CDN embed, the visitor’s browser loads the widget files from widgets.professional-hosting.com (served via Cloudflare), which — like any web request — transmits the IP address. Self-hosting the files avoids that. Read-aloud uses a voice on the device; only if it has none for the page’s language does it use a network voice, which can send the text to the browser or OS vendor.',
     q5: 'Is it GDPR-compliant? Do I need a consent banner?',
@@ -328,14 +328,9 @@ export const en = {
     },
     f: {
       corePath: { l: 'Core path', d: 'URL of the on-demand core bundle.' },
-      cssPath: { l: 'CSS path', d: 'URL of the widget stylesheet.' },
       coreIntegrity: {
         l: 'Core SRI hash',
         d: 'Subresource-Integrity hash for the core bundle (sha384-…).',
-      },
-      cssIntegrity: {
-        l: 'CSS SRI hash',
-        d: 'Subresource-Integrity hash for the stylesheet.',
       },
       locale: {
         l: 'Widget locale',

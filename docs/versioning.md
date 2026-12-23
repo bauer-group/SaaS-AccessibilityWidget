@@ -32,7 +32,7 @@ Every release is published under **two** roots:
 
 - **Immutable** `…/<x.y.z>/…` — content is frozen for that version. Safe to pin with SRI. Never overwritten or purged.
 - **Floating** `…/v<major>/…` — always points at the newest release of that major. Exactly this URL is invalidated in the CDN cache on each release. **Do not** pin it with SRI (its content changes).
-- A loader served from `…/v<major>/…` loads core + CSS from the immutable `…/<version>/…` directory of **its own** release, verified against the SRI hashes baked into it. A browser-cached older floating loader therefore never pairs with a newer core.
+- A loader served from `…/v<major>/…` loads the core (since 2.0 with the widget CSS in it; 1.x also a stylesheet) from the immutable `…/<version>/…` directory of **its own** release, verified against the SRI hashes baked into it. A browser-cached older floating loader therefore never pairs with a newer core.
 
 ### Which URL for what?
 
@@ -56,12 +56,16 @@ https://widgets.professional-hosting.com/accessibility-widget/1.x.y/integrity.js
   "files": {
     "accessibility-widget-loader.min.js": "sha384-…",
     "accessibility-widget-core.min.js": "sha384-…",
-    "accessibility-widget.min.css": "sha384-…"
-  }
+    "accessibility-widget-prepaint.min.js": "sha384-…",
+    "i18n/fr.json": "sha384-…"
+  },
+  "styleHashes": ["sha256-…", "sha256-…", "sha256-…"]
 }
 ```
 
-**Rule:** only set SRI hashes against the immutable `…/<version>/…` URL. The loader hash goes into the `<script integrity>` attribute; the core and CSS hashes go (optionally) into `coreIntegrity` / `cssIntegrity` in the config (see [configuration.md](./configuration.md)). A hash pinned against the floating `v1` URL would break on the next patch.
+`files` lists every shipped file, the locale packs included; `styleHashes` are the CSP hashes of the `<style>` fallbacks ([csp.md](./csp.md)). Up to 1.x `files` also listed `accessibility-widget.min.css`, and one `criticalCssHash` stood in for `styleHashes`.
+
+**Rule:** only set SRI hashes against the immutable `…/<version>/…` URL. The loader hash goes into the `<script integrity>` attribute; the core hash goes (optionally) into `coreIntegrity` in the config (see [configuration.md](./configuration.md)). A hash pinned against the floating `v1` URL would break on the next patch.
 
 ## Upgrades
 
@@ -105,7 +109,7 @@ Jedes Release wird unter **zwei** Roots veröffentlicht:
 
 - **Immutable** `…/<x.y.z>/…` — der Inhalt ist für diese Version eingefroren. Sicher per SRI pinnbar. Wird nie überschrieben oder gepurgt.
 - **Floating** `…/v<major>/…` — zeigt stets auf das neueste Release dieses Majors. Genau diese URL wird bei jedem Release im CDN-Cache invalidiert. **Nicht** per SRI pinnen (ihr Inhalt ändert sich).
-- Ein von `…/v<major>/…` geladener Loader holt Core + CSS aus dem unveränderlichen `…/<version>/…`-Verzeichnis **seines eigenen** Releases, geprüft gegen die in ihn eingebackenen SRI-Hashes. Ein im Browser gecachter älterer Floating-Loader passt dadurch nie zu einem neueren Core.
+- Ein von `…/v<major>/…` geladener Loader holt den Core (seit 2.0 mit dem Widget-CSS darin; 1.x zusätzlich ein Stylesheet) aus dem unveränderlichen `…/<version>/…`-Verzeichnis **seines eigenen** Releases, geprüft gegen die in ihn eingebackenen SRI-Hashes. Ein im Browser gecachter älterer Floating-Loader passt dadurch nie zu einem neueren Core.
 
 #### Welche URL wofür?
 
@@ -129,12 +133,16 @@ https://widgets.professional-hosting.com/accessibility-widget/1.x.y/integrity.js
   "files": {
     "accessibility-widget-loader.min.js": "sha384-…",
     "accessibility-widget-core.min.js": "sha384-…",
-    "accessibility-widget.min.css": "sha384-…"
-  }
+    "accessibility-widget-prepaint.min.js": "sha384-…",
+    "i18n/fr.json": "sha384-…"
+  },
+  "styleHashes": ["sha256-…", "sha256-…", "sha256-…"]
 }
 ```
 
-**Regel:** SRI-Hashes nur gegen die immutable `…/<version>/…`-URL setzen. Der Loader-Hash gehört in das `<script integrity>`-Attribut; die Core- und CSS-Hashes gehen (optional) in `coreIntegrity` / `cssIntegrity` in der Config (siehe [configuration.md](./configuration.md)). Ein gegen die floating `v1`-URL gepinnter Hash würde beim nächsten Patch brechen.
+`files` nennt jede ausgelieferte Datei, die Sprachpakete eingeschlossen; `styleHashes` sind die CSP-Hashes der `<style>`-Fallbacks ([csp.md](./csp.md#-deutsch)). Bis 1.x nannte `files` außerdem `accessibility-widget.min.css`, und ein `criticalCssHash` stand anstelle von `styleHashes`.
+
+**Regel:** SRI-Hashes nur gegen die immutable `…/<version>/…`-URL setzen. Der Loader-Hash gehört in das `<script integrity>`-Attribut; der Core-Hash geht (optional) in `coreIntegrity` in der Config (siehe [configuration.md](./configuration.md)). Ein gegen die floating `v1`-URL gepinnter Hash würde beim nächsten Patch brechen.
 
 ### Upgrades
 

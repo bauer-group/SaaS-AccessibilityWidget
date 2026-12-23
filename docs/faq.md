@@ -32,7 +32,7 @@ Ja, ohne Framework-Paket: den Loader einmal pro Seitenaufruf laden, Navigationen
 
 ## Kann ich das Widget selbst hosten?
 
-Ja. Installiere `@bauer-group/accessibility-widget` und kopiere das ganze `dist/`-Verzeichnis eines Builds (mit dem Ordner `i18n/` der Sprachpakete) in einen statisch ausgelieferten Ordner; der Loader findet Core und Stylesheet neben sich. Dann gehen keine Requests an das CDN, Updates spielst du aber selbst ein. Anleitung: [usage.md](./usage.md#2-npm--self-hosted); was sich beim Update ändert: [migration.md](./migration.md#update-von-14-oder-15).
+Ja. Installiere `@bauer-group/accessibility-widget` und kopiere das ganze `dist/`-Verzeichnis eines Builds (mit dem Ordner `i18n/` der Sprachpakete) in einen statisch ausgelieferten Ordner; der Loader findet den Core neben sich. Dann gehen keine Requests an das CDN, Updates spielst du aber selbst ein. Anleitung: [usage.md](./usage.md#2-npm--self-hosted); was sich beim Update ändert: [migration.md](./migration.md#update-von-14-oder-15).
 
 ## Ist das Widget selbst barrierefrei?
 
@@ -82,7 +82,7 @@ Yes, without a framework package: load the loader once per page load; navigation
 
 ### Can I host the widget myself?
 
-Yes. Install `@bauer-group/accessibility-widget` and copy the whole `dist/` directory of one build (with the `i18n/` folder of locale packs) into a statically served folder; the loader finds core and stylesheet next to itself. No request then goes to the CDN, but you install updates yourself. How: [usage.md](./usage.md#2-npm--self-hosted); what changes on an update: [migration.md](./migration.md#upgrading-from-14-or-15).
+Yes. Install `@bauer-group/accessibility-widget` and copy the whole `dist/` directory of one build (with the `i18n/` folder of locale packs) into a statically served folder; the loader finds the core next to itself. No request then goes to the CDN, but you install updates yourself. How: [usage.md](./usage.md#2-npm--self-hosted); what changes on an update: [migration.md](./migration.md#upgrading-from-14-or-15).
 
 ### Is the widget itself accessible?
 

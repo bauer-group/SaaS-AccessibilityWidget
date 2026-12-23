@@ -18,18 +18,18 @@ What to do, in short; the sections below explain each point.
 - `statementUrl` must be an absolute `https://` (or `http://`, `mailto:`) URL or a relative path; `//host/…` renders no link since 1.5.1.
 - `primaryColor` must be a colour value; anything else falls back to the default ([theming.md](./theming.md#primarycolor)).
 - Set `window.AccessibilityWidgetConfig` from a script, as a plain object; only its own properties are read (1.6).
-- Do not style or script the widget's internals (`.aw-*` classes, `data-aw-*` attributes, `--aw-*` properties): 1.6 and 1.7 changed the panel's markup and its place in the DOM ([theming.md](./theming.md#public-theming-api)). Update your own end-to-end tests that drive the panel.
+- Do not style or script the widget's internals (`.aw-*` classes, `data-aw-*` attributes, `--aw-*` properties): 1.6 and 1.7 changed the panel's markup and its place in the DOM, and 2.0 moves button and panel into a shadow root, where your CSS no longer reaches them ([theming.md](./theming.md#shadow-dom)). Update your own end-to-end tests that drive the panel.
 
 **Self-hosted (npm, `dist/`)**
 
-- Replace the whole `dist/` directory of one build: loader, core, stylesheet, the `i18n/` folder of locale packs (1.7) and, if you use it, the prepaint script (1.7). Keep core and stylesheet next to the loader, or set `corePath` / `cssPath` (1.5.1).
-- Let the browser revalidate core and packs after an upgrade, or serve each release from its own directory; from another origin, send CORS headers ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-core--css)).
+- Replace the whole `dist/` directory of one build: loader, core, the `i18n/` folder of locale packs (1.7) and, if you use it, the prepaint script (1.7); since 2.0 there is no stylesheet. Keep the core next to the loader, or set `corePath` (1.5.1); remove `cssPath` and `cssIntegrity` (2.0).
+- Let the browser revalidate core and packs after an upgrade, or serve each release from its own directory; from another origin, send CORS headers ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-the-core)).
 
 **Content Security Policy**
 
 - Allow the core's origin in `connect-src` for the locale packs (1.7).
 - If you enforce Trusted Types, add `accessibility-widget` to your `trusted-types` directive (1.6).
-- The widget needs no `'unsafe-inline'` since 1.6 ([csp.md](./csp.md)).
+- The widget needs no `'unsafe-inline'` since 1.6 ([csp.md](./csp.md)). A policy that allows the `<style>` fallbacks by hash takes the three `styleHashes` in place of `criticalCssHash` (2.0).
 
 **TypeScript**
 
@@ -89,12 +89,23 @@ What changes for your code:
 
 `applyProfile('blind')` (deprecated since 1.6) resolves `false` and changes nothing. It switched on structure navigation, link highlighting and the focus ring, visual aids that a screen reader user does not need; the panel stopped offering it in 1.6. The warning it logged once per page, also without `debug`, now appears only with `debug: true`, still once per page. A stored state with an undo record of `blind` (`profileUndo.blind`) loads as before, without that record; the settings it switched on stay until the visitor switches them off. If you call it, replace it with the settings you need, e.g. `set('highlightLinks', true)` and `set('focusOutline', true)`.
 
+### Button and panel in a shadow root; the CSS is in the core
+
+The button, the panel and the reading aids now live in an open shadow root of one element, `<accessibility-widget-root>`, at the end of `<body>`. The CSS of your page no longer reaches them, and theirs no longer reaches your page ([theming.md](./theming.md#shadow-dom)). The widget CSS is part of the core bundle, which adopts it into the shadow root: one request fewer, and the panel never opens unstyled or waits for a stylesheet.
+
+- **CSS of your page for `.aw-*` classes or `#aw-panel` stops working.** These were never public; style the widget with the config fields `primaryColor`, `position`, `offset` and `zIndex` ([theming.md](./theming.md#public-theming-api)). The widget exposes no `::part()`.
+- **Scripts and end-to-end tests** that find the button or the panel with `document.querySelector('.aw-fab')` or `document.getElementById('aw-panel')` now get `null`. Look inside `document.querySelector('accessibility-widget-root').shadowRoot`, or use Playwright's locators, which enter open shadow roots. While focus is in the widget, `document.activeElement` is the host element; its `shadowRoot.activeElement` is the focused control.
+- **The visitor's settings no longer change the widget's own UI:** readable font, big cursor, highlighted links and the focus setting change your page, while the panel keeps its own font, cursors and two-coloured focus ring.
+- **Self-hosted: two files instead of three.** `accessibility-widget.min.css` is no longer built or published, and the npm export `@bauer-group/accessibility-widget/styles` is removed. Copy the loader, the core, the `i18n/` folder and, if you use it, the prepaint script, and remove a `<link>` you added for the stylesheet. Replace loader and core together ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-the-core)).
+- **`cssPath` and `cssIntegrity` are deprecated and ignored;** with `debug: true` the core warns while they are set, and `coreIntegrity` now covers the CSS. A later major release removes the keys.
+- **The `error` event no longer has `phase: 'css-load'`,** and the `WidgetEventMap` type drops it.
+- **Content Security Policy:** constructed stylesheets need no `style-src` in the shadow root either, and the CDN origin is no longer needed in `style-src`. For browsers without constructed stylesheets `integrity.json` publishes three hashes as `styleHashes`, which replace `criticalCssHash`: the host rules in `<head>`, the FAB rules and the widget CSS in the shadow root ([csp.md](./csp.md#recipe-3--hash-instead-of-a-nonce-static-or-cached-pages)).
+
 ## Planned for 2.0
 
 > [!NOTE]
 > **Planned, not released.** 2.0 is the next major release. This list shows what is planned so that you can prepare; details can change until it ships, and nothing here applies to 1.x.
 
-- **Shadow DOM isolation:** the button, the panel and the reading aids are planned to move into a shadow root, where selectors of the host page no longer match. Host CSS and scripts that target `.aw-*` classes or the panel's markup stop working then. Prepare by styling the widget only through the config fields in [theming.md](./theming.md#public-theming-api) and by reacting to settings through `getState()` and the events.
 - **Removals:** the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
 
 ## 1.7.0
@@ -239,7 +250,7 @@ The default shortcut that opens the panel changed from `Ctrl`+`Alt`+`A` to `Alt`
 
 ### Core and stylesheet load next to the loader (1.5.1)
 
-Loaders up to 1.5.0 took core and stylesheet from `/accessibility-widget/` on the page's origin, so the CDN one-liner requested the core from your own site: the button rendered, but the panel never opened unless `corePath` / `cssPath` were set. Since 1.5.1 the loader takes both from its own directory; from the CDN's `v<major>/` alias, from the immutable directory of its release, pinned with the SRI hashes baked into it. Self-hosted, set `corePath` / `cssPath` if the loader lives in another directory than core and stylesheet. A bundled or inlined loader, which cannot see its own URL, keeps the old default. Self-hosted default URLs get no baked SRI hash; set `coreIntegrity` / `cssIntegrity` to pin them ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-core--css)).
+Loaders up to 1.5.0 took core and stylesheet from `/accessibility-widget/` on the page's origin, so the CDN one-liner requested the core from your own site: the button rendered, but the panel never opened unless `corePath` / `cssPath` were set. Since 1.5.1 the loader takes both from its own directory; from the CDN's `v<major>/` alias, from the immutable directory of its release, pinned with the SRI hashes baked into it. Self-hosted, set `corePath` / `cssPath` if the loader lives in another directory than core and stylesheet. A bundled or inlined loader, which cannot see its own URL, keeps the old default. Self-hosted default URLs get no baked SRI hash; set `coreIntegrity` / `cssIntegrity` to pin them ([usage.md](./usage.md#self-hosting-where-the-loader-looks-for-the-core)).
 
 ### Failed loads are retried (1.5.1)
 
@@ -279,18 +290,18 @@ Was zu tun ist, in Kürze; die Abschnitte darunter erklären jeden Punkt.
 - `statementUrl` muss eine absolute `https://`-URL (oder `http://`, `mailto:`) oder ein relativer Pfad sein; `//host/…` erzeugt seit 1.5.1 keinen Link.
 - `primaryColor` muss ein Farbwert sein; alles andere fällt auf den Standard zurück ([theming.md](./theming.md#primarycolor-1)).
 - `window.AccessibilityWidgetConfig` per Script als einfaches Objekt setzen; nur seine eigenen Properties werden gelesen (1.6).
-- Die Interna des Widgets nicht gestalten oder per Script ansprechen (`.aw-*`-Klassen, `data-aw-*`-Attribute, `--aw-*`-Properties): 1.6 und 1.7 haben das Markup des Panels und seinen Platz im DOM geändert ([theming.md](./theming.md#öffentliche-theming-api)). Eigene End-to-End-Tests, die das Panel bedienen, anpassen.
+- Die Interna des Widgets nicht gestalten oder per Script ansprechen (`.aw-*`-Klassen, `data-aw-*`-Attribute, `--aw-*`-Properties): 1.6 und 1.7 haben das Markup des Panels und seinen Platz im DOM geändert, und 2.0 verlegt Button und Panel in einen Shadow Root, wo dein CSS sie nicht mehr erreicht ([theming.md](./theming.md#shadow-dom-1)). Eigene End-to-End-Tests, die das Panel bedienen, anpassen.
 
 **Self-Hosting (npm, `dist/`)**
 
-- Das ganze `dist/`-Verzeichnis eines Builds ersetzen: Loader, Core, Stylesheet, den Ordner `i18n/` mit den Sprachpaketen (1.7) und, falls genutzt, das Prepaint-Skript (1.7). Core und Stylesheet neben dem Loader lassen oder `corePath` / `cssPath` setzen (1.5.1).
-- Den Browser Core und Pakete nach einem Update revalidieren lassen oder jedes Release aus einem eigenen Verzeichnis ausliefern; von einem fremden Origin mit CORS-Headern ([usage.md](./usage.md#self-hosting-wo-der-loader-core--css-sucht)).
+- Das ganze `dist/`-Verzeichnis eines Builds ersetzen: Loader, Core, den Ordner `i18n/` mit den Sprachpaketen (1.7) und, falls genutzt, das Prepaint-Skript (1.7); seit 2.0 gibt es kein Stylesheet. Den Core neben dem Loader lassen oder `corePath` setzen (1.5.1); `cssPath` und `cssIntegrity` entfernen (2.0).
+- Den Browser Core und Pakete nach einem Update revalidieren lassen oder jedes Release aus einem eigenen Verzeichnis ausliefern; von einem fremden Origin mit CORS-Headern ([usage.md](./usage.md#self-hosting-wo-der-loader-den-core-sucht)).
 
 **Content Security Policy**
 
 - Den Origin des Cores in `connect-src` für die Sprachpakete erlauben (1.7).
 - Wer Trusted Types erzwingt, ergänzt `accessibility-widget` in der Direktive `trusted-types` (1.6).
-- Das Widget braucht seit 1.6 kein `'unsafe-inline'` ([csp.md](./csp.md#-deutsch)).
+- Das Widget braucht seit 1.6 kein `'unsafe-inline'` ([csp.md](./csp.md#-deutsch)). Eine Policy, die die `<style>`-Fallbacks per Hash erlaubt, nimmt die drei `styleHashes` anstelle von `criticalCssHash` (2.0).
 
 **TypeScript**
 
@@ -350,12 +361,23 @@ Was sich für deinen Code ändert:
 
 `applyProfile('blind')` (veraltet seit 1.6) liefert `false` und ändert nichts. Es schaltete Strukturnavigation, Link-Hervorhebung und Fokusrahmen ein, visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen; das Panel bietet es seit 1.6 nicht mehr an. Die Warnung, die es einmal pro Seite schrieb, auch ohne `debug`, erscheint jetzt nur mit `debug: true`, weiterhin einmal pro Seite. Ein gespeicherter State mit einem Undo-Eintrag für `blind` (`profileUndo.blind`) lädt wie bisher, ohne diesen Eintrag; die Einstellungen, die es eingeschaltet hat, bleiben, bis Besucher:innen sie ausschalten. Wenn du es aufrufst, ersetze es durch die Einstellungen, die du brauchst, z. B. `set('highlightLinks', true)` und `set('focusOutline', true)`.
 
+#### Button und Panel in einem Shadow Root; das CSS ist im Core
+
+Button, Panel und Lesehilfen liegen jetzt in einem offenen Shadow Root eines Elements, `<accessibility-widget-root>`, am Ende von `<body>`. Das CSS deiner Seite erreicht sie nicht mehr, und ihres erreicht deine Seite nicht mehr ([theming.md](./theming.md#shadow-dom-1)). Das Widget-CSS ist Teil des Core-Bundles, das es in den Shadow Root übernimmt: ein Request weniger, und das Panel öffnet nie ohne Styles und wartet auf kein Stylesheet.
+
+- **CSS deiner Seite für `.aw-*`-Klassen oder `#aw-panel` wirkt nicht mehr.** Diese waren nie öffentlich; gestalte das Widget über die Config-Felder `primaryColor`, `position`, `offset` und `zIndex` ([theming.md](./theming.md#öffentliche-theming-api)). Das Widget stellt keine `::part()` bereit.
+- **Skripte und End-to-End-Tests,** die Button oder Panel mit `document.querySelector('.aw-fab')` oder `document.getElementById('aw-panel')` suchen, bekommen jetzt `null`. Suche in `document.querySelector('accessibility-widget-root').shadowRoot`, oder nutze die Locators von Playwright, die in offene Shadow Roots hineingehen. Solange der Fokus im Widget ist, ist `document.activeElement` das Host-Element; sein `shadowRoot.activeElement` ist das fokussierte Bedienelement.
+- **Die Einstellungen der Besucher:innen verändern die eigene Oberfläche des Widgets nicht mehr:** lesefreundliche Schrift, großer Cursor, hervorgehobene Links und die Fokus-Einstellung verändern deine Seite, das Panel behält seine eigene Schrift, seine Cursor und seinen zweifarbigen Fokusrahmen.
+- **Self-Hosting: zwei Dateien statt drei.** `accessibility-widget.min.css` wird nicht mehr gebaut oder veröffentlicht, und der npm-Export `@bauer-group/accessibility-widget/styles` entfällt. Kopiere den Loader, den Core, den Ordner `i18n/` und, falls genutzt, das Prepaint-Skript, und entferne einen `<link>`, den du für das Stylesheet ergänzt hast. Loader und Core gemeinsam ersetzen ([usage.md](./usage.md#self-hosting-wo-der-loader-den-core-sucht)).
+- **`cssPath` und `cssIntegrity` sind veraltet und werden ignoriert;** mit `debug: true` warnt der Core, solange sie gesetzt sind, und `coreIntegrity` deckt jetzt das CSS ab. Ein späteres Major-Release entfernt die Schlüssel.
+- **Das Event `error` kennt kein `phase: 'css-load'` mehr,** und der Typ `WidgetEventMap` lässt es weg.
+- **Content Security Policy:** Konstruierte Stylesheets brauchen auch im Shadow Root kein `style-src`, und der CDN-Origin wird in `style-src` nicht mehr gebraucht. Für Browser ohne konstruierte Stylesheets veröffentlicht `integrity.json` drei Hashes als `styleHashes`, die `criticalCssHash` ersetzen: die Host-Regeln im `<head>`, die FAB-Regeln und das Widget-CSS im Shadow Root ([csp.md](./csp.md#rezept-3--hash-statt-nonce-statische-oder-gecachte-seiten)).
+
 ### Geplant für 2.0
 
 > [!NOTE]
 > **Geplant, nicht veröffentlicht.** 2.0 ist das nächste Major-Release. Diese Liste zeigt, was geplant ist, damit du dich vorbereiten kannst; Details können sich bis zur Veröffentlichung ändern, und nichts davon gilt für 1.x.
 
-- **Isolation per Shadow DOM:** Button, Panel und Lesehilfen sollen in eine Shadow Root umziehen, in der Selektoren der Host-Seite nicht mehr greifen. Host-CSS und Skripte, die `.aw-*`-Klassen oder das Markup des Panels ansprechen, funktionieren dann nicht mehr. Vorbereitung: das Widget nur über die Config-Felder aus [theming.md](./theming.md#öffentliche-theming-api) gestalten und über `getState()` und die Events auf Einstellungen reagieren.
 - **Entfernt werden:** die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
 
 ### 1.7.0
@@ -500,7 +522,7 @@ Das Standardkürzel, das das Panel öffnet, wechselte von `Strg`+`Alt`+`A` zu `A
 
 #### Core und Stylesheet laden neben dem Loader (1.5.1)
 
-Loader bis 1.5.0 holten Core und Stylesheet von `/accessibility-widget/` auf dem Origin der Seite, die CDN-Einzeiler-Einbindung forderte den Core also von deiner eigenen Website an: Der Button erschien, das Panel öffnete aber nie, außer `corePath` / `cssPath` waren gesetzt. Seit 1.5.1 holt der Loader beide aus seinem eigenen Verzeichnis; vom Alias `v<major>/` des CDN aus dem unveränderlichen Verzeichnis seines Releases, gepinnt mit den eingebackenen SRI-Hashes. Beim Self-Hosting `corePath` / `cssPath` setzen, wenn der Loader in einem anderen Verzeichnis liegt als Core und Stylesheet. Ein gebündelter oder inline eingefügter Loader, der seine eigene URL nicht sieht, behält den alten Standard. Self-Hosted-Standard-URLs bekommen keinen eingebackenen SRI-Hash; zum Pinnen `coreIntegrity` / `cssIntegrity` setzen ([usage.md](./usage.md#self-hosting-wo-der-loader-core--css-sucht)).
+Loader bis 1.5.0 holten Core und Stylesheet von `/accessibility-widget/` auf dem Origin der Seite, die CDN-Einzeiler-Einbindung forderte den Core also von deiner eigenen Website an: Der Button erschien, das Panel öffnete aber nie, außer `corePath` / `cssPath` waren gesetzt. Seit 1.5.1 holt der Loader beide aus seinem eigenen Verzeichnis; vom Alias `v<major>/` des CDN aus dem unveränderlichen Verzeichnis seines Releases, gepinnt mit den eingebackenen SRI-Hashes. Beim Self-Hosting `corePath` / `cssPath` setzen, wenn der Loader in einem anderen Verzeichnis liegt als Core und Stylesheet. Ein gebündelter oder inline eingefügter Loader, der seine eigene URL nicht sieht, behält den alten Standard. Self-Hosted-Standard-URLs bekommen keinen eingebackenen SRI-Hash; zum Pinnen `coreIntegrity` / `cssIntegrity` setzen ([usage.md](./usage.md#self-hosting-wo-der-loader-den-core-sucht)).
 
 #### Fehlgeschlagene Ladevorgänge werden wiederholt (1.5.1)
 

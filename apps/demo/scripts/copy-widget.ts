@@ -8,10 +8,10 @@ const root = resolve(here, '..');
 const widgetDist = resolve(root, '../../packages/widget/dist');
 const target = resolve(root, 'public/accessibility-widget');
 
+// No stylesheet since 2.0: the core carries the widget CSS (PLAT-04).
 const FILES = [
   'accessibility-widget-loader.min.js',
   'accessibility-widget-core.min.js',
-  'accessibility-widget.min.css',
   'integrity.txt',
 ] as const;
 

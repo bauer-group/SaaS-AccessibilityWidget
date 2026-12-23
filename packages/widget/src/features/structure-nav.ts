@@ -58,8 +58,8 @@ function nameOf(el: HTMLElement, heading: boolean): string {
 }
 
 /**
- * Headings and landmarks of the host page in document order. Skips the
- * widget's own UI, hidden and aria-hidden content, headings without text,
+ * Headings and landmarks of the host page in document order. Skips hidden
+ * and aria-hidden content, headings without text,
  * and regions and forms without a name (no landmarks then).
  */
 export function pageStructure(): StructureEntry[] {
@@ -68,8 +68,9 @@ export function pageStructure(): StructureEntry[] {
     'h1,h2,h3,h4,h5,h6,main,nav,header,footer,aside,section,form,search,[role]',
   );
   for (const el of all) {
-    // checkVisibility: no box (display:none, hidden), skipped content.
-    if (el.closest('[data-aw-panel],[aria-hidden=true]') || el.checkVisibility?.() === false) {
+    // checkVisibility: no box (display:none, hidden), skipped content. The
+    // widget's own headings are in its shadow root, out of this query.
+    if (el.closest('[aria-hidden=true]') || el.checkVisibility?.() === false) {
       continue;
     }
     const role = roleOf(el);

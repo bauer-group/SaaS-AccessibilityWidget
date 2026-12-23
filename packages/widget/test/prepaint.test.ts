@@ -7,7 +7,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WidgetConfig, WidgetState } from '../src/types/index.js';
-import { CRITICAL_CSS, FAB_CSS, HOST_CSS } from '../src/styles/critical.js';
+import { FAB_CSS, HOST_CSS } from '../src/styles/critical.js';
+import { fabOf, widgetUi } from './ui.js';
 
 const KEY = 'aw-prepaint-test';
 const html = document.documentElement;
@@ -20,9 +21,9 @@ const dataAttrs = (): Record<string, string> =>
       .map((a) => [a.name, a.value]),
   );
 
-/** The text of each adopted stylesheet. */
-const sheets = (): string[] =>
-  document.adoptedStyleSheets.map((s) => Array.from(s.cssRules, (r) => r.cssText).join(''));
+/** The text of each stylesheet adopted by the document, or by `root`. */
+const sheets = (root: DocumentOrShadowRoot = document): string[] =>
+  root.adoptedStyleSheets.map((s) => Array.from(s.cssRules, (r) => r.cssText).join(''));
 
 /** Text of a stylesheet holding `css`, as the CSSOM serialises it. */
 function serialised(css: string): string {
@@ -178,9 +179,11 @@ describe('loader after the prepaint script', () => {
     // would put the attribute back.
     html.removeAttribute('data-aw-grayscale');
     await runLoader();
-    expect(sheets()).toEqual([serialised(HOST_CSS), serialised(FAB_CSS)]);
+    // The FAB rules in the widget's shadow root (PLAT-04).
+    expect(sheets()).toEqual([serialised(HOST_CSS)]);
+    expect(sheets(widgetUi()!)).toEqual([serialised(FAB_CSS)]);
     expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
-    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    expect(fabOf()).not.toBeNull();
     expect(window.AccessibilityWidget!.getState()?.features.grayscale).toBe(true);
   });
 
@@ -194,7 +197,8 @@ describe('loader after the prepaint script', () => {
     expect(sheets()).toEqual([serialised(HOST_CSS)]);
     expect(dataAttrs()).toEqual({});
     window.AccessibilityWidget!.mount();
-    expect(sheets()).toEqual([serialised(HOST_CSS), serialised(FAB_CSS)]);
+    expect(sheets()).toEqual([serialised(HOST_CSS)]);
+    expect(sheets(widgetUi()!)).toEqual([serialised(FAB_CSS)]);
     expect(html.getAttribute('data-aw-grayscale')).toBe('1');
     window.AccessibilityWidget!.destroy();
   });
@@ -207,7 +211,7 @@ describe('loader after the prepaint script', () => {
     reset(saved({ features: { grayscale: true } as never }));
     (window as unknown as Record<string, unknown>).__accessibilityWidgetPrepaint = flag;
     await runLoader();
-    expect(sheets()).toEqual([serialised(CRITICAL_CSS)]);
+    expect(sheets()).toEqual([serialised(HOST_CSS)]);
     expect(html.getAttribute('data-aw-grayscale')).toBe('1');
   });
 
@@ -224,7 +228,7 @@ describe('loader after the prepaint script', () => {
     } finally {
       delete proto.__accessibilityWidgetPrepaint;
     }
-    expect(sheets()).toEqual([serialised(CRITICAL_CSS)]);
+    expect(sheets()).toEqual([serialised(HOST_CSS)]);
     expect(html.getAttribute('data-aw-grayscale')).toBe('1');
   });
 });

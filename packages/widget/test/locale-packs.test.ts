@@ -12,6 +12,10 @@ import { onWidgetEvent, type WidgetEventMap } from '../src/util/events.js';
 import type { Locale } from '../src/types/index.js';
 
 import '../src/core.js';
+import { makeUi, widgetUi } from './ui.js';
+
+/** The widget's shadow root (PLAT-04), else the document: where its UI is looked for. */
+const ui = (): Document | ShadowRoot => widgetUi() ?? document;
 
 const STORAGE = 'aw-packs-test';
 const DEFAULT_BASE = 'http://localhost/accessibility-widget/i18n/';
@@ -53,6 +57,8 @@ function errors(): WidgetEventMap['error'][] {
 
 beforeEach(() => {
   document.body.replaceChildren();
+  // A fresh shadow root for the widget, handed over as the loader does (PLAT-04).
+  window.AccessibilityWidgetCore!.mount(makeUi());
   localStorage.clear();
   window.AccessibilityWidgetConfig = { storageKey: STORAGE };
   // A fresh memory: de and en only.
@@ -272,14 +278,13 @@ describe('the panel while a pack loads', () => {
   const open = (locale: Locale): Panel => {
     core().open({ locale });
     return (panel = {
-      root: document.getElementById('aw-panel')!,
+      root: ui().getElementById('aw-panel')!,
       setLocale: (next) => void core().setLocale(next),
       destroy: () => core().close(),
     });
   };
-  const title = (): string | null | undefined =>
-    document.querySelector('#aw-panel-title')?.textContent;
-  const live = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
+  const title = (): string | null | undefined => ui().querySelector('#aw-panel-title')?.textContent;
+  const live = (): string | null | undefined => ui().querySelector('.aw-live')?.textContent;
   const busy = (root: HTMLElement): boolean =>
     !!root.querySelector('.aw-live ~ div[aria-busy="true"]');
   const seen = errors();
@@ -376,7 +381,7 @@ describe('core.setLocale', () => {
     net.respond(pack('zh'));
     await settle();
     window.AccessibilityWidgetCore!.open({});
-    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('zh');
+    expect(ui().getElementById('aw-panel')?.getAttribute('lang')).toBe('zh');
   });
 
   it('lets the open panel load it', async () => {
@@ -386,6 +391,6 @@ describe('core.setLocale', () => {
     expect(net.fetch).toHaveBeenCalledTimes(1);
     net.respond(pack('bn'));
     await settle();
-    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('bn');
+    expect(ui().getElementById('aw-panel')?.getAttribute('lang')).toBe('bn');
   });
 });

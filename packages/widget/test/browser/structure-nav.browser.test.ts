@@ -40,7 +40,7 @@ describe('structure navigation view (PLAT-10)', () => {
       'H2Far section',
       'Footer',
     ]);
-    expect(host.doc.activeElement).toBe(panel.querySelector('.aw-nav button'));
+    expect(host.active()).toBe(panel.querySelector('.aw-nav button'));
   });
 
   it('walks the list with Tab and returns with Escape', async () => {
@@ -49,11 +49,11 @@ describe('structure navigation view (PLAT-10)', () => {
     const entries = panel.querySelectorAll('.aw-nav button');
     for (const entry of Array.from(entries).slice(1)) {
       await userEvent.keyboard('{Tab}');
-      expect(host.doc.activeElement).toBe(entry);
+      expect(host.active()).toBe(entry);
     }
     await userEvent.keyboard('{Escape}');
     expect(host.panel()).not.toBeNull();
-    expect(host.doc.activeElement?.getAttribute('data-feature')).toBe('structureNav');
+    expect(host.active()?.getAttribute('data-feature')).toBe('structureNav');
     expect(panel.querySelector('.aw-feat-grid')!.getClientRects().length).toBeGreaterThan(0);
   });
 
@@ -70,7 +70,7 @@ describe('structure navigation view (PLAT-10)', () => {
     await userEvent.keyboard('{Enter}');
 
     expect(host.panel()).toBeNull();
-    expect(host.doc.activeElement).toBe(h2);
+    expect(host.active()).toBe(h2);
     expect(h2.getAttribute('tabindex')).toBe('-1');
     // Reduced motion: at its place at once, no smooth scrolling.
     expect(Math.abs(h2.getBoundingClientRect().top)).toBeLessThan(2);
@@ -88,7 +88,7 @@ describe('structure navigation view (PLAT-10)', () => {
     const region = host.doc.querySelector('section')!;
     entryNamed(panel, 'RegionFar away').focus();
     await userEvent.keyboard('{Enter}');
-    expect(host.doc.activeElement).toBe(region);
+    expect(host.active()).toBe(region);
     await expect
       .poll(() => Math.abs(region.getBoundingClientRect().top), { timeout: 5_000 })
       .toBeLessThan(2);

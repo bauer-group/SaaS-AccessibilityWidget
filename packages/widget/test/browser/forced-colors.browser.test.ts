@@ -46,7 +46,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
 
     for (let i = 0; i < 6; i++) {
       await userEvent.keyboard('{Tab}');
-      const el = host.doc.activeElement!;
+      const el = host.active()!;
       const ring = style(host, el.closest('.aw-tool') ?? el);
       expect(ring.outlineStyle, el.className).toBe('solid');
       expect(parseFloat(ring.outlineWidth)).toBeGreaterThanOrEqual(3);
@@ -68,7 +68,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     const [down, up] = tile.querySelectorAll<HTMLElement>('.aw-btn');
     down!.focus();
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(up);
+    expect(host.active()).toBe(up);
     expect(style(host, tile).backgroundColor).toBe(system(host, 'Highlight'));
     const highlightText = system(host, 'HighlightText');
     expect(style(host, up!).outlineColor).toBe(highlightText);

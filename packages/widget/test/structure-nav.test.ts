@@ -79,8 +79,12 @@ describe('pageStructure', () => {
   it('skips the widget, aria-hidden content, empty headings and invisible elements', () => {
     document.body.innerHTML =
       '<h1>Page</h1><h2></h2><div aria-hidden="true"><h2>Hidden</h2><nav>x</nav></div>' +
-      '<div data-aw-panel="1" role="dialog"><h2>Accessibility</h2><h3>Profiles</h3></div>' +
       '<h2 id="gone">Gone</h2>';
+    // The widget's own headings, in its shadow root (PLAT-04).
+    const ui = document.body
+      .appendChild(document.createElement('div'))
+      .attachShadow({ mode: 'open' });
+    ui.innerHTML = '<div role="dialog"><h2>Accessibility</h2><h3>Profiles</h3></div>';
     const gone = document.getElementById('gone')!;
     Object.defineProperty(gone, 'checkVisibility', { value: () => false });
     expect(outline()).toEqual(['h1 Page']);

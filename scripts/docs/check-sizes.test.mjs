@@ -45,4 +45,11 @@ describe('quoted size check', () => {
       'line 1: core ~28 KB, built 34.0 KB gzip (18 % off)',
     ]);
   });
+
+  test('deviations reports a claim about a file the build no longer writes', () => {
+    const sizes = { files: { 'accessibility-widget-core.min.js': { gzip: 24 * 1024 } } };
+    assert.deepEqual(deviations(quotedSizes('Core ~24 KB, CSS ~3.5 KB'), sizes), [
+      'line 1: css ~3.5 KB, but the build has no accessibility-widget.min.css',
+    ]);
+  });
 });

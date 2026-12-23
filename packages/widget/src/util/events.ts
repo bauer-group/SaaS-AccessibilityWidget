@@ -31,10 +31,10 @@ export interface WidgetEventMap {
    * the core URL is then assigned as a plain string (see docs/csp.md).
    * `locale-load`: a locale pack (`i18n/<code>.json`) failed to load or did
    * not match its SRI digest; the panel shows English for the rest of the
-   * page's life.
+   * page's life. (No `css-load` since 2.0: the widget CSS is in the core.)
    */
   error: {
-    phase: 'core-load' | 'css-load' | 'trusted-types' | 'locale-load';
+    phase: 'core-load' | 'trusted-types' | 'locale-load';
     url: string;
     source: 'loader';
   };

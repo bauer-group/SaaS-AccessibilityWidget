@@ -128,6 +128,11 @@ export function settingStatus(
 export type Message = (T: Translation, lang: Locale) => string;
 
 interface PanelContext {
+  /**
+   * The widget's shadow root (PLAT-04): the FAB is in it, the panel goes
+   * next to it, and its IDs and ARIA relations stay inside it.
+   */
+  ui: ShadowRoot;
   config: ResolvedConfig;
   locale: Locale;
   state: WidgetState;
@@ -155,8 +160,9 @@ export interface PanelHandle {
   /** Put the panel next to the FAB in `corner`, forgetting where it was dragged (A11Y-11). */
   place(corner: Position): void;
   /**
-   * Put the panel back next to the FAB and show it again, after the host
-   * replaced or emptied <body> (PLAT-11). No-op while it is in the page.
+   * Show the panel again after the host replaced or emptied <body>, which
+   * took the widget's shadow host and so hid the popover (PLAT-11). No-op
+   * while it shows.
    */
   attach(): void;
 }
@@ -181,9 +187,8 @@ export function cornerForPoint(cx: number, cy: number, vw: number, vh: number): 
  * FAB's live bounding rect is the source of truth — it reflects the clamped,
  * actually-rendered position regardless of how it got there.
  */
-function resolvePanelAnchor(configured: Position): Position {
-  const fab = document.querySelector<HTMLElement>('[data-aw-fab][data-aw-fab-pos="custom"]');
-  if (!fab) return configured;
+function resolvePanelAnchor(configured: Position, fab: HTMLElement | null): Position {
+  if (fab?.getAttribute('data-aw-fab-pos') !== 'custom') return configured;
   const r = fab.getBoundingClientRect();
   // A degenerate all-zero rect (e.g. jsdom without layout) carries no position
   // signal — fall back to the configured corner rather than forcing top-left.
@@ -232,10 +237,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     return el;
   }
 
+  // The FAB, in the widget's shadow root: never an element of the page.
+  const { ui } = ctx;
+  const fab = ui.querySelector<HTMLButtonElement>('[data-aw-fab]');
   // Follow a moved FAB to its nearest corner so the panel opens next to its
   // trigger, not at the configured default corner.
-  const anchor = resolvePanelAnchor(state.fabCorner ?? ctx.config.position);
-  const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
+  const anchor = resolvePanelAnchor(state.fabCorner ?? ctx.config.position, fab);
   // PLAT-06: a non-modal dialog, so the page stays usable and every effect
   // stays in view while the panel is open. A manual popover where the
   // browser has the API: in the top layer, above any z-index, and never
@@ -592,7 +599,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     syncs.push(() => {
       const reading = ttsActive();
       // The row hides when reading ends: keep focus in the panel.
-      if (!reading && row.contains(document.activeElement)) tileOf('tts')?.focus();
+      if (!reading && row.contains(ui.activeElement)) tileOf('tts')?.focus();
       row.hidden = !reading;
       pause.setAttribute('aria-pressed', String(ttsPaused()));
       check(rates, state.ttsRate ?? 1);
@@ -892,7 +899,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         ? null
         : root.querySelector('.aw-feat-wrap:not(.is-tip-off):is(:hover,:focus-within)');
       if (tip) tip.classList.add('is-tip-off');
-      else if (!navView.hidden && root.contains(document.activeElement)) showNav(false);
+      else if (!navView.hidden && root.contains(ui.activeElement)) showNav(false);
       else ctx.dispatch({ type: 'close' });
     },
     { signal },
@@ -944,7 +951,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       );
       const first = stops[0]!;
       const last = stops[stops.length - 1]!;
-      const active = document.activeElement;
+      const active = ui.activeElement;
       if (e.shiftKey ? active === first || active === root : active === last) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
@@ -960,21 +967,25 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   root.addEventListener('pointerover', rearm, { signal });
   root.addEventListener('focusin', rearm, { signal });
 
-  // Right after the FAB in the document and shown with the FAB as its
-  // source (HTML: the popover's trigger), so the panel follows the FAB in
-  // the focus order: Tab from the FAB enters it, Shift+Tab from its first
-  // control returns to the FAB, Tab after its last goes on into the page.
-  // Either one does it alone; the document order also serves browsers
+  // Right after the FAB in the widget's shadow root and shown with the FAB
+  // as its source (HTML: the popover's trigger), so the panel follows the
+  // FAB in the focus order: Tab from the FAB enters it, Shift+Tab from its
+  // first control returns to the FAB, Tab after its last goes on into the
+  // page. Either one does it alone; the tree order also serves browsers
   // without the `source` option or the popover API. (A popovertarget link
   // from the FAB would not: it orders focus only for a popover the FAB's
-  // own click shows, and the loader handles that click itself.) Again
-  // when the host removed it (PLAT-11): leaving the document hid it
-  // without a toggle event.
+  // own click shows, and the loader handles that click itself.) Shown
+  // again when the host returns to the page (PLAT-11): leaving the
+  // document hid it without a toggle event. Not before: a popover outside
+  // the document cannot show.
   function attach(): void {
-    if (root.isConnected) return;
-    if (fab?.isConnected) fab.after(root);
-    else document.body.appendChild(root);
-    if (popover) root.showPopover(fab ? { source: fab } : undefined);
+    if (!root.parentNode) {
+      if (fab) fab.after(root);
+      else ui.appendChild(root);
+    }
+    if (popover && root.isConnected && !root.matches(':popover-open')) {
+      root.showPopover(fab ? { source: fab } : undefined);
+    }
   }
   attach();
   if (popover) {

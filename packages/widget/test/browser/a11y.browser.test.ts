@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { AxeResults } from 'axe-core';
 import { CONTRAST_MODES, PROFILES, type WidgetState } from '../../src/types/index.js';
-import { emulateMedia, mountWidget, nextFrame, runAxe, stubSpeech, type Host } from './helpers.js';
+import {
+  emulateMedia,
+  HOST_TAG,
+  mountWidget,
+  nextFrame,
+  runAxe,
+  stubSpeech,
+  type Host,
+} from './helpers.js';
 
 /**
  * FEAT-11: axe-core as a hard gate on the widget's own UI (FAB and open
@@ -79,6 +87,19 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
     const host = await mountWidget({ body: '<main><button id="bad"></button></main>' });
     const result = await runAxe(host, host.doc.getElementById('bad')!);
     expect(result.violations.map((v) => v.id)).toContain('button-name');
+  });
+
+  // PLAT-04: FAB and panel are in the widget's shadow root, which axe must
+  // audit, or every check below would pass on nothing.
+  it('runAxe reports violations inside the widget shadow root', async () => {
+    const host = await mountWidget();
+    const panel = await host.openPanel();
+    panel.append(host.doc.createElement('button'));
+    const result = await runAxe(host, { include: [host.fab, panel] });
+    const nodes = result.violations.find((v) => v.id === 'button-name')?.nodes ?? [];
+    expect(nodes).toHaveLength(1);
+    // A target in a shadow root is a path of selectors that starts at its host.
+    expect(nodes[0]!.target[0]).toEqual([HOST_TAG, expect.any(String)]);
   });
 
   it('the FAB alone (core not loaded) has no violations', async () => {

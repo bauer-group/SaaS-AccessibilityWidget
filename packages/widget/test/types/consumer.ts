@@ -24,6 +24,8 @@ window.AccessibilityWidgetConfig = config;
 window.AccessibilityWidgetConfig = { position: 'middle' };
 // @ts-expect-error removed in 2.0
 window.AccessibilityWidgetConfig = { respectReducedMotion: true };
+// Deprecated and ignored since 2.0 (PLAT-04: the CSS is in the core), still typed.
+window.AccessibilityWidgetConfig = { cssPath: '/a11y.css', cssIntegrity: null };
 
 // Deprecated, removed in 2.0; until then 1.6 code that types with it compiles.
 type DefaultState = typeof DEFAULT_STATE;
@@ -93,8 +95,10 @@ document.addEventListener('accessibility-widget:reset', (e) => {
 });
 document.addEventListener('accessibility-widget:error', (e) => {
   const detail: WidgetEventMap['error'] = e.detail;
-  const phase: 'core-load' | 'css-load' | 'trusted-types' | 'locale-load' = detail.phase;
-  return phase;
+  const phase: 'core-load' | 'trusted-types' | 'locale-load' = detail.phase;
+  // @ts-expect-error no stylesheet loads since 2.0 (PLAT-04), so no css-load phase
+  const css: 'css-load' = detail.phase;
+  return [phase, css];
 });
 document.addEventListener('accessibility-widget:error', (e) => {
   // @ts-expect-error `url` is a string

@@ -3,13 +3,14 @@
  * this script builds nothing). Run: `pnpm --filter @bauer-group/accessibility-widget e2e:cdn`.
  *
  * Two local node:http servers on different ports, i.e. different origins:
- *   CDN   serves dist/ under /accessibility-widget/v1/ and /<version>/ with
- *         `Access-Control-Allow-Origin: *`, like the R2 bucket does
+ *   CDN   serves dist/ under /accessibility-widget/v<major>/ and /<version>/
+ *         with `Access-Control-Allow-Origin: *`, like the R2 bucket does
  *   host  serves one page per scenario containing ONLY the documented
  *         loader tag (README "1-Line integration")
  * Headless Chromium opens each page, clicks the FAB and expects the panel
- * with widget.css applied, the core + CSS from the expected directory, and
- * no HTTP error, failed request, console error, page error or
+ * in the widget's shadow root (PLAT-04), styled by the widget CSS from the
+ * moment it opens, the core from the expected directory and no stylesheet
+ * request, and no HTTP error, failed request, console error, page error or
  * `accessibility-widget:error` event.
  *
  * The official CDN origin is routed to the local CDN server, so the loader's
@@ -22,14 +23,10 @@
  * Policy and Trusted Types enforcement (SEC-02): no CSP violation may be
  * reported, the FAB must be styled, the panel must open and a feature must
  * apply its host effect. They cover a nonce + CDN allowlist, 'strict-dynamic'
- * with nonces only, the <style> fallback allowed by the hash published in
- * integrity.json (constructable stylesheets removed), and a page whose
- * trusted-types directive refuses the widget's policy but whose default
- * policy accepts the core URL.
- *
- * The *-css scenarios serve the stylesheet late, as a cold CDN edge cache
- * can: the panel must open styled when it arrives within 3 s, and open
- * anyway (unstyled) when it hangs longer.
+ * with nonces only, the <style> fallbacks allowed by the hashes published in
+ * integrity.json (constructable stylesheets removed from the document and
+ * from shadow roots), and a page whose trusted-types directive refuses the
+ * widget's policy but whose default policy accepts the core URL.
  *
  * Scenarios with a `locale` open the panel in a language from a locale pack
  * (ARCH-09): the core must fetch i18n/<code>.json from its own directory,
@@ -39,8 +36,8 @@
  * The prepaint-* scenarios add the prepaint script (ARCH-03) to <head> for a
  * returning visitor: an inline script after it must see the stored settings
  * applied, before the body is parsed, and the loader must add only the FAB
- * rules. One pins both tags with the SRI from integrity.json, one runs
- * under the nonce-only CSP.
+ * rules, to the widget's shadow root. One pins both tags with the SRI from
+ * integrity.json, one runs under the nonce-only CSP.
  *
  * The esm-* scenarios have no loader tag: a module script imports init()
  * from the ESM entry (dist/esm.js, served by the host) and calls it
@@ -65,13 +62,11 @@ const OFFICIAL_CDN = 'https://widgets.professional-hosting.com';
 const PREFIX = '/accessibility-widget';
 const LOADER = 'accessibility-widget-loader.min.js';
 const CORE = 'accessibility-widget-core.min.js';
-const CSS = 'accessibility-widget.min.css';
 const PREPAINT = 'accessibility-widget-prepaint.min.js';
 const ESM = 'esm.js';
 
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
@@ -89,9 +84,9 @@ interface Scenario {
   prepaintAttrs?: string;
   /** Response headers of the host page (e.g. a Content-Security-Policy). */
   headers?: Record<string, string>;
-  /** Directory the core and CSS must be loaded from. */
+  /** Directory the core must be loaded from. */
   assetDir: string;
-  /** Whether the loader pins the core and CSS with its baked SRI. */
+  /** Whether the loader pins the core with its baked SRI. */
   pinned: boolean;
   /** Serve a modified core: the panel must NOT open (SRI blocks it). */
   tamperCore?: boolean;
@@ -101,17 +96,12 @@ interface Scenario {
   config?: Record<string, unknown>;
   /** Extra inline script in <head> (e.g. a Trusted Types default policy). */
   headScript?: string;
-  /** Remove constructable stylesheets, as in pre-2023 engines: <style> fallback. */
+  /** Remove constructable stylesheets, as in pre-2023 engines: <style> fallbacks. */
   legacyStyles?: boolean;
   /** Check FAB styling, FAB inset and a feature's host effect (CSP scenarios). */
   styling?: { fabColor: string; fabInset: string };
   /** Expected `accessibility-widget:error` phases (and their CSP reports). */
   expectErrors?: string[];
-  /**
-   * The stylesheet's delay in ms; the loader must come from the CDN root
-   * `css-delay-<ms>/`, which serves it that late.
-   */
-  cssDelay?: number;
   /** Panel language from a locale pack (config.locale), loaded from assetDir/i18n/. */
   locale?: string;
   /**
@@ -137,21 +127,16 @@ function listen(server: Server): Promise<string> {
   });
 }
 
-/**
- * CDN stand-in: dist/ files under <PREFIX>/<root>/, CORS open like R2. The
- * root `css-delay-<ms>/` serves the stylesheet <ms> late.
- */
-function cdnServer(version: string): Server {
-  const roots = new Set(['v1', version]);
+/** CDN stand-in: dist/ files under <PREFIX>/<root>/, CORS open like R2. */
+function cdnServer(version: string, alias: string): Server {
+  const roots = new Set([alias, version]);
   return createServer(async (req, res) => {
     const m = /^\/accessibility-widget\/([^/]+)\/((?:i18n\/)?[\w.-]+)$/.exec(req.url ?? '');
     const type = m && TYPES[extname(m[2]!)];
-    const delay = m && /^css-delay-(\d+)$/.exec(m[1]!)?.[1];
-    if (!m || !(roots.has(m[1]!) || delay) || !type) {
+    if (!m || !roots.has(m[1]!) || !type) {
       res.writeHead(404).end();
       return;
     }
-    if (delay && m[2] === CSS) await new Promise((done) => setTimeout(done, Number(delay)));
     try {
       const body = await readFile(resolve(dist, m[2]!));
       res.writeHead(200, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*' }).end(body);
@@ -241,22 +226,25 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
     };
     w.__awErrors = [];
     w.__csp = [];
-    // The panel's box sizing when it is added, before it is painted:
-    // 'border-box' once widget.css applies, 'content-box' while it is
+    // The panel's box sizing as it opens, before it is painted: 'border-box'
+    // with the widget CSS, which the core brings (PLAT-04); 'content-box'
     // unstyled (not its position: the browser's popover style fixes it).
-    new MutationObserver((_, observer) => {
-      const panel = document.getElementById('aw-panel');
-      if (!panel) return;
-      w.__awPanelFirst = getComputedStyle(panel).boxSizing;
-      observer.disconnect();
-    }).observe(document, { childList: true, subtree: true });
+    document.addEventListener('accessibility-widget:open', () => {
+      const panel = document
+        .querySelector('accessibility-widget-root')
+        ?.shadowRoot?.getElementById('aw-panel');
+      w.__awPanelFirst ??= panel ? getComputedStyle(panel).boxSizing : 'no panel';
+    });
     document.addEventListener('accessibility-widget:error', (e) =>
       w.__awErrors.push((e as CustomEvent).detail),
     );
     document.addEventListener('securitypolicyviolation', (e) =>
       w.__csp.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sample}`.trim()),
     );
-    if (legacyStyles) Reflect.deleteProperty(Document.prototype, 'adoptedStyleSheets');
+    if (legacyStyles) {
+      Reflect.deleteProperty(Document.prototype, 'adoptedStyleSheets');
+      Reflect.deleteProperty(ShadowRoot.prototype, 'adoptedStyleSheets');
+    }
   }, Boolean(s.legacyStyles));
 
   const page = await context.newPage();
@@ -295,29 +283,32 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
       if (!consoleErrors.some((t) => /integrity/i.test(t)))
         problems.push(`no SRI error logged: ${JSON.stringify(consoleErrors)}`);
     } else {
+      // Playwright's CSS locators enter open shadow roots (PLAT-04).
       const panel = page.locator('#aw-panel');
       await panel.waitFor({ state: 'visible', timeout: 10_000 });
-      await page.waitForFunction(
-        () => getComputedStyle(document.getElementById('aw-panel')!).boxSizing === 'border-box',
+      const first = await page.evaluate(
+        () => (window as unknown as { __awPanelFirst?: string }).__awPanelFirst,
       );
-      for (const file of [CORE, CSS]) {
-        if (!loaded.has(s.assetDir + file)) problems.push(`${file} not loaded from ${s.assetDir}`);
-      }
+      if (first !== 'border-box') problems.push(`panel box sizing as it opened: ${first}`);
+      if (!loaded.has(s.assetDir + CORE)) problems.push(`${CORE} not loaded from ${s.assetDir}`);
+      const css = [...loaded].filter((u) => u.endsWith('.css'));
+      if (css.length) problems.push(`stylesheets requested: ${css.join(', ')}`);
       const pins = await page.evaluate(() =>
         [
-          ...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>(
-            'script[src*="accessibility-widget-core"], link[data-aw-css]',
+          ...document.querySelectorAll<HTMLScriptElement>(
+            'script[src*="accessibility-widget-core"]',
           ),
         ].map((el) => el.integrity),
       );
-      if (pins.length !== 2 || pins.some((p) => Boolean(p) !== s.pinned)) {
-        problems.push(
-          `expected SRI ${s.pinned ? 'on' : 'off'} for core + CSS, got ${JSON.stringify(pins)}`,
-        );
+      if (pins.length !== 1 || pins.some((p) => Boolean(p) !== s.pinned)) {
+        problems.push(`expected SRI ${s.pinned ? 'on' : 'off'} for the core, got ${pins}`);
       }
       if (s.locale) {
         await page.waitForFunction(
-          (locale) => document.getElementById('aw-panel')!.lang === locale,
+          (locale) =>
+            document
+              .querySelector('accessibility-widget-root')!
+              .shadowRoot!.getElementById('aw-panel')!.lang === locale,
           s.locale,
         );
         const pack = `${s.assetDir}i18n/${s.locale}.json`;
@@ -333,15 +324,6 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
       }
       if (s.styling) problems.push(...(await checkStyling(page, s)));
       if (s.prepaintUrl) problems.push(...(await checkPrepaint(page, s, loaded)));
-      if (s.cssDelay) {
-        const first = await page.evaluate(
-          () => (window as unknown as { __awPanelFirst?: string }).__awPanelFirst,
-        );
-        // Within 3 s the panel waits for its stylesheet, past 3 s it opens.
-        const want = s.cssDelay < 3000 ? 'border-box' : 'content-box';
-        if (first !== want)
-          problems.push(`panel box sizing when added: ${first}, expected ${want}`);
-      }
       const phases = ((await errors()) as { phase: string }[]).map((d) => d.phase);
       const expected = s.expectErrors ?? [];
       if (JSON.stringify(phases) !== JSON.stringify(expected))
@@ -368,25 +350,34 @@ async function run(browser: Browser, s: Scenario, hostOrigin: string, cdnOrigin:
 /**
  * CSP scenarios: the critical CSS styles and places the FAB (configured
  * colour and inset via CSSOM custom properties), and a feature toggled in the
- * panel applies its host effect, a rule of that same critical CSS.
+ * panel applies its host effect, a rule of that same critical CSS. Without
+ * constructable stylesheets the host rules are a <style> in <head>, the FAB
+ * rules and the widget CSS two in the widget's shadow root (PLAT-04).
  */
 async function checkStyling(page: Page, s: Scenario): Promise<string[]> {
   const problems: string[] = [];
   const fab = await page.evaluate(() => {
-    const cs = getComputedStyle(document.querySelector('[data-aw-fab]')!);
+    const ui = document.querySelector('accessibility-widget-root')!.shadowRoot!;
+    const cs = getComputedStyle(ui.querySelector('[data-aw-fab]')!);
     return {
       color: cs.backgroundColor,
       position: cs.position,
       inset: cs.right,
       fallback: Boolean(document.getElementById('aw-critical-css')),
+      shadowStyles: ui.querySelectorAll('style').length,
     };
   });
-  const want = { ...s.styling!, fallback: Boolean(s.legacyStyles) };
+  const want = {
+    ...s.styling!,
+    fallback: Boolean(s.legacyStyles),
+    shadowStyles: s.legacyStyles ? 2 : 0,
+  };
   if (
     fab.color !== want.fabColor ||
     fab.position !== 'fixed' ||
     fab.inset !== want.fabInset ||
-    fab.fallback !== want.fallback
+    fab.fallback !== want.fallback ||
+    fab.shadowStyles !== want.shadowStyles
   ) {
     problems.push(`FAB styling ${JSON.stringify(fab)}, expected ${JSON.stringify(want)}`);
   }
@@ -405,22 +396,24 @@ async function checkStyling(page: Page, s: Scenario): Promise<string[]> {
 
 /**
  * prepaint-* scenarios: the stored settings were on <html> at the end of
- * <head>, and the loader of the same build added only the FAB rules.
+ * <head>, and the loader of the same build added only the FAB rules, to the
+ * widget's shadow root (PLAT-04).
  */
 async function checkPrepaint(page: Page, s: Scenario, loaded: Set<string>): Promise<string[]> {
   const problems: string[] = [];
   if (!loaded.has(s.prepaintUrl!)) problems.push(`${PREPAINT} not loaded from ${s.prepaintUrl}`);
-  const seen = await page.evaluate(() => ({
-    head: (window as unknown as { __awHead?: [string, string | null] }).__awHead,
-    sheets: document.adoptedStyleSheets.length,
-    fab: getComputedStyle(document.querySelector('[data-aw-fab]')!).position,
-  }));
+  const seen = await page.evaluate(() => {
+    const ui = document.querySelector('accessibility-widget-root')!.shadowRoot!;
+    return {
+      head: (window as unknown as { __awHead?: [string, string | null] }).__awHead,
+      sheets: document.adoptedStyleSheets.length,
+      fab: getComputedStyle(ui.querySelector('[data-aw-fab]')!).position,
+    };
+  });
   if (!seen.head || !seen.head[0].includes('grayscale(1)') || seen.head[1] !== '1')
     problems.push(`stored settings not applied in <head>: ${JSON.stringify(seen.head)}`);
-  if (seen.sheets !== 2 || seen.fab !== 'fixed')
-    problems.push(
-      `expected the prepaint + FAB sheets and a styled FAB, got ${JSON.stringify(seen)}`,
-    );
+  if (seen.sheets !== 1 || seen.fab !== 'fixed')
+    problems.push(`expected the prepaint sheet and a styled FAB, got ${JSON.stringify(seen)}`);
   return problems;
 }
 
@@ -431,25 +424,28 @@ async function main(): Promise<void> {
   const {
     version,
     files: integrity,
-    criticalCssHash,
+    styleHashes,
   } = JSON.parse(await readFile(resolve(dist, 'integrity.json'), 'utf8')) as {
     version: string;
     files: Record<string, string>;
-    criticalCssHash: string;
+    styleHashes: string[];
   };
+  if (styleHashes?.length !== 3) throw new Error('integrity.json lacks the three styleHashes');
+  // The floating alias of this build's major, which the loader maps.
+  const ALIAS = `v${version.split('.')[0]}`;
   if (!integrity[PREPAINT]) throw new Error(`integrity.json lacks ${PREPAINT}`);
   if (!existsSync(resolve(dist, ESM))) throw new Error(`dist/${ESM} is missing`);
   if (!(await readFile(resolve(dist, LOADER), 'utf8')).includes(OFFICIAL_CDN)) {
     throw new Error(`the built loader does not carry ${OFFICIAL_CDN} — update OFFICIAL_CDN`);
   }
 
-  const cdn = cdnServer(version);
+  const cdn = cdnServer(version, ALIAS);
   const cdnOrigin = await listen(cdn);
   const scenarios: Scenario[] = [
     {
       name: 'floating',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
     },
     {
@@ -463,14 +459,14 @@ async function main(): Promise<void> {
     },
     {
       name: 'official-floating',
-      loaderUrl: `${OFFICIAL_CDN}${PREFIX}/v1/${LOADER}`,
+      loaderUrl: `${OFFICIAL_CDN}${PREFIX}/${ALIAS}/${LOADER}`,
       assetDir: `${OFFICIAL_CDN}${PREFIX}/${version}/`,
       pinned: true,
       locale: 'fr',
     },
     {
       name: 'official-tampered-core',
-      loaderUrl: `${OFFICIAL_CDN}${PREFIX}/v1/${LOADER}`,
+      loaderUrl: `${OFFICIAL_CDN}${PREFIX}/${ALIAS}/${LOADER}`,
       assetDir: `${OFFICIAL_CDN}${PREFIX}/${version}/`,
       pinned: true,
       tamperCore: true,
@@ -478,25 +474,26 @@ async function main(): Promise<void> {
     {
       // docs/csp.md "CDN embed with a nonce".
       name: 'csp-nonce',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
       nonce: NONCE,
       config: { primaryColor: 'rgb(200, 0, 0)', offset: { x: 40, y: 40 } },
       headers: {
         'Content-Security-Policy':
           `default-src 'self'; script-src 'nonce-${NONCE}' ${cdnOrigin}; ` +
-          `style-src 'self' ${cdnOrigin} 'nonce-${NONCE}'; connect-src 'self' ${cdnOrigin}; ` +
+          `style-src 'self' 'nonce-${NONCE}'; connect-src 'self' ${cdnOrigin}; ` +
           `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
       },
       styling: { fabColor: 'rgb(200, 0, 0)', fabInset: '40px' },
       locale: 'ja',
     },
     {
-      // Nonces only: core and stylesheet are trusted via the loader's nonce.
+      // Nonces only: the core is trusted via the loader's nonce, the <style>
+      // fallbacks too (none in Chromium: constructed stylesheets).
       name: 'csp-strict-dynamic',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
       nonce: NONCE,
       headers: {
@@ -509,17 +506,17 @@ async function main(): Promise<void> {
       locale: 'he',
     },
     {
-      // Without a nonce and constructable stylesheets: the <style> fallback,
-      // allowed by the hash published in integrity.json.
+      // Without a nonce and constructable stylesheets: the <style> fallbacks,
+      // allowed by the hashes published in integrity.json.
       name: 'csp-hash-legacy-styles',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
       legacyStyles: true,
       headers: {
         'Content-Security-Policy':
           `default-src 'self'; script-src ${cdnOrigin}; ` +
-          `style-src ${cdnOrigin} '${criticalCssHash}'; ` +
+          `style-src 'self' ${styleHashes.map((h) => `'${h}'`).join(' ')}; ` +
           `require-trusted-types-for 'script'; trusted-types accessibility-widget`,
       },
       styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
@@ -529,8 +526,8 @@ async function main(): Promise<void> {
       // widget reports it and assigns the plain URL, which the site's default
       // policy accepts.
       name: 'csp-tt-default-policy',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
       nonce: NONCE,
       headScript:
@@ -539,27 +536,11 @@ async function main(): Promise<void> {
       headers: {
         'Content-Security-Policy':
           `default-src 'self'; script-src 'nonce-${NONCE}' ${cdnOrigin}; ` +
-          `style-src 'self' ${cdnOrigin} 'nonce-${NONCE}'; ` +
+          `style-src 'self' 'nonce-${NONCE}'; ` +
           `require-trusted-types-for 'script'; trusted-types default`,
       },
       styling: { fabColor: 'rgb(0, 88, 163)', fabInset: '20px' },
       expectErrors: ['trusted-types'],
-    },
-    {
-      // The core arrives first: the panel waits until widget.css applies.
-      name: 'slow-css',
-      loaderUrl: `${cdnOrigin}${PREFIX}/css-delay-1500/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/css-delay-1500/`,
-      pinned: false,
-      cssDelay: 1500,
-    },
-    {
-      // A stylesheet that takes longer than 3 s does not keep the panel closed.
-      name: 'hanging-css',
-      loaderUrl: `${cdnOrigin}${PREFIX}/css-delay-5000/${LOADER}`,
-      assetDir: `${cdnOrigin}${PREFIX}/css-delay-5000/`,
-      pinned: false,
-      cssDelay: 5000,
     },
     {
       // docs/usage.md: both tags of one immutable version, SRI-pinned.
@@ -574,9 +555,9 @@ async function main(): Promise<void> {
     {
       // A nonce on the tag is all it needs: it adds no element and no URL.
       name: 'prepaint-csp-strict-dynamic',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      prepaintUrl: `${cdnOrigin}${PREFIX}/v1/${PREPAINT}`,
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      prepaintUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${PREPAINT}`,
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
       nonce: NONCE,
       headers: {
@@ -599,18 +580,18 @@ async function main(): Promise<void> {
     },
     {
       // init() with its own URL and the page's nonce under 'strict-dynamic':
-      // the loader passes the nonce to the stylesheet, which style-src needs.
+      // the loader passes the nonce on to the core script.
       // The page enforces Trusted Types: its default policy accepts the
       // loader URL init() assigns as a string (docs/usage.md).
       name: 'esm-csp-strict-dynamic',
-      loaderUrl: `${cdnOrigin}${PREFIX}/v1/${LOADER}`,
-      esm: { options: { src: `${cdnOrigin}${PREFIX}/v1/${LOADER}`, nonce: NONCE }, pin: '' },
-      assetDir: `${cdnOrigin}${PREFIX}/v1/`,
+      loaderUrl: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`,
+      esm: { options: { src: `${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}`, nonce: NONCE }, pin: '' },
+      assetDir: `${cdnOrigin}${PREFIX}/${ALIAS}/`,
       pinned: false,
       nonce: NONCE,
       headScript:
         `trustedTypes.createPolicy('default',{createScriptURL:` +
-        `(u)=>u==='${cdnOrigin}${PREFIX}/v1/${LOADER}'?u:null})`,
+        `(u)=>u==='${cdnOrigin}${PREFIX}/${ALIAS}/${LOADER}'?u:null})`,
       headers: {
         'Content-Security-Policy':
           `default-src 'none'; script-src 'nonce-${NONCE}' 'strict-dynamic'; ` +

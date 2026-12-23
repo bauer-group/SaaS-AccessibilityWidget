@@ -72,7 +72,9 @@ export default defineConfig({
     __AW_VERSION__: JSON.stringify('0.0.0-dev'),
     __AW_CDN_ORIGIN__: JSON.stringify('https://widgets.professional-hosting.com'),
     __AW_CORE_SRI__: JSON.stringify('sha384-test-core'),
-    __AW_CSS_SRI__: JSON.stringify('sha384-test-css'),
+    // A stand-in for the widget CSS the build bakes into the core (PLAT-04):
+    // jsdom lays nothing out; the browser project runs the built core.
+    __AW_CSS__: JSON.stringify('.aw-panel{box-sizing:border-box}'),
     __AW_LOADER_SRI__: JSON.stringify('sha384-test-loader'),
     // No pack digests: the unit tests stub fetch (the browser project runs
     // the built core with the real ones).

@@ -45,7 +45,7 @@ async function expectRingsAroundPanel(host: Host, panel: HTMLElement): Promise<v
   const seen = new Set<Element>();
   for (let i = 0; i < 60; i++) {
     await userEvent.keyboard('{Tab}');
-    const el = host.doc.activeElement!;
+    const el = host.active()!;
     // Tab leaves the non-modal panel after its last control (WebKit's Tab
     // skips links, so after its last button).
     if (seen.has(el) || !panel.contains(el)) break;
@@ -93,7 +93,7 @@ describe('focus indicator of the widget controls (A11Y-07)', () => {
     const host = await mountWidget({ body: '<main><button id="before">Host</button></main>' });
     host.doc.getElementById('before')!.focus();
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     const cs = host.win.getComputedStyle(host.fab);
     // Its own white border, and a white or a black host page around it.
     expectTwoColourRing(host, host.fab, [cs.borderTopColor, WHITE, BLACK]);

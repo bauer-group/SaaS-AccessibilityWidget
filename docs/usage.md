@@ -19,7 +19,9 @@ There are two ways to add the widget to a page. **The CDN is the preferred path.
 ></script>
 ```
 
-The `v<major>` alias always serves the latest release of that major (automatic patch/minor updates). The lightweight loader detects the language, renders the floating action button (FAB) in the bottom-right corner, and lazy-loads the core + CSS only when the user opens the panel — from the **immutable** `…/<version>/…` directory of its own release, checked against the SRI hashes baked into the loader. A loader still cached from an older release therefore always pairs with its own core.
+The `v<major>` alias always serves the latest release of that major (automatic patch/minor updates). The lightweight loader detects the language, renders the floating action button (FAB) in the bottom-right corner, and lazy-loads the core, which carries the panel's CSS, only when the user opens the panel — from the **immutable** `…/<version>/…` directory of its own release, checked against the SRI hash baked into the loader. A loader still cached from an older release therefore always pairs with its own core.
+
+Button, panel and reading aids live in a shadow root, under one element `<accessibility-widget-root>` at the end of `<body>` (since 2.0): the CSS of your page does not change them, and theirs does not leak into your page. Style the widget through the config fields in [theming.md](./theming.md#public-theming-api).
 
 ### Production — pin an immutable version + SRI
 
@@ -38,7 +40,7 @@ For production, **pin an immutable version** and protect it with Subresource Int
 
 Per-release SRI hashes live next to the bundles at `…/<version>/integrity.json`; the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes. **Important:** only pin SRI against an **immutable** `…/<version>/…` URL — see [versioning.md](./versioning.md).
 
-> The loader fetches the core + CSS from the **same** `…/<version>/…` directory it was loaded from and verifies them against the SRI hashes baked into it at build time, so a pinned loader implies pinned core/CSS — no extra config needed. `coreIntegrity` / `cssIntegrity` (see [configuration.md](./configuration.md)) override the baked hashes.
+> The loader fetches the core from the **same** `…/<version>/…` directory it was loaded from and verifies it against the SRI hash baked into it at build time, so a pinned loader implies a pinned core, and with it the widget CSS the core carries — no extra config needed. `coreIntegrity` (see [configuration.md](./configuration.md)) overrides the baked hash.
 
 ## 2. npm / self-hosted
 
@@ -54,45 +56,44 @@ The package ships the prebuilt bundles under `dist/` plus TypeScript types:
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `@bauer-group/accessibility-widget` (and `/loader`)  | `dist/accessibility-widget-loader.min.js`                                                                                    |
 | `@bauer-group/accessibility-widget/core`             | `dist/accessibility-widget-core.min.js`                                                                                      |
-| `@bauer-group/accessibility-widget/styles`           | `dist/accessibility-widget.min.css`                                                                                          |
 | `@bauer-group/accessibility-widget/prepaint`         | `dist/accessibility-widget-prepaint.min.js` (optional, [section 3](#3-settings-before-first-paint-optional-prepaint-script)) |
 | `@bauer-group/accessibility-widget/esm`              | `dist/esm.js`: `init()` for bundled apps ([below](#bundlers-init-from-esm))                                                  |
 | `@bauer-group/accessibility-widget/i18n/<code>.json` | `dist/i18n/<code>.json`, the locale packs                                                                                    |
 | `@bauer-group/accessibility-widget/integrity.json`   | `dist/integrity.json`: version and SRI digests                                                                               |
 | `@bauer-group/accessibility-widget/package.json`     | `package.json`                                                                                                               |
 
-Copy the `dist/` directory of **one build** — the bundles and the `i18n/` folder of locale packs — into **one** statically served folder (e.g. `public/accessibility-widget/`, keep the file names and the `i18n/` subfolder) and load the loader via a script tag — nothing else to configure:
+Copy the `dist/` directory of **one build** — the bundles and the `i18n/` folder of locale packs — into **one** statically served folder (e.g. `public/accessibility-widget/`, keep the file names and the `i18n/` subfolder) and load the loader via a script tag — nothing else to configure. What the page needs is the loader, the core, the `i18n/` folder and, if you use it, the prepaint script; since 2.0 there is no stylesheet, as the core carries the widget CSS:
 
 ```html
 <script src="/accessibility-widget/accessibility-widget-loader.min.js" defer></script>
 ```
 
-### Self-hosting: where the loader looks for core + CSS
+### Self-hosting: where the loader looks for the core
 
-| How the loader runs                                                                      | Default core / CSS location                                     |
+| How the loader runs                                                                      | Default core location                                           |
 | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `<script src="…/accessibility-widget-loader.min.js">` (any folder)                       | the **same directory** as the loader file                       |
 | from the official CDN `…/v<major>/…`                                                     | the immutable `…/<version>/…` directory of the loader's release |
 | bundled into your app (`import '@bauer-group/accessibility-widget'`), inlined or renamed | legacy fallback `/accessibility-widget/` on the page's origin   |
 
-- **Core and CSS must sit next to the loader file.** If they live elsewhere, set `corePath` / `cssPath` (they always win over the default):
+- **The core must sit next to the loader file.** If it lives elsewhere, set `corePath` (it always wins over the default):
 
   ```html
   <script>
     window.AccessibilityWidgetConfig = {
       corePath: '/assets/a11y/accessibility-widget-core.min.js',
-      cssPath: '/assets/a11y/accessibility-widget.min.css',
     };
   </script>
   <script src="/static/js/accessibility-widget-loader.min.js" defer></script>
   ```
 
-- **SRI:** the loader pins core + CSS to the hashes of its own build only when it runs from the official CDN, whose `…/<version>/…` directories never change. Self-hosted files keep fixed names that change on every upgrade (and an optimizer may rewrite them), so a cached older loader must still be able to load a newer core — self-hosted default URLs get no baked hash. To pin your own files anyway, set `coreIntegrity` / `cssIntegrity` (from `dist/integrity.txt`) and serve them with CORS headers if they come from another origin.
-- **Upgrading:** loaders up to and including 1.5.0 always used `/accessibility-widget/` on the page's origin; newer loaders look next to themselves. If your loader lives in a different directory than core/CSS, set `corePath` / `cssPath` before upgrading.
+- **`cssPath` and `cssIntegrity` are ignored since 2.0:** the widget CSS is part of the core, so no stylesheet loads. Remove them from your config (with `debug: true` the core warns while they are set), and drop `accessibility-widget.min.css` from your copy step and from any `<link>` you added.
+- **SRI:** the loader pins the core to the hash of its own build only when it runs from the official CDN, whose `…/<version>/…` directories never change. Self-hosted files keep fixed names that change on every upgrade (and an optimizer may rewrite them), so a cached older loader must still be able to load a newer core — self-hosted default URLs get no baked hash. To pin your own core anyway, set `coreIntegrity` (from `dist/integrity.txt`) and serve it with CORS headers if it comes from another origin.
+- **Upgrading:** loaders up to and including 1.5.0 always used `/accessibility-widget/` on the page's origin; newer loaders look next to themselves. If your loader lives in a different directory than the core, set `corePath` before upgrading. Replace loader and core together: a 1.x loader still cached next to a 2.x core shows its button and the panel, but requests the stylesheet of 1.x, which a 2.x build no longer has.
 - If loading fails (network, 404, SRI mismatch), the widget dispatches an `accessibility-widget:error` event and retries on the next click.
 - **Locale packs (since 1.7):** the core embeds German and English. The other 37 panel languages are JSON files, `i18n/<code>.json`, that the core fetches next to its own URL (a core bundled into your app: next to `corePath`) when the panel shows that language, and checks against the SRI digests baked into the core. A missing, blocked (CSP `connect-src`, see [csp.md](./csp.md); CORS from another origin) or mismatching pack leaves the panel in English for that page view and dispatches `accessibility-widget:error` with `phase: 'locale-load'`. The core and its packs must come from the same build: after an upgrade, a browser that still has the old core cached under the same name fetches the new packs, which do not match, and shows English until the core is revalidated. Let the browser revalidate both (e.g. `Cache-Control: no-cache` with an `ETag`), or serve each release from its own directory.
 
-> `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path: a bundled loader cannot see its own URL and falls back to `/accessibility-widget/` (or your `corePath` / `cssPath`). In a bundled app, `init()` from `/esm` (below) adds the loader tag instead.
+> `import '@bauer-group/accessibility-widget'` pulls in the loader IIFE, but in most setups **copying the `dist/` files** into your public folder via a build step is the more robust path: a bundled loader cannot see its own URL and falls back to `/accessibility-widget/` (or your `corePath`). In a bundled app, `init()` from `/esm` (below) adds the loader tag instead.
 
 ### Bundlers: `init()` from `/esm`
 
@@ -105,8 +106,8 @@ init({ locale: 'de', statementUrl: '/accessibility' });
 ```
 
 - `init(config?, options?)` merges `config` into `window.AccessibilityWidgetConfig` (keys the page set stay unless `config` sets them) and adds the loader `<script>` once, marked `data-aw-loader`. It returns a promise of `window.AccessibilityWidget`; a failed load rejects it, and the next call tries again. Called while the widget runs, it calls `mount()` instead, which brings the widget back after `destroy()`.
-- **Default URL:** the loader of the installed package version from the CDN's immutable `…/<version>/…` directory, pinned with that loader's SRI digest; the loader then takes the core, the CSS and the locale packs from the same directory, pinned too. To self-host, pass `{ src: '/accessibility-widget/accessibility-widget-loader.min.js' }` (copy `dist/` as above) and, to pin it, `integrity` from `dist/integrity.json`.
-- **CSP:** pass the page's nonce as `{ nonce }`; the loader passes it on to the core and the stylesheet ([csp.md](./csp.md)). On a page that enforces Trusted Types, `init()` assigns the loader URL as a string, so the page's default policy must accept it.
+- **Default URL:** the loader of the installed package version from the CDN's immutable `…/<version>/…` directory, pinned with that loader's SRI digest; the loader then takes the core and the locale packs from the same directory, pinned too. To self-host, pass `{ src: '/accessibility-widget/accessibility-widget-loader.min.js' }` (copy `dist/` as above) and, to pin it, `integrity` from `dist/integrity.json`.
+- **CSP:** pass the page's nonce as `{ nonce }`; the loader passes it on to the core ([csp.md](./csp.md)). On a page that enforces Trusted Types, `init()` assigns the loader URL as a string, so the page's default policy must accept it.
 - **Server-side rendering:** importing the module reads neither `window` nor `document`, and `init()` on the server does nothing (it resolves `undefined`). Call it on the client, e.g. in `useEffect` or `onMounted`.
 - The module bundles none of the widget and adds about 1 KB gzip to your bundle. Its types also declare `window.AccessibilityWidget` and the widget's events.
 
@@ -193,7 +194,9 @@ Es gibt zwei Wege, das Widget in eine Seite einzubinden. **Das CDN ist der bevor
 ></script>
 ```
 
-Der `v<major>`-Alias liefert stets das neueste Release dieses Majors (automatische Patch/Minor-Updates). Der leichtgewichtige Loader erkennt die Sprache, rendert den Floating Action Button (FAB) unten rechts und lädt Core + CSS erst per Lazy-Load, wenn der User das Panel öffnet — aus dem **unveränderlichen** `…/<version>/…`-Verzeichnis seines eigenen Releases, geprüft gegen die in den Loader eingebackenen SRI-Hashes. Ein noch aus einem älteren Release gecachter Loader passt dadurch immer zu seinem eigenen Core.
+Der `v<major>`-Alias liefert stets das neueste Release dieses Majors (automatische Patch/Minor-Updates). Der leichtgewichtige Loader erkennt die Sprache, rendert den Floating Action Button (FAB) unten rechts und lädt den Core, der das CSS des Panels mitbringt, erst per Lazy-Load, wenn der User das Panel öffnet — aus dem **unveränderlichen** `…/<version>/…`-Verzeichnis seines eigenen Releases, geprüft gegen den in den Loader eingebackenen SRI-Hash. Ein noch aus einem älteren Release gecachter Loader passt dadurch immer zu seinem eigenen Core.
+
+Button, Panel und Lesehilfen liegen in einem Shadow Root, unter einem Element `<accessibility-widget-root>` am Ende von `<body>` (seit 2.0): Das CSS deiner Seite verändert sie nicht, und ihres wirkt nicht in deine Seite hinein. Gestalte das Widget über die Config-Felder in [theming.md](./theming.md#öffentliche-theming-api).
 
 #### Produktion — unveränderliche Version pinnen + SRI
 
@@ -212,7 +215,7 @@ Für Produktion eine **unveränderliche Version pinnen** und mit Subresource Int
 
 SRI-Hashes je Release liegen neben den Bundles unter `…/<version>/integrity.json`; die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes. **Wichtig:** SRI nur gegen eine **unveränderliche** `…/<version>/…`-URL pinnen — siehe [versioning.md](./versioning.md).
 
-> Der Loader holt Core + CSS aus **demselben** `…/<version>/…`-Verzeichnis, aus dem er geladen wurde, und prüft sie gegen die beim Build eingebackenen SRI-Hashes, sodass ein gepinnter Loader gepinntes Core/CSS impliziert — ohne zusätzliche Config. `coreIntegrity` / `cssIntegrity` (siehe [configuration.md](./configuration.md)) überschreiben die eingebackenen Hashes.
+> Der Loader holt den Core aus **demselben** `…/<version>/…`-Verzeichnis, aus dem er geladen wurde, und prüft ihn gegen den beim Build eingebackenen SRI-Hash, sodass ein gepinnter Loader einen gepinnten Core impliziert und mit ihm das Widget-CSS, das der Core mitbringt — ohne zusätzliche Config. `coreIntegrity` (siehe [configuration.md](./configuration.md)) überschreibt den eingebackenen Hash.
 
 ### 2. npm / Self-Hosted
 
@@ -228,45 +231,44 @@ Das Paket liefert die vorgebauten Bundles unter `dist/` plus TypeScript-Typen:
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `@bauer-group/accessibility-widget` (und `/loader`)  | `dist/accessibility-widget-loader.min.js`                                                                                               |
 | `@bauer-group/accessibility-widget/core`             | `dist/accessibility-widget-core.min.js`                                                                                                 |
-| `@bauer-group/accessibility-widget/styles`           | `dist/accessibility-widget.min.css`                                                                                                     |
 | `@bauer-group/accessibility-widget/prepaint`         | `dist/accessibility-widget-prepaint.min.js` (optional, [Abschnitt 3](#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript)) |
 | `@bauer-group/accessibility-widget/esm`              | `dist/esm.js`: `init()` für gebündelte Apps ([unten](#bundler-init-aus-esm))                                                            |
 | `@bauer-group/accessibility-widget/i18n/<code>.json` | `dist/i18n/<code>.json`, die Sprachpakete                                                                                               |
 | `@bauer-group/accessibility-widget/integrity.json`   | `dist/integrity.json`: Version und SRI-Digests                                                                                          |
 | `@bauer-group/accessibility-widget/package.json`     | `package.json`                                                                                                                          |
 
-Kopiere das `dist/`-Verzeichnis **eines Builds** — die Bundles und den Ordner `i18n/` mit den Sprachpaketen — in **einen** statisch ausgelieferten Ordner (z. B. `public/accessibility-widget/`, Dateinamen und den Unterordner `i18n/` beibehalten) und lade den Loader per Script-Tag — sonst ist nichts zu konfigurieren:
+Kopiere das `dist/`-Verzeichnis **eines Builds** — die Bundles und den Ordner `i18n/` mit den Sprachpaketen — in **einen** statisch ausgelieferten Ordner (z. B. `public/accessibility-widget/`, Dateinamen und den Unterordner `i18n/` beibehalten) und lade den Loader per Script-Tag — sonst ist nichts zu konfigurieren. Die Seite braucht den Loader, den Core, den Ordner `i18n/` und, wenn du es nutzt, das Prepaint-Skript; ein Stylesheet gibt es seit 2.0 nicht mehr, der Core bringt das Widget-CSS mit:
 
 ```html
 <script src="/accessibility-widget/accessibility-widget-loader.min.js" defer></script>
 ```
 
-#### Self-Hosting: wo der Loader Core + CSS sucht
+#### Self-Hosting: wo der Loader den Core sucht
 
-| Wie der Loader läuft                                                                         | Standard-Ort für Core / CSS                                       |
+| Wie der Loader läuft                                                                         | Standard-Ort für den Core                                         |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `<script src="…/accessibility-widget-loader.min.js">` (beliebiger Ordner)                    | **dasselbe Verzeichnis** wie die Loader-Datei                     |
 | vom offiziellen CDN `…/v<major>/…`                                                           | das unveränderliche `…/<version>/…`-Verzeichnis seines Releases   |
 | in deine App gebündelt (`import '@bauer-group/accessibility-widget'`), inline oder umbenannt | Legacy-Fallback `/accessibility-widget/` auf dem Origin der Seite |
 
-- **Core und CSS müssen neben der Loader-Datei liegen.** Liegen sie woanders, `corePath` / `cssPath` setzen (die gewinnen immer gegen den Standard):
+- **Der Core muss neben der Loader-Datei liegen.** Liegt er woanders, `corePath` setzen (gewinnt immer gegen den Standard):
 
   ```html
   <script>
     window.AccessibilityWidgetConfig = {
       corePath: '/assets/a11y/accessibility-widget-core.min.js',
-      cssPath: '/assets/a11y/accessibility-widget.min.css',
     };
   </script>
   <script src="/static/js/accessibility-widget-loader.min.js" defer></script>
   ```
 
-- **SRI:** Der Loader pinnt Core + CSS nur dann auf die Hashes seines eigenen Builds, wenn er vom offiziellen CDN läuft, dessen `…/<version>/…`-Verzeichnisse sich nie ändern. Self-gehostete Dateien behalten feste Namen, die sich mit jedem Upgrade ändern (und ein Optimizer kann sie umschreiben) — ein gecachter älterer Loader muss also einen neueren Core laden können, daher bekommen self-gehostete Standard-URLs keinen eingebackenen Hash. Wer die eigenen Dateien trotzdem pinnen will, setzt `coreIntegrity` / `cssIntegrity` (aus `dist/integrity.txt`) und liefert sie bei fremdem Origin mit CORS-Headern aus.
-- **Upgrade:** Loader bis einschließlich 1.5.0 nutzten immer `/accessibility-widget/` auf dem Origin der Seite; neuere Loader suchen neben sich selbst. Liegt dein Loader in einem anderen Verzeichnis als Core/CSS, vor dem Upgrade `corePath` / `cssPath` setzen.
+- **`cssPath` und `cssIntegrity` werden seit 2.0 ignoriert:** Das Widget-CSS ist Teil des Cores, es lädt also kein Stylesheet. Entferne sie aus deiner Config (mit `debug: true` warnt der Core, solange sie gesetzt sind), und nimm `accessibility-widget.min.css` aus deinem Kopierschritt und aus jedem `<link>`, den du ergänzt hast.
+- **SRI:** Der Loader pinnt den Core nur dann auf den Hash seines eigenen Builds, wenn er vom offiziellen CDN läuft, dessen `…/<version>/…`-Verzeichnisse sich nie ändern. Self-gehostete Dateien behalten feste Namen, die sich mit jedem Upgrade ändern (und ein Optimizer kann sie umschreiben) — ein gecachter älterer Loader muss also einen neueren Core laden können, daher bekommen self-gehostete Standard-URLs keinen eingebackenen Hash. Wer den eigenen Core trotzdem pinnen will, setzt `coreIntegrity` (aus `dist/integrity.txt`) und liefert ihn bei fremdem Origin mit CORS-Headern aus.
+- **Upgrade:** Loader bis einschließlich 1.5.0 nutzten immer `/accessibility-widget/` auf dem Origin der Seite; neuere Loader suchen neben sich selbst. Liegt dein Loader in einem anderen Verzeichnis als der Core, vor dem Upgrade `corePath` setzen. Loader und Core gemeinsam ersetzen: Ein noch gecachter Loader aus 1.x neben einem Core aus 2.x zeigt seinen Button und das Panel, fordert aber das Stylesheet von 1.x an, das ein Build aus 2.x nicht mehr hat.
 - Schlägt das Laden fehl (Netzwerk, 404, SRI-Mismatch), dispatcht das Widget ein `accessibility-widget:error`-Event und versucht es beim nächsten Klick erneut.
 - **Sprachpakete (seit 1.7):** Der Core enthält Deutsch und Englisch. Die übrigen 37 Panel-Sprachen sind JSON-Dateien, `i18n/<code>.json`, die der Core neben seiner eigenen URL lädt (ein in deine App gebündelter Core: neben `corePath`), sobald das Panel diese Sprache zeigt, und gegen die in den Core eingebackenen SRI-Digests prüft. Ein fehlendes, blockiertes (CSP `connect-src`, siehe [csp.md](./csp.md#-deutsch); CORS bei fremdem Origin) oder abweichendes Paket lässt das Panel für diesen Seitenaufruf englisch und dispatcht `accessibility-widget:error` mit `phase: 'locale-load'`. Core und Pakete müssen aus demselben Build stammen: Hat ein Browser nach einem Upgrade noch den alten Core unter demselben Namen im Cache, lädt er die neuen Pakete, die nicht passen, und zeigt Englisch, bis der Core neu validiert ist. Lass den Browser beide neu validieren (z. B. `Cache-Control: no-cache` mit `ETag`) oder liefere jedes Release aus einem eigenen Verzeichnis aus.
 
-> `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deine `corePath` / `cssPath`) zurück. In einer gebündelten App fügt stattdessen `init()` aus `/esm` (unten) den Loader-Tag ein.
+> `import '@bauer-group/accessibility-widget'` zieht den Loader-IIFE herein, aber in den meisten Setups ist das **Kopieren der `dist/`-Dateien** in deinen Public-Ordner per Build-Schritt der robustere Weg: Ein gebündelter Loader kennt seine eigene URL nicht und fällt auf `/accessibility-widget/` (bzw. deinen `corePath`) zurück. In einer gebündelten App fügt stattdessen `init()` aus `/esm` (unten) den Loader-Tag ein.
 
 #### Bundler: `init()` aus `/esm`
 
@@ -279,8 +281,8 @@ init({ locale: 'de', statementUrl: '/barrierefreiheit' });
 ```
 
 - `init(config?, options?)` übernimmt `config` in `window.AccessibilityWidgetConfig` (Schlüssel, die die Seite gesetzt hat, bleiben, außer `config` setzt sie) und fügt den Loader-`<script>` einmal ein, markiert mit `data-aw-loader`. Es liefert ein Promise auf `window.AccessibilityWidget`; schlägt das Laden fehl, wird es abgelehnt, und der nächste Aufruf versucht es erneut. Läuft das Widget schon, ruft `init()` stattdessen `mount()` auf, das das Widget nach `destroy()` zurückbringt.
-- **Standard-URL:** der Loader der installierten Paketversion aus dem unveränderlichen `…/<version>/…`-Verzeichnis des CDN, gepinnt mit dem SRI-Digest dieses Loaders; der Loader holt Core, CSS und Sprachpakete aus demselben Verzeichnis, ebenfalls gepinnt. Zum Self-Hosting `{ src: '/accessibility-widget/accessibility-widget-loader.min.js' }` übergeben (`dist/` wie oben kopieren) und, zum Pinnen, `integrity` aus `dist/integrity.json`.
-- **CSP:** die Nonce der Seite als `{ nonce }` übergeben; der Loader reicht sie an Core und Stylesheet weiter ([csp.md](./csp.md#-deutsch)). Auf einer Seite, die Trusted Types erzwingt, weist `init()` die Loader-URL als String zu; die Default-Policy der Seite muss sie also akzeptieren.
+- **Standard-URL:** der Loader der installierten Paketversion aus dem unveränderlichen `…/<version>/…`-Verzeichnis des CDN, gepinnt mit dem SRI-Digest dieses Loaders; der Loader holt Core und Sprachpakete aus demselben Verzeichnis, ebenfalls gepinnt. Zum Self-Hosting `{ src: '/accessibility-widget/accessibility-widget-loader.min.js' }` übergeben (`dist/` wie oben kopieren) und, zum Pinnen, `integrity` aus `dist/integrity.json`.
+- **CSP:** die Nonce der Seite als `{ nonce }` übergeben; der Loader reicht sie an den Core weiter ([csp.md](./csp.md#-deutsch)). Auf einer Seite, die Trusted Types erzwingt, weist `init()` die Loader-URL als String zu; die Default-Policy der Seite muss sie also akzeptieren.
 - **Server-Side Rendering:** Der Import liest weder `window` noch `document`, und `init()` tut auf dem Server nichts (es liefert `undefined`). Auf dem Client aufrufen, etwa in `useEffect` oder `onMounted`.
 - Das Modul bündelt nichts vom Widget und fügt deinem Bundle etwa 1 KB gzip hinzu. Seine Typen deklarieren auch `window.AccessibilityWidget` und die Events des Widgets.
 

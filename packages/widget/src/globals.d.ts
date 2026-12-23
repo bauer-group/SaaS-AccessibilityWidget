@@ -17,11 +17,16 @@ declare global {
    */
   const __AW_CDN_ORIGIN__: string;
   /**
-   * SRI digests (`sha384-…`) of the core bundle and the stylesheet built in
-   * the same run, baked into the loader at build time. Empty in watch builds.
+   * SRI digest (`sha384-…`) of the core bundle built in the same run, baked
+   * into the loader at build time. Empty in watch builds.
    */
   const __AW_CORE_SRI__: string;
-  const __AW_CSS_SRI__: string;
+  /**
+   * The widget CSS (src/styles/widget.css, minified), baked into the core
+   * at build time (PLAT-04): the core adopts it into the widget's shadow
+   * root, so no stylesheet is requested.
+   */
+  const __AW_CSS__: string;
   /**
    * SRI digest of the loader built in the same run, baked into the ESM entry
    * (esm.ts), which adds the loader tag. Empty in watch builds.
@@ -56,8 +61,11 @@ declare global {
       apply(): void;
       /** Apply settings another tab stored, without storing anything. */
       sync(): void;
-      /** Put the panel and the reading aids back where the host removed them. */
-      mount(): void;
+      /**
+       * Take the widget's shadow root from the loader (PLAT-04) and put the
+       * panel and the reading aids back where the host removed them.
+       */
+      mount(root?: ShadowRoot): void;
       /** Close the panel and undo every effect on the page (the loader's destroy()). */
       destroy(): void;
       version: string;

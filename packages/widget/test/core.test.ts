@@ -17,6 +17,17 @@ import { stubSpeech } from './speech-stub.js';
 import { preloadPacks } from './packs.js';
 
 import '../src/core.js';
+import { activeEl, makeUi, widgetUi } from './ui.js';
+
+/** The widget's shadow root (PLAT-04), else the document: where its UI is looked for. */
+const ui = (): Document | ShadowRoot => widgetUi() ?? document;
+
+/** `html` as the page's content, the widget's shadow host kept after it (PLAT-04). */
+function setPage(html: string): void {
+  const host = widgetUi()?.host;
+  document.body.innerHTML = html;
+  if (host) document.body.append(host);
+}
 
 // Window types come from src/globals.d.ts — don't redeclare here (that
 // would create a merge conflict with other test files).
@@ -34,6 +45,8 @@ function api() {
 
 beforeEach(() => {
   document.body.replaceChildren();
+  // A fresh shadow root for the widget, handed over as the loader does (PLAT-04).
+  api().mount(makeUi());
   document.documentElement.removeAttribute('data-aw-contrast');
   localStorage.clear();
   window.AccessibilityWidgetConfig = { storageKey: STORAGE };
@@ -49,7 +62,7 @@ describe('core.open — language (PLAT-09)', () => {
     vi.restoreAllMocks();
   });
   const panelLang = (): string | null | undefined =>
-    document.getElementById('aw-panel')?.getAttribute('lang');
+    ui().getElementById('aw-panel')?.getAttribute('lang');
 
   it('opens in the page language, the rule the loader labels the FAB by', () => {
     document.documentElement.lang = 'fr-CA';
@@ -338,7 +351,7 @@ describe('core.set', () => {
 
 describe('core.reset', () => {
   // ARCH-07: one reset, in place, whoever asks.
-  const click = (selector: string): void => document.querySelector<HTMLElement>(selector)!.click();
+  const click = (selector: string): void => ui().querySelector<HTMLElement>(selector)!.click();
 
   it('the panel button clears the stored state too, and the initialFeatures come back', () => {
     window.AccessibilityWidgetConfig = {
@@ -358,24 +371,24 @@ describe('core.reset', () => {
     const html = document.documentElement;
     expect(html.getAttribute('data-aw-focus')).toBe('1');
     expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
-    expect(
-      document.querySelector('[data-feature="focusOutline"]')!.getAttribute('aria-checked'),
-    ).toBe('true');
+    expect(ui().querySelector('[data-feature="focusOutline"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
   });
 
   it('shows the open panel in the configured language again', () => {
     api().open({});
     api().setLocale('de');
-    expect(document.getElementById('aw-panel')!.lang).toBe('de');
+    expect(ui().getElementById('aw-panel')!.lang).toBe('de');
     api().reset();
-    expect(document.getElementById('aw-panel')!.lang).toBe('en');
+    expect(ui().getElementById('aw-panel')!.lang).toBe('en');
   });
 
   it('puts the FAB back in the configured corner with the panel closed', () => {
     const fab = document.createElement('button');
     fab.className = 'aw-fab aw-fab--top-left';
     fab.setAttribute('data-aw-fab', '1');
-    document.body.append(fab);
+    widgetUi()!.append(fab);
     api().setPosition({ x: 10, y: 20 });
     expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
     api().reset();
@@ -428,10 +441,10 @@ describe('initialFeatures', () => {
 
   it('show in the panel and are stored only with the first change', () => {
     api().open({});
-    const focus = document.querySelector('[data-feature="focusOutline"]')!;
+    const focus = ui().querySelector('[data-feature="focusOutline"]')!;
     expect(focus.getAttribute('aria-checked')).toBe('true');
     expect(localStorage.getItem(STORAGE)).toBeNull();
-    document.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    ui().querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
     expect(loadState(STORAGE).features).toMatchObject({ focusOutline: true, grayscale: true });
   });
 
@@ -453,16 +466,16 @@ describe('initialFeatures', () => {
 describe('core.open / close', () => {
   it('creates a dialog on open() and removes it on close()', () => {
     api().open({});
-    expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
+    expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
     api().close();
-    expect(document.querySelector('[data-aw-panel]')).toBeNull();
+    expect(ui().querySelector('[data-aw-panel]')).toBeNull();
   });
 
   it('is idempotent — a second open() while already open is a no-op', () => {
     api().open({});
-    const first = document.querySelector('[data-aw-panel]');
+    const first = ui().querySelector('[data-aw-panel]');
     api().open({});
-    const second = document.querySelector('[data-aw-panel]');
+    const second = ui().querySelector('[data-aw-panel]');
     expect(first).toBe(second); // same node, not re-created
   });
 
@@ -471,22 +484,22 @@ describe('core.open / close', () => {
     const trigger = document.createElement('button');
     const input = document.createElement('input');
     document.body.append(trigger, input);
-    const panel = (): HTMLElement => document.getElementById('aw-panel')!;
+    const panel = (): HTMLElement => ui().getElementById('aw-panel')!;
 
     api().open({ trigger });
-    expect(panel().contains(document.activeElement)).toBe(true);
+    expect(panel().contains(activeEl())).toBe(true);
     api().close();
-    expect(document.activeElement).toBe(trigger);
+    expect(activeEl()).toBe(trigger);
 
     api().open({ trigger });
-    (document.activeElement as HTMLElement).blur();
+    (activeEl() as HTMLElement).blur();
     api().close();
-    expect(document.activeElement).toBe(trigger);
+    expect(activeEl()).toBe(trigger);
 
     api().open({ trigger });
     input.focus();
     api().close();
-    expect(document.activeElement).toBe(input);
+    expect(activeEl()).toBe(input);
   });
 
   it('dispatches the open event with the trigger element attached to detail', () => {
@@ -502,17 +515,17 @@ describe('core.open / close', () => {
   it('a valid open({ statementUrl }) overrides config.statementUrl', () => {
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
     api().open({ statementUrl: 'https://example.com/a11y' });
-    expect(
-      document.querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href'),
-    ).toBe('https://example.com/a11y');
+    expect(ui().querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href')).toBe(
+      'https://example.com/a11y',
+    );
   });
 
   it('validates open({ statementUrl }) and falls back to config.statementUrl', () => {
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
     api().open({ statementUrl: 'java\tscript:alert(1)' });
-    expect(
-      document.querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href'),
-    ).toBe('/statement');
+    expect(ui().querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href')).toBe(
+      '/statement',
+    );
   });
 
   it('takes no option or config value from a polluted Object.prototype', () => {
@@ -521,8 +534,8 @@ describe('core.open / close', () => {
     try {
       window.AccessibilityWidgetConfig = { storageKey: STORAGE };
       api().open({});
-      expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
-      expect(document.querySelector('.aw-statement-link')).toBeNull();
+      expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
+      expect(ui().querySelector('.aw-statement-link')).toBeNull();
     } finally {
       delete proto.statementUrl;
     }
@@ -530,15 +543,15 @@ describe('core.open / close', () => {
 
   it('renders no statement link for an unsafe open({ statementUrl }) without config', () => {
     api().open({ statementUrl: '\njavascript:alert(1)' });
-    expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
-    expect(document.querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
+    expect(ui().querySelector('.aw-statement-link')).toBeNull();
   });
 
   it('setLocale() while the panel is open re-renders in the new language', () => {
     api().open({ locale: 'en' });
-    const titleBefore = document.querySelector<HTMLElement>('#aw-panel-title')?.textContent;
+    const titleBefore = ui().querySelector<HTMLElement>('#aw-panel-title')?.textContent;
     api().setLocale('de');
-    const titleAfter = document.querySelector<HTMLElement>('#aw-panel-title')?.textContent;
+    const titleAfter = ui().querySelector<HTMLElement>('#aw-panel-title')?.textContent;
     expect(titleBefore).not.toBe(titleAfter);
     expect(titleAfter).toBe('Barrierefreiheit');
   });
@@ -549,8 +562,8 @@ describe('API changes while the panel is open', () => {
   // panel from the state copy taken at open(), so it showed stale values and
   // its next toggle persisted that copy, silently undoing the API change.
   const en = t('en');
-  const control = (sel: string): HTMLElement => document.querySelector<HTMLElement>(sel)!;
-  const liveText = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
+  const control = (sel: string): HTMLElement => ui().querySelector<HTMLElement>(sel)!;
+  const liveText = (): string | null | undefined => ui().querySelector('.aw-live')?.textContent;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -593,7 +606,7 @@ describe('API changes while the panel is open', () => {
     api().open({ locale: 'en' });
     control('[data-feature="contrast"] [data-v="dark"]').click();
     api().set('contrast', false);
-    const checked = document.querySelector('[data-feature="contrast"] [aria-checked="true"]');
+    const checked = ui().querySelector('[data-feature="contrast"] [aria-checked="true"]');
     expect(checked?.getAttribute('data-v')).toBe('off');
     vi.advanceTimersByTime(150);
     expect(liveText()).toBe(`${en.features.contrast}: ${en.contrastLabels.off}`);
@@ -601,9 +614,7 @@ describe('API changes while the panel is open', () => {
     // The stored mode comes back with set('contrast', true).
     api().set('contrast', true);
     expect(
-      document
-        .querySelector('[data-feature="contrast"] [aria-checked="true"]')
-        ?.getAttribute('data-v'),
+      ui().querySelector('[data-feature="contrast"] [aria-checked="true"]')?.getAttribute('data-v'),
     ).toBe('dark');
   });
 
@@ -652,7 +663,7 @@ describe('API changes while the panel is open', () => {
   // ARCH-06: read aloud is a session toggle; the core adds it to the stored state.
   it('keeps reading through API changes; set("tts", false) and reset() stop it', () => {
     stubSpeech();
-    document.body.innerHTML = '<main><p>One. Two.</p></main>';
+    setPage('<main><p>One. Two.</p></main>');
     try {
       api().open({ locale: 'en' });
       const tile = control('[data-feature="tts"]');
@@ -695,8 +706,8 @@ describe('core.destroy (PLAT-11)', () => {
     api().destroy();
     off();
     expect(closed).toHaveBeenCalledTimes(1);
-    expect(document.getElementById('aw-panel')).toBeNull();
-    expect(document.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(ui().getElementById('aw-panel')).toBeNull();
+    expect(ui().querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
     expect(
       Array.from(html.attributes, (a) => a.name).filter((n) => n.startsWith('data-aw-')),
     ).toEqual([]);
@@ -717,7 +728,7 @@ describe('core.sync (PLAT-11)', () => {
     document.body.append(fab);
     localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 30, y: 40 }));
     api().open({ trigger: fab });
-    const panel = document.getElementById('aw-panel')!;
+    const panel = ui().getElementById('aw-panel')!;
     const stored = loadState(STORAGE);
     stored.features.grayscale = true;
     stored.fabCorner = 'top-left';
@@ -746,22 +757,25 @@ describe('core.sync (PLAT-11)', () => {
 });
 
 describe('core.mount (PLAT-11)', () => {
-  it('puts the open panel and the reading aids back into an emptied <body>', () => {
+  it('keeps the open panel and the reading aids in the shadow root when <body> is emptied', () => {
+    const root = widgetUi()!;
     const fab = document.createElement('button');
     fab.setAttribute('data-aw-fab', '1');
-    document.body.append(fab);
+    root.append(fab);
     api().open({ trigger: fab });
     api().set('readingMask', true);
     api().set('readingGuide', true);
-    const panel = document.getElementById('aw-panel')!;
-    const aids = Array.from(document.querySelectorAll('.aw-reading-mask, .aw-reading-guide'));
+    const panel = root.getElementById('aw-panel')!;
+    const aids = Array.from(root.querySelectorAll('.aw-reading-mask, .aw-reading-guide'));
     expect(aids).toHaveLength(2);
-    document.body.replaceChildren(fab);
-    api().mount();
+    // As the loader puts the host back into an emptied <body> (PLAT-04).
+    document.body.replaceChildren();
+    document.body.append(root.host);
+    api().mount(root);
     expect(fab.nextSibling).toBe(panel);
-    for (const aid of aids) expect(aid.parentNode).toBe(document.body);
+    for (const aid of aids) expect(aid.parentNode).toBe(root);
     // In place: nothing moves.
-    api().mount();
+    api().mount(root);
     expect(fab.nextSibling).toBe(panel);
     api().set('readingMask', false);
     api().set('readingGuide', false);
@@ -797,9 +811,9 @@ describe('one action path (ARCH-07)', () => {
   const withoutSource = (log: Logged[]): Logged[] =>
     log.map(([name, { source: _, ...rest }]) => [name, rest]);
   const sources = (log: Logged[]): unknown[] => log.map(([, detail]) => detail.source);
-  const click = (selector: string): void => document.querySelector<HTMLElement>(selector)!.click();
+  const click = (selector: string): void => ui().querySelector<HTMLElement>(selector)!.click();
   const chooseLanguage = (locale: string): void => {
-    const select = document.querySelector<HTMLSelectElement>('select.aw-lang')!;
+    const select = ui().querySelector<HTMLSelectElement>('select.aw-lang')!;
     select.value = locale;
     select.dispatchEvent(new Event('change', { bubbles: true }));
   };
@@ -890,7 +904,7 @@ describe('one action path (ARCH-07)', () => {
     const fab = document.createElement('button');
     fab.className = 'aw-fab aw-fab--bottom-right';
     fab.setAttribute('data-aw-fab', '1');
-    document.body.append(fab);
+    widgetUi()!.append(fab);
     const log = record(() => api().setPosition({ x: 40, y: 99_999 }));
     expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
     expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('40px');
@@ -912,7 +926,7 @@ describe('one action path (ARCH-07)', () => {
   // and its end carries the source that started it.
   it('reads aloud on set("tts", true) while the panel is open, and ends as the API', () => {
     const speech = stubSpeech();
-    document.body.innerHTML = '<main><p>One.</p></main>';
+    setPage('<main><p>One.</p></main>');
     try {
       api().set('tts', true);
       expect(ttsActive()).toBe(false);
@@ -948,10 +962,36 @@ describe('core load', () => {
     saveState(STORAGE, stored);
     vi.resetModules();
     await import('../src/core.js');
-    expect(document.querySelector('.aw-reading-mask')).not.toBeNull();
-    expect(document.querySelector('.aw-reading-guide')).not.toBeNull();
+    // Made before the core has the shadow root; in it once the loader hands
+    // it over (PLAT-04).
+    const root = widgetUi()!;
+    expect(root.querySelector('.aw-reading-mask')).toBeNull();
+    api().mount(root);
+    expect(root.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(root.querySelector('.aw-reading-guide')).not.toBeNull();
     api().set('readingMask', false);
     api().set('readingGuide', false);
-    expect(document.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(root.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+  });
+
+  // PLAT-04: without the loader (a loader of an older release in the cache,
+  // or the core alone) the core makes a shadow host of its own for the panel.
+  it('opens the panel in a shadow host of its own without the loader', async () => {
+    document.body.replaceChildren();
+    vi.resetModules();
+    await import('../src/core.js');
+    api().open({});
+    const hosts = document.querySelectorAll('accessibility-widget-root');
+    expect(hosts).toHaveLength(1);
+    const root = hosts[0]!.shadowRoot!;
+    expect(root.mode).toBe('open');
+    expect(root.getElementById('aw-panel')).not.toBeNull();
+    // The widget CSS adopted into it.
+    expect(root.adoptedStyleSheets).toHaveLength(1);
+    api().close();
+    // Put back when the page emptied <body>.
+    document.body.replaceChildren();
+    api().open({});
+    expect(hosts[0]!.parentNode).toBe(document.body);
   });
 });

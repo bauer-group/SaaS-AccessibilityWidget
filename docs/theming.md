@@ -23,7 +23,7 @@ The look of the widget is set through these config fields ([configuration.md](./
 
 Visitors can enlarge the panel with its own "Oversized widget" switch and with browser zoom.
 
-**Not public:** the `.aw-*` classes, the `data-aw-*` attributes (on `<html>` and on the widget's elements), the `--aw-*` custom properties and the panel's markup. They are implementation details and can change in any release, minor and patch included. Do not style or query them from your CSS or scripts; to react to the visitor's settings, use `getState()` and the `stateChange` event ([configuration.md](./configuration.md#runtime-api)). The one exception is the pair of marker attributes `data-aw-loader` and `data-aw-css` on the loader script and the stylesheet link, which integrations use to avoid loading the widget twice ([authoring-integrations.md](./authoring-integrations.md)); they are not a styling hook. A Shadow DOM for the widget's UI is planned for 2.0, after which host CSS cannot reach these internals at all ([migration.md](./migration.md#planned-for-20)).
+**Not public:** the `.aw-*` classes, the `data-aw-*` attributes (on `<html>` and on the widget's elements), the `--aw-*` custom properties and the panel's markup. They are implementation details and can change in any release, minor and patch included. Do not style or query them from your CSS or scripts; to react to the visitor's settings, use `getState()` and the `stateChange` event ([configuration.md](./configuration.md#runtime-api)). The one exception is the marker attribute `data-aw-loader` on the loader script, which integrations use to avoid loading the widget twice ([authoring-integrations.md](./authoring-integrations.md)); it is not a styling hook. Since 2.0 your CSS cannot reach the classes and the markup at all ([below](#shadow-dom)).
 
 What you may see on `<html>` in the developer tools, for orientation only:
 
@@ -33,6 +33,16 @@ What you may see on `<html>` in the developer tools, for orientation only:
 | `--aw-font-scale`, `--aw-line-height`, `--aw-letter-spacing`, `--aw-root-fs` | the visitor's text settings, only while they are on                               |
 
 The loader sets the first group through CSSOM instead of writing CSS text, so a strict Content Security Policy needs no `'unsafe-inline'` for them ([csp.md](./csp.md)). Setting these properties yourself bypasses the checks below.
+
+## Shadow DOM
+
+Since 2.0 the button, the panel and the reading aids live in an open shadow root of one element, `<accessibility-widget-root>`, which the loader adds at the end of `<body>`.
+
+- **Your CSS does not reach the widget, and the widget's CSS does not reach your page.** Selectors such as `.aw-panel`, `#aw-panel` or `button` match nothing in the shadow root; rules of a 1.x page that restyled `.aw-*` classes stop working. The host element is reset from inside (`all: initial` and `display: contents`, with `!important`, which beats every rule of your page): it adds no box to your layout, so it is no flex or grid item and makes no stacking context, and inherited properties of your page such as `font`, `color`, `cursor` or `visibility` stop there. Custom properties still inherit; the widget's `--aw-*` names are internal (see above).
+- **No `::part()`:** the widget exposes no parts. Its colours, focus rings, sizes and forced-colours styles are checked by the axe gate and the browser tests in Chromium, Firefox and WebKit ([acr.md](./acr.md)), and styling them from outside could undo that. The config fields above are the theming API.
+- **The visitor's settings change your page, not the widget.** Text size, spacing, readable font, highlighted links, big cursor, focus ring and the other effects are rules for your page, keyed on `data-aw-*` attributes of `<html>`. They do not reach into the shadow root, so the panel keeps its layout under them; it has its own size control, "Oversized widget". The colour filters on `<html>` still tint the FAB, and the panel as described [below](#dark-host-pages).
+- **Open, not closed:** your end-to-end tests, axe audits and browser extensions can reach the widget, e.g. through `document.querySelector('accessibility-widget-root').shadowRoot`; Playwright's CSS locators enter open shadow roots. A closed root would not protect the widget from your page's scripts, which run with the same rights. Its markup is still not public: test what a visitor perceives (roles, names, the `stateChange` event), not `.aw-*` classes.
+- **IDs stay inside:** IDs such as `aw-panel` are scoped to the shadow root. They do not clash with IDs of your page, and the button's `aria-controls` and the panel's `aria-labelledby` always point to the widget's own elements.
 
 ## `primaryColor`
 
@@ -50,7 +60,7 @@ The loader sets the first group through CSSOM instead of writing CSS text, so a 
 
 ## Forced colours
 
-In forced-colours mode (Windows contrast themes, `forced-colors: active`) the browser replaces the colours of the page and of the widget with the theme's system colours; `primaryColor` then has no effect, and the FAB takes the theme's button colours. In Chromium's forced-colours emulation the FAB rendered white with a black icon under a light theme and black with a white icon under a dark one. The panel adds system-colour borders, focus rings and `Highlight` fills, so its edges, focus and on / pressed states stay visible. There is nothing to configure; do not set `forced-color-adjust: none` on the widget's elements.
+In forced-colours mode (Windows contrast themes, `forced-colors: active`) the browser replaces the colours of the page and of the widget with the theme's system colours; `primaryColor` then has no effect, and the FAB takes the theme's button colours. In Chromium's forced-colours emulation the FAB rendered white with a black icon under a light theme and black with a white icon under a dark one. The panel adds system-colour borders, focus rings and `Highlight` fills, so its edges, focus and on / pressed states stay visible. There is nothing to configure.
 
 ## Stacking: z-index and the top layer
 
@@ -61,6 +71,7 @@ In forced-colours mode (Windows contrast themes, `forced-colors: active`) the br
 | Reading mask  | `z-index: 2147483645`, fixed                                                                                                                             |
 | Reading guide | `z-index: 2147483644`, fixed                                                                                                                             |
 
+- **No stacking context of its own:** the shadow host has no box, so these values compare with the `z-index` of your page's elements as they did in 1.x.
 - **The panel above everything:** in the top layer the panel is drawn above every element of the page, whatever its `z-index`; a fixed overlay with `z-index: 2147483647` stayed below it in Chromium, Firefox and WebKit. `zIndex` does not affect the panel.
 - **Your own overlays above the FAB:** cookie banners, chat launchers and dialogs that you build with `z-index` stack above the FAB once you set `zIndex` below theirs. To move the FAB out of their way instead, use `position` and `offset`.
 - **Modal dialogs of your page:** while a `<dialog>` opened with `showModal()` is open, the browser makes the rest of the page inert, the widget included: the FAB and an open panel stay visible but cannot be clicked or focused until the dialog closes. Checked in Chromium, Firefox and WebKit. Keep consent dialogs and similar modals short-lived, so visitors can reach the widget after them.
@@ -92,7 +103,7 @@ Das Aussehen des Widgets wird über diese Config-Felder gesteuert ([configuratio
 
 Besucher:innen können das Panel mit seinem eigenen Schalter „Vergrößerte Darstellung“ und mit dem Browser-Zoom vergrößern.
 
-**Nicht öffentlich:** die `.aw-*`-Klassen, die `data-aw-*`-Attribute (an `<html>` und an den Elementen des Widgets), die `--aw-*`-Custom-Properties und das Markup des Panels. Sie sind Implementierungsdetails und können sich in jedem Release ändern, auch in Minor- und Patch-Releases. Gestalte oder lies sie nicht aus deinem CSS oder deinen Skripten; um auf die Einstellungen der Besucher:innen zu reagieren, nutze `getState()` und das Event `stateChange` ([configuration.md](./configuration.md#runtime-api-1)). Die einzige Ausnahme sind die Marker-Attribute `data-aw-loader` und `data-aw-css` am Loader-Script und am Stylesheet-Link, mit denen Integrationen doppeltes Laden vermeiden ([authoring-integrations.md](./authoring-integrations.md)); ein Styling-Hook sind sie nicht. Für 2.0 ist ein Shadow DOM für die Oberfläche des Widgets geplant; danach erreicht Host-CSS diese Interna gar nicht mehr ([migration.md](./migration.md#geplant-für-20)).
+**Nicht öffentlich:** die `.aw-*`-Klassen, die `data-aw-*`-Attribute (an `<html>` und an den Elementen des Widgets), die `--aw-*`-Custom-Properties und das Markup des Panels. Sie sind Implementierungsdetails und können sich in jedem Release ändern, auch in Minor- und Patch-Releases. Gestalte oder lies sie nicht aus deinem CSS oder deinen Skripten; um auf die Einstellungen der Besucher:innen zu reagieren, nutze `getState()` und das Event `stateChange` ([configuration.md](./configuration.md#runtime-api-1)). Die einzige Ausnahme ist das Marker-Attribut `data-aw-loader` am Loader-Script, mit dem Integrationen doppeltes Laden vermeiden ([authoring-integrations.md](./authoring-integrations.md)); ein Styling-Hook ist es nicht. Seit 2.0 erreicht dein CSS die Klassen und das Markup gar nicht mehr ([siehe unten](#shadow-dom-1)).
 
 Was du in den Entwicklerwerkzeugen an `<html>` sehen kannst, nur zur Orientierung:
 
@@ -102,6 +113,16 @@ Was du in den Entwicklerwerkzeugen an `<html>` sehen kannst, nur zur Orientierun
 | `--aw-font-scale`, `--aw-line-height`, `--aw-letter-spacing`, `--aw-root-fs` | den Texteinstellungen der Besucher:innen, nur solange sie an sind                   |
 
 Der Loader setzt die erste Gruppe per CSSOM, statt CSS-Text zu schreiben; eine strikte Content Security Policy braucht dafür also kein `'unsafe-inline'` ([csp.md](./csp.md#-deutsch)). Wer diese Properties selbst setzt, umgeht die Prüfungen unten.
+
+### Shadow DOM
+
+Seit 2.0 liegen Button, Panel und Lesehilfen in einem offenen Shadow Root eines Elements, `<accessibility-widget-root>`, das der Loader ans Ende von `<body>` setzt.
+
+- **Dein CSS erreicht das Widget nicht, und das CSS des Widgets erreicht deine Seite nicht.** Selektoren wie `.aw-panel`, `#aw-panel` oder `button` treffen im Shadow Root nichts; Regeln einer Seite aus 1.x, die `.aw-*`-Klassen umgestaltet haben, wirken nicht mehr. Das Host-Element wird von innen zurückgesetzt (`all: initial` und `display: contents`, mit `!important`, das jede Regel deiner Seite schlägt): Es fügt deinem Layout keine Box hinzu, ist also weder Flex- noch Grid-Item und bildet keinen Stapelkontext, und vererbte Eigenschaften deiner Seite wie `font`, `color`, `cursor` oder `visibility` enden dort. Custom Properties werden weiterhin vererbt; die `--aw-*`-Namen des Widgets sind intern (siehe oben).
+- **Kein `::part()`:** Das Widget stellt keine Parts bereit. Seine Farben, Fokusrahmen, Größen und Forced-Colors-Stile prüfen das axe-Gate und die Browser-Tests in Chromium, Firefox und WebKit ([acr.md](./acr.md#-deutsch-zusammenfassung)), und Styling von außen könnte das zunichtemachen. Die Config-Felder oben sind die Theming-API.
+- **Die Einstellungen der Besucher:innen verändern deine Seite, nicht das Widget.** Textgröße, Abstände, lesefreundliche Schrift, hervorgehobene Links, großer Cursor, Fokusrahmen und die übrigen Effekte sind Regeln für deine Seite, geknüpft an `data-aw-*`-Attribute von `<html>`. Sie reichen nicht in den Shadow Root, das Panel behält darunter also sein Layout; es hat seine eigene Größeneinstellung, „Vergrößerte Darstellung“. Die Farbfilter an `<html>` färben weiterhin den FAB, und das Panel wie [unten](#dunkle-host-seiten) beschrieben.
+- **Offen, nicht geschlossen:** Deine End-to-End-Tests, axe-Prüfungen und Browser-Erweiterungen erreichen das Widget, etwa über `document.querySelector('accessibility-widget-root').shadowRoot`; die CSS-Locators von Playwright gehen in offene Shadow Roots hinein. Ein geschlossener Root würde das Widget nicht vor den Skripten deiner Seite schützen, die mit denselben Rechten laufen. Sein Markup bleibt trotzdem nicht öffentlich: Teste, was Besucher:innen wahrnehmen (Rollen, Namen, das Event `stateChange`), nicht `.aw-*`-Klassen.
+- **IDs bleiben drinnen:** IDs wie `aw-panel` gelten nur im Shadow Root. Sie kollidieren nicht mit IDs deiner Seite, und `aria-controls` des Buttons und `aria-labelledby` des Panels zeigen immer auf die eigenen Elemente des Widgets.
 
 ### `primaryColor`
 
@@ -119,7 +140,7 @@ Der Loader setzt die erste Gruppe per CSSOM, statt CSS-Text zu schreiben; eine s
 
 ### Forced Colors
 
-Im Forced-Colors-Modus (Windows-Kontrastdesigns, `forced-colors: active`) ersetzt der Browser die Farben der Seite und des Widgets durch die Systemfarben des Designs; `primaryColor` hat dann keine Wirkung, und der FAB nimmt die Button-Farben des Designs an. In der Forced-Colors-Emulation von Chromium erschien der FAB unter einem hellen Design weiß mit schwarzem Icon, unter einem dunklen schwarz mit weißem Icon. Das Panel ergänzt Rahmen, Fokusrahmen und `Highlight`-Füllungen in Systemfarben, damit seine Kanten, der Fokus und die Zustände „an“ / „gedrückt“ sichtbar bleiben. Zu konfigurieren gibt es nichts; setze kein `forced-color-adjust: none` auf die Elemente des Widgets.
+Im Forced-Colors-Modus (Windows-Kontrastdesigns, `forced-colors: active`) ersetzt der Browser die Farben der Seite und des Widgets durch die Systemfarben des Designs; `primaryColor` hat dann keine Wirkung, und der FAB nimmt die Button-Farben des Designs an. In der Forced-Colors-Emulation von Chromium erschien der FAB unter einem hellen Design weiß mit schwarzem Icon, unter einem dunklen schwarz mit weißem Icon. Das Panel ergänzt Rahmen, Fokusrahmen und `Highlight`-Füllungen in Systemfarben, damit seine Kanten, der Fokus und die Zustände „an“ / „gedrückt“ sichtbar bleiben. Zu konfigurieren gibt es nichts.
 
 ### Stapelung: z-index und Top Layer
 
@@ -130,6 +151,7 @@ Im Forced-Colors-Modus (Windows-Kontrastdesigns, `forced-colors: active`) ersetz
 | Lesemaske  | `z-index: 2147483645`, fest                                                                                                                                  |
 | Leselineal | `z-index: 2147483644`, fest                                                                                                                                  |
 
+- **Kein eigener Stapelkontext:** Der Shadow-Host hat keine Box; diese Werte stehen also wie in 1.x im Vergleich mit dem `z-index` der Elemente deiner Seite.
 - **Das Panel über allem:** Im Top Layer liegt das Panel über jedem Element der Seite, gleich welcher `z-index`; ein fixiertes Overlay mit `z-index: 2147483647` blieb in Chromium, Firefox und WebKit darunter. `zIndex` wirkt nicht auf das Panel.
 - **Eigene Overlays über dem FAB:** Cookie-Banner, Chat-Buttons und Dialoge, die du mit `z-index` baust, liegen über dem FAB, sobald du `zIndex` niedriger setzt als ihren. Um den FAB stattdessen aus dem Weg zu nehmen, nutze `position` und `offset`.
 - **Modale Dialoge deiner Seite:** Solange ein mit `showModal()` geöffneter `<dialog>` offen ist, macht der Browser den Rest der Seite inert, das Widget eingeschlossen: Der FAB und ein offenes Panel bleiben sichtbar, lassen sich aber nicht anklicken oder fokussieren, bis der Dialog schließt. Geprüft in Chromium, Firefox und WebKit. Halte Consent-Dialoge und ähnliche Modals kurz, damit Besucher:innen danach das Widget erreichen.

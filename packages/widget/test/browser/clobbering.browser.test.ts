@@ -8,7 +8,7 @@
  */
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { server } from 'vitest/browser';
-import { mountWidget } from './helpers.js';
+import { HOST_TAG, mountWidget } from './helpers.js';
 
 const EVIL = 'https://evil.example/x.js';
 
@@ -61,6 +61,40 @@ describe('DOM-clobbered config (SEC-02)', () => {
     expect(srcs.some((s) => s.startsWith(location.origin) && s.endsWith('-core.min.js'))).toBe(
       true,
     );
+  });
+
+  // PLAT-04: the widget's IDs and ARIA relations live in its shadow root.
+  // Markup with the same IDs, or a look-alike host with a declarative shadow
+  // root and a FAB of its own, cannot take them over: the core gets the
+  // shadow root from the loader and never looks for it in the page. The
+  // widget adds no id or name to the page (no global by named access).
+  it('keeps its IDs and relations in its own shadow root', async () => {
+    const host = await mountWidget({
+      body:
+        `<${HOST_TAG}><template shadowrootmode="open">` +
+        `<button data-aw-fab id="aw-panel">Fake FAB</button></template></${HOST_TAG}>` +
+        '<button data-aw-fab id="aw-panel">Fake</button><h2 id="aw-panel-title">Fake title</h2>' +
+        '<main><h1>Host page</h1></main>',
+    });
+    const [lookAlike, real] = Array.from(host.doc.querySelectorAll(HOST_TAG));
+    expect(lookAlike!.shadowRoot).not.toBeNull();
+    expect(real).toBe(host.ui.host);
+    expect(real!.attributes).toHaveLength(0);
+
+    const panel = await host.openPanel();
+    expect(panel.previousElementSibling).toBe(host.fab);
+    expect(host.ui.getElementById(host.fab.getAttribute('aria-controls')!)).toBe(panel);
+    expect(host.ui.getElementById(panel.getAttribute('aria-labelledby')!)!.textContent).toBe(
+      'Accessibility',
+    );
+    await expect.element(host.input.getByRole('dialog', { name: 'Accessibility' })).toBeVisible();
+    // The look-alikes are untouched, the page's own IDs its own.
+    const fake = host.doc.getElementById('aw-panel')!;
+    expect(fake.textContent).toBe('Fake');
+    for (const el of [fake, lookAlike!.shadowRoot!.querySelector('[data-aw-fab]')!]) {
+      expect(el.hasAttribute('aria-expanded')).toBe(false);
+      expect(el.nextElementSibling).not.toBe(panel);
+    }
   });
 
   // A cross-origin frame named like the global reads "[object Object]", but
