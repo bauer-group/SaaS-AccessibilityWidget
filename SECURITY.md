@@ -21,7 +21,12 @@ Not in scope here: the framework, CMS and shop integrations (report to [their re
 
 ## Supported versions
 
-The latest minor version of the `1.x` line receives security fixes. Older versions stay available on npm and on their immutable CDN paths, unchanged; upgrade to get a fix.
+| Version | Status                                                          |
+| ------- | --------------------------------------------------------------- |
+| 2.x     | Supported: the latest 2.x release receives security fixes.      |
+| 1.x     | No new features; security fixes at the maintainers' discretion. |
+
+Older versions stay available on npm and on their immutable CDN paths, unchanged; upgrade to the latest 2.x release to get a fix ([migration guide](./docs/migration.md#upgrading-from-1x-to-20)).
 
 ## Reporting a vulnerability
 
@@ -54,7 +59,7 @@ npm audit signatures
 npm view @bauer-group/accessibility-widget@1.5.2 dist.attestations
 ```
 
-**CDN files.** Each release is uploaded to an immutable directory, `…/accessibility-widget/<version>/`. The release deploy writes it once and refuses to overwrite it with a different build; it is served with `Cache-Control: public, max-age=31536000, immutable`. The floating `…/accessibility-widget/v1/` path always serves the latest `1.x` release. For production, pin a version and its SRI digests ([docs/usage.md](./docs/usage.md), [docs/versioning.md](./docs/versioning.md)). The digests are published as `integrity.json` in the version directory and in the npm package (`dist/integrity.json`); both list the same values. To check a file yourself:
+**CDN files.** Each release is uploaded to an immutable directory, `…/accessibility-widget/<version>/`. The release deploy writes it once and refuses to overwrite it with a different build; it is served with `Cache-Control: public, max-age=31536000, immutable`. The floating `…/accessibility-widget/v2/` path always serves the latest `2.x` release, and `…/accessibility-widget/v1/` the latest `1.x` release. For production, pin a version and its SRI digests ([docs/usage.md](./docs/usage.md), [docs/versioning.md](./docs/versioning.md)). The digests are published as `integrity.json` in the version directory and in the npm package (`dist/integrity.json`); both list the same values. To check a file yourself:
 
 ```bash
 V=1.5.2
@@ -88,7 +93,12 @@ Nicht hier: die Framework-, CMS- und Shop-Integrationen (Meldung an [deren Repos
 
 ### Unterstützte Versionen
 
-Die jeweils letzte Minor-Version der `1.x`-Linie erhält Security-Fixes. Ältere Versionen bleiben auf npm und unter ihren unveränderlichen CDN-Pfaden unverändert verfügbar; für einen Fix bitte aktualisieren.
+| Version | Status                                                                  |
+| ------- | ----------------------------------------------------------------------- |
+| 2.x     | Unterstützt: Das jeweils neueste Release von 2.x erhält Security-Fixes. |
+| 1.x     | Keine neuen Features; Security-Fixes nach Ermessen der Maintainer.      |
+
+Ältere Versionen bleiben auf npm und unter ihren unveränderlichen CDN-Pfaden unverändert verfügbar; für einen Fix bitte auf das neueste Release von 2.x aktualisieren ([Migrationsleitfaden](./docs/migration.md#update-von-1x-auf-20)).
 
 ### Sicherheitslücke melden
 
@@ -121,7 +131,7 @@ npm audit signatures
 npm view @bauer-group/accessibility-widget@1.5.2 dist.attestations
 ```
 
-**CDN-Dateien.** Jedes Release landet in einem unveränderlichen Verzeichnis, `…/accessibility-widget/<version>/`. Der Release-Deploy schreibt es einmal und verweigert das Überschreiben mit einem anderen Build; ausgeliefert wird es mit `Cache-Control: public, max-age=31536000, immutable`. Der floating Pfad `…/accessibility-widget/v1/` liefert immer das neueste `1.x`-Release. Für den Produktivbetrieb eine Version und ihre SRI-Digests pinnen ([docs/usage.md](./docs/usage.md#-deutsch), [docs/versioning.md](./docs/versioning.md#-deutsch)). Die Digests stehen als `integrity.json` im Versionsverzeichnis und im npm-Paket (`dist/integrity.json`); beide nennen dieselben Werte. Eine Datei selbst prüfen:
+**CDN-Dateien.** Jedes Release landet in einem unveränderlichen Verzeichnis, `…/accessibility-widget/<version>/`. Der Release-Deploy schreibt es einmal und verweigert das Überschreiben mit einem anderen Build; ausgeliefert wird es mit `Cache-Control: public, max-age=31536000, immutable`. Der floating Pfad `…/accessibility-widget/v2/` liefert immer das neueste `2.x`-Release, `…/accessibility-widget/v1/` das neueste `1.x`-Release. Für den Produktivbetrieb eine Version und ihre SRI-Digests pinnen ([docs/usage.md](./docs/usage.md#-deutsch), [docs/versioning.md](./docs/versioning.md#-deutsch)). Die Digests stehen als `integrity.json` im Versionsverzeichnis und im npm-Paket (`dist/integrity.json`); beide nennen dieselben Werte. Eine Datei selbst prüfen:
 
 ```bash
 V=1.5.2
