@@ -241,8 +241,13 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // custom properties of its hover and focus colours, which it read with
   // fallbacks, so a page's values for them no longer inherit in; the core
   // grew 16 B, the slack took 3 B.
+  // +105 B for A11Y-01 (a review finding on 2.0, WCAG 2.1.1): the
+  // full-screen sheet's own Tab takes every stop that can take focus now,
+  // the Profiles <summary> too, and skips disabled, inert, hidden and
+  // invisible controls and what a closed <details> folds away; a Tab with
+  // Ctrl, Alt or Meta stays the browser's.
   'accessibility-widget-core.min.js': {
-    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13,
+    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105,
   },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the

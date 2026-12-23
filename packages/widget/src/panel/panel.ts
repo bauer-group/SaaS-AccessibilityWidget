@@ -940,6 +940,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // every resize. In the sheet every Tab moves focus itself, through its
   // stops in tree order: WebKit's Tab skips links by default, so the last
   // stop it reached was a button, and the Tab from there left the sheet.
+  // A Tab with Ctrl, Alt or Meta stays the browser's.
   const modal = (): void => {
     if (isSheet()) root.setAttribute('aria-modal', 'true');
     else root.removeAttribute('aria-modal');
@@ -949,10 +950,25 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   root.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Tab' || !isSheet()) return;
-      // The close button is always one of them.
-      const stops = [...root.querySelectorAll<HTMLElement>('button,a[href],select')].filter(
-        (el) => el.tabIndex >= 0 && el.getClientRects().length,
+      if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || !isSheet()) return;
+      // The stops Tab reaches now, in tree order: natively focusable or
+      // with a tabindex of 0 or more, the Profiles <summary> too; none that
+      // is disabled, inert, not rendered or invisible, and nothing a closed
+      // <details> folds away but its own <summary> (the engines keep boxes
+      // for that content, but focus() does nothing there). The close button
+      // is always one of them.
+      const stops = [
+        ...root.querySelectorAll<HTMLElement>(
+          'a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]',
+        ),
+      ].filter(
+        (el) =>
+          (el.tabIndex >= 0 || (el.isContentEditable && !el.hasAttribute('tabindex'))) &&
+          !el.matches(
+            ':disabled,[inert],[inert] *,details:not([open])>:not(summary),details:not([open])>:not(summary) *',
+          ) &&
+          el.getClientRects().length &&
+          getComputedStyle(el).visibility === 'visible',
       );
       const n = stops.length;
       // -1: the panel itself has focus, so Tab goes to the first stop and

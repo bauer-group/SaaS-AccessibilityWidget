@@ -146,6 +146,64 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(host.active()).toBe(link);
   });
 
+  // The sheet's own Tab took only buttons, links and selects: it skipped
+  // the Profiles <summary> (WCAG 2.1.1), and once the section was
+  // collapsed it tried to focus the profile buttons the engines still lay
+  // out but never focus, so focus stuck on the control before them.
+  it('reaches the Profiles summary in the sheet and skips what it folds away', async () => {
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const panel = await host.openPanel();
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const summary = panel.querySelector<HTMLElement>('summary')!;
+    const profile = panel.querySelector('[data-profile]');
+    const feature = panel.querySelector('.aw-feat-grid button');
+    // Shift+Tab from the first stop wraps around to the last.
+    expect(host.active()).toBe(close);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(panel.querySelector('.aw-poweredby a'));
+
+    panel.querySelector<HTMLElement>('[data-aw-action="oversized"]')!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(summary);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(profile);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(summary);
+
+    // Collapsed from the keyboard: Tab goes past the profile buttons.
+    await userEvent.keyboard('{Enter}');
+    expect((summary.parentElement as HTMLDetailsElement).open).toBe(false);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(feature);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(summary);
+  });
+
+  it('leaves a Tab with Ctrl, Alt or Meta to the browser in the sheet', async () => {
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const panel = await host.openPanel();
+    const close = panel.querySelector<HTMLElement>('[data-aw-action="close"]')!;
+    /** Whether the sheet took a Tab keydown on the close button with `mods`. */
+    const taken = (mods: KeyboardEventInit): boolean => {
+      const e = new host.win.KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+        ...mods,
+      });
+      close.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    for (const mod of ['ctrlKey', 'altKey', 'metaKey'] as const) {
+      expect(taken({ [mod]: true }), mod).toBe(false);
+      expect(taken({ [mod]: true, shiftKey: true }), `${mod} + Shift`).toBe(false);
+    }
+    expect(host.active()).toBe(close);
+    // A plain Tab the sheet moves itself.
+    expect(taken({})).toBe(true);
+    expect(host.active()).not.toBe(close);
+  });
+
   it('keeps the reading mask on the pointer over the page while open', async () => {
     const host = await mountWidget({ body: PAGE });
     const panel = await host.openPanel();
