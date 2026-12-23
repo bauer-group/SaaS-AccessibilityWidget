@@ -366,14 +366,6 @@ export interface ProfilePreset {
   contrastMode?: ContrastMode;
 }
 
-/**
- * @deprecated For type positions such as `typeof DEFAULT_STATE` only; 2.0
- * removes it. The package's main entry exports types only, so this constant
- * never existed at runtime; the widget builds its defaults internally. Use
- * the `WidgetState` type.
- */
-export declare const DEFAULT_STATE: WidgetState;
-
 export const PROFILES: Record<ProfileId, ProfilePreset> = {
   easierToSee: {
     features: {

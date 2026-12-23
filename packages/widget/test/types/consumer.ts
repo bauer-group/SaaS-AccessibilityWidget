@@ -6,7 +6,6 @@
  */
 import type {
   AccessibilityWidgetApi,
-  DEFAULT_STATE,
   Locale,
   ProfileId,
   WidgetConfig,
@@ -27,9 +26,10 @@ window.AccessibilityWidgetConfig = { respectReducedMotion: true };
 // Deprecated and ignored since 2.0 (PLAT-04: the CSS is in the core), still typed.
 window.AccessibilityWidgetConfig = { cssPath: '/a11y.css', cssIntegrity: null };
 
-// Deprecated, removed in 2.0; until then 1.6 code that types with it compiles.
-type DefaultState = typeof DEFAULT_STATE;
-export const asDefaults = (state: WidgetState): DefaultState => state;
+// Removed in 2.0 (deprecated in 1.7): type positions use WidgetState.
+// @ts-expect-error no longer exported
+import type { DEFAULT_STATE } from '@bauer-group/accessibility-widget';
+export type RemovedDefaultState = typeof DEFAULT_STATE;
 
 // The 1.x fallback language; 'auto' is for `locale` only.
 window.AccessibilityWidgetConfig = { locale: 'auto', fallbackLocale: 'de' };

@@ -101,12 +101,19 @@ The button, the panel and the reading aids now live in an open shadow root of on
 - **The `error` event no longer has `phase: 'css-load'`,** and the `WidgetEventMap` type drops it.
 - **Content Security Policy:** constructed stylesheets need no `style-src` in the shadow root either, and the CDN origin is no longer needed in `style-src`. For browsers without constructed stylesheets `integrity.json` publishes three hashes as `styleHashes`, which replace `criticalCssHash`: the host rules in `<head>`, the FAB rules and the widget CSS in the shadow root ([csp.md](./csp.md#recipe-3--hash-instead-of-a-nonce-static-or-cached-pages)).
 
-## Planned for 2.0
+### `DEFAULT_STATE` removed
 
-> [!NOTE]
-> **Planned, not released.** 2.0 is the next major release. This list shows what is planned so that you can prepare; details can change until it ships, and nothing here applies to 1.x.
+The type declaration `DEFAULT_STATE`, deprecated in 1.7, is gone. The package never exported it as a value, so only TypeScript code used it, in type positions such as `typeof DEFAULT_STATE`; that code now fails with TS2305 ("Module … has no exported member 'DEFAULT_STATE'"). Use the `WidgetState` type, which `typeof DEFAULT_STATE` always was. Nothing changes at runtime.
 
-- **Removals:** the type declaration `DEFAULT_STATE` and every option deprecated in 1.x, today `respectReducedMotion`.
+```ts
+// 1.x
+import type { DEFAULT_STATE } from '@bauer-group/accessibility-widget';
+type Defaults = typeof DEFAULT_STATE;
+
+// 2.0
+import type { WidgetState } from '@bauer-group/accessibility-widget';
+type Defaults = WidgetState;
+```
 
 ## 1.7.0
 
@@ -373,12 +380,19 @@ Button, Panel und Lesehilfen liegen jetzt in einem offenen Shadow Root eines Ele
 - **Das Event `error` kennt kein `phase: 'css-load'` mehr,** und der Typ `WidgetEventMap` lässt es weg.
 - **Content Security Policy:** Konstruierte Stylesheets brauchen auch im Shadow Root kein `style-src`, und der CDN-Origin wird in `style-src` nicht mehr gebraucht. Für Browser ohne konstruierte Stylesheets veröffentlicht `integrity.json` drei Hashes als `styleHashes`, die `criticalCssHash` ersetzen: die Host-Regeln im `<head>`, die FAB-Regeln und das Widget-CSS im Shadow Root ([csp.md](./csp.md#rezept-3--hash-statt-nonce-statische-oder-gecachte-seiten)).
 
-### Geplant für 2.0
+#### `DEFAULT_STATE` entfernt
 
-> [!NOTE]
-> **Geplant, nicht veröffentlicht.** 2.0 ist das nächste Major-Release. Diese Liste zeigt, was geplant ist, damit du dich vorbereiten kannst; Details können sich bis zur Veröffentlichung ändern, und nichts davon gilt für 1.x.
+Die Typdeklaration `DEFAULT_STATE`, veraltet seit 1.7, entfällt. Das Paket hat sie nie als Wert exportiert; sie diente also nur TypeScript-Code in Typpositionen wie `typeof DEFAULT_STATE`, und dieser Code scheitert jetzt mit TS2305 („Module … has no exported member 'DEFAULT_STATE'“). Verwende den Typ `WidgetState`, der `typeof DEFAULT_STATE` schon immer war. Zur Laufzeit ändert sich nichts.
 
-- **Entfernt werden:** die Typdeklaration `DEFAULT_STATE` und jede in 1.x veraltete Option, heute `respectReducedMotion`.
+```ts
+// 1.x
+import type { DEFAULT_STATE } from '@bauer-group/accessibility-widget';
+type Defaults = typeof DEFAULT_STATE;
+
+// 2.0
+import type { WidgetState } from '@bauer-group/accessibility-widget';
+type Defaults = WidgetState;
+```
 
 ### 1.7.0
 
