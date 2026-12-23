@@ -574,6 +574,33 @@ describe('FAB aria-expanded sync via events', () => {
     );
     expect(fab.getAttribute('aria-expanded')).toBe('true');
   });
+
+  it('names the FAB from a localeChanged event only for a supported language', async () => {
+    // Any script in the page can dispatch the event: one without detail
+    // threw in the listener, an unknown language named the FAB "undefined".
+    const fab = await bootLoader({ locale: 'de' });
+    const errors: unknown[] = [];
+    const onError = (e: ErrorEvent): void => {
+      errors.push(e.error);
+      e.preventDefault();
+    };
+    window.addEventListener('error', onError);
+    onTestFinished(() => window.removeEventListener('error', onError));
+    const fire = (detail?: unknown): void => {
+      document.dispatchEvent(new CustomEvent('accessibility-widget:localeChanged', { detail }));
+    };
+    const name = (): unknown[] => [fab.lang, fab.getAttribute('aria-label')];
+
+    fire({ locale: 'fr' });
+    expect(name()).toEqual(['fr', 'Réglages d’accessibilité']);
+    // Not a language of the widget: the configured one, as after a reset.
+    fire({ locale: 'xx' });
+    expect(name()).toEqual(['de', 'Barrierefreiheit einstellen']);
+    fire({ locale: 'fr' });
+    fire();
+    expect(name()).toEqual(['de', 'Barrierefreiheit einstellen']);
+    expect(errors).toEqual([]);
+  });
 });
 
 /** Record idle callbacks instead of running them: the core warm-up is scheduled there. */

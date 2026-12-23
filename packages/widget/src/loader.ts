@@ -18,18 +18,14 @@
  * Imports only tiny modules shared with the core (critical CSS, src/shared/,
  * events) — never the panel or i18n code, to keep the bundle small.
  */
-import {
-  SUPPORTED_LOCALES,
-  type Locale,
-  type WidgetConfig,
-  type WidgetState,
-} from './types/index.js';
+import { SUPPORTED_LOCALES, type WidgetConfig, type WidgetState } from './types/index.js';
 import type { AccessibilityWidgetApi } from './types/global.js';
 import { FAB_CSS, HOST_CSS } from './styles/critical.js';
 import { adoptCss } from './shared/adopt.js';
 import { applyHostEffects } from './shared/host-effects.js';
 import { readStored, sanitizeState } from './shared/state.js';
 import { resolveLocale } from './shared/locale.js';
+import { isLocale } from './types/locale.js';
 import { isPlainColor, positionOf, storageKeyOf } from './shared/config.js';
 import {
   dispatchWidgetEvent,
@@ -544,14 +540,15 @@ function setProps(on: boolean): void {
 
 /**
  * Name the FAB in the language the panel shows: the visitor's choice
- * (`locale`, from the stored state or the core's event), else the core's
- * rule (PLAT-09), as on a first visit. WCAG 3.1.2: the built-in name is in
- * the widget's language, which a configured locale or a visitor's choice
- * can set apart from the page's; a host's own buttonLabel keeps the page
- * language.
+ * (`locale`, from the stored state or the core's event) when the widget
+ * has it, else the core's rule (PLAT-09), as on a first visit. Any script
+ * can dispatch the event, so its value is checked like the stored one.
+ * WCAG 3.1.2: the built-in name is in the widget's language, which a
+ * configured locale or a visitor's choice can set apart from the page's; a
+ * host's own buttonLabel keeps the page language.
  */
-function labelFab(btn: HTMLButtonElement, locale?: string): void {
-  const l = (locale || resolveLocale(userCfg.locale, userCfg.fallbackLocale)) as Locale;
+function labelFab(btn: HTMLButtonElement, locale?: unknown): void {
+  const l = isLocale(locale) ? locale : resolveLocale(userCfg.locale, userCfg.fallbackLocale);
   btn.setAttribute('aria-label', userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(l)]!);
   if (!userCfg.buttonLabel) btn.lang = l;
 }
@@ -639,7 +636,7 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
   // The name follows the language in force: a language chosen in the panel
   // or by setLocale(), and the configured one again after a reset, which
   // no longer reloads the page (ARCH-07).
-  onWidgetEvent('localeChanged', (d) => labelFab(btn, d.locale), signal);
+  onWidgetEvent('localeChanged', (d) => labelFab(btn, d && d.locale), signal);
   onWidgetEvent('reset', () => labelFab(btn), signal);
 
   const shortcut = parseShortcut(cfg.keyboardShortcut);
