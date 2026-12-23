@@ -381,6 +381,47 @@ describe('the panel while a pack loads', () => {
     expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
   });
 
+  it('says the newest message once the pack is there, never an older reset last', async () => {
+    // A visitor's German, French configured: the reset loads the fr pack
+    // and holds its confirmation. A switch turned on meanwhile was
+    // announced at once in German, and the arriving pack then said the
+    // stale "Réglages réinitialisés." after it, as if the switch were undone.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
+    const net = stubFetch();
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    expect(root.lang).toBe('de');
+    core().reset();
+    root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    expect(root.querySelector('[data-feature="grayscale"]')?.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Wird geladen …');
+
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.features.grayscale);
+  });
+
+  it('confirms a reset made while the pack of the language it keeps still loads', async () => {
+    // French configured and shown, its pack still loading: the reset keeps
+    // the language, was said at once in English, and the arriving pack
+    // said "Français" over it.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const { root } = open('fr');
+    core().reset();
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
   it('renders nothing after it was closed', async () => {
     const net = stubFetch();
     const { root } = open('uk');

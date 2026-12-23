@@ -153,8 +153,9 @@ export interface PanelHandle {
    * another tab stored (PLAT-11) — and re-sync every control in place, the
    * corner too, and the language when it changed or `lang` names one. The
    * panel keeps no older copy, so its next action builds on this change
-   * instead of reverting it. `message` yields the status to announce;
-   * without it nothing is announced. Stores nothing.
+   * instead of reverting it. `message` yields the status to announce,
+   * while a language pack loads once its strings show, in place of an
+   * earlier one; without it nothing is announced. Stores nothing.
    */
   update(next: WidgetState, message?: Message, lang?: Locale): void;
   /** Put the panel next to the FAB in `corner`, forgetting where it was dragged (A11Y-11). */
@@ -220,8 +221,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   const shownLang = (): Locale => (T === en ? 'en' : locale);
   let state = ctx.state;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
-  // The message of an action that switched the language, said once its
-  // strings show (showLocale()).
+  // The message of an action that switched the language, or of the newest
+  // one while a pack loads, said once the strings show (showLocale()).
   let said: Message | undefined;
   // showLocale() calls so far: a pack that arrives applies only for the
   // latest (a locale changes only through it).
@@ -1033,7 +1034,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
    * after its pack has loaded (ARCH-09). Meanwhile the settings stay usable
    * in the language shown so far, marked busy (dimmed after 0.2 s by
    * widget.css, no layout change), and the live region, outside the busy
-   * part, says so in that language. A pack that failed leaves English.
+   * part, says so in that language; a status meanwhile waits for the new
+   * strings (update()). A pack that failed leaves English.
    * Only the latest call applies a pack: two calls that wait for the same
    * one (load.ts hands both the same promise) applied it twice, and the
    * second said the language's name over the first one's message.
@@ -1084,7 +1086,13 @@ export function openPanel(ctx: PanelContext): PanelHandle {
         locale = lang;
         said = message;
         showLocale();
-      } else if (message) announce(message(T, shownLang()));
+      } else if (message) {
+        // While a pack loads, the newest message waits for its strings in
+        // place of an older one: said at once in the old language, it left
+        // a reset's message queued, which the pack then said last.
+        if (mainView.hasAttribute('aria-busy')) said = message;
+        else announce(message(T, shownLang()));
+      }
     },
     place,
     attach,
