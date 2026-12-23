@@ -78,7 +78,7 @@ export const de: Dict = {
       'Keine Analytics, keine Cookies, keine Tracking-Requests. Präferenzen liegen im <code>localStorage</code> auf dem Gerät der Besucher:innen. Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von unserem CDN — per Self-Hosting entfällt dieser Request.',
     i18nT: '39 Sprachen, RTL-fähig',
     i18nB:
-      'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
+      'Erkennt die Seiten- oder Browsersprache automatisch und rendert das Panel entsprechend, auf Englisch, wo keine davon unterstützt wird — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
     profilesT: 'Kuratierte Profile',
     profilesB:
       'Fünf Ein-Klick-Presets, jedes nach seiner Wirkung benannt, bündeln die passenden Features für echte Bedürfnisse.',
@@ -140,10 +140,10 @@ export const de: Dict = {
     cdnKicker: 'Empfohlen',
     cdnTitle: 'CDN — eine Zeile',
     cdnBody:
-      'Der <code>v1</code>-Alias liefert immer das neueste Release im Major. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen.',
+      'Der <code>v2</code>-Alias liefert immer das neueste Release von 2.x; <code>v1</code> bleibt auf dem letzten Release von 1.x. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen.',
     prodTitle: 'Produktion: Version pinnen + SRI',
     prodBody:
-      'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Ersetze <code>1.x.y</code> und <code>sha384-…</code> durch die aktuelle Version und den Loader-Hash aus <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"><code>…/v1/integrity.json</code></a>.',
+      'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Ersetze <code>2.x.y</code> und <code>sha384-…</code> durch die aktuelle Version und den Loader-Hash aus <a href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json" rel="noopener"><code>…/v2/integrity.json</code></a>.',
     npmKicker: 'Bundler',
     npmTitle: 'npm',
     npmBody:
@@ -331,7 +331,11 @@ export const de: Dict = {
       },
       locale: {
         l: 'Widget-Sprache',
-        d: 'Panel-Sprache. „auto“ erkennt anhand von Seite/Browser.',
+        d: 'Panel-Sprache. „auto“ erkennt anhand von Seite/Browser, sonst gilt die Fallback-Sprache.',
+      },
+      fallbackLocale: {
+        l: 'Fallback-Sprache',
+        d: 'Sprache, wenn weder die Seiten- noch die Browsersprache unterstützt wird. Standard en; de behält den Fallback von 1.x.',
       },
       position: { l: 'FAB-Position', d: 'Ankerecke des Buttons.' },
       offset: { l: 'Offset x / y (px)', d: 'Abstand zur Ankerecke.' },

@@ -81,7 +81,7 @@ export const en = {
       'No analytics, no cookies, no tracking requests. Preferences live in <code>localStorage</code> on the visitor’s device. With the CDN embed the browser loads the widget files from our CDN — self-host them to avoid that request.',
     i18nT: '39 languages, RTL-ready',
     i18nB:
-      'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu. Every official EU language is included; most translations have had no native-speaker review yet — corrections welcome.',
+      'Auto-detects the page or browser language and renders the panel accordingly, in English where neither is supported — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu. Every official EU language is included; most translations have had no native-speaker review yet — corrections welcome.',
     profilesT: 'Curated profiles',
     profilesB:
       'Five one-click presets, each named for what it does, bundle the right features for real needs.',
@@ -143,10 +143,10 @@ export const en = {
     cdnKicker: 'Recommended',
     cdnTitle: 'CDN — one line',
     cdnBody:
-      'The <code>v1</code> alias always serves the latest release in that major. Auto-detects language, renders the FAB bottom-right, persists preferences.',
+      'The <code>v2</code> alias always serves the latest 2.x release; <code>v1</code> stays on the last 1.x release. Auto-detects language, renders the FAB bottom-right, persists preferences.',
     prodTitle: 'Production: pin a version + SRI',
     prodBody:
-      'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with the current version and loader hash from <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"><code>…/v1/integrity.json</code></a>.',
+      'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Replace <code>2.x.y</code> and <code>sha384-…</code> with the current version and loader hash from <a href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json" rel="noopener"><code>…/v2/integrity.json</code></a>.',
     npmKicker: 'Bundlers',
     npmTitle: 'npm',
     npmBody:
@@ -334,7 +334,11 @@ export const en = {
       },
       locale: {
         l: 'Widget locale',
-        d: 'Panel language. “auto” detects from the page/browser.',
+        d: 'Panel language. “auto” detects from the page/browser, else uses the fallback locale.',
+      },
+      fallbackLocale: {
+        l: 'Fallback locale',
+        d: 'Language when neither the page nor the browser language is supported. Default en; de keeps the fallback of 1.x.',
       },
       position: { l: 'FAB position', d: 'Anchor corner of the button.' },
       offset: { l: 'Offset x / y (px)', d: 'Distance from the anchor corner.' },
