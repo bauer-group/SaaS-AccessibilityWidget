@@ -361,6 +361,26 @@ describe('the panel while a pack loads', () => {
     expect([handle.root.lang, title()]).toEqual(['de', 'Barrierefreiheit']);
   });
 
+  it('confirms a reset to a language whose pack an earlier request still waits for', async () => {
+    // Configured French: the panel waits for the fr pack, German is chosen
+    // meanwhile, and a reset returns to French while the same pack loads.
+    // Both requests applied it, and the second said "Français" over the
+    // confirmation the first had just queued (WCAG 4.1.3).
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const handle = open('fr');
+    handle.setLocale('de');
+    expect(handle.root.lang).toBe('de');
+    core().reset();
+    expect(net.fetch).toHaveBeenCalledTimes(1);
+
+    net.respond(pack('fr'));
+    await settle();
+    expect([handle.root.lang, title()]).toEqual(['fr', 'Accessibilité']);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
   it('renders nothing after it was closed', async () => {
     const net = stubFetch();
     const { root } = open('uk');

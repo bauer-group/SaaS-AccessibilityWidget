@@ -246,8 +246,12 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // the Profiles <summary> too, and skips disabled, inert, hidden and
   // invisible controls and what a closed <details> folds away; a Tab with
   // Ctrl, Alt or Meta stays the browser's.
+  // +8 B for ARCH-07 and ARCH-04 (a review finding on 2.0): of two
+  // language requests that wait for the same pack, only the latest applies
+  // it, so the second no longer says the language's name over a reset's
+  // message.
   'accessibility-widget-core.min.js': {
-    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105,
+    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105 + 8,
   },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the

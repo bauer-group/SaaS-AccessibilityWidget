@@ -223,6 +223,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // The message of an action that switched the language, said once its
   // strings show (showLocale()).
   let said: Message | undefined;
+  // showLocale() calls so far: a pack that arrives applies only for the
+  // latest (a locale changes only through it).
+  let shows = 0;
   // Owns the root and document listeners; destroy() is a single abort().
   const ac = new AbortController();
   const { signal } = ac;
@@ -1031,15 +1034,18 @@ export function openPanel(ctx: PanelContext): PanelHandle {
    * in the language shown so far, marked busy (dimmed after 0.2 s by
    * widget.css, no layout change), and the live region, outside the busy
    * part, says so in that language. A pack that failed leaves English.
+   * Only the latest call applies a pack: two calls that wait for the same
+   * one (load.ts hands both the same promise) applied it twice, and the
+   * second said the language's name over the first one's message.
    */
   function showLocale(next = translations[locale]): void {
-    const want = locale;
+    const call = ++shows;
     if (!next) {
-      langSelect.value = want;
+      langSelect.value = locale;
       mainView.setAttribute('aria-busy', 'true');
       announce(T.loading);
-      void loadLocale(want).then((loaded) => {
-        if (locale === want && !signal.aborted) showLocale(loaded);
+      void loadLocale(locale).then((loaded) => {
+        if (call === shows && !signal.aborted) showLocale(loaded);
       });
       return;
     }
