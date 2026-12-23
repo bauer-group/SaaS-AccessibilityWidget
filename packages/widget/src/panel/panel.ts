@@ -937,7 +937,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   // around inside it instead of moving on to the page controls it covers
   // (WCAG 2.4.3, 2.4.11). Escape and the close button still close it.
   // Elsewhere it stays non-modal (PLAT-06). Checked on every Tab and on
-  // every resize.
+  // every resize. In the sheet every Tab moves focus itself, through its
+  // stops in tree order: WebKit's Tab skips links by default, so the last
+  // stop it reached was a button, and the Tab from there left the sheet.
   const modal = (): void => {
     if (isSheet()) root.setAttribute('aria-modal', 'true');
     else root.removeAttribute('aria-modal');
@@ -952,13 +954,12 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       const stops = [...root.querySelectorAll<HTMLElement>('button,a[href],select')].filter(
         (el) => el.tabIndex >= 0 && el.getClientRects().length,
       );
-      const first = stops[0]!;
-      const last = stops[stops.length - 1]!;
-      const active = ui.activeElement;
-      if (e.shiftKey ? active === first || active === root : active === last) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      }
+      const n = stops.length;
+      // -1: the panel itself has focus, so Tab goes to the first stop and
+      // Shift+Tab to the last.
+      const i = stops.indexOf(ui.activeElement as HTMLElement);
+      e.preventDefault();
+      stops[i < 0 && e.shiftKey ? n - 1 : (i + (e.shiftKey ? n - 1 : 1)) % n]!.focus();
     },
     { signal },
   );

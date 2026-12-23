@@ -113,12 +113,37 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(host.active()).toBe(last);
     await userEvent.keyboard('{Tab}');
     expect(host.active()).toBe(close);
+    // Tab from the reset button: WebKit's Tab skips links, so the sheet
+    // moves focus itself, on to the link and around to the close button.
+    panel.querySelector<HTMLElement>('[data-aw-action="reset"]')!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(last);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(close);
 
     // Wider again: a non-modal dialog next to the FAB.
     await host.setViewport({ width: 1280, height: 800 });
     await expect.poll(() => panel.hasAttribute('aria-modal')).toBe(false);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(host.active()).toBe(host.fab);
+  });
+
+  it('keeps Tab inside the sheet through the statement link, without the Powered by line', async () => {
+    const host = await mountWidget({
+      body: PAGE,
+      config: { statementUrl: '/statement', hidePoweredBy: true },
+      viewport: { width: 375, height: 667 },
+    });
+    const panel = await host.openPanel();
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const link = panel.querySelector('.aw-statement-link');
+    panel.querySelector<HTMLElement>('[data-aw-action="reset"]')!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(link);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(close);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(link);
   });
 
   it('keeps the reading mask on the pointer over the page while open', async () => {
