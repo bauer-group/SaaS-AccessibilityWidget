@@ -338,7 +338,11 @@
 button.aw-feat {
   cursor: pointer;
 }
-button.aw-feat:hover,
+/* :where() keeps this at the weight of .aw-feat:focus-visible, so the on
+   rules below win, as for a focused tile: an on tile keeps its fill under
+   the pointer, and its Highlight in forced colours, where it opts out of
+   forcing and a light hover colour behind HighlightText was unreadable. */
+:where(button).aw-feat:hover,
 .aw-feat:focus-visible {
   background: var(--aw-feat-hover);
   border-color: #0058a3;
