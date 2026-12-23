@@ -139,6 +139,26 @@ describe('one reset in place (ARCH-07)', () => {
     expect(name(host)).toEqual(['de', 'Barrierefreiheit einstellen']);
   });
 
+  it('confirms a reset that switches the panel to a language still to load (WCAG 4.1.3)', async () => {
+    // Configured French, a visitor's German: the reset loads the fr pack.
+    // The language's name, said once the pack arrived, came after the
+    // confirmation or replaced it while it still waited to be written.
+    const host = await mountWidget({
+      body: BODY,
+      config: { locale: 'fr' },
+      state: { locale: 'de' },
+    });
+    const panel = await host.openPanel();
+    expect(panel.lang).toBe('de');
+
+    await host.locate(panel.querySelector('[data-aw-action="reset"]')!).click();
+
+    // Polled long: the pack loads first.
+    await expect.poll(() => panel.lang, { timeout: 10_000 }).toBe('fr');
+    // Said last, in the language the panel now shows.
+    await expect.poll(() => host.liveText()).toBe('Réglages réinitialisés.');
+  });
+
   it("brings the host's initialFeatures back, as a fresh page shows them", async () => {
     const config: WidgetConfig = { initialFeatures: { focusOutline: true, grayscale: true } };
     const host = await mountWidget({ body: BODY, config });

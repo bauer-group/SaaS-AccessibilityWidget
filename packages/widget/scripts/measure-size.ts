@@ -233,7 +233,11 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +1 B for ARCH-11 / DOC-10 (2.0 removes the deprecated DEFAULT_STATE
   // type declaration): the code is unchanged, but without the declared
   // symbol esbuild swaps some minified names, which gzips 1 B larger.
-  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 },
+  // +7 B for ARCH-07 and ARCH-04 (a review finding on 2.0): a reset that
+  // switches the open panel's language says its message in the new
+  // language once the strings show, where the language's name, said when
+  // a pack arrived, replaced it.
+  'accessibility-widget-core.min.js': { gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical

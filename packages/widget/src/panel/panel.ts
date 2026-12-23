@@ -220,6 +220,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   const shownLang = (): Locale => (T === en ? 'en' : locale);
   let state = ctx.state;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
+  // The message of an action that switched the language, said once its
+  // strings show (showLocale()).
+  let said: Message | undefined;
   // Owns the root and document listeners; destroy() is a single abort().
   const ac = new AbortController();
   const { signal } = ac;
@@ -1028,7 +1031,11 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     localize();
     // Badges carry translated values ("On", "High"), so re-sync them too.
     sync();
-    announce(LANGUAGE_NAMES[shownLang()]);
+    // The action's message in place of the language's name: a pack that
+    // arrived within announce()'s delay replaced "Settings reset." with
+    // "Français" (ARCH-04, WCAG 4.1.3).
+    announce(said ? said(T, shownLang()) : LANGUAGE_NAMES[shownLang()]);
+    said = undefined;
   }
 
   return {
@@ -1052,9 +1059,9 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       sync();
       if (lang && lang !== locale) {
         locale = lang;
+        said = message;
         showLocale();
-      }
-      if (message) announce(message(T, shownLang()));
+      } else if (message) announce(message(T, shownLang()));
     },
     place,
     attach,
