@@ -1010,12 +1010,15 @@ button.aw-feat {
   }
 }
 
+/* Reduced motion: no transition anywhere in the widget's UI. In the shadow
+   root `*` matches only the widget's own elements (FAB, panel, reading
+   aids), never the page's; a list of classes had missed the stage dots and
+   the chevron of the Profiles section. Before the core adopts this sheet,
+   the FAB rules (critical.ts) switch off the FAB's own transition.
+   Animations stay: the only one, aw-busy, takes 0 s and only delays the
+   dimming of a loading panel, so a fast language pack does not flicker. */
 @media (prefers-reduced-motion: reduce) {
-  .aw-panel,
-  .aw-feat,
-  .aw-btn,
-  .aw-reset,
-  .aw-close {
+  * {
     transition: none !important;
   }
 }
