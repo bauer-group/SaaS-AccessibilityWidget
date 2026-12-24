@@ -43,7 +43,7 @@ function topbarHtml(current: string): string {
   ${LOGO_SVG}
   <span class="topbar__title"><strong>Accessibility Widget</strong><em>BAUER GROUP</em></span>
 </a>
-<nav class="topbar__nav" aria-label="Main navigation">${links}</nav>
+<nav class="topbar__nav" data-i18n-attr="aria-label:nav.mainLabel" aria-label="Main navigation">${links}</nav>
 <div class="topbar__controls">
   <div class="lang-toggle" role="group" data-i18n-attr="aria-label:nav.langLabel" aria-label="Page language">
     <button type="button" data-lang="de" lang="de" aria-label="DE (Deutsch)" aria-pressed="false">DE</button>

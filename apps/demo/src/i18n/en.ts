@@ -37,6 +37,7 @@ export const en = {
     events: 'Events',
     playground: 'Playground',
     langLabel: 'Page language',
+    mainLabel: 'Main navigation',
   },
 
   hero: {
@@ -53,6 +54,7 @@ export const en = {
   },
 
   facts: {
+    label: 'Quick facts',
     loaderT: 'Loader',
     loaderV: '~8 KB',
     loaderU: 'gzip',
@@ -94,6 +96,7 @@ export const en = {
 
   profiles: {
     heading: 'Try a profile',
+    groupLabel: 'Profile presets',
     lead: 'One click activates a curated set of features via <code>AccessibilityWidget.applyProfile()</code>. Changes are <strong>visible immediately</strong> on this page and persist.',
     footnote:
       'No matching profile? <button type="button" class="link-btn" data-action="open">Pick every feature individually →</button>',
@@ -173,6 +176,11 @@ export const en = {
     inspectHeading: 'Inspection',
     resultHeading: 'Result',
     resultPlaceholder: 'Click an API method on the left to see its result and return value.',
+    // Screen-reader status after a call: "open(): done", "applyProfile(…): true".
+    statusDone: 'done',
+    statusShown: 'result shown under Result',
+    statusFailed: 'failed, see Result',
+    statusNotLoaded: 'widget not loaded yet',
     methodsTitle: 'Methods',
     colMethod: 'Method',
     colSignature: 'Signature',
@@ -344,7 +352,7 @@ export const en = {
         d: 'Language when neither the page nor the browser language is supported. Default en; de keeps the fallback of 1.x.',
       },
       position: { l: 'FAB position', d: 'Anchor corner of the button.' },
-      offset: { l: 'Offset x / y (px)', d: 'Distance from the anchor corner.' },
+      offset: { l: 'Offset x / y (px)', d: 'Distance from the anchor corner.', y: 'Offset y (px)' },
       zIndex: {
         l: 'z-index',
         d: 'Stacking order of the FAB. Default is one below max int32.',

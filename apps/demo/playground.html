@@ -149,7 +149,12 @@
               <code>AccessibilityWidget.applyProfile()</code>.
             </p>
           </header>
-          <div class="profile-grid" role="group" aria-label="Profile presets">
+          <div
+            class="profile-grid"
+            role="group"
+            data-i18n-attr="aria-label:profiles.groupLabel"
+            aria-label="Profile presets"
+          >
             <button type="button" class="profile-chip" data-profile="easierToSee">
               <span class="profile-chip__icon" aria-hidden="true">👁️</span>
               <span class="profile-chip__label" data-i18n="profiles.seeLabel">Easier to see</span>
@@ -228,7 +233,7 @@
               </p>
               <label class="field">
                 <span class="field__label" data-i18n="trial.localeLabel">Widget language</span>
-                <select id="locale-select" aria-label="Widget language"></select>
+                <select id="locale-select"></select>
               </label>
             </article>
 

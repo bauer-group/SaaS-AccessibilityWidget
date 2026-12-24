@@ -162,7 +162,9 @@
               </button>
               <span class="muted event-stream__count" id="events-count">0 Events</span>
             </div>
-            <ol class="event-stream__log" id="events-log" aria-live="polite">
+            <!-- Event name and source for screen readers, not the JSON payloads below. -->
+            <p id="events-status" class="visually-hidden" role="status"></p>
+            <ol class="event-stream__log" id="events-log">
               <li class="event-stream__empty" data-i18n="events.empty">
                 No events yet. Click in the API explorer or in the panel.
               </li>

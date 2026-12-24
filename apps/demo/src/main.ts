@@ -277,11 +277,27 @@ function wireCopyButtons(): void {
   }
 }
 
+/**
+ * Write to a status region (WCAG 4.1.3). It is emptied first, so the same
+ * message twice in a row is announced again, and a new message cancels one
+ * still waiting, so an older message never lands after a newer one.
+ */
+function statusWriter(status: HTMLElement | null): (text: string) => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return (text) => {
+    if (!status) return;
+    clearTimeout(timer);
+    status.textContent = '';
+    timer = setTimeout(() => (status.textContent = text), 100);
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Runtime-API Explorer — calls data-api methods with data-args, renders result
 // ---------------------------------------------------------------------------
 function wireApiExplorer(): void {
   const output = document.getElementById('api-result-output');
+  const status = document.getElementById('api-status');
   if (!output) return;
 
   const render = (label: string, value: unknown): void => {
@@ -289,6 +305,9 @@ function wireApiExplorer(): void {
     const serialized = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
     output.textContent = `[${ts}] ${label}\n\n${serialized}`;
   };
+
+  // A short status for screen readers (WCAG 4.1.3), never the JSON result.
+  const announce = statusWriter(status);
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-api]')) {
     btn.addEventListener('click', async () => {
@@ -300,17 +319,20 @@ function wireApiExplorer(): void {
           args = JSON.parse(argsAttr);
         } catch {
           render(method + '()', 'Error: data-args is not valid JSON');
+          announce(`${method}(): ${t('api.statusFailed')}`);
           return;
         }
       }
       const api = window.AccessibilityWidget;
       if (!api) {
         render(method + '()', 'Widget not loaded yet');
+        announce(`${method}(): ${t('api.statusNotLoaded')}`);
         return;
       }
       const fn = (api as unknown as Record<string, unknown>)[method];
       if (typeof fn !== 'function') {
         render(method + '()', `Error: ${method} is not a function`);
+        announce(`${method}(): ${t('api.statusFailed')}`);
         return;
       }
       const callSig = `${method}(${args.map((a) => JSON.stringify(a)).join(', ')})`;
@@ -318,8 +340,16 @@ function wireApiExplorer(): void {
         const ret = (fn as (...a: unknown[]) => unknown).apply(api, args);
         const resolved = ret instanceof Promise ? await ret : ret;
         render(callSig + ' →', resolved === undefined ? 'void' : resolved);
+        const summary =
+          resolved === undefined
+            ? t('api.statusDone')
+            : typeof resolved === 'object' && resolved !== null
+              ? t('api.statusShown')
+              : String(resolved);
+        announce(`${callSig}: ${summary}`);
       } catch (err) {
         render(callSig + ' threw', err instanceof Error ? err.message : String(err));
+        announce(`${callSig}: ${t('api.statusFailed')}`);
       }
     });
   }
@@ -342,10 +372,27 @@ function wireEventStream(): void {
   const log = document.getElementById('events-log');
   const countEl = document.getElementById('events-count');
   const clearBtn = document.getElementById('events-clear');
+  const status = document.getElementById('events-status');
   if (!log) return;
 
   let count = 0;
   let entries: HTMLElement[] = [];
+
+  // Screen readers get "name (source)" per event, the events of one change
+  // in one message — never the pretty-printed payloads of the visual log.
+  const say = statusWriter(status);
+  let pending: string[] = [];
+  let flush: ReturnType<typeof setTimeout> | undefined;
+  const announce = (name: EventName, detail: unknown): void => {
+    if (!status) return;
+    const source = (detail as { source?: unknown } | null)?.source;
+    pending.push(typeof source === 'string' ? `${name} (${source})` : name);
+    clearTimeout(flush);
+    flush = setTimeout(() => {
+      say(pending.join(', '));
+      pending = [];
+    }, 150);
+  };
 
   const updateCount = (): void => {
     if (countEl) countEl.textContent = `${count} Event${count === 1 ? '' : 's'}`;
@@ -370,6 +417,7 @@ function wireEventStream(): void {
     const code = li.querySelector('code');
     if (code) code.textContent = JSON.stringify(detail, replaceCircular(), 2);
     log.insertBefore(li, log.firstChild);
+    announce(name, detail);
 
     entries.unshift(li);
     // Drop oldest entries beyond the limit
@@ -394,6 +442,10 @@ function wireEventStream(): void {
     entries = [];
     count = 0;
     updateCount();
+    // Events still waiting to be announced were cleared with the log.
+    clearTimeout(flush);
+    pending = [];
+    say(t('events.cleared'));
   });
 }
 

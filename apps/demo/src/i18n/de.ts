@@ -34,6 +34,7 @@ export const de: Dict = {
     events: 'Events',
     playground: 'Playground',
     langLabel: 'Seitensprache',
+    mainLabel: 'Hauptnavigation',
   },
 
   hero: {
@@ -50,6 +51,7 @@ export const de: Dict = {
   },
 
   facts: {
+    label: 'Kurzfakten',
     loaderT: 'Loader',
     loaderV: '~8 KB',
     loaderU: 'gzip',
@@ -91,6 +93,7 @@ export const de: Dict = {
 
   profiles: {
     heading: 'Profil ausprobieren',
+    groupLabel: 'Profil-Presets',
     lead: 'Ein Klick aktiviert ein kuratiertes Set aus Features via <code>AccessibilityWidget.applyProfile()</code>. Änderungen sind <strong>sofort sichtbar</strong> auf dieser Seite und persistieren.',
     footnote:
       'Kein passendes Profil? <button type="button" class="link-btn" data-action="open">Alle Features einzeln wählen →</button>',
@@ -167,8 +170,12 @@ export const de: Dict = {
     langHeading: 'Sprache',
     posHeading: 'FAB-Position',
     inspectHeading: 'Inspektion',
-    resultHeading: 'Result',
+    resultHeading: 'Ergebnis',
     resultPlaceholder: 'Klicke links eine API-Methode, um Ergebnis & Rückgabewert zu sehen.',
+    statusDone: 'erledigt',
+    statusShown: 'angezeigt unter „Ergebnis“',
+    statusFailed: 'fehlgeschlagen, siehe „Ergebnis“',
+    statusNotLoaded: 'Widget noch nicht geladen',
     methodsTitle: 'Methoden',
     colMethod: 'Methode',
     colSignature: 'Signatur',
@@ -340,7 +347,7 @@ export const de: Dict = {
         d: 'Sprache, wenn weder die Seiten- noch die Browsersprache unterstützt wird. Standard en; de behält den Fallback von 1.x.',
       },
       position: { l: 'FAB-Position', d: 'Ankerecke des Buttons.' },
-      offset: { l: 'Offset x / y (px)', d: 'Abstand zur Ankerecke.' },
+      offset: { l: 'Offset x / y (px)', d: 'Abstand zur Ankerecke.', y: 'Offset y (px)' },
       zIndex: {
         l: 'z-index',
         d: 'Stapelreihenfolge des FAB. Standard ist eins unter max int32.',

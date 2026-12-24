@@ -370,7 +370,6 @@
                     data-cfg-type="number"
                     data-cfg-default="20"
                     placeholder="20"
-                    aria-label="offset x"
                   />
                   <input
                     id="cfg-offsetY"
@@ -379,7 +378,8 @@
                     data-cfg-type="number"
                     data-cfg-default="20"
                     placeholder="20"
-                    aria-label="offset y"
+                    data-i18n-attr="aria-label:config.f.offset.y"
+                    aria-label="Offset y (px)"
                   />
                 </span>
               </div>
@@ -463,7 +463,10 @@
               <legend data-i18n="config.grp.features">Feature gating</legend>
 
               <div class="cfg-row">
-                <span class="cfg-label" data-i18n="config.f.initialFeatures.l"
+                <span
+                  class="cfg-label"
+                  id="cfg-initialFeatures-label"
+                  data-i18n="config.f.initialFeatures.l"
                   >Initial features</span
                 >
                 <span class="cfg-badge cfg-badge--reload">reload</span>
@@ -474,12 +477,15 @@
                   class="cfg-features"
                   data-cfg="initialFeatures"
                   data-cfg-type="features"
-                  aria-label="initialFeatures"
+                  aria-labelledby="cfg-initialFeatures-label"
                 ></fieldset>
               </div>
 
               <div class="cfg-row">
-                <span class="cfg-label" data-i18n="config.f.disabledFeatures.l"
+                <span
+                  class="cfg-label"
+                  id="cfg-disabledFeatures-label"
+                  data-i18n="config.f.disabledFeatures.l"
                   >Disabled features</span
                 >
                 <span class="cfg-badge cfg-badge--reload">reload</span>
@@ -491,7 +497,7 @@
                   data-cfg="disabledFeatures"
                   data-cfg-type="features"
                   data-cfg-shape="list"
-                  aria-label="disabledFeatures"
+                  aria-labelledby="cfg-disabledFeatures-label"
                 ></fieldset>
               </div>
             </fieldset>
