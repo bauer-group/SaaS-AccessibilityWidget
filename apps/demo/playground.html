@@ -154,7 +154,7 @@
               <span class="profile-chip__icon" aria-hidden="true">👁️</span>
               <span class="profile-chip__label" data-i18n="profiles.seeLabel">Easier to see</span>
               <span class="profile-chip__hint" data-i18n="profiles.seeHint"
-                >Larger text · High contrast · Highlight links</span
+                >Larger text · High contrast · Highlight links · Thick focus · Big cursor</span
               >
             </button>
             <button type="button" class="profile-chip" data-profile="easierToOperate">
@@ -170,7 +170,7 @@
               <span class="profile-chip__icon" aria-hidden="true">📖</span>
               <span class="profile-chip__label" data-i18n="profiles.readLabel">Easier to read</span>
               <span class="profile-chip__hint" data-i18n="profiles.readHint"
-                >Readable font · Line spacing · Reading guide</span
+                >Readable font · Line spacing · Letter spacing · Reading guide</span
               >
             </button>
             <button type="button" class="profile-chip" data-profile="reduceMotion">
@@ -188,7 +188,7 @@
                 >Fewer distractions</span
               >
               <span class="profile-chip__hint" data-i18n="profiles.distractHint"
-                >Reading mask · Animations paused · Focus ring</span
+                >Reading mask · Animations paused · Thick focus</span
               >
             </button>
           </div>
@@ -207,8 +207,8 @@
           <header class="section__header">
             <h2 id="h-try" data-i18n="trial.heading">Language &amp; reset</h2>
             <p data-i18n-html="trial.lead">
-              Every change is persisted in <code>localStorage</code> and applied before the first
-              render — no FOUC.
+              Every change is persisted in <code>localStorage</code> and applied again on every page
+              load, as soon as the page is parsed.
             </p>
           </header>
 
@@ -280,7 +280,9 @@
           <article class="prose-card">
             <h3 data-i18n="sample.animTitle">Animation test</h3>
             <p data-i18n-html="sample.animBody">
-              This dot pulses until you enable <em>pause animations</em> in the widget.
+              This dot pulses until you turn on <em>Pause animations</em> in the widget. When your
+              system asks for less motion (<code>prefers-reduced-motion</code>), this page stops the
+              dot itself; the widget’s panel and button transitions follow that setting too.
             </p>
             <div class="pulse" aria-hidden="true"></div>
           </article>

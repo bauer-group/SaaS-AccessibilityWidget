@@ -209,7 +209,7 @@
                 </button>
               </div>
               <p class="hero__hint" data-i18n-html="hero.hint">
-                Or use the keyboard shortcut <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> — or
+                Or use the keyboard shortcut <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> — or
                 the button in the bottom-right corner.
               </p>
             </div>
@@ -335,7 +335,14 @@
               <p class="install-card__kicker" data-i18n="quickstart.cdnKicker">Recommended</p>
               <h3 data-i18n="quickstart.cdnTitle">CDN — one line</h3>
               <p data-i18n-html="quickstart.cdnBody">
-                The <code>v2</code> alias always serves the latest release in that major.
+                The <code>v2</code> alias always serves the latest 2.x release;
+                <code>v1</code> stays on the last 1.x release. Auto-detects language, renders the
+                FAB bottom-right, persists preferences. Upgrading from 1.x? Read the
+                <a
+                  href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/migration.md#upgrading-from-1x-to-20"
+                  rel="noopener"
+                  >migration guide</a
+                >.
               </p>
               <div class="code-block">
                 <button type="button" class="copy-btn" data-copy data-i18n="hero.copy">Copy</button>
@@ -400,6 +407,11 @@
               <p data-i18n-html="quickstart.integrationsBody">
                 React · Vue · Angular · Svelte · Next.js · Nuxt · Astro · WordPress · TYPO3 · Drupal
                 · Shopify · Shopware · Magento.
+              </p>
+              <!-- Remove once the integrations load the 2.x line. -->
+              <p class="muted" data-i18n-html="quickstart.integrationsNote">
+                Note: the integrations still load the 1.x line (<code>v1</code>); their move to 2.x
+                is under way.
               </p>
               <p class="install-card__link">
                 <a
@@ -498,9 +510,11 @@
               <summary data-i18n="faq.q3">How big is it really?</summary>
               <p data-i18n="faq.a3">
                 The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all
-                that ships on first paint. The ~24 KB core is fetched on demand, only once a visitor
-                actually opens the panel. Size budgets for both are enforced automatically at build
-                time, so they cannot grow unnoticed.
+                that ships on first paint. The ~24 KB core is fetched on demand: when the panel
+                opens, when your script changes a setting through the API, and when the browser is
+                idle if a returning visitor saved settings with a feature on, or if the reading
+                mask, reading guide or paused animations are on (they need the core). Size budgets
+                for both are enforced automatically at build time, so they cannot grow unnoticed.
               </p>
             </details>
             <details class="faq-item">

@@ -46,7 +46,7 @@ export const de: Dict = {
     copied: 'Kopiert ✓',
     openBtn: 'Widget öffnen',
     resetBtn: 'Einstellungen zurücksetzen',
-    hint: 'Oder nutze das Tastaturkürzel <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> — oder den Button unten rechts.',
+    hint: 'Oder nutze das Tastaturkürzel <kbd>Alt</kbd> + <kbd>Umschalt</kbd> + <kbd>K</kbd> — oder den Button unten rechts.',
   },
 
   facts: {
@@ -69,7 +69,7 @@ export const de: Dict = {
     lead: 'Eine ehrliche Präferenz-Ebene — kein magischer Compliance-Knopf. Gebaut, um Nutzer:innen echten Mehrwert zu geben, ohne dein Markup anzufassen.',
     onelineT: 'Eine Zeile zur Integration',
     onelineB:
-      'Ein einziges <code>&lt;script&gt;</code>-Tag, deferred. Kein Build-Schritt, kein Framework-Lock-in. Der Core lädt erst, wenn jemand das Panel wirklich öffnet.',
+      'Ein einziges <code>&lt;script&gt;</code>-Tag, deferred. Kein Build-Schritt, kein Framework-Lock-in. Der Core lädt nur bei Bedarf: wenn sich das Panel öffnet, wenn dein Skript eine Einstellung ändert, oder im Leerlauf des Browsers, wenn die Einstellungen der Besucher:innen es erfordern.',
     nodomT: 'Kein DOM/ARIA-Override',
     nodomB:
       'Das Widget schreibt dein Markup oder ARIA nie um. Es legt Nutzer-Präferenzen darüber — und kann so nie eine bereits barrierefreie Seite kaputtmachen.',
@@ -95,20 +95,20 @@ export const de: Dict = {
     footnote:
       'Kein passendes Profil? <button type="button" class="link-btn" data-action="open">Alle Features einzeln wählen →</button>',
     seeLabel: 'Besser sehen',
-    seeHint: 'Größere Schrift · Hoher Kontrast · Links hervorheben',
+    seeHint: 'Größere Schrift · Hoher Kontrast · Links hervorheben · Dicker Fokus · Großer Cursor',
     operateLabel: 'Leichter bedienen',
     operateHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
     readLabel: 'Besser lesen',
-    readHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
+    readHint: 'Lesefreundliche Schrift · Zeilenabstand · Buchstabenabstand · Leseführung',
     motionLabel: 'Weniger Bewegung',
     motionHint: 'Animationen pausiert · Graustufen',
     distractLabel: 'Weniger Ablenkung',
-    distractHint: 'Lesemaske · Animationen pausiert · Fokusring',
+    distractHint: 'Lesemaske · Animationen pausiert · Dicker Fokus',
   },
 
   trial: {
     heading: 'Sprache & Zurücksetzen',
-    lead: 'Alle Änderungen werden im <code>localStorage</code> persistiert und vor dem ersten Render angewendet — ohne FOUC.',
+    lead: 'Alle Änderungen werden im <code>localStorage</code> persistiert und bei jedem Seitenaufruf erneut angewendet, sobald die Seite geparst ist.',
     localeKicker: 'Live, ohne Reload',
     localeTitle: 'Sprache wechseln',
     localeBody:
@@ -131,7 +131,7 @@ export const de: Dict = {
       'Ein Widget ersetzt keinen sauberen Code. Aber eine gut implementierte Präferenz-Ebene (Kontrast, Schriftgröße, Fokusrahmen, TTS) ist ein echter Gewinn für Nutzer:innen — und ein sichtbares Bekenntnis des Betreibers.',
     animTitle: 'Animations-Test',
     animBody:
-      'Dieser Punkt pulsiert, bis du im Widget <em>Animationen pausieren</em> aktivierst. Das Widget respektiert zusätzlich <code>prefers-reduced-motion</code>.',
+      'Dieser Punkt pulsiert, bis du im Widget <em>Animationen pausieren</em> aktivierst. Wenn dein System weniger Bewegung anfordert (<code>prefers-reduced-motion</code>), stoppt diese Seite den Punkt selbst; auch die Übergänge von Panel und Button des Widgets folgen dieser Einstellung.',
   },
 
   quickstart: {
@@ -140,7 +140,7 @@ export const de: Dict = {
     cdnKicker: 'Empfohlen',
     cdnTitle: 'CDN — eine Zeile',
     cdnBody:
-      'Der <code>v2</code>-Alias liefert immer das neueste Release von 2.x; <code>v1</code> bleibt auf dem letzten Release von 1.x. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen.',
+      'Der <code>v2</code>-Alias liefert immer das neueste Release von 2.x; <code>v1</code> bleibt auf dem letzten Release von 1.x. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen. Update von 1.x? Lies den <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/migration.md#update-von-1x-auf-20" rel="noopener">Migrationsleitfaden</a>.',
     prodTitle: 'Produktion: Version pinnen + SRI',
     prodBody:
       'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Ersetze <code>2.x.y</code> und <code>sha384-…</code> durch die aktuelle Version und den Loader-Hash aus <a href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json" rel="noopener"><code>…/v2/integrity.json</code></a>.',
@@ -153,6 +153,8 @@ export const de: Dict = {
     integrationsBody:
       'React · Vue · Angular · Svelte · Next.js · Nuxt · Astro · WordPress · TYPO3 · Drupal · Shopify · Shopware · Magento — gepflegt im eigenen Repo.',
     integrationsLink: 'Integrations-Repo öffnen →',
+    integrationsNote:
+      'Hinweis: Die Integrationen laden derzeit noch die 1.x-Linie (<code>v1</code>); ihr Umstieg auf 2.x läuft.',
     tabsLabel: 'Integrations-Beispiele',
     note: 'Ein einzelnes <code>&lt;script&gt;</code>-Tag reicht — die Wrapper unten sind Komfort, keine Voraussetzung.',
   },
@@ -229,7 +231,7 @@ export const de: Dict = {
     q2: 'Verändert es mein HTML oder ARIA?',
     a2: 'Nein. Das Widget schreibt weder deinen DOM noch deine ARIA-Attribute um. Jede Präferenz wird über eine eigene, isolierte Ebene angewendet — Daten-Attribute am Wurzelelement und ein gekapseltes Stylesheet. Eine bereits barrierefreie Seite kann es so nicht beschädigen und assistive Technologien nicht stören.',
     q3: 'Wie groß ist es wirklich?',
-    a3: 'Der Loader ist ~8 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ~24 KB große Core wird erst bei Bedarf nachgeladen, sobald jemand das Panel öffnet. Für beide erzwingt der Build automatisch ein Größenbudget, sie können also nicht unbemerkt anwachsen.',
+    a3: 'Der Loader ist ~8 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ~24 KB große Core wird bei Bedarf nachgeladen: wenn sich das Panel öffnet, wenn dein Skript über die API eine Einstellung ändert, und im Leerlauf des Browsers, wenn wiederkehrende Besucher:innen Einstellungen mit einem aktiven Feature gespeichert haben oder wenn Lesemaske, Leseführung oder pausierte Animationen aktiv sind (sie brauchen den Core). Für beide erzwingt der Build automatisch ein Größenbudget, sie können also nicht unbemerkt anwachsen.',
     q4: 'Gibt es Tracking oder Cookies?',
     a4: 'Kein Tracking, keine Analytics, keine Cookies, kein Fingerprinting — und das Widget selbst sendet nichts: Präferenzen liegen ausschließlich im localStorage auf dem Gerät der Besucher:innen. Eine Einschränkung: Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von widgets.professional-hosting.com (ausgeliefert über Cloudflare); dabei wird — wie bei jedem Web-Request — die IP-Adresse übertragen. Self-Hosting der Dateien vermeidet das. Die Vorlesefunktion nutzt eine Stimme auf dem Gerät; nur wenn es für die Sprache der Seite keine hat, nutzt sie eine Netzwerk-Stimme, die den Text an den Browser- bzw. Betriebssystem-Anbieter übertragen kann.',
     q5: 'Ist es DSGVO-konform? Brauche ich ein Consent-Banner?',
@@ -290,7 +292,7 @@ export const de: Dict = {
       'Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF AöR)<br />Carl-Miller-Straße 6<br />39112 Magdeburg<br />Telefon: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />Web: <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>',
     createdTitle: 'Erstellung dieser Erklärung',
     createdBody:
-      'Erstellt am 21. April 2026. Letzte Bewertung: 21. Juni 2026. Überarbeitet und nach Anlage 3 BFSG gegliedert am 15. Dezember 2026. Aktualisiert am 16. Dezember 2026.',
+      'Erstellt am 21. April 2026. Letzte Bewertung: 21. Juni 2026. Überarbeitet und nach Anlage 3 BFSG gegliedert am 15. Dezember 2026. Aktualisiert am 24. Dezember 2026.',
   },
 
   impressum: {

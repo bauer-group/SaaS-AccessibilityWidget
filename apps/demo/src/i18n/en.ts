@@ -49,7 +49,7 @@ export const en = {
     copied: 'Copied ✓',
     openBtn: 'Open the widget',
     resetBtn: 'Reset settings',
-    hint: 'Or use the keyboard shortcut <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> — or the button in the bottom-right corner.',
+    hint: 'Or use the keyboard shortcut <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> — or the button in the bottom-right corner.',
   },
 
   facts: {
@@ -72,7 +72,7 @@ export const en = {
     lead: 'An honest preference layer — not a magic compliance button. Built to add real value for users without touching your markup.',
     onelineT: 'One line to integrate',
     onelineB:
-      'A single <code>&lt;script&gt;</code> tag, deferred. No build step, no framework lock-in. The core only loads when a visitor actually opens the panel.',
+      'A single <code>&lt;script&gt;</code> tag, deferred. No build step, no framework lock-in. The core loads only when needed: when the panel opens, when your script changes a setting, or in idle time when a visitor’s settings call for it.',
     nodomT: 'No DOM/ARIA override',
     nodomB:
       'The widget never rewrites your markup or ARIA. It layers user preferences on top — so it can never break a page that is already accessible.',
@@ -98,20 +98,20 @@ export const en = {
     footnote:
       'No matching profile? <button type="button" class="link-btn" data-action="open">Pick every feature individually →</button>',
     seeLabel: 'Easier to see',
-    seeHint: 'Larger text · High contrast · Highlight links',
+    seeHint: 'Larger text · High contrast · Highlight links · Thick focus · Big cursor',
     operateLabel: 'Easier to operate',
     operateHint: 'Big cursor · Animations paused · Thick focus',
     readLabel: 'Easier to read',
-    readHint: 'Readable font · Line spacing · Reading guide',
+    readHint: 'Readable font · Line spacing · Letter spacing · Reading guide',
     motionLabel: 'Reduce motion',
     motionHint: 'Animations paused · Grayscale',
     distractLabel: 'Fewer distractions',
-    distractHint: 'Reading mask · Animations paused · Focus ring',
+    distractHint: 'Reading mask · Animations paused · Thick focus',
   },
 
   trial: {
     heading: 'Language & reset',
-    lead: 'Every change is persisted in <code>localStorage</code> and applied before the first render — no flash of unstyled content.',
+    lead: 'Every change is persisted in <code>localStorage</code> and applied again on every page load, as soon as the page is parsed.',
     localeKicker: 'Live, no reload',
     localeTitle: 'Switch language',
     localeBody:
@@ -134,7 +134,7 @@ export const en = {
       'A widget never replaces clean code. But a well-built preference layer (contrast, font size, focus ring, TTS) is a real win for users — and a visible commitment from the operator.',
     animTitle: 'Animation test',
     animBody:
-      'This dot pulses until you enable <em>pause animations</em> in the widget. The widget also respects <code>prefers-reduced-motion</code>.',
+      'This dot pulses until you turn on <em>Pause animations</em> in the widget. When your system asks for less motion (<code>prefers-reduced-motion</code>), this page stops the dot itself; the widget’s panel and button transitions follow that setting too.',
   },
 
   quickstart: {
@@ -143,7 +143,7 @@ export const en = {
     cdnKicker: 'Recommended',
     cdnTitle: 'CDN — one line',
     cdnBody:
-      'The <code>v2</code> alias always serves the latest 2.x release; <code>v1</code> stays on the last 1.x release. Auto-detects language, renders the FAB bottom-right, persists preferences.',
+      'The <code>v2</code> alias always serves the latest 2.x release; <code>v1</code> stays on the last 1.x release. Auto-detects language, renders the FAB bottom-right, persists preferences. Upgrading from 1.x? Read the <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/migration.md#upgrading-from-1x-to-20" rel="noopener">migration guide</a>.',
     prodTitle: 'Production: pin a version + SRI',
     prodBody:
       'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Replace <code>2.x.y</code> and <code>sha384-…</code> with the current version and loader hash from <a href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json" rel="noopener"><code>…/v2/integrity.json</code></a>.',
@@ -156,6 +156,9 @@ export const en = {
     integrationsBody:
       'React · Vue · Angular · Svelte · Next.js · Nuxt · Astro · WordPress · TYPO3 · Drupal · Shopify · Shopware · Magento — maintained in their own repo.',
     integrationsLink: 'Open the integrations repo →',
+    // Remove once the integrations load the 2.x line.
+    integrationsNote:
+      'Note: the integrations still load the 1.x line (<code>v1</code>); their move to 2.x is under way.',
     tabsLabel: 'Integration examples',
     note: 'A single <code>&lt;script&gt;</code> tag is enough — the wrappers below are conveniences, not requirements.',
   },
@@ -232,7 +235,7 @@ export const en = {
     q2: 'Does it change my HTML or ARIA?',
     a2: 'No. The widget never rewrites your DOM or your ARIA attributes. Every preference is applied through its own isolated layer — data attributes on the root element and a scoped stylesheet — so it cannot break an already-accessible page or interfere with assistive technology.',
     q3: 'How big is it really?',
-    a3: 'The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~24 KB core is fetched on demand, only once a visitor actually opens the panel. Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
+    a3: 'The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~24 KB core is fetched on demand: when the panel opens, when your script changes a setting through the API, and when the browser is idle if a returning visitor saved settings with a feature on, or if the reading mask, reading guide or paused animations are on (they need the core). Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
     q4: 'Is there any tracking or cookies?',
     a4: 'No tracking, no analytics, no cookies, no fingerprinting — and the widget itself sends nothing anywhere: preferences are stored only in localStorage on the visitor’s device. One caveat: with the CDN embed, the visitor’s browser loads the widget files from widgets.professional-hosting.com (served via Cloudflare), which — like any web request — transmits the IP address. Self-hosting the files avoids that. Read-aloud uses a voice on the device; only if it has none for the page’s language does it use a network voice, which can send the text to the browser or OS vendor.',
     q5: 'Is it GDPR-compliant? Do I need a consent banner?',
@@ -293,7 +296,7 @@ export const en = {
       'Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF AöR)<br />Carl-Miller-Straße 6<br />39112 Magdeburg<br />Phone: <a href="tel:+4939128923023">+49 391 289 230 23</a><br />E-Mail: <a href="mailto:kontakt@mlbf-barrierefrei.de">kontakt@mlbf-barrierefrei.de</a><br />Web: <a href="https://www.mlbf-barrierefrei.de" rel="noopener">www.mlbf-barrierefrei.de</a>',
     createdTitle: 'Preparation of this statement',
     createdBody:
-      'Created on 21 April 2026. Last reviewed: 21 June 2026. Revised and restructured along Annex 3 BFSG on 15 December 2026. Updated on 16 December 2026.',
+      'Created on 21 April 2026. Last reviewed: 21 June 2026. Revised and restructured along Annex 3 BFSG on 15 December 2026. Updated on 24 December 2026.',
   },
 
   impressum: {

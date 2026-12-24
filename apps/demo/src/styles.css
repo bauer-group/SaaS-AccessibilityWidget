@@ -94,9 +94,20 @@ html {
   scroll-padding-top: 80px;
 }
 
+/* Less motion when the system asks for it: every animation and transition of
+   the page stops, the sample's pulsing dot included. The widget's UI sits in
+   its shadow root; its panel and button transitions follow the preference
+   there (not every small transition inside the panel does). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
