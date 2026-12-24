@@ -2,26 +2,23 @@
 
 <a id="english"></a>
 
-> Interactive landing page, runtime-API playground, integration showcase and scanner target for the BAUER GROUP Accessibility Widget.
+> Interactive landing page, playground, configuration, API and events reference and scanner target for the BAUER GROUP Accessibility Widget.
 
 **🇬🇧 English** · [🇩🇪 Deutsch](#-deutsch)
 
-Interactive landing page, runtime-API playground, integration showcase and scanner test target for the BAUER GROUP Accessibility Widget.
+Interactive landing page, playground, configuration, API and events reference and scanner test target for the BAUER GROUP Accessibility Widget. Every page runs the widget built from this repo and can be switched between English and German.
 
 ## What the demo shows
 
-| Section               | Purpose                                                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Hero + status card    | 1-line integration + bundle sizes at a glance                                                                                |
-| Profile quick actions | 5 buttons that fire directly on the demo page via `AccessibilityWidget.applyProfile()` — without opening the panel first     |
-| Live sample content   | Text, links, animation that react immediately to active features                                                             |
-| Runtime-API explorer  | Interactive buttons for each of the 9 `window.AccessibilityWidget.*` methods with live feedback                              |
-| Event stream          | Live log of the 6 CustomEvent types the widget dispatches (`stateChange`, `profileApplied`, …)                               |
-| Locale switcher       | Dropdown with all 39 locales in their native name; uses the new `setLocale()` API (no reload)                                |
-| Integration tabs      | Copy buttons for HTML, React, Vue, WordPress, Shopify snippets                                                               |
-| Live state panel      | JSON dump of `getState()` with 500 ms polling                                                                                |
-| Compliance cards      | BFSG · EN 301 549 · WCAG 2.2 AA with deep links                                                                              |
-| Scanner test target   | Separate page `/test/scanner-target.html` (noindex, not linked) with **deliberate** WCAG violations for axe/pa11y/Lighthouse |
+| Page                                      | Purpose                                                                                                                                                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html` (Home)                       | Hero with the one-line embed and bundle sizes, features, install (CDN, npm, integrations repo, migration guide), compliance cards, FAQ                      |
+| `playground.html`                         | 5 profile quick actions via `applyProfile()`, widget language select with all 39 locales (`setLocale()`, Auto reloads), reset, sample content and animation |
+| `configuration.html`                      | Every `AccessibilityWidgetConfig` option as a control, starting from the running config: live snippet, panel preview, "Apply & reload"                      |
+| `api.html`                                | Runtime-API explorer for the 11 methods and the `version` property of `window.AccessibilityWidget` (`on()` on the Events page), reference table, live state |
+| `events.html`                             | Live log of the 7 events (`stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error`) and their reference                          |
+| `barrierefreiheit.html`, `impressum.html` | Accessibility statement (BFSG Annex 3) and legal notice                                                                                                     |
+| `/test/scanner-target.html`               | Scanner test target (noindex, not linked) with **deliberate** WCAG violations for axe/pa11y/Lighthouse                                                      |
 
 ## Dev workflow
 
@@ -60,7 +57,8 @@ pnpm --filter @bauer-group/accessibility-widget-demo dev
 
 ```bash
 pnpm demo:build       # prebuild (widget + copy) → typecheck → vite build
-pnpm demo:preview     # serviert dist/ auf :4173 (strictPort)
+pnpm demo:preview     # serves dist/ on :4173 (strictPort)
+pnpm e2e:demo         # axe over every built page except /test/, both languages and colour schemes
 ```
 
 ## Scanner test target
@@ -68,7 +66,7 @@ pnpm demo:preview     # serviert dist/ auf :4173 (strictPort)
 The page [`test/scanner-target.html`](./test/scanner-target.html) (`/test/scanner-target.html` on the site) **intentionally** contains four WCAG violations as stable test cases. It carries `<meta name="robots" content="noindex,nofollow">` and no page links to it, so the barriers stay out of the product pages and out of search engines:
 
 - `<img>` without `alt` attribute
-- Link text "hier klicken" (not contextual)
+- Link text "click here" (not contextual; "hier klicken" on the German page)
 - Button with contrast < 4.5:1
 - `<input>` without label
 
@@ -83,24 +81,31 @@ npx @axe-core/cli http://localhost:4173/test/scanner-target.html
 
 ```text
 apps/demo/
-├── index.html                         Landing-Page (alle Sektionen)
-├── configuration.html, api.html, events.html, playground.html
-├── barrierefreiheit.html              A11y-Erklärung (§ 14 BFSG)
-├── impressum.html
+├── index.html                         Landing page (hero, features, install, compliance, FAQ)
+├── playground.html                    Profiles, widget language, reset, sample content
+├── configuration.html                 Interactive config reference
+├── api.html                           Runtime-API explorer + reference
+├── events.html                        Live event log + reference
+├── barrierefreiheit.html              Accessibility statement (BFSG Annex 3)
+├── impressum.html                     Legal notice
 ├── test/
-│   └── scanner-target.html            Scanner-Testziel (noindex, nicht verlinkt)
+│   └── scanner-target.html            Scanner test target (noindex, not linked)
 ├── src/
-│   ├── main.ts                        Orchestrierung (API-Explorer, Event-Stream, Tabs, Copy)
-│   └── styles.css                     Design-System mit CSS-Variablen, Light/Dark, clamp()
+│   ├── main.ts                        Entry of the demo pages (actions, profiles, language, API explorer, event log, copy)
+│   ├── chrome.ts                      Shared topbar + footer, rendered on every page
+│   ├── config-playground.ts           Configuration page: form, snippet, preview, "Apply & reload"
+│   ├── legal.ts                       Entry of the legal pages and the scanner target
+│   ├── i18n/                          Page language DE/EN (en.ts is the canonical dictionary)
+│   └── styles.css                     Design system with CSS variables, light/dark, clamp()
 ├── public/
-│   ├── accessibility-widget-assets/   Demo-spezifische Icons
-│   └── accessibility-widget/          Wird von prebuild befüllt (gitignored)
+│   ├── accessibility-widget-assets/   Demo sample image
+│   └── accessibility-widget/          Filled by prebuild (gitignored)
 ├── scripts/
-│   ├── copy-widget.ts                 Kopiert widget/dist → public/ für Prod-Build
-│   ├── e2e-a11y.ts                    axe über alle gebauten Seiten außer /test/ (CI)
-│   └── ensure-widget-built.ts         Idempotenter predev-Guard
-├── vite.config.ts                     Dev-Middleware + Build-Config
-├── tsconfig.json                      TS-Config (strict, node + vite/client)
+│   ├── copy-widget.ts                 Copies widget/dist → public/ for the production build
+│   ├── e2e-a11y.ts                    axe over every built page except /test/ (CI)
+│   └── ensure-widget-built.ts         Idempotent predev guard
+├── vite.config.ts                     Dev middleware + build config
+├── tsconfig.json                      TS config (strict, node + vite/client)
 └── package.json
 ```
 
@@ -114,26 +119,23 @@ AGPL-3.0-only or commercial · © 2026 BAUER GROUP — see [LICENSE](../../LICEN
 
 ## 🇩🇪 Deutsch
 
-> Interaktive Landing-Page, Runtime-API-Playground, Integration-Showcase und Scanner-Testziel für das BAUER GROUP Accessibility Widget.
+> Interaktive Landing-Page, Playground, Referenz für Konfiguration, API und Events sowie Scanner-Testziel für das BAUER GROUP Accessibility Widget.
 
 [🇬🇧 English](#english) · **🇩🇪 Deutsch**
 
-Interaktive Landing-Page, Runtime-API-Playground, Integration-Showcase und Scanner-Testziel für das BAUER GROUP Accessibility Widget.
+Interaktive Landing-Page, Playground, Referenz für Konfiguration, API und Events sowie Scanner-Testziel für das BAUER GROUP Accessibility Widget. Jede Seite läuft mit dem Widget aus diesem Repo und lässt sich zwischen Deutsch und Englisch umschalten.
 
 ### Was die Demo zeigt
 
-| Sektion               | Zweck                                                                                                                         |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Hero + Status-Karte   | 1-Line-Integration + Bundle-Sizes auf einen Blick                                                                             |
-| Profile Quick-Actions | 5 Buttons, die via `AccessibilityWidget.applyProfile()` direkt auf der Demo-Seite feuern — ohne erst das Panel zu öffnen      |
-| Live-Beispielinhalt   | Text, Links, Animation, die sofort auf aktive Features reagieren                                                              |
-| Runtime-API-Explorer  | Interaktive Buttons für jede der 9 `window.AccessibilityWidget.*`-Methoden mit Live-Feedback                                  |
-| Event-Stream          | Live-Log der 6 CustomEvent-Typen, die das Widget dispatch't (`stateChange`, `profileApplied`, …)                              |
-| Locale-Switcher       | Dropdown mit allen 39 Locales in nativem Namen; nutzt die neue `setLocale()`-API (kein Reload)                                |
-| Integration-Tabs      | Copy-Buttons für HTML, React, Vue, WordPress, Shopify Snippets                                                                |
-| Live-State-Panel      | JSON-Dump von `getState()` mit 500 ms Polling                                                                                 |
-| Compliance-Karten     | BFSG · EN 301 549 · WCAG 2.2 AA mit Deep-Links                                                                                |
-| Scanner-Testziel      | Eigene Seite `/test/scanner-target.html` (noindex, nicht verlinkt) mit **bewussten** WCAG-Violations für axe/pa11y/Lighthouse |
+| Seite                                     | Zweck                                                                                                                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html` (Startseite)                 | Hero mit der Ein-Zeilen-Einbindung und den Bundle-Größen, Features, Integration (CDN, npm, Integrations-Repo, Migrationsleitfaden), Compliance-Karten, FAQ                |
+| `playground.html`                         | 5 Profil-Quick-Actions via `applyProfile()`, Auswahl der Widget-Sprache mit allen 39 Locales (`setLocale()`, „Auto“ lädt neu), Zurücksetzen, Beispielinhalt und Animation |
+| `configuration.html`                      | Jede `AccessibilityWidgetConfig`-Option als Steuerelement, ausgehend von der laufenden Konfiguration: Live-Snippet, Panel-Vorschau, „Anwenden & neu laden“                |
+| `api.html`                                | Runtime-API-Explorer für die 11 Methoden und die Eigenschaft `version` von `window.AccessibilityWidget` (`on()` auf der Events-Seite), Referenztabelle, Live-State        |
+| `events.html`                             | Live-Log der 7 Events (`stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error`) und ihre Referenz                                             |
+| `barrierefreiheit.html`, `impressum.html` | Erklärung zur Barrierefreiheit (Anlage 3 BFSG) und Impressum                                                                                                              |
+| `/test/scanner-target.html`               | Scanner-Testziel (noindex, nicht verlinkt) mit **bewussten** WCAG-Violations für axe/pa11y/Lighthouse                                                                     |
 
 ### Dev-Workflow
 
@@ -173,6 +175,7 @@ pnpm --filter @bauer-group/accessibility-widget-demo dev
 ```bash
 pnpm demo:build       # prebuild (widget + copy) → typecheck → vite build
 pnpm demo:preview     # serviert dist/ auf :4173 (strictPort)
+pnpm e2e:demo         # axe über alle gebauten Seiten außer /test/, in beiden Sprachen und Farbschemata
 ```
 
 ### Scanner-Testziel
@@ -180,7 +183,7 @@ pnpm demo:preview     # serviert dist/ auf :4173 (strictPort)
 Die Seite [`test/scanner-target.html`](./test/scanner-target.html) (`/test/scanner-target.html` auf der Website) enthält **absichtlich** vier WCAG-Violations als stabile Testfälle. Sie trägt `<meta name="robots" content="noindex,nofollow">`, und keine Seite verlinkt sie: Die Barrieren bleiben so aus den Produktseiten und aus Suchmaschinen heraus:
 
 - `<img>` ohne `alt`-Attribut
-- Link-Text „hier klicken" (nicht kontextbezogen)
+- Link-Text „hier klicken“ (nicht kontextbezogen; „click here“ auf der englischen Seite)
 - Button mit Kontrast < 4.5:1
 - `<input>` ohne Label
 
@@ -195,20 +198,27 @@ npx @axe-core/cli http://localhost:4173/test/scanner-target.html
 
 ```text
 apps/demo/
-├── index.html                         Landing-Page (alle Sektionen)
-├── configuration.html, api.html, events.html, playground.html
-├── barrierefreiheit.html              A11y-Erklärung (§ 14 BFSG)
-├── impressum.html
+├── index.html                         Landing-Page (Hero, Features, Integration, Compliance, FAQ)
+├── playground.html                    Profile, Widget-Sprache, Zurücksetzen, Beispielinhalt
+├── configuration.html                 Interaktive Konfigurationsreferenz
+├── api.html                           Runtime-API-Explorer + Referenz
+├── events.html                        Live-Event-Log + Referenz
+├── barrierefreiheit.html              Erklärung zur Barrierefreiheit (Anlage 3 BFSG)
+├── impressum.html                     Impressum
 ├── test/
 │   └── scanner-target.html            Scanner-Testziel (noindex, nicht verlinkt)
 ├── src/
-│   ├── main.ts                        Orchestrierung (API-Explorer, Event-Stream, Tabs, Copy)
+│   ├── main.ts                        Einstieg der Demo-Seiten (Aktionen, Profile, Sprache, API-Explorer, Event-Log, Kopieren)
+│   ├── chrome.ts                      Gemeinsame Kopf- und Fußzeile, auf jeder Seite gerendert
+│   ├── config-playground.ts           Konfigurationsseite: Formular, Snippet, Vorschau, „Anwenden & neu laden“
+│   ├── legal.ts                       Einstieg der Rechtsseiten und des Scanner-Testziels
+│   ├── i18n/                          Seitensprache DE/EN (en.ts ist das kanonische Wörterbuch)
 │   └── styles.css                     Design-System mit CSS-Variablen, Light/Dark, clamp()
 ├── public/
-│   ├── accessibility-widget-assets/   Demo-spezifische Icons
+│   ├── accessibility-widget-assets/   Beispielbild der Demo
 │   └── accessibility-widget/          Wird von prebuild befüllt (gitignored)
 ├── scripts/
-│   ├── copy-widget.ts                 Kopiert widget/dist → public/ für Prod-Build
+│   ├── copy-widget.ts                 Kopiert widget/dist → public/ für den Prod-Build
 │   ├── e2e-a11y.ts                    axe über alle gebauten Seiten außer /test/ (CI)
 │   └── ensure-widget-built.ts         Idempotenter predev-Guard
 ├── vite.config.ts                     Dev-Middleware + Build-Config
