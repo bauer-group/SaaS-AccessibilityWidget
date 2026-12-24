@@ -198,50 +198,6 @@ function wireVersion(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Tabs (ARIA-compliant keyboard navigation)
-// ---------------------------------------------------------------------------
-function wireTabs(): void {
-  for (const group of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
-    const tabs = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    const panels = Array.from(group.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
-    if (tabs.length === 0 || panels.length === 0) continue;
-
-    const activate = (index: number): void => {
-      tabs.forEach((t, i) => {
-        const active = i === index;
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-        t.tabIndex = active ? 0 : -1;
-      });
-      panels.forEach((p, i) => {
-        p.hidden = i !== index;
-      });
-    };
-
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => activate(i));
-      tab.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const delta = e.key === 'ArrowRight' ? 1 : -1;
-          const next = (i + delta + tabs.length) % tabs.length;
-          tabs[next]?.focus();
-          activate(next);
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          tabs[0]?.focus();
-          activate(0);
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          const last = tabs.length - 1;
-          tabs[last]?.focus();
-          activate(last);
-        }
-      });
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Copy buttons (clipboard API + textarea fallback)
 // ---------------------------------------------------------------------------
 function wireCopyButtons(): void {
@@ -489,7 +445,6 @@ document.addEventListener('DOMContentLoaded', () => {
   wireLocaleSwitcher();
   wireLiveState();
   wireVersion();
-  wireTabs();
   wireCopyButtons();
   wireApiExplorer();
   wireEventStream();

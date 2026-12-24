@@ -25,12 +25,7 @@ export const en = {
 
   nav: {
     home: 'Home',
-    features: 'Features',
-    profiles: 'Profiles',
-    install: 'Install',
     api: 'API',
-    compliance: 'Compliance',
-    faq: 'FAQ',
     github: 'GitHub',
     skip: 'Skip to main content',
     configuration: 'Configuration',
@@ -162,8 +157,6 @@ export const en = {
     // Remove once the integrations load the 2.x line.
     integrationsNote:
       'Note: the integrations still load the 1.x line (<code>v1</code>); their move to 2.x is under way.',
-    tabsLabel: 'Integration examples',
-    note: 'A single <code>&lt;script&gt;</code> tag is enough — the wrappers below are conveniences, not requirements.',
   },
 
   api: {

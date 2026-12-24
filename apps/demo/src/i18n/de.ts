@@ -22,12 +22,7 @@ export const de: Dict = {
 
   nav: {
     home: 'Startseite',
-    features: 'Features',
-    profiles: 'Profile',
-    install: 'Integration',
     api: 'API',
-    compliance: 'Compliance',
-    faq: 'FAQ',
     github: 'GitHub',
     skip: 'Zum Hauptinhalt springen',
     configuration: 'Konfiguration',
@@ -158,8 +153,6 @@ export const de: Dict = {
     integrationsLink: 'Integrations-Repo öffnen →',
     integrationsNote:
       'Hinweis: Die Integrationen laden derzeit noch die 1.x-Linie (<code>v1</code>); ihr Umstieg auf 2.x läuft.',
-    tabsLabel: 'Integrations-Beispiele',
-    note: 'Ein einzelnes <code>&lt;script&gt;</code>-Tag reicht — die Wrapper unten sind Komfort, keine Voraussetzung.',
   },
 
   api: {
