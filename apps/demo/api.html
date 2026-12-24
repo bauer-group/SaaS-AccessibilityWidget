@@ -145,7 +145,9 @@
           <header class="section__header">
             <h2 id="h-api" data-i18n="api.heading">Runtime API — live</h2>
             <p data-i18n-html="api.lead">
-              Every method on <code>window.AccessibilityWidget</code>, one click away.
+              Every method and property of <code>window.AccessibilityWidget</code>, one click away —
+              only <code>on()</code> is covered on the <a href="/events.html">Events</a> page. The
+              result of the last call appears on the right.
             </p>
           </header>
 
@@ -157,6 +159,18 @@
                 <button type="button" class="btn btn-ghost" data-api="close">close()</button>
                 <button type="button" class="btn btn-ghost" data-api="reset">reset()</button>
               </div>
+
+              <h3 class="api-actions__heading" data-i18n="api.lifecycleHeading">Lifecycle</h3>
+              <div class="api-actions__row">
+                <button type="button" class="btn btn-ghost" data-api="destroy">destroy()</button>
+                <button type="button" class="btn btn-ghost" data-api="mount">mount()</button>
+              </div>
+              <p class="muted api-actions__hint" data-i18n-html="api.lifecycleHint">
+                After <code>destroy()</code>, every call that shows or changes settings —
+                <code>open()</code>, <code>set()</code>, <code>applyProfile()</code>,
+                <code>setLocale()</code>, <code>setPosition()</code>, <code>reset()</code> — mounts
+                the widget again first, as <code>mount()</code> does.
+              </p>
 
               <h3 class="api-actions__heading" data-i18n="api.featuresHeading">
                 Features &amp; profiles
@@ -220,7 +234,7 @@
                   data-api="setPosition"
                   data-args='[{"x":40,"y":200}]'
                 >
-                  setPosition({40, 200})
+                  setPosition({ x: 40, y: 200 })
                 </button>
                 <button
                   type="button"
@@ -228,7 +242,7 @@
                   data-api="setPosition"
                   data-args='[{"x":400,"y":80}]'
                 >
-                  setPosition({400, 80})
+                  setPosition({ x: 400, y: 80 })
                 </button>
                 <button
                   type="button"
@@ -243,6 +257,7 @@
               <h3 class="api-actions__heading" data-i18n="api.inspectHeading">Inspection</h3>
               <div class="api-actions__row">
                 <button type="button" class="btn btn-ghost" data-api="getState">getState()</button>
+                <button type="button" class="btn btn-ghost" data-api="version">version</button>
               </div>
             </div>
 
@@ -264,7 +279,7 @@
           <!-- API reference: methods -->
           <div class="api-tables">
             <div class="api-table-wrap">
-              <h3 data-i18n="api.methodsTitle">Methods</h3>
+              <h3 data-i18n="api.methodsTitle">Methods and properties</h3>
               <table class="api-table">
                 <thead>
                   <tr>
@@ -315,9 +330,24 @@
                     <td data-i18n="api.mState">Read the persisted state</td>
                   </tr>
                   <tr>
+                    <td><code>mount()</code></td>
+                    <td><code>void</code></td>
+                    <td data-i18n="api.mMount">Mount the widget again after destroy()</td>
+                  </tr>
+                  <tr>
+                    <td><code>destroy()</code></td>
+                    <td><code>void</code></td>
+                    <td data-i18n="api.mDestroy">Remove the widget from the page</td>
+                  </tr>
+                  <tr>
                     <td><code>on(event, cb)</code></td>
                     <td><code>() =&gt; void</code></td>
                     <td data-i18n="api.mOn">Subscribe to an event</td>
+                  </tr>
+                  <tr>
+                    <td><code>version</code></td>
+                    <td><code>readonly string</code></td>
+                    <td data-i18n="api.mVersion">Version of the loader</td>
                   </tr>
                 </tbody>
               </table>

@@ -168,8 +168,11 @@ export const en = {
 
   api: {
     heading: 'Runtime API — live',
-    lead: 'Every method on <code>window.AccessibilityWidget</code>, one click away. The result of the last call appears on the right.',
+    lead: 'Every method and property of <code>window.AccessibilityWidget</code>, one click away — only <code>on()</code> is covered on the <a href="/events.html">Events</a> page. The result of the last call appears on the right.',
     controlHeading: 'Control',
+    lifecycleHeading: 'Lifecycle',
+    lifecycleHint:
+      'After <code>destroy()</code>, every call that shows or changes settings — <code>open()</code>, <code>set()</code>, <code>applyProfile()</code>, <code>setLocale()</code>, <code>setPosition()</code>, <code>reset()</code> — mounts the widget again first, as <code>mount()</code> does.',
     featuresHeading: 'Features & profiles',
     langHeading: 'Language',
     posHeading: 'FAB position',
@@ -181,7 +184,7 @@ export const en = {
     statusShown: 'result shown under Result',
     statusFailed: 'failed, see Result',
     statusNotLoaded: 'widget not loaded yet',
-    methodsTitle: 'Methods',
+    methodsTitle: 'Methods and properties',
     colMethod: 'Method',
     colSignature: 'Signature',
     colPurpose: 'Purpose',
@@ -193,7 +196,11 @@ export const en = {
     mLocale: 'Switch language at runtime (persistent, panel re-renders live)',
     mPosition: 'Move the FAB to { x, y } or back to the anchor with null',
     mState: 'Read the persisted state synchronously',
+    mMount:
+      'Mount the widget again after destroy(), with the stored settings; changes nothing while it is mounted',
+    mDestroy: 'Remove the widget from the page; stored settings and on() subscriptions stay',
     mOn: 'Subscribe to an event, returns an unsubscribe function',
+    mVersion: 'Version of the loader, read-only',
     eventsTitle: 'Events',
     colEvent: 'Event',
     colPayload: 'Payload',
@@ -204,6 +211,8 @@ export const en = {
     eProfile: 'A profile preset is applied',
     eLocale: 'The locale changes',
     eReset: 'All preferences are cleared',
+    eError:
+      'A widget file fails to load: the core (phase core-load) or a language pack (locale-load); or the page’s CSP does not allow the widget’s Trusted Types policy (trusted-types). source is always loader',
   },
 
   events: {
@@ -211,7 +220,8 @@ export const en = {
     lead: 'Live log of all <code>AccessibilityWidget</code> events (CustomEvents on <code>document</code> under <code>accessibility-widget:*</code>). Privacy-friendly: payloads stay here, never sent anywhere.',
     clear: 'Clear log',
     cleared: 'Log cleared. New events appear here.',
-    empty: 'No events yet. Click in the API explorer or in the panel.',
+    empty:
+      'No events yet. Open the panel on this page — every change there appears here. The log covers this page load only.',
     refLead:
       'Subscribe with <code>AccessibilityWidget.on(name, cb)</code> — it returns an unsubscribe function. A change fires the same events from the panel and the API; <code>source</code> says which: <code>panel</code>, <code>api</code> or <code>loader</code>.',
   },
@@ -317,7 +327,7 @@ export const en = {
   config: {
     kicker: 'Reference · interactive',
     heading: 'Configuration',
-    lead: 'Every option of <code>window.AccessibilityWidgetConfig</code>, end to end. Change a control to build the snippet live, preview panel-affecting options instantly, or <strong>Apply &amp; reload</strong> to see load-time options take effect.',
+    lead: 'Every option of <code>window.AccessibilityWidgetConfig</code>, end to end (only the ignored 1.x keys <code>cssPath</code> and <code>cssIntegrity</code> are left out). Change a control to build the snippet live, preview panel-affecting options instantly, or <strong>Apply &amp; reload</strong> to see load-time options take effect.',
     badgeLive: 'live',
     legendLive: '— applies instantly',
     badgeReload: 'reload',
@@ -389,6 +399,10 @@ export const en = {
         d: 'Combo to open the panel, e.g. alt+shift+k, f2. Clear the field to disable the shortcut (false).',
       },
       hideOnPrint: { l: 'Hide on print', d: 'Hide the FAB in @media print.' },
+      textSizeMode: {
+        l: 'Text size mode',
+        d: 'How the Font size setting scales the page: zoom (default) scales everything, like browser zoom, but can offset overlays that scripts place from getBoundingClientRect(); rem scales the root font size, so only text in rem, em or % grows and nothing is offset.',
+      },
       debug: { l: 'Debug', d: 'console.warn normally-silent failures.' },
     },
   },

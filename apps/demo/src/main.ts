@@ -330,9 +330,15 @@ function wireApiExplorer(): void {
         return;
       }
       const fn = (api as unknown as Record<string, unknown>)[method];
-      if (typeof fn !== 'function') {
+      if (fn === undefined) {
         render(method + '()', `Error: ${method} is not a function`);
         announce(`${method}(): ${t('api.statusFailed')}`);
+        return;
+      }
+      if (typeof fn !== 'function') {
+        // A property such as `version`: show its value.
+        render(method + ' →', fn);
+        announce(`${method}: ${String(fn)}`);
         return;
       }
       const callSig = `${method}(${args.map((a) => JSON.stringify(a)).join(', ')})`;
@@ -356,7 +362,7 @@ function wireApiExplorer(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Event-Stream — subscribes to all 6 widget events + renders live log
+// Event-Stream — subscribes to all 7 widget events + renders live log
 // ---------------------------------------------------------------------------
 const EVENT_NAMES = [
   'stateChange',
@@ -365,6 +371,7 @@ const EVENT_NAMES = [
   'profileApplied',
   'localeChanged',
   'reset',
+  'error',
 ] as const;
 type EventName = (typeof EVENT_NAMES)[number];
 

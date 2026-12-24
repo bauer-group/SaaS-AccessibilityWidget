@@ -166,7 +166,8 @@
             <p id="events-status" class="visually-hidden" role="status"></p>
             <ol class="event-stream__log" id="events-log">
               <li class="event-stream__empty" data-i18n="events.empty">
-                No events yet. Click in the API explorer or in the panel.
+                No events yet. Open the panel on this page — every change there appears here. The
+                log covers this page load only.
               </li>
             </ol>
           </div>
@@ -225,6 +226,11 @@
                     <td><code>reset</code></td>
                     <td><code>{ source }</code></td>
                     <td data-i18n="api.eReset">All preferences cleared</td>
+                  </tr>
+                  <tr>
+                    <td><code>error</code></td>
+                    <td><code>{ phase, url, source }</code></td>
+                    <td data-i18n="api.eError">A widget file fails to load</td>
                   </tr>
                 </tbody>
               </table>

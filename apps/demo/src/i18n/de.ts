@@ -164,8 +164,11 @@ export const de: Dict = {
 
   api: {
     heading: 'Runtime-API — live',
-    lead: 'Jede Methode von <code>window.AccessibilityWidget</code> mit einem Klick. Das Ergebnis der letzten Aktion erscheint rechts.',
+    lead: 'Jede Methode und Eigenschaft von <code>window.AccessibilityWidget</code> mit einem Klick — nur <code>on()</code> behandelt die Seite <a href="/events.html">Events</a>. Das Ergebnis der letzten Aktion erscheint rechts.',
     controlHeading: 'Kontrolle',
+    lifecycleHeading: 'Lebenszyklus',
+    lifecycleHint:
+      'Nach <code>destroy()</code> hängt jeder Aufruf, der Einstellungen zeigt oder ändert — <code>open()</code>, <code>set()</code>, <code>applyProfile()</code>, <code>setLocale()</code>, <code>setPosition()</code>, <code>reset()</code> — das Widget zuerst wieder ein, wie <code>mount()</code>.',
     featuresHeading: 'Features & Profile',
     langHeading: 'Sprache',
     posHeading: 'FAB-Position',
@@ -176,7 +179,7 @@ export const de: Dict = {
     statusShown: 'angezeigt unter „Ergebnis“',
     statusFailed: 'fehlgeschlagen, siehe „Ergebnis“',
     statusNotLoaded: 'Widget noch nicht geladen',
-    methodsTitle: 'Methoden',
+    methodsTitle: 'Methoden und Eigenschaften',
     colMethod: 'Methode',
     colSignature: 'Signatur',
     colPurpose: 'Zweck',
@@ -188,7 +191,12 @@ export const de: Dict = {
     mLocale: 'Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)',
     mPosition: 'FAB auf { x, y } setzen oder mit null zum Anker zurück',
     mState: 'Den persistierten Zustand synchron lesen',
+    mMount:
+      'Das Widget nach destroy() mit den gespeicherten Einstellungen wieder einhängen; ändert nichts, solange es eingehängt ist',
+    mDestroy:
+      'Das Widget von der Seite entfernen; gespeicherte Einstellungen und on()-Abos bleiben',
     mOn: 'Ein Event abonnieren, gibt eine Unsubscribe-Funktion zurück',
+    mVersion: 'Version des Loaders, nur lesbar',
     eventsTitle: 'Events',
     colEvent: 'Event',
     colPayload: 'Payload',
@@ -199,6 +207,8 @@ export const de: Dict = {
     eProfile: 'Anwenden eines Profil-Presets',
     eLocale: 'Wechsel der Sprache',
     eReset: 'Löschen aller Präferenzen',
+    eError:
+      'Ladefehler einer Widget-Datei: des Cores (phase core-load) oder eines Sprachpakets (locale-load); oder wenn die CSP der Seite die Trusted-Types-Policy des Widgets nicht erlaubt (trusted-types). source ist immer loader',
   },
 
   events: {
@@ -206,7 +216,8 @@ export const de: Dict = {
     lead: 'Live-Log aller <code>AccessibilityWidget</code>-Events (CustomEvents auf <code>document</code> unter <code>accessibility-widget:*</code>). Privacy-friendly: die Payloads bleiben hier, werden nirgends gesendet.',
     clear: 'Log leeren',
     cleared: 'Log geleert. Neue Events erscheinen hier.',
-    empty: 'Noch keine Events. Klicke im API-Explorer oder im Panel.',
+    empty:
+      'Noch keine Events. Öffne das Panel auf dieser Seite — jede Änderung dort erscheint hier. Das Log umfasst nur diesen Seitenaufruf.',
     refLead:
       'Abonniere mit <code>AccessibilityWidget.on(name, cb)</code> — es gibt eine Unsubscribe-Funktion zurück. Eine Änderung sendet aus dem Panel und über die API dieselben Events; <code>source</code> sagt, woher: <code>panel</code>, <code>api</code> oder <code>loader</code>.',
   },
@@ -312,7 +323,7 @@ export const de: Dict = {
   config: {
     kicker: 'Referenz · interaktiv',
     heading: 'Konfiguration',
-    lead: 'Jede Option von <code>window.AccessibilityWidgetConfig</code>, lückenlos. Ändere ein Steuerelement, um das Snippet live zu erzeugen, sieh dir Panel-relevante Optionen sofort an oder klicke <strong>Anwenden &amp; neu laden</strong>, damit auch Lade-Optionen greifen.',
+    lead: 'Jede Option von <code>window.AccessibilityWidgetConfig</code>, lückenlos (nur die ignorierten 1.x-Schlüssel <code>cssPath</code> und <code>cssIntegrity</code> fehlen). Ändere ein Steuerelement, um das Snippet live zu erzeugen, sieh dir Panel-relevante Optionen sofort an oder klicke <strong>Anwenden &amp; neu laden</strong>, damit auch Lade-Optionen greifen.',
     badgeLive: 'live',
     legendLive: '— wirkt sofort',
     badgeReload: 'neu laden',
@@ -384,6 +395,10 @@ export const de: Dict = {
         d: 'Kombination zum Öffnen des Panels, z. B. alt+shift+k, f2. Leere das Feld, um das Kürzel zu deaktivieren (false).',
       },
       hideOnPrint: { l: 'Im Druck ausblenden', d: 'Blendet den FAB in @media print aus.' },
+      textSizeMode: {
+        l: 'Textgrößen-Modus',
+        d: 'Wie die Einstellung Schriftgröße die Seite skaliert: zoom (Standard) skaliert alles wie der Browser-Zoom, kann aber Overlays versetzen, die Skripte nach getBoundingClientRect() platzieren; rem skaliert die Root-Schriftgröße, sodass nur Text in rem, em oder % wächst und nichts versetzt wird.',
+      },
       debug: { l: 'Debug', d: 'console.warn für sonst stille Fehler.' },
     },
   },

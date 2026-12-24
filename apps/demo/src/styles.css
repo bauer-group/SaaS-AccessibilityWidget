@@ -1042,6 +1042,11 @@ kbd {
   gap: 8px;
 }
 
+.api-actions__hint {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+}
+
 .api-actions__row .btn {
   padding: 8px 14px;
   font-size: 0.88rem;

@@ -151,9 +151,10 @@
           <p class="docs-head__kicker" data-i18n="config.kicker">Reference · interactive</p>
           <h1 data-i18n="config.heading">Configuration</h1>
           <p class="docs-head__lead" data-i18n-html="config.lead">
-            Every option of <code>window.AccessibilityWidgetConfig</code>, end to end. Change a
-            control to build the snippet live, preview panel-affecting options instantly, or
-            <strong>Apply &amp; reload</strong> to see load-time options take effect.
+            Every option of <code>window.AccessibilityWidgetConfig</code>, end to end (only the
+            ignored 1.x keys <code>cssPath</code> and <code>cssIntegrity</code> are left out).
+            Change a control to build the snippet live, preview panel-affecting options instantly,
+            or <strong>Apply &amp; reload</strong> to see load-time options take effect.
           </p>
           <p class="docs-legend">
             <span class="cfg-badge cfg-badge--live" data-i18n="config.badgeLive">live</span>
@@ -625,6 +626,28 @@
                   data-cfg-default="true"
                   checked
                 />
+              </div>
+
+              <div class="cfg-row">
+                <label class="cfg-label" for="cfg-textSizeMode" data-i18n="config.f.textSizeMode.l"
+                  >Text size mode</label
+                >
+                <span class="cfg-badge cfg-badge--reload">reload</span>
+                <p class="cfg-desc" data-i18n="config.f.textSizeMode.d">
+                  How the Font size setting scales the page: <code>zoom</code> (default) scales
+                  everything, like browser zoom, but can offset overlays that scripts place from
+                  <code>getBoundingClientRect()</code>; <code>rem</code> scales the root font size,
+                  so only text in rem, em or % grows and nothing is offset.
+                </p>
+                <select
+                  id="cfg-textSizeMode"
+                  data-cfg="textSizeMode"
+                  data-cfg-type="select"
+                  data-cfg-default="zoom"
+                >
+                  <option value="zoom">zoom</option>
+                  <option value="rem">rem</option>
+                </select>
               </div>
 
               <div class="cfg-row cfg-row--switch">
