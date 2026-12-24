@@ -133,7 +133,7 @@ describe('text size via zoom on <body> (PLAT-02)', () => {
     expect(fab.right).toBeCloseTo(ref.right, 1);
     expect(fab.bottom).toBeCloseTo(ref.bottom, 1);
 
-    host.win.AccessibilityWidget!.setPosition({ x: 100, y: 120 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 100, y: 120 });
     const moved = host.fab.getBoundingClientRect();
     expect(moved.left).toBeCloseTo(100, 1);
     expect(moved.top).toBeCloseTo(120, 1);
@@ -689,11 +689,11 @@ describe('reading aids under text zoom (PLAT-02)', () => {
     await plain.win.AccessibilityWidget!.set('readingGuide', true);
     const host = await mountWidget({ body, state: SCALED });
     await host.win.AccessibilityWidget!.set('readingGuide', true);
-    const guide = host.doc.querySelector<HTMLElement>('.aw-reading-guide')!;
+    const guide = host.ui.querySelector<HTMLElement>('.aw-reading-guide')!;
     await expect
       .poll(() => host.win.getComputedStyle(guide).position, { timeout: 10_000 })
       .toBe('fixed');
-    const ref = plain.doc.querySelector('.aw-reading-guide')!.getBoundingClientRect();
+    const ref = plain.ui.querySelector('.aw-reading-guide')!.getBoundingClientRect();
 
     for (const id of ['upper', 'lower']) {
       const target = host.doc.getElementById(id)!.getBoundingClientRect();

@@ -11,6 +11,9 @@
  * /test/ holds the scanner target with its deliberate violations: it is not
  * checked for conformance, only that axe still flags it (which proves the
  * check really runs) and that it keeps its noindex.
+ *
+ * The widget's FAB lives in an open shadow root (PLAT-04), which axe audits
+ * with the page; one run on the FAB alone proves that it reaches in.
  */
 import { createServer, type Server } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
@@ -158,6 +161,20 @@ async function main(): Promise<void> {
         }
       }
     }
+
+    // axe reaches into the widget's shadow root: the FAB passes button-name.
+    const home = await open(browser, origin + '/index.html', 'en', 'light');
+    await home.addScriptTag({ path: axePath });
+    const fab = await home.evaluate(() =>
+      (window as unknown as { axe: typeof import('axe-core') }).axe.run(
+        { include: [{ fromShadowDom: ['accessibility-widget-root', '[data-aw-fab]'] }] },
+        { runOnly: { type: 'rule', values: ['button-name'] } },
+      ),
+    );
+    if (fab.passes.length !== 1 || fab.violations.length) {
+      failures.push(`axe did not audit the FAB in the widget's shadow root`);
+    }
+    await home.context().close();
 
     // The scanner target: still flagged, still out of search engines.
     const page = await open(browser, origin + SCANNER, 'en', 'light');

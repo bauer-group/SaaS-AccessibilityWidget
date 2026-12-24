@@ -32,8 +32,10 @@ describe('settings before first paint (ARCH-03)', () => {
     expect(host.headProbe.body).toBe(false);
     expect(host.headProbe.attrs).toEqual(APPLIED);
     expect(host.headProbe.filter).toContain('grayscale(1)');
-    // The prepaint script's host rules, the loader's FAB rules.
-    expect(host.doc.adoptedStyleSheets).toHaveLength(2);
+    // The prepaint script's host rules; the loader's FAB rules are in the
+    // widget's shadow root (PLAT-04).
+    expect(host.doc.adoptedStyleSheets).toHaveLength(1);
+    expect(host.ui.adoptedStyleSheets.length).toBeGreaterThan(0);
     expect(host.win.getComputedStyle(host.fab).position).toBe('fixed');
     await host.openPanel();
   });

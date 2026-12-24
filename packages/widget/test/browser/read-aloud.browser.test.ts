@@ -111,7 +111,7 @@ describe('read aloud: the switch and its controls (PLAT-09)', () => {
     const host = await mountWidget({ body: '<main><p>One. Two.</p></main>' });
     const speech = stubSpeech(host);
     const tile = await start(host);
-    expect(host.doc.activeElement).toBe(tile);
+    expect(host.active()).toBe(tile);
     expect(tile.getAttribute('aria-checked')).toBe('true');
     const row = host.panel()!.querySelector<HTMLElement>('.aw-tts')!;
     expect(host.win.getComputedStyle(row).display).toBe('flex');
@@ -129,7 +129,7 @@ describe('read aloud: the switch and its controls (PLAT-09)', () => {
     const contrast = host.panel()!.querySelector<HTMLElement>('[role=radio][aria-checked=true]')!;
     contrast.focus();
     await userEvent.keyboard('{Tab}');
-    const pause = host.doc.activeElement as HTMLElement;
+    const pause = host.active() as HTMLElement;
     expect(pause.getAttribute('data-aw-action')).toBe('pause');
     await userEvent.keyboard('{Enter}');
     expect(pause.getAttribute('aria-pressed')).toBe('true');
@@ -138,10 +138,10 @@ describe('read aloud: the switch and its controls (PLAT-09)', () => {
     expect(pause.getAttribute('aria-pressed')).toBe('false');
     // Tab enters the radiogroup at the checked speed (1×).
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement?.textContent).toBe('1×');
+    expect(host.active()?.textContent).toBe('1×');
     await userEvent.keyboard('{ArrowRight}');
-    expect(host.doc.activeElement?.textContent).toBe('1.25×');
-    expect(host.doc.activeElement?.getAttribute('aria-checked')).toBe('true');
+    expect(host.active()?.textContent).toBe('1.25×');
+    expect(host.active()?.getAttribute('aria-checked')).toBe('true');
     expect(speech.spoken[speech.spoken.length - 1]).toMatchObject({ text: 'One.', rate: 1.25 });
   });
 });

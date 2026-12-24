@@ -43,7 +43,7 @@ export const en = {
     eyebrow: 'Accessibility settings for your visitors',
     title: 'Complements your site’s accessibility —',
     titleAccent: 'never replaces it',
-    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~8 KB loader, ~18 KB core, <strong>39 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
+    lede: 'A lazy-loading widget that lets visitors adjust contrast, text size, spacing, reading aids and more: ~8 KB loader, ~24 KB core, <strong>39 languages</strong>, no cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG or WCAG still comes from your own accessible code.',
     codeCaption: 'Embed it with one script tag:',
     copy: 'Copy',
     copied: 'Copied ✓',
@@ -57,7 +57,7 @@ export const en = {
     loaderV: '~8 KB',
     loaderU: 'gzip',
     coreT: 'Core',
-    coreV: '~18 KB',
+    coreV: '~24 KB',
     coreU: 'gzip',
     localesT: 'Locales',
     localesV: '39',
@@ -81,10 +81,10 @@ export const en = {
       'No analytics, no cookies, no tracking requests. Preferences live in <code>localStorage</code> on the visitor’s device. With the CDN embed the browser loads the widget files from our CDN — self-host them to avoid that request.',
     i18nT: '39 languages, RTL-ready',
     i18nB:
-      'Auto-detects the browser language and renders the panel accordingly — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu. Every official EU language is included; most translations have had no native-speaker review yet — corrections welcome.',
+      'Auto-detects the page or browser language and renders the panel accordingly, in English where neither is supported — including full right-to-left layout for Arabic, Hebrew, Persian and Urdu. Every official EU language is included; most translations have had no native-speaker review yet — corrections welcome.',
     profilesT: 'Curated profiles',
     profilesB:
-      'Six one-click presets (vision, motor, cognitive, seizure-safe, ADHD, screen-reader) bundle the right features for real needs.',
+      'Five one-click presets, each named for what it does, bundle the right features for real needs.',
     lightT: 'Lightweight by design',
     lightB:
       'A ~8 KB loader — smaller than most analytics snippets. The heavier core is lazy-loaded on demand and budget-enforced at build time.',
@@ -97,16 +97,16 @@ export const en = {
     lead: 'One click activates a curated set of features via <code>AccessibilityWidget.applyProfile()</code>. Changes are <strong>visible immediately</strong> on this page and persist.',
     footnote:
       'No matching profile? <button type="button" class="link-btn" data-action="open">Pick every feature individually →</button>',
-    visionLabel: 'Low vision',
-    visionHint: 'Larger text · High contrast · Highlight links',
-    motorLabel: 'Motor',
-    motorHint: 'Big cursor · Animations paused · Thick focus',
-    cognitiveLabel: 'Cognitive',
-    cognitiveHint: 'Readable font · Line spacing · Reading guide',
-    seizureLabel: 'Reduce motion',
-    seizureHint: 'Animations paused · Grayscale',
-    adhdLabel: 'ADHD',
-    adhdHint: 'Reading mask · Animations paused · Focus ring',
+    seeLabel: 'Easier to see',
+    seeHint: 'Larger text · High contrast · Highlight links',
+    operateLabel: 'Easier to operate',
+    operateHint: 'Big cursor · Animations paused · Thick focus',
+    readLabel: 'Easier to read',
+    readHint: 'Readable font · Line spacing · Reading guide',
+    motionLabel: 'Reduce motion',
+    motionHint: 'Animations paused · Grayscale',
+    distractLabel: 'Fewer distractions',
+    distractHint: 'Reading mask · Animations paused · Focus ring',
   },
 
   trial: {
@@ -120,8 +120,8 @@ export const en = {
     resetKicker: 'Back to zero',
     resetTitle: 'Clear preferences',
     resetBody:
-      'Clears the <code>localStorage</code> key and reloads the page. The widget returns to its <em>never-configured</em> state.',
-    resetBtn: 'Reset & reload',
+      'Calls <code>AccessibilityWidget.reset()</code>: clears the <code>localStorage</code> key and returns the page to its <em>never-configured</em> state in place, without a reload.',
+    resetBtn: 'Reset all settings',
   },
 
   sample: {
@@ -143,10 +143,10 @@ export const en = {
     cdnKicker: 'Recommended',
     cdnTitle: 'CDN — one line',
     cdnBody:
-      'The <code>v1</code> alias always serves the latest release in that major. Auto-detects language, renders the FAB bottom-right, persists preferences.',
+      'The <code>v2</code> alias always serves the latest 2.x release; <code>v1</code> stays on the last 1.x release. Auto-detects language, renders the FAB bottom-right, persists preferences.',
     prodTitle: 'Production: pin a version + SRI',
     prodBody:
-      'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with the current version and loader hash from <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"><code>…/v1/integrity.json</code></a>.',
+      'Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with Subresource Integrity. Replace <code>2.x.y</code> and <code>sha384-…</code> with the current version and loader hash from <a href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json" rel="noopener"><code>…/v2/integrity.json</code></a>.',
     npmKicker: 'Bundlers',
     npmTitle: 'npm',
     npmBody:
@@ -176,7 +176,7 @@ export const en = {
     colPurpose: 'Purpose',
     mOpen: 'Open the panel (loads the core on demand)',
     mClose: 'Close the panel',
-    mReset: 'Clear all preferences + reload the page',
+    mReset: 'Reset all settings in place, without reloading the page',
     mSet: 'Toggle a single feature',
     mApply: 'Apply a profile preset',
     mLocale: 'Switch language at runtime (persistent, panel re-renders live)',
@@ -202,7 +202,7 @@ export const en = {
     cleared: 'Log cleared. New events appear here.',
     empty: 'No events yet. Click in the API explorer or in the panel.',
     refLead:
-      'Subscribe with <code>AccessibilityWidget.on(name, cb)</code> — it returns an unsubscribe function.',
+      'Subscribe with <code>AccessibilityWidget.on(name, cb)</code> — it returns an unsubscribe function. A change fires the same events from the panel and the API; <code>source</code> says which: <code>panel</code>, <code>api</code> or <code>loader</code>.',
   },
 
   state: {
@@ -232,11 +232,11 @@ export const en = {
     q2: 'Does it change my HTML or ARIA?',
     a2: 'No. The widget never rewrites your DOM or your ARIA attributes. Every preference is applied through its own isolated layer — data attributes on the root element and a scoped stylesheet — so it cannot break an already-accessible page or interfere with assistive technology.',
     q3: 'How big is it really?',
-    a3: 'The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~18 KB core is fetched on demand, only once a visitor actually opens the panel. Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
+    a3: 'The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all that ships on first paint. The ~24 KB core is fetched on demand, only once a visitor actually opens the panel. Size budgets for both are enforced automatically at build time, so they cannot grow unnoticed.',
     q4: 'Is there any tracking or cookies?',
     a4: 'No tracking, no analytics, no cookies, no fingerprinting — and the widget itself sends nothing anywhere: preferences are stored only in localStorage on the visitor’s device. One caveat: with the CDN embed, the visitor’s browser loads the widget files from widgets.professional-hosting.com (served via Cloudflare), which — like any web request — transmits the IP address. Self-hosting the files avoids that. Read-aloud uses a voice on the device; only if it has none for the page’s language does it use a network voice, which can send the text to the browser or OS vendor.',
     q5: 'Is it GDPR-compliant? Do I need a consent banner?',
-    a5: 'The widget sets no cookies and stores only the settings a visitor actively chooses, locally in localStorage. In our assessment that is strictly necessary for the function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally needs no consent banner. Mention it in your privacy policy, including the CDN request (IP address) — or self-host. Never forward widget events such as profile IDs (“blind”, “seizureSafe”) to analytics: they can reveal health data (Art. 9 GDPR). Details and a model text: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.',
+    a5: 'The widget sets no cookies and stores only the settings a visitor actively chooses, locally in localStorage. In our assessment that is strictly necessary for the function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally needs no consent banner. Mention it in your privacy policy, including the CDN request (IP address) — or self-host. Never forward widget events such as profile IDs to analytics: they can reveal health data (Art. 9 GDPR). Details and a model text: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md" rel="noopener">privacy guide</a>.',
     q6: 'What does it cost and how is it licensed?',
     a6: 'It is free to use: anyone may embed the widget on any website at no cost. It is dual-licensed. As long as you just embed it — or publish any changes you make to the code — the AGPL-3.0-only applies (copyleft: modifications must be released under the same license). Only if you want to build the widget or modified code into your own closed-source or proprietary product without disclosing the source do you need a commercial license. Contact BAUER GROUP for commercial terms and support.',
   },
@@ -328,18 +328,17 @@ export const en = {
     },
     f: {
       corePath: { l: 'Core path', d: 'URL of the on-demand core bundle.' },
-      cssPath: { l: 'CSS path', d: 'URL of the widget stylesheet.' },
       coreIntegrity: {
         l: 'Core SRI hash',
         d: 'Subresource-Integrity hash for the core bundle (sha384-…).',
       },
-      cssIntegrity: {
-        l: 'CSS SRI hash',
-        d: 'Subresource-Integrity hash for the stylesheet.',
-      },
       locale: {
         l: 'Widget locale',
-        d: 'Panel language. “auto” detects from the page/browser.',
+        d: 'Panel language. “auto” detects from the page/browser, else uses the fallback locale.',
+      },
+      fallbackLocale: {
+        l: 'Fallback locale',
+        d: 'Language when neither the page nor the browser language is supported. Default en; de keeps the fallback of 1.x.',
       },
       position: { l: 'FAB position', d: 'Anchor corner of the button.' },
       offset: { l: 'Offset x / y (px)', d: 'Distance from the anchor corner.' },

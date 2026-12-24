@@ -16,7 +16,7 @@ function edges(host: Host): { panel: DOMRect; fab: DOMRect } {
 describe('panel anchored to the FAB (PLAT-13)', () => {
   it('opens next to a moved FAB, toward the middle of the viewport', async () => {
     const host = await mountWidget();
-    host.win.AccessibilityWidget!.setPosition({ x: 600, y: 100 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 600, y: 100 });
     const panel = await host.openPanel();
     expect(panel.classList.contains('aw-anchored')).toBe(true);
     // Nearest corner top left: below the FAB, from its left edge rightwards.
@@ -34,7 +34,7 @@ describe('panel anchored to the FAB (PLAT-13)', () => {
     expect(p.right).toBeCloseTo(fab.right, 0);
 
     // Moved close to the top: no room above any more, so below it.
-    host.win.AccessibilityWidget!.setPosition({ x: 1100, y: 40 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 1100, y: 40 });
     await expect.poll(() => Math.round(edges(host).panel.top)).toBe(40 + 48 + 12);
     ({ panel: p, fab } = edges(host));
     expect(p.right).toBeCloseTo(fab.right, 0);
@@ -43,7 +43,7 @@ describe('panel anchored to the FAB (PLAT-13)', () => {
 
   it('opens on the moved FAB side on a right-to-left page', async () => {
     const host = await mountWidget({ lang: 'ar', dir: 'rtl', config: { locale: 'ar' } });
-    host.win.AccessibilityWidget!.setPosition({ x: 100, y: 600 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 100, y: 600 });
     const panel = await host.openPanel();
     expect(panel.dir).toBe('rtl');
     // Nearest corner bottom left: above the FAB, from its left edge rightwards.
@@ -72,7 +72,7 @@ describe('panel anchored to the FAB (PLAT-13)', () => {
     expect(p.left).toBeCloseTo(before.left - 20, 0);
     expect(p.top).toBeCloseTo(before.top, 0);
 
-    host.win.AccessibilityWidget!.setPosition({ x: 100, y: 100 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 100, y: 100 });
     p = edges(host).panel;
     expect(p.left).toBeCloseTo(before.left - 20, 0);
     expect(p.top).toBeCloseTo(before.top, 0);
@@ -81,7 +81,7 @@ describe('panel anchored to the FAB (PLAT-13)', () => {
   it('goes to the corner nearest the FAB without anchor positioning', async () => {
     const host = await mountWidget();
     Object.defineProperty(host.win.CSS, 'supports', { value: () => false });
-    host.win.AccessibilityWidget!.setPosition({ x: 600, y: 100 });
+    await host.win.AccessibilityWidget!.setPosition({ x: 600, y: 100 });
     const panel = await host.openPanel();
     expect(panel.classList.contains('aw-anchored')).toBe(false);
     // The top-left corner: 20 px offset, below where the FAB would sit there.

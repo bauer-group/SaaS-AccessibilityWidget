@@ -23,19 +23,19 @@ describe('loader + core in a real browser', () => {
   it('moves focus into the panel on open', async () => {
     const host = await mountWidget();
     const panel = await host.openPanel();
-    expect(panel.contains(host.doc.activeElement)).toBe(true);
-    expect(host.doc.activeElement?.getAttribute('data-aw-action')).toBe('close');
+    expect(panel.contains(host.active())).toBe(true);
+    expect(host.active()?.getAttribute('data-aw-action')).toBe('close');
   });
 
   // PLAT-06: non-modal, no focus trap; the panel follows the FAB.
   it('follows the FAB in the focus order', async () => {
     const host = await mountWidget();
     await host.openPanel();
-    const close = host.doc.activeElement;
+    const close = host.active();
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
   });
 
   it('Escape closes the panel and returns focus to the FAB', async () => {
@@ -43,14 +43,14 @@ describe('loader + core in a real browser', () => {
     await host.openPanel();
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => host.panel()).toBeNull();
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     expect(host.fab.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('announces a toggled feature in the live region', async () => {
     const host = await mountWidget();
     await host.openPanel();
-    await host.ui.getByRole('switch', { name: 'Grayscale' }).click();
+    await host.input.getByRole('switch', { name: 'Grayscale' }).click();
     await expect.poll(() => host.liveText()).toBe('Grayscale');
     expect(host.doc.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
   });

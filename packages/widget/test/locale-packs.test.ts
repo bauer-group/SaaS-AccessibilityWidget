@@ -7,14 +7,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadLocale } from '../src/i18n/load.js';
 import { translations } from '../src/i18n/index.js';
 import { ALL_TRANSLATIONS } from '../src/i18n/all.js';
-import { openPanel, type PanelHandle } from '../src/panel/panel.js';
-import { resolveConfig } from '../src/config.js';
 import { loadState } from '../src/state.js';
-import { createDefaultState } from '../src/shared/state.js';
 import { onWidgetEvent, type WidgetEventMap } from '../src/util/events.js';
 import type { Locale } from '../src/types/index.js';
 
 import '../src/core.js';
+import { makeUi, widgetUi } from './ui.js';
+
+/** The widget's shadow root (PLAT-04), else the document: where its UI is looked for. */
+const ui = (): Document | ShadowRoot => widgetUi() ?? document;
 
 const STORAGE = 'aw-packs-test';
 const DEFAULT_BASE = 'http://localhost/accessibility-widget/i18n/';
@@ -56,6 +57,8 @@ function errors(): WidgetEventMap['error'][] {
 
 beforeEach(() => {
   document.body.replaceChildren();
+  // A fresh shadow root for the widget, handed over as the loader does (PLAT-04).
+  window.AccessibilityWidgetCore!.mount(makeUi());
   localStorage.clear();
   window.AccessibilityWidgetConfig = { storageKey: STORAGE };
   // A fresh memory: de and en only.
@@ -134,7 +137,9 @@ describe('loadLocale', () => {
       net.fail();
       expect(await loaded).toBe(ALL_TRANSLATIONS.en);
       expect(translations.pl).toBe(ALL_TRANSLATIONS.en);
-      expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}pl.json` }]);
+      expect(seen).toEqual([
+        { phase: 'locale-load', url: `${DEFAULT_BASE}pl.json`, source: 'loader' },
+      ]);
       // Reported once: no second request, no second event.
       expect(await loadLocale('pl')).toBe(ALL_TRANSLATIONS.en);
       expect(net.fetch).toHaveBeenCalledTimes(1);
@@ -146,7 +151,9 @@ describe('loadLocale', () => {
       const loaded = loadLocale('tr');
       net.respond('Not found', 404);
       expect(await loaded).toBe(ALL_TRANSLATIONS.en);
-      expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}tr.json` }]);
+      expect(seen).toEqual([
+        { phase: 'locale-load', url: `${DEFAULT_BASE}tr.json`, source: 'loader' },
+      ]);
     });
 
     it('on a body that is no JSON, or no pack', async () => {
@@ -170,7 +177,7 @@ describe('loadLocale', () => {
       const net = stubFetch();
       expect(await loadLocale('ro')).toBe(ALL_TRANSLATIONS.en);
       expect(net.fetch).not.toHaveBeenCalled();
-      expect(seen).toEqual([{ phase: 'locale-load', url: '' }]);
+      expect(seen).toEqual([{ phase: 'locale-load', url: '', source: 'loader' }]);
     });
 
     it('when the request hangs for 10 s', async () => {
@@ -191,7 +198,9 @@ describe('loadLocale', () => {
         expect(seen).toEqual([]);
         await vi.advanceTimersByTimeAsync(1);
         expect(await loaded).toBe(ALL_TRANSLATIONS.en);
-        expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}hu.json` }]);
+        expect(seen).toEqual([
+          { phase: 'locale-load', url: `${DEFAULT_BASE}hu.json`, source: 'loader' },
+        ]);
       } finally {
         vi.useRealTimers();
       }
@@ -257,19 +266,25 @@ describe('the core script URL (SEC-02)', () => {
 });
 
 describe('the panel while a pack loads', () => {
-  const config = resolveConfig({ storageKey: STORAGE }, 'en-US');
-  let panel: PanelHandle | null = null;
-  const open = (locale: Locale): PanelHandle =>
-    (panel = openPanel({
-      config,
-      locale,
-      state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
-    }));
-  const title = (): string | null | undefined =>
-    document.querySelector('#aw-panel-title')?.textContent;
-  const live = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
+  const core = (): NonNullable<Window['AccessibilityWidgetCore']> =>
+    window.AccessibilityWidgetCore!;
+  interface Panel {
+    root: HTMLElement;
+    setLocale(locale: Locale): void;
+    destroy(): void;
+  }
+  let panel: Panel | null = null;
+  /** Open the panel through the core in `locale`, as the loader does. */
+  const open = (locale: Locale): Panel => {
+    core().open({ locale });
+    return (panel = {
+      root: ui().getElementById('aw-panel')!,
+      setLocale: (next) => void core().setLocale(next),
+      destroy: () => core().close(),
+    });
+  };
+  const title = (): string | null | undefined => ui().querySelector('#aw-panel-title')?.textContent;
+  const live = (): string | null | undefined => ui().querySelector('.aw-live')?.textContent;
   const busy = (root: HTMLElement): boolean =>
     !!root.querySelector('.aw-live ~ div[aria-busy="true"]');
   const seen = errors();
@@ -329,7 +344,9 @@ describe('the panel while a pack loads', () => {
     expect(root.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('he');
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(live()).toBe('English');
-    expect(seen).toEqual([{ phase: 'locale-load', url: `${DEFAULT_BASE}he.json` }]);
+    expect(seen).toEqual([
+      { phase: 'locale-load', url: `${DEFAULT_BASE}he.json`, source: 'loader' },
+    ]);
   });
 
   it('shows the last choice when an earlier pack arrives late', async () => {
@@ -342,6 +359,158 @@ describe('the panel while a pack loads', () => {
     net.respond(pack('vi'));
     await settle();
     expect([handle.root.lang, title()]).toEqual(['de', 'Barrierefreiheit']);
+  });
+
+  it('confirms a reset to a language whose pack an earlier request still waits for', async () => {
+    // Configured French: the panel waits for the fr pack, German is chosen
+    // meanwhile, and a reset returns to French while the same pack loads.
+    // Both requests applied it, and the second said "Français" over the
+    // confirmation the first had just queued (WCAG 4.1.3).
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const handle = open('fr');
+    handle.setLocale('de');
+    expect(handle.root.lang).toBe('de');
+    core().reset();
+    expect(net.fetch).toHaveBeenCalledTimes(1);
+
+    net.respond(pack('fr'));
+    await settle();
+    expect([handle.root.lang, title()]).toEqual(['fr', 'Accessibilité']);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
+  it('says a status at once while a pack loads, and no older reset after it', async () => {
+    // A visitor's German, French configured: the reset loads the fr pack
+    // and holds its confirmation. A switch turned on meanwhile is said at
+    // once, in German, and the pack then names its language; it said the
+    // stale "Réglages réinitialisés." last, as if the switch were undone.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
+    const net = stubFetch();
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    expect(root.lang).toBe('de');
+    core().reset();
+    root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    expect(root.querySelector('[data-feature="grayscale"]')?.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Français');
+  });
+
+  it('says every stepper press at once while a pack loads', async () => {
+    // A stepper's buttons change nothing a screen reader reads again: held
+    // until the pack came, up to 10 s on a hanging network, a press went
+    // unheard and only the last one was said.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const { root } = open('fr');
+    const plus = root.querySelector<HTMLElement>('[data-feature="fontSize"] [data-v="1"]')!;
+    plus.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const first = live();
+    expect(first).toMatch(/^Font size/);
+    plus.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toMatch(/^Font size/);
+    expect(live()).not.toBe(first);
+
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Français');
+  });
+
+  it('writes a status the pack overtakes in its strings, under no language name', async () => {
+    // A pack arriving within announce()'s delay switched the panel's lang
+    // under a status still put in the old language's words; or it said
+    // the language's name over the status (ARCH-04).
+    const net = stubFetch();
+    const handle = open('de');
+    handle.setLocale('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('Wird geladen …');
+    handle.root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    net.respond(pack('fr'));
+    await settle();
+    expect(handle.root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.features.grayscale);
+  });
+
+  it('confirms a reset that follows a status within the delay, not the status', async () => {
+    // The status waited in announce()'s delay, and the reset, back to a
+    // language in memory, applied at once: its confirmation was dropped
+    // and the status, which the reset had undone, was written instead.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'de' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'en' }));
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    expect(root.lang).toBe('en');
+    root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    core().reset();
+    expect(root.lang).toBe('de');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.de.resetDone);
+  });
+
+  it('confirms a reset made while the pack of the language it keeps still loads', async () => {
+    // French configured and shown, its pack still loading: the reset keeps
+    // the language, and the pack, arriving within announce()'s delay, said
+    // "Français" over its confirmation.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    const net = stubFetch();
+    const { root } = open('fr');
+    core().reset();
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
+  it('keeps a held reset message when the host sets the configured language meanwhile', async () => {
+    // An update without a message, here setLocale() of the language the
+    // panel already loads, dropped the reset's confirmation for the
+    // language's name.
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, locale: 'fr' };
+    localStorage.setItem(STORAGE, JSON.stringify({ locale: 'de' }));
+    const net = stubFetch();
+    core().open({});
+    const root = ui().getElementById('aw-panel')!;
+    core().reset();
+    void core().setLocale('fr');
+    net.respond(pack('fr'));
+    await settle();
+    expect(root.lang).toBe('fr');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.fr.resetDone);
+  });
+
+  it('says English when the pack fails after a status was said', async () => {
+    // A status said while the pack loaded silenced its arrival, also the
+    // fall back to English after a failed load.
+    const net = stubFetch();
+    const handle = open('de');
+    handle.setLocale('fr');
+    handle.root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+    net.fail();
+    await settle();
+    expect(handle.root.lang).toBe('en');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(live()).toBe('English');
   });
 
   it('renders nothing after it was closed', async () => {
@@ -364,7 +533,7 @@ describe('core.setLocale', () => {
     net.respond(pack('zh'));
     await settle();
     window.AccessibilityWidgetCore!.open({});
-    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('zh');
+    expect(ui().getElementById('aw-panel')?.getAttribute('lang')).toBe('zh');
   });
 
   it('lets the open panel load it', async () => {
@@ -374,6 +543,6 @@ describe('core.setLocale', () => {
     expect(net.fetch).toHaveBeenCalledTimes(1);
     net.respond(pack('bn'));
     await settle();
-    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('bn');
+    expect(ui().getElementById('aw-panel')?.getAttribute('lang')).toBe('bn');
   });
 });

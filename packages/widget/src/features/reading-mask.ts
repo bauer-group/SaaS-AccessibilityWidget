@@ -1,3 +1,5 @@
+import { ui } from '../ui.js';
+
 let maskEl: HTMLDivElement | null = null;
 let controller: AbortController | null = null;
 let rafId: number | null = null;
@@ -7,7 +9,9 @@ export function readingMaskApply(on: boolean): void {
     maskEl = document.createElement('div');
     maskEl.className = 'aw-reading-mask';
     maskEl.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(maskEl);
+    // In the widget's shadow root (PLAT-04), styled by the widget CSS: at
+    // once when the loader has handed it over, else from readingMaskMount() on.
+    ui()?.appendChild(maskEl);
 
     controller = new AbortController();
     const { signal } = controller;
@@ -36,7 +40,11 @@ export function readingMaskApply(on: boolean): void {
   }
 }
 
-/** Put the mask back into <body> after the host replaced or emptied it (PLAT-11). */
+/**
+ * Put the mask into the widget's shadow root once the loader has handed
+ * it over (PLAT-04). The root leaves and returns with its host when the
+ * page replaces <body> (PLAT-11).
+ */
 export function readingMaskMount(): void {
-  if (maskEl && !maskEl.isConnected) document.body.appendChild(maskEl);
+  if (maskEl && !maskEl.parentNode) ui()?.appendChild(maskEl);
 }

@@ -12,7 +12,7 @@ This repository builds and delivers:
 
 | Component                    | What it is                                                                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Widget package               | `@bauer-group/accessibility-widget` on npm: loader, core and stylesheet ([`packages/widget`](./packages/widget))                                             |
+| Widget package               | `@bauer-group/accessibility-widget` on npm: loader and core, which carries the widget CSS ([`packages/widget`](./packages/widget))                           |
 | CDN delivery                 | `https://widgets.professional-hosting.com/accessibility-widget/` — the same files, plus `integrity.json`, built and uploaded by this repo's release workflow |
 | Demo and documentation site  | `https://accessibility.widget.professional-hosting.com` ([`apps/demo`](./apps/demo)), static pages                                                           |
 | Build, release, deploy tools | The GitHub Actions workflows and the scripts under [`scripts/`](./scripts) that publish to npm and the CDN                                                   |
@@ -21,7 +21,12 @@ Not in scope here: the framework, CMS and shop integrations (report to [their re
 
 ## Supported versions
 
-The latest minor version of the `1.x` line receives security fixes. Older versions stay available on npm and on their immutable CDN paths, unchanged; upgrade to get a fix.
+| Version | Status                                                          |
+| ------- | --------------------------------------------------------------- |
+| 2.x     | Supported: the latest 2.x release receives security fixes.      |
+| 1.x     | No new features; security fixes at the maintainers' discretion. |
+
+Older versions stay available on npm and on their immutable CDN paths, unchanged; upgrade to the latest 2.x release to get a fix ([migration guide](./docs/migration.md#upgrading-from-1x-to-20)).
 
 ## Reporting a vulnerability
 
@@ -39,7 +44,7 @@ We answer within 5 business days. We disclose publicly after the fix is released
 - No network requests beyond loading its own files (CDN or self-hosted), no tracking, no cookies; settings stay in `localStorage` — see [docs/privacy.md](./docs/privacy.md).
 - No configuration value becomes markup: `statementUrl` accepts only absolute `http(s)` / `mailto:` URLs and relative paths (checked again where the link is rendered), `disclaimer` is plain text, and the panel is built with DOM APIs, never `innerHTML`.
 - Works under a strict Content Security Policy without `'unsafe-inline'` or `'unsafe-eval'`, and under Trusted Types with a policy that allows exactly the core URL — see [docs/csp.md](./docs/csp.md).
-- From the official CDN's versioned paths, the loader loads core and stylesheet with the SRI digests of its own build.
+- From the official CDN's versioned paths, the loader loads the core with the SRI digest of its own build.
 - No secrets in the repository: `.env` is git-ignored, `.env.example` documents the variables; npm publishing uses OIDC trusted publishing, no npm token.
 
 ## Verifying releases
@@ -54,7 +59,7 @@ npm audit signatures
 npm view @bauer-group/accessibility-widget@1.5.2 dist.attestations
 ```
 
-**CDN files.** Each release is uploaded to an immutable directory, `…/accessibility-widget/<version>/`. The release deploy writes it once and refuses to overwrite it with a different build; it is served with `Cache-Control: public, max-age=31536000, immutable`. The floating `…/accessibility-widget/v1/` path always serves the latest `1.x` release. For production, pin a version and its SRI digests ([docs/usage.md](./docs/usage.md), [docs/versioning.md](./docs/versioning.md)). The digests are published as `integrity.json` in the version directory and in the npm package (`dist/integrity.json`); both list the same values. To check a file yourself:
+**CDN files.** Each release is uploaded to an immutable directory, `…/accessibility-widget/<version>/`. The release deploy writes it once and refuses to overwrite it with a different build; it is served with `Cache-Control: public, max-age=31536000, immutable`. The floating `…/accessibility-widget/v2/` path always serves the latest `2.x` release, and `…/accessibility-widget/v1/` the latest `1.x` release. For production, pin a version and its SRI digests ([docs/usage.md](./docs/usage.md), [docs/versioning.md](./docs/versioning.md)). The digests are published as `integrity.json` in the version directory and in the npm package (`dist/integrity.json`); both list the same values. To check a file yourself:
 
 ```bash
 V=1.5.2
@@ -79,7 +84,7 @@ Dieses Repository baut und liefert:
 
 | Komponente                        | Was es ist                                                                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Widget-Paket                      | `@bauer-group/accessibility-widget` auf npm: Loader, Core und Stylesheet ([`packages/widget`](./packages/widget))                                       |
+| Widget-Paket                      | `@bauer-group/accessibility-widget` auf npm: Loader und Core, der das Widget-CSS mitbringt ([`packages/widget`](./packages/widget))                     |
 | CDN-Auslieferung                  | `https://widgets.professional-hosting.com/accessibility-widget/` — dieselben Dateien plus `integrity.json`, gebaut und hochgeladen vom Release-Workflow |
 | Demo- und Dokumentationsseite     | `https://accessibility.widget.professional-hosting.com` ([`apps/demo`](./apps/demo)), statische Seiten                                                  |
 | Build-, Release- und Deploy-Tools | Die GitHub-Actions-Workflows und die Skripte unter [`scripts/`](./scripts), die nach npm und aufs CDN veröffentlichen                                   |
@@ -88,7 +93,12 @@ Nicht hier: die Framework-, CMS- und Shop-Integrationen (Meldung an [deren Repos
 
 ### Unterstützte Versionen
 
-Die jeweils letzte Minor-Version der `1.x`-Linie erhält Security-Fixes. Ältere Versionen bleiben auf npm und unter ihren unveränderlichen CDN-Pfaden unverändert verfügbar; für einen Fix bitte aktualisieren.
+| Version | Status                                                                  |
+| ------- | ----------------------------------------------------------------------- |
+| 2.x     | Unterstützt: Das jeweils neueste Release von 2.x erhält Security-Fixes. |
+| 1.x     | Keine neuen Features; Security-Fixes nach Ermessen der Maintainer.      |
+
+Ältere Versionen bleiben auf npm und unter ihren unveränderlichen CDN-Pfaden unverändert verfügbar; für einen Fix bitte auf das neueste Release von 2.x aktualisieren ([Migrationsleitfaden](./docs/migration.md#update-von-1x-auf-20)).
 
 ### Sicherheitslücke melden
 
@@ -106,7 +116,7 @@ Antwort innerhalb von 5 Werktagen. Öffentliche Offenlegung nach Veröffentlichu
 - Keine Netzanfragen außer zum Laden der eigenen Dateien (CDN oder Self-Hosting), kein Tracking, keine Cookies; Einstellungen bleiben im `localStorage` — siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
 - Kein Konfigurationswert wird zu Markup: `statementUrl` akzeptiert nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade (beim Rendern des Links erneut geprüft), `disclaimer` ist reiner Text, und das Panel entsteht über DOM-APIs, nie über `innerHTML`.
 - Läuft unter einer strikten Content Security Policy ohne `'unsafe-inline'` oder `'unsafe-eval'` und unter Trusted Types mit einer Policy, die genau die Core-URL erlaubt — siehe [docs/csp.md](./docs/csp.md).
-- Von den versionierten Pfaden des offiziellen CDN lädt der Loader Core und Stylesheet mit den SRI-Digests seines eigenen Builds.
+- Von den versionierten Pfaden des offiziellen CDN lädt der Loader den Core mit dem SRI-Digest seines eigenen Builds.
 - Keine Secrets im Repository: `.env` ist git-ignoriert, `.env.example` dokumentiert die Variablen; npm-Publishing nutzt OIDC Trusted Publishing, kein npm-Token.
 
 ### Releases verifizieren
@@ -121,7 +131,7 @@ npm audit signatures
 npm view @bauer-group/accessibility-widget@1.5.2 dist.attestations
 ```
 
-**CDN-Dateien.** Jedes Release landet in einem unveränderlichen Verzeichnis, `…/accessibility-widget/<version>/`. Der Release-Deploy schreibt es einmal und verweigert das Überschreiben mit einem anderen Build; ausgeliefert wird es mit `Cache-Control: public, max-age=31536000, immutable`. Der floating Pfad `…/accessibility-widget/v1/` liefert immer das neueste `1.x`-Release. Für den Produktivbetrieb eine Version und ihre SRI-Digests pinnen ([docs/usage.md](./docs/usage.md#-deutsch), [docs/versioning.md](./docs/versioning.md#-deutsch)). Die Digests stehen als `integrity.json` im Versionsverzeichnis und im npm-Paket (`dist/integrity.json`); beide nennen dieselben Werte. Eine Datei selbst prüfen:
+**CDN-Dateien.** Jedes Release landet in einem unveränderlichen Verzeichnis, `…/accessibility-widget/<version>/`. Der Release-Deploy schreibt es einmal und verweigert das Überschreiben mit einem anderen Build; ausgeliefert wird es mit `Cache-Control: public, max-age=31536000, immutable`. Der floating Pfad `…/accessibility-widget/v2/` liefert immer das neueste `2.x`-Release, `…/accessibility-widget/v1/` das neueste `1.x`-Release. Für den Produktivbetrieb eine Version und ihre SRI-Digests pinnen ([docs/usage.md](./docs/usage.md#-deutsch), [docs/versioning.md](./docs/versioning.md#-deutsch)). Die Digests stehen als `integrity.json` im Versionsverzeichnis und im npm-Paket (`dist/integrity.json`); beide nennen dieselben Werte. Eine Datei selbst prüfen:
 
 ```bash
 V=1.5.2

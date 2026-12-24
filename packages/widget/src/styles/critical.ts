@@ -1,16 +1,21 @@
 /**
- * Critical CSS inlined by the loader, its host rules also by the prepaint
- * script. Kept minimal: it ships in both.
- * Every host rule is keyed on a `data-aw-*` attribute on <html> that
- * applyHostEffects() (shared/host-effects.ts) sets only while its effect is
- * active — with all features off no rule matches the host page.
+ * Critical CSS of the loader, its host rules also of the prepaint script.
+ * Kept minimal: it ships in both.
+ *
+ * HOST_CSS goes into the document. Every rule is keyed on a `data-aw-*`
+ * attribute on <html> that applyHostEffects() (shared/host-effects.ts)
+ * sets only while its effect is active — with all features off no rule
+ * matches the host page. FAB_CSS goes into the widget's shadow root
+ * (PLAT-04), where FAB, panel and reading aids live: no selector of the
+ * page or of HOST_CSS reaches them, so these rules need no exclusions for
+ * the widget's own UI.
  *
  * STATIC (SEC-02): no runtime value is interpolated, so one string serves
  * every site and a strict Content Security Policy can allow it by hash
- * (scripts/build.ts publishes its sha256 in dist/integrity.json). The
- * configurable values reach it as custom properties the loader sets via
- * CSSOM on <html>, which CSP does not restrict; the defaults live here as
- * var() fallbacks:
+ * (scripts/build.ts publishes the sha256 of each in dist/integrity.json).
+ * The configurable values reach it as custom properties the loader sets via
+ * CSSOM on <html>, which CSP does not restrict, and which the shadow root
+ * inherits; the defaults live here as var() fallbacks:
  *
  *   --aw-primary  primaryColor (FAB background)
  *   --aw-z        zIndex (FAB)
@@ -27,26 +32,15 @@
  * fallback of a var(), fetched it. Nothing becomes CSS text: setProperty()
  * also rejects a break-out such as `red}body{display:none`.
  */
-/** Everything the widget appends to <body>: FAB, panel, reading aids. */
-const WIDGET_UI = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
 
-/** Anything inside the widget's UI. */
-const IN_UI = `:is(${WIDGET_UI}) *`;
-
-/**
- * Host text containers for the spacing rules. Specificity 0 (`:where`), and
- * never the text of the widget panel.
- */
-const TEXT =
-  ':where(:is(p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a):not([data-aw-panel] *))';
+/** Host text containers for the spacing rules. Specificity 0 (`:where`). */
+const TEXT = ':where(p,li,dd,dt,td,th,blockquote,figcaption,label,h1,h2,h3,h4,h5,h6,span,a)';
 
 /**
  * Blocks of running text for the alignment rule: paragraphs, list items,
- * headings, quotes and captions, not table cells. Specificity 0, and never
- * the text of the widget panel.
+ * headings, quotes and captions, not table cells. Specificity 0.
  */
-const PROSE =
-  ':where(:is(p,li,dd,dt,blockquote,figcaption,caption,h1,h2,h3,h4,h5,h6):not([data-aw-panel] *))';
+const PROSE = ':where(p,li,dd,dt,blockquote,figcaption,caption,h1,h2,h3,h4,h5,h6)';
 
 /** Elements that get the readable font: text and form controls, minus icons and code. */
 const READABLE =
@@ -66,12 +60,13 @@ export const HOST_CSS: string =
   // page once — nested markup cannot compound it, host classes keep their
   // relative sizes and the text reflows like browser zoom. The widget's own
   // UI counter-zooms so it stays at 100 % and its pointer / position math
-  // keeps working in plain viewport pixels. With textSizeMode 'rem' the
+  // keeps working in plain viewport pixels: its shadow host takes the zoom
+  // from --aw-unzoom (FAB_CSS), set only here. With textSizeMode 'rem' the
   // root font size scales instead, from the page's own (--aw-root-fs, set
   // by applyHostEffects): no zoom, so nothing placed by script is offset;
   // the widget's UI is sized in px and stays as it is.
   'html[data-aw-font-scale]:not([data-aw-font-mode=rem]) body{zoom:var(--aw-font-scale)}' +
-  `html[data-aw-font-scale]:not([data-aw-font-mode=rem]) :is(${WIDGET_UI}){zoom:calc(1/var(--aw-font-scale))}` +
+  'html[data-aw-font-scale]:not([data-aw-font-mode=rem]){--aw-unzoom:calc(1/var(--aw-font-scale))}' +
   'html[data-aw-font-mode=rem][data-aw-font-scale]{font-size:calc(var(--aw-root-fs)*var(--aw-font-scale))}' +
   // Spacing (WCAG 1.4.12): only while active, on text containers, with
   // !important like the WCAG text-spacing bookmarklet. Unitless line-height
@@ -81,7 +76,7 @@ export const HOST_CSS: string =
   // textSpacing preset (WCAG 1.4.12): word spacing 0.16 em, paragraph
   // spacing 2 em; its line height + letter spacing come via the rules above.
   `html[data-aw-text-spacing] ${TEXT}{word-spacing:.16em!important}` +
-  'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}' +
+  'html[data-aw-text-spacing] :where(p){margin-block-end:2em!important}' +
   // Align text (FEAT-14; WCAG 1.4.8 asks for text that is not justified):
   // running text starts at the start of each line, left or right with the
   // direction, whether the page justifies or centres it.
@@ -117,13 +112,13 @@ export const HOST_CSS: string =
   'html[data-aw-pause-animations],html[data-aw-pause-animations] *,html[data-aw-pause-animations] ::before,html[data-aw-pause-animations] ::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}' +
   // Hide images (FEAT-14): <img> (in <picture> too) and anything with
   // role=img, such as an <svg>, turn transparent, and CSS background images
-  // go; never in the widget's own UI. Transparent, not display:none or
+  // go. Transparent, not display:none or
   // visibility:hidden, so the layout stays put and an image keeps its text
   // alternative for screen readers. CSS cannot show the alt text in its
   // place: Chromium never draws it for a loaded image, Firefox and WebKit
   // only for an image replaced by a broken one (WebKit with an icon).
-  `html[data-aw-hide-images] :is(img,[role=img]):not(${IN_UI}){opacity:0!important}` +
-  `html[data-aw-hide-images] :not(${WIDGET_UI},${IN_UI}){background-image:none!important}` +
+  'html[data-aw-hide-images] :is(img,[role=img]){opacity:0!important}' +
+  'html[data-aw-hide-images] *{background-image:none!important}' +
   // Big cursor (V2-04): a 48 px arrow, plus a 48 px hand on links and
   // buttons and a 48 px I-beam on text fields, so the cursor still tells
   // what is clickable or editable. Embedded SVG, no extra request.
@@ -140,10 +135,26 @@ export const HOST_CSS: string =
   // Thick focus, two-coloured (WCAG technique C40, A11Y-07): a dark ring
   // inside a white halo, 17:1 to each other, so one of them reaches 3:1
   // against any colour next to it. Orange alone reached 2.87:1 on white.
-  'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}';
+  'html[data-aw-focus] *:focus,html[data-aw-focus] *:focus-visible{outline:4px solid #1a1a1a!important;outline-offset:2px!important;box-shadow:0 0 0 8px #fff!important}' +
+  // Read aloud (PLAT-09): innerText skips what is invisible, so aria-hidden
+  // content is hidden while features/tts.ts takes the text to read, without
+  // a paint in between. The widget's UI needs no rule: innerText does not
+  // enter its shadow root.
+  'html[data-aw-reading] :is([aria-hidden=true],[aria-hidden=true] *){visibility:hidden!important}';
 
-/** The FAB rules, which only the loader needs: it renders the FAB. */
+/**
+ * The FAB rules, which only the loader needs: it renders the FAB. Adopted
+ * into the widget's shadow root, so the panel's rules (widget.css, in the
+ * core) and its inset properties below share it.
+ */
 export const FAB_CSS: string =
+  // The shadow host (PLAT-04): no box, so it is no flex or grid item of the
+  // page, makes no stacking context (the FAB's zIndex stays relative to the
+  // page) and nothing can draw on it; every inherited property reset, so
+  // the page's typography, cursor or visibility does not reach the widget.
+  // !important from inside the shadow root beats any rule of the page,
+  // !important ones included. The zoom of the body is undone (HOST_CSS).
+  ':host{all:initial!important;display:contents!important;zoom:var(--aw-unzoom,1)!important}' +
   // background-color, not the shorthand (SEC-07): whatever --aw-primary
   // holds, it loads no image. `background:none` resets the other longhands
   // as the shorthand did.
@@ -165,11 +176,3 @@ export const FAB_CSS: string =
   '.aw-fab[data-aw-fab-pos="custom"]{top:var(--aw-fab-y)!important;left:var(--aw-fab-x)!important;right:auto!important;bottom:auto!important}' +
   '@media print{.aw-fab{display:var(--aw-print,none)!important}}' +
   '@media (prefers-reduced-motion:reduce){.aw-fab{transition:none}}';
-
-/**
- * The whole critical CSS, one string: the loader injects it unless the
- * prepaint script of its build already injected HOST_CSS; its sha256 is the
- * CSP hash of the <style> fallback (scripts/build.ts). A pure call, not `+`
- * (which esbuild must keep): the prepaint bundle drops it and FAB_CSS.
- */
-export const CRITICAL_CSS: string = /* @__PURE__ */ HOST_CSS.concat(FAB_CSS);

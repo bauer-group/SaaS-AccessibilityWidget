@@ -1,3 +1,5 @@
+import { ui } from '../ui.js';
+
 let guideEl: HTMLDivElement | null = null;
 let controller: AbortController | null = null;
 let rafId: number | null = null;
@@ -7,7 +9,9 @@ export function readingGuideApply(on: boolean): void {
     guideEl = document.createElement('div');
     guideEl.className = 'aw-reading-guide';
     guideEl.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(guideEl);
+    // In the widget's shadow root (PLAT-04), styled by the widget CSS: at
+    // once when the loader has handed it over, else from readingGuideMount() on.
+    ui()?.appendChild(guideEl);
 
     controller = new AbortController();
     const { signal } = controller;
@@ -36,7 +40,11 @@ export function readingGuideApply(on: boolean): void {
   }
 }
 
-/** Put the guide back into <body> after the host replaced or emptied it (PLAT-11). */
+/**
+ * Put the guide into the widget's shadow root once the loader has handed
+ * it over (PLAT-04). The root leaves and returns with its host when the
+ * page replaces <body> (PLAT-11).
+ */
 export function readingGuideMount(): void {
-  if (guideEl && !guideEl.isConnected) document.body.appendChild(guideEl);
+  if (guideEl && !guideEl.parentNode) ui()?.appendChild(guideEl);
 }

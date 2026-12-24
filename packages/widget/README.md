@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — a lazy-loading widget that complements, never replaces, the accessibility of your website.
-> Loader ~8 KB gzip · Core ~18 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> Loader ~8 KB gzip · Core ~24 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No tracking, no cookies, no DOM/ARIA overrides of the host page.
 
 > **Important:** embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
@@ -14,7 +14,7 @@
 ```html
 <!-- Latest within a major — auto patch/minor updates (no SRI pin): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -24,17 +24,19 @@ That's enough in 95 % of cases. The widget auto-detects the language, renders th
 For production, **pin an immutable version** and secure it with Subresource Integrity:
 
 ```html
-<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Placeholders: replace 2.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`); the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes.
+The `…/<version>/…` paths never change (SRI-safe to pin); the `…/v<major>/…` alias always serves the latest release in that major. Per-release SRI hashes live at `…/<version>/integrity.json` (and in `dist/integrity.txt` / `dist/integrity.json`); the floating [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) always names the current version and its hashes.
+
+`…/v2/…` and npm `^2` follow the current major, 2.x; `…/v1/…` stays on the last 1.x release. Upgrading from 1.x: [docs/migration.md](../../docs/migration.md#upgrading-from-1x-to-20).
 
 The deferred loader applies a returning visitor's stored settings once the page is parsed. To apply them before first paint, add the optional prepaint script synchronously in `<head>`; it blocks rendering, so weigh it first: [docs/usage.md](../../docs/usage.md#3-settings-before-first-paint-optional-prepaint-script).
 
@@ -64,19 +66,22 @@ All fields are **optional**. TypeScript type definitions ship with `@bauer-group
 | Field           | Type             | Default                     | Purpose                                                      |
 | --------------- | ---------------- | --------------------------- | ------------------------------------------------------------ |
 | `corePath`      | `string`         | next to the loader¹         | URL of the on-demand core bundle                             |
-| `cssPath`       | `string`         | next to the loader¹         | URL of the widget CSS                                        |
+| `cssPath`       | `string`         | —                           | Deprecated, ignored since 2.0: the CSS is in the core        |
 | `coreIntegrity` | `string \| null` | hash of the loader's build² | SRI hash for the core (`sha384-…`, see `dist/integrity.txt`) |
-| `cssIntegrity`  | `string \| null` | hash of the loader's build² | SRI hash for the CSS                                         |
+| `cssIntegrity`  | `string \| null` | —                           | Deprecated, ignored since 2.0, like `cssPath`                |
 
-¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of the loader's release). A loader bundled into an app bundle or inlined cannot see its URL and falls back to `/accessibility-widget/…`. **Upgrading from ≤ 1.5.0:** those loaders always used `/accessibility-widget/…` on the page's origin — if your loader sits in a different folder than core/CSS, set `corePath` / `cssPath`. See [docs/usage.md](../../docs/usage.md).
+¹ `accessibility-widget-core.min.js` in the loader script's own directory (from the CDN's floating `…/v<major>/…`: the immutable `…/<version>/…` directory of the loader's release). A loader bundled into an app bundle or inlined cannot see its URL and falls back to `/accessibility-widget/…`. **Upgrading from ≤ 1.5.0:** those loaders always used `/accessibility-widget/…` on the page's origin — if your loader sits in a different folder than the core, set `corePath`. See [docs/usage.md](../../docs/usage.md).
 
-² Only for the default URLs from ¹ when the loader runs from the official CDN (immutable version directories); otherwise `null`. Never applied to an explicit `corePath` / `cssPath`.
+² Only for the default URL from ¹ when the loader runs from the official CDN (immutable version directories); otherwise `null`. Never applied to an explicit `corePath`.
+
+The core carries the widget CSS and adopts it into the widget's shadow root (2.0), so no stylesheet loads; with `debug: true` the core warns while `cssPath` or `cssIntegrity` is set.
 
 ### Localization
 
-| Field    | Type               | Default  | Purpose                                                                                                  |
-| -------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`. 39 locales supported (below). |
+| Field            | Type               | Default  | Purpose                                                                                                                                      |
+| ---------------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`         | `Locale \| 'auto'` | `'auto'` | Preselected language. `'auto'` reads `<html lang>` / `navigator.language`, else `fallbackLocale`. 39 locales supported (below).              |
+| `fallbackLocale` | `Locale`           | `'en'`   | Language when neither `locale`, the visitor's choice, `<html lang>` nor `navigator.language` is supported. `'de'` keeps the fallback of 1.x. |
 
 <details><summary>List of the 39 supported locales</summary>
 
@@ -126,14 +131,13 @@ Every official EU language plus 15 other languages with at least ~8 million spea
 
 ### Behavior
 
-| Field                  | Type              | Default         | Purpose                                                                                                                                                                                                                   |
-| ---------------------- | ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `draggableFab`         | `boolean`         | `false`         | End users can move the FAB via mouse/touch/Shift+Arrow. Position persists in `storageKey` and is reapplied next visit. Panel reset clears it.                                                                             |
-| `keyboardShortcut`     | `string \| false` | `'alt+shift+k'` | Combo that opens the panel from anywhere (`alt`, `ctrl`, `shift`, `meta` plus one key, e.g. `'f2'`). `false` or an invalid string disables it. Up to 1.5 the default was `'ctrl+alt+a'` (VoiceOver's "read all" on macOS) |
-| `respectReducedMotion` | `boolean`         | —               | **Deprecated**, never read, no effect; the widget follows `prefers-reduced-motion` without it. Removed in 2.0                                                                                                             |
-| `hideOnPrint`          | `boolean`         | `true`          | Hide the FAB in print media                                                                                                                                                                                               |
-| `textSizeMode`         | `'zoom' \| 'rem'` | `'zoom'`        | How `fontSize` scales the page: `'zoom'` on `<body>`, or `'rem'`, the root font size ¹. Set it before the prepaint script runs                                                                                            |
-| `debug`                | `boolean`         | `false`         | Emit silent failures (localStorage quota, load errors, validation) as `console.warn`                                                                                                                                      |
+| Field              | Type              | Default         | Purpose                                                                                                                                                                                                                   |
+| ------------------ | ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draggableFab`     | `boolean`         | `false`         | End users can move the FAB via mouse/touch/Shift+Arrow. Position persists in `storageKey` and is reapplied next visit. Panel reset clears it.                                                                             |
+| `keyboardShortcut` | `string \| false` | `'alt+shift+k'` | Combo that opens the panel from anywhere (`alt`, `ctrl`, `shift`, `meta` plus one key, e.g. `'f2'`). `false` or an invalid string disables it. Up to 1.5 the default was `'ctrl+alt+a'` (VoiceOver's "read all" on macOS) |
+| `hideOnPrint`      | `boolean`         | `true`          | Hide the FAB in print media                                                                                                                                                                                               |
+| `textSizeMode`     | `'zoom' \| 'rem'` | `'zoom'`        | How `fontSize` scales the page: `'zoom'` on `<body>`, or `'rem'`, the root font size ¹. Set it before the prepaint script runs                                                                                            |
+| `debug`            | `boolean`         | `false`         | Emit silent failures (localStorage quota, load errors, validation) as `console.warn`                                                                                                                                      |
 
 ## Example: enterprise deployment
 
@@ -143,9 +147,7 @@ Every official EU language plus 15 other languages with at least ~8 million spea
     // Self-hosted assets with SRI pinning — placeholders: copy the hashes
     // from dist/integrity.json of the build you deploy
     corePath: '/assets/accessibility-widget-core.min.js',
-    cssPath: '/assets/accessibility-widget.min.css',
     coreIntegrity: 'sha384-…',
-    cssIntegrity: 'sha384-…',
 
     // Brand
     locale: 'de',
@@ -214,30 +216,41 @@ In the panel, on/off features are switches; `fontSize`, `lineHeight` and `letter
 
 ## Profiles
 
-Presets activate several features at once: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (labelled "Reduce motion" since 1.6), `adhd`.
+Presets activate several features at once. Since 2.0 each is named for what it does, not for a disability or condition:
+
+| ID                  | Panel label        | Switches on                                                                          | 1.x ID (deprecated) |
+| ------------------- | ------------------ | ------------------------------------------------------------------------------------ | ------------------- |
+| `easierToSee`       | Easier to see      | `fontSize` (1.4), `contrast` (`high`), `highlightLinks`, `focusOutline`, `bigCursor` | `visionImpaired`    |
+| `easierToOperate`   | Easier to operate  | `bigCursor`, `focusOutline`, `pauseAnimations`                                       | `motor`             |
+| `easierToRead`      | Easier to read     | `dyslexiaFont`, `lineHeight` (1.8), `letterSpacing` (0.05), `readingGuide`           | `cognitive`         |
+| `reduceMotion`      | Reduce motion      | `pauseAnimations`, `grayscale`                                                       | `seizureSafe`       |
+| `fewerDistractions` | Fewer distractions | `readingMask`, `pauseAnimations`, `focusOutline`                                     | `adhd`              |
+
 (Features disabled via `disabledFeatures` are not activated by profiles.)
 
-In the panel a profile is a toggle: pressed (`aria-pressed`) while all its settings are in force, and pressing it again restores the settings its activation changed — except those another pressed profile also uses. The replaced values persist in `WidgetState.profileUndo`. `applyProfile()` only applies; applying an applied profile changes nothing.
+`applyProfile()` still accepts the 1.x IDs as deprecated aliases: they apply the renamed preset, the `profileApplied` event and `WidgetState.profileUndo` carry the new ID, and with `debug: true` each alias logs a `console.warn` once per page. A later major release removes them. An undo record stored under a 1.x ID moves to the new ID when the settings load ([migration guide](../../docs/migration.md#profiles-named-for-what-they-do)).
 
-**Deprecated:** `blind` only switched visual aids that a screen reader user does not need. Since 1.6 the panel no longer offers it; `applyProfile('blind')` still works but logs a `console.warn` once per page. 2.0 removes it.
+In the panel a profile is a toggle that names the settings it switches on in its tooltip (`title`, also its accessible description): pressed (`aria-pressed`) while all its settings are in force, and pressing it again restores the settings its activation changed — except those another pressed profile also uses. The replaced values persist in `WidgetState.profileUndo`. `applyProfile()` only applies; applying an applied profile changes nothing.
+
+**Removed in 2.0:** `blind` (deprecated since 1.6) only switched visual aids that a screen reader user does not need. `applyProfile('blind')` now resolves `false` and changes nothing; with `debug: true` it logs a `console.warn` once per page. A stored undo record of it is dropped when the settings load ([migration guide](../../docs/migration.md#profile-blind-removed)).
 
 ## Runtime API
 
-| Method              | Signature             | Purpose                                                                                                      |
-| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `open(opts?)`       | `Promise<void>`       | Open the panel (loads the core on demand)                                                                    |
-| `close()`           | `void`                | Close the panel                                                                                              |
-| `reset()`           | `void`                | Clear all preferences + reload the page                                                                      |
-| `set(id, value)`    | `Promise<void>`       | Toggle a single feature                                                                                      |
-| `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (see above)                                                                           |
-| `setLocale(locale)` | `Promise<boolean>`    | Switch language at runtime (persistent, panel re-renders live)                                               |
-| `setPosition(pos)`  | `void`                | Set the FAB to `{ x, y }` or back to the config anchor with `null` (also drops a corner chosen in the panel) |
-| `getState()`        | `WidgetState \| null` | Read the persisted state synchronously                                                                       |
-| `on(event, cb)`     | `() => void`          | Subscribe to an event, returns an unsubscribe function                                                       |
-| `destroy()`         | `void`                | Remove the widget from the page; stored settings stay (see below)                                            |
-| `mount()`           | `void`                | Mount the widget again after `destroy()`; does nothing while it is mounted                                   |
+| Method              | Signature             | Purpose                                                                                                                                                                                                 |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open(opts?)`       | `Promise<void>`       | Open the panel (loads the core on demand)                                                                                                                                                               |
+| `close()`           | `void`                | Close the panel                                                                                                                                                                                         |
+| `reset()`           | `Promise<void>`       | Reset all settings in place, like the panel's reset button: stored settings cleared, the page as on a first visit; no reload                                                                            |
+| `set(id, value)`    | `Promise<void>`       | Toggle a single feature                                                                                                                                                                                 |
+| `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (see above)                                                                                                                                                                      |
+| `setLocale(locale)` | `Promise<boolean>`    | Switch language at runtime (persistent, panel re-renders live)                                                                                                                                          |
+| `setPosition(pos)`  | `Promise<void>`       | Set the FAB to `{ x, y }` or back to the config anchor with `null`, like the panel's "Reset position" (also drops a corner chosen in the panel and forgets where the panel was dragged); loads the core |
+| `getState()`        | `WidgetState \| null` | Read the persisted state synchronously                                                                                                                                                                  |
+| `on(event, cb)`     | `() => void`          | Subscribe to an event, returns an unsubscribe function                                                                                                                                                  |
+| `destroy()`         | `void`                | Remove the widget from the page; stored settings stay (see below)                                                                                                                                       |
+| `mount()`           | `void`                | Mount the widget again after `destroy()`; does nothing while it is mounted                                                                                                                              |
 
-`destroy()` removes everything the widget added: the button, the panel, the reading aids, speech, its styles and the `<script>` and stylesheet it added to `<head>`, every attribute and custom property it set on `<html>`, and its listeners; animations and media it paused play again. The stored settings and your `on()` subscriptions stay. `mount()`, running the loader script again, or a call of `open()`, `set()`, `applyProfile()` or `setLocale()` brings the widget back with the settings stored by then. The loader reads `AccessibilityWidgetConfig` only when it first runs. The stylesheet of the optional prepaint script stays; its rules apply only while the widget's attributes are on `<html>`.
+`destroy()` removes everything the widget added: the button, the panel and the reading aids with their shadow host, speech, its styles and the `<script>` it added to `<head>`, every attribute and custom property it set on `<html>`, and its listeners; animations and media it paused play again. The stored settings and your `on()` subscriptions stay. `mount()`, running the loader script again, or a call of `open()`, `set()`, `applyProfile()`, `setLocale()`, `setPosition()` or `reset()` brings the widget back with the settings stored by then. The loader reads `AccessibilityWidgetConfig` only when it first runs. The stylesheet of the optional prepaint script stays; its rules apply only while the widget's attributes are on `<html>`.
 
 **TypeScript:** importing any type from the package also declares the page globals: `window.AccessibilityWidget` (`AccessibilityWidgetApi`), `window.AccessibilityWidgetConfig` (`WidgetConfig`) and the events on `document` (`DocumentEventMap`), so `document.addEventListener('accessibility-widget:open', (e) => e.detail.trigger)` knows its `detail`. With no type to import, `import type {} from '@bauer-group/accessibility-widget';` is enough. A declaration of these globals of your own is no longer needed ([migration guide](../../docs/migration.md)).
 
@@ -248,7 +261,7 @@ In the panel a profile is a toggle: pressed (`aria-pressed`) while all its setti
 window.AccessibilityWidget.set('fontSize', true);
 
 // Apply a profile
-await window.AccessibilityWidget.applyProfile('visionImpaired');
+await window.AccessibilityWidget.applyProfile('easierToSee');
 
 // Switch language (no reload, panel re-renders)
 await window.AccessibilityWidget.setLocale('fr');
@@ -272,24 +285,27 @@ document.addEventListener('accessibility-widget:open', () => {
 });
 ```
 
-> **Privacy:** do not send widget events or state to analytics. Profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23) that needs an explicit legal basis. Details: [docs/privacy.md](../../docs/privacy.md).
+> **Privacy:** do not send widget events or state to analytics. Profile IDs and feature combinations allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23) that needs an explicit legal basis. Details: [docs/privacy.md](../../docs/privacy.md).
 
 ### Events
 
-| Event            | Payload                                                                                 | Fires on                                                                                                                                                                                                                                                                                                               |
-| ---------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stateChange`    | `{ state: WidgetState }`                                                                | every state change (feature, profile, locale, reset), also one made in another tab or window of the site                                                                                                                                                                                                               |
-| `open`           | `{ trigger: HTMLElement \| null }`                                                      | the panel opens                                                                                                                                                                                                                                                                                                        |
-| `close`          | `{}`                                                                                    | the panel closes                                                                                                                                                                                                                                                                                                       |
-| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`                                            | a profile preset is applied                                                                                                                                                                                                                                                                                            |
-| `localeChanged`  | `{ locale: Locale }`                                                                    | the locale changes                                                                                                                                                                                                                                                                                                     |
-| `reset`          | `{}`                                                                                    | all preferences are cleared                                                                                                                                                                                                                                                                                            |
-| `error`          | `{ phase: 'core-load' \| 'css-load' \| 'trusted-types' \| 'locale-load'; url: string }` | core or CSS failed to load (network, 404, SRI, CSP), the next click / API call retries; `trusted-types`: the page refused the policy `accessibility-widget` ([CSP](../../docs/csp.md)); `locale-load`: a locale pack failed to load or did not match its digest, the panel shows English for the rest of the page view |
+| Event            | When                                                                                                                                                                                                                                                                                                                | `detail`                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `stateChange`    | after every change of the settings: a feature, level, mode, profile, language, XL mode, corner or position, a reset; from the panel, the API or another tab or window of the site                                                                                                                                   | `{ state: WidgetState; source }`                                                            |
+| `open`           | the panel opened                                                                                                                                                                                                                                                                                                    | `{ trigger: HTMLElement \| null; source }`                                                  |
+| `close`          | the panel closed                                                                                                                                                                                                                                                                                                    | `{ source }`                                                                                |
+| `profileApplied` | a profile was applied: `applyProfile()` or its button in the panel (taking it back with a second press fires `stateChange` only)                                                                                                                                                                                    | `{ profile: ProfileId; state: WidgetState; source }`                                        |
+| `localeChanged`  | the language changed: `setLocale()` or the panel's language menu                                                                                                                                                                                                                                                    | `{ locale: Locale; source }`                                                                |
+| `reset`          | the settings were reset: `reset()` or the panel's reset button                                                                                                                                                                                                                                                      | `{ source }`                                                                                |
+| `error`          | the core failed to load (network, 404, SRI, CSP), the next click / API call retries; `trusted-types`: the page refused the policy `accessibility-widget` ([CSP](../../docs/csp.md)); `locale-load`: a locale pack failed to load or did not match its digest, the panel shows English for the rest of the page view | `{ phase: 'core-load' \| 'trusted-types' \| 'locale-load'; url: string; source: 'loader' }` |
+
+`source` says who caused the event: `'panel'` the visitor in the panel, `'api'` your script through `window.AccessibilityWidget`, `'loader'` the loader itself: its button or keyboard shortcut (`open`, `close`), a change in another tab (`stateChange`), a failed load (`error`). A change fires the same events whichever way it came: the panel's Grayscale switch and `set('grayscale', true)` both fire `stateChange` with the same state, only `source` differs. `profileApplied`, `localeChanged` and `reset` come right before the `stateChange` of the same change.
 
 ## Architecture
 
-- `loader.ts` — IIFE, ~8 KB gzip, injects critical CSS, renders the FAB, loads the core on click
-- `core.ts` — panel UI, features, TTS; loaded on demand only
+- `loader.ts` — IIFE, ~8 KB gzip, injects critical CSS, makes the widget's shadow root and renders the FAB in it, loads the core on click
+- `core.ts` — panel UI, features, TTS and the widget CSS (`styles/widget.css`, baked in at build time); loaded on demand only
+- `ui.ts` — the widget's shadow root on the core's side: the loader's, handed over when the core loads; the widget CSS adopted into it
 - `esm.ts` — `init()` for bundled apps (`/esm` export, `dist/esm.js`): merges the config and adds the loader tag ([usage](../../docs/usage.md#bundlers-init-from-esm))
 - `i18n/*` — one file per locale; the core embeds `de` and `en`, the build writes the others as packs (`dist/i18n/<code>.json`) that `i18n/load.ts` fetches next to the core and checks against their SRI digests
 - `config.ts` — config resolution with runtime validation (`resolveConfig`)
@@ -323,7 +339,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für deine Besucher:innen** — ein Lazy-Loading-Widget, das die Barrierefreiheit deiner Website ergänzt, nicht ersetzt.
-> Loader ~8 KB gzip · Core ~18 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~8 KB gzip · Core ~24 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > **Wichtig:** Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
@@ -334,7 +350,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ```html
 <!-- Neueste Version eines Majors — automatische Patch/Minor-Updates (ohne SRI): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -344,17 +360,19 @@ Das reicht in 95 % der Fälle. Das Widget erkennt die Sprache automatisch, rende
 Für Produktion eine **unveränderliche Version pinnen** und per Subresource Integrity absichern:
 
 ```html
-<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Platzhalter: 2.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`); die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes.
+Die `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release liegen unter `…/<version>/integrity.json` (sowie in `dist/integrity.txt` / `dist/integrity.json`); die gleitende [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) nennt stets die aktuelle Version samt Hashes.
+
+`…/v2/…` und npm `^2` folgen dem aktuellen Major, 2.x; `…/v1/…` bleibt auf dem letzten Release von 1.x. Update von 1.x: [docs/migration.md](../../docs/migration.md#update-von-1x-auf-20).
 
 Der deferred Loader wendet die gespeicherten Einstellungen wiederkehrender Besucher:innen an, sobald die Seite geparst ist. Um sie vor dem ersten Paint anzuwenden, binde das optionale Prepaint-Skript synchron im `<head>` ein; es blockiert das Rendern, also vorher abwägen: [docs/usage.md](../../docs/usage.md#3-einstellungen-vor-dem-ersten-paint-optionales-prepaint-skript).
 
@@ -384,19 +402,22 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 | Feld            | Typ              | Default                 | Zweck                                                      |
 | --------------- | ---------------- | ----------------------- | ---------------------------------------------------------- |
 | `corePath`      | `string`         | neben dem Loader¹       | URL des On-Demand-Core-Bundles                             |
-| `cssPath`       | `string`         | neben dem Loader¹       | URL der Widget-CSS                                         |
+| `cssPath`       | `string`         | —                       | Veraltet, seit 2.0 ignoriert: das CSS ist im Core          |
 | `coreIntegrity` | `string \| null` | Hash des Loader-Builds² | SRI-Hash für Core (`sha384-…`, siehe `dist/integrity.txt`) |
-| `cssIntegrity`  | `string \| null` | Hash des Loader-Builds² | SRI-Hash für CSS                                           |
+| `cssIntegrity`  | `string \| null` | —                       | Veraltet, seit 2.0 ignoriert wie `cssPath`                 |
 
-¹ `accessibility-widget-core.min.js` / `accessibility-widget.min.css` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis seines Releases). Ein in ein App-Bundle gebündelter oder inline eingebetteter Loader kennt seine URL nicht und fällt auf `/accessibility-widget/…` zurück. **Upgrade von ≤ 1.5.0:** Diese Loader nutzten immer `/accessibility-widget/…` auf dem Origin der Seite — liegt dein Loader in einem anderen Ordner als Core/CSS, `corePath` / `cssPath` setzen. Siehe [docs/usage.md](../../docs/usage.md).
+¹ `accessibility-widget-core.min.js` im eigenen Verzeichnis des Loader-Scripts (vom floating CDN-Pfad `…/v<major>/…`: das unveränderliche `…/<version>/…`-Verzeichnis seines Releases). Ein in ein App-Bundle gebündelter oder inline eingebetteter Loader kennt seine URL nicht und fällt auf `/accessibility-widget/…` zurück. **Upgrade von ≤ 1.5.0:** Diese Loader nutzten immer `/accessibility-widget/…` auf dem Origin der Seite — liegt dein Loader in einem anderen Ordner als der Core, `corePath` setzen. Siehe [docs/usage.md](../../docs/usage.md).
 
-² Nur für die Standard-URLs aus ¹, wenn der Loader vom offiziellen CDN läuft (unveränderliche Versionsverzeichnisse); sonst `null`. Nie für explizite `corePath` / `cssPath`.
+² Nur für die Standard-URL aus ¹, wenn der Loader vom offiziellen CDN läuft (unveränderliche Versionsverzeichnisse); sonst `null`. Nie für einen expliziten `corePath`.
+
+Der Core bringt das Widget-CSS mit und übernimmt es in den Shadow Root des Widgets (2.0), es lädt also kein Stylesheet; mit `debug: true` warnt der Core, solange `cssPath` oder `cssIntegrity` gesetzt ist.
 
 #### Lokalisierung
 
-| Feld     | Typ                | Default  | Zweck                                                                                                        |
-| -------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `locale` | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`. 39 Locales (siehe oben). |
+| Feld             | Typ                | Default  | Zweck                                                                                                                                                        |
+| ---------------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `locale`         | `Locale \| 'auto'` | `'auto'` | Vorausgewählte Sprache. `'auto'` liest aus `<html lang>` bzw. `navigator.language`, sonst `fallbackLocale`. 39 Locales (siehe oben).                         |
+| `fallbackLocale` | `Locale`           | `'en'`   | Sprache, wenn weder `locale`, die Wahl der Besucher:innen, `<html lang>` noch `navigator.language` unterstützt wird. `'de'` behält den Fallback von 1.x bei. |
 
 #### UI / Branding
 
@@ -436,14 +457,13 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
 
 #### Verhalten
 
-| Feld                   | Typ               | Default         | Zweck                                                                                                                                                                                                                                                    |
-| ---------------------- | ----------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `draggableFab`         | `boolean`         | `false`         | End-User kann FAB per Maus/Touch/Shift+Arrow verschieben. Position persistiert in `storageKey` und wird beim nächsten Besuch angewendet. Reset im Panel löscht sie.                                                                                      |
-| `keyboardShortcut`     | `string \| false` | `'alt+shift+k'` | Tastenkombination, die das Panel von überall öffnet (`alt`, `ctrl`, `shift`, `meta` plus eine Taste, z. B. `'f2'`). `false` oder ein ungültiger String schaltet sie ab. Bis 1.5 war der Default `'ctrl+alt+a'` (unter macOS VoiceOvers „Alles vorlesen“) |
-| `respectReducedMotion` | `boolean`         | —               | **Veraltet**, nie gelesen, ohne Wirkung; das Widget folgt `prefers-reduced-motion` auch ohne sie. Entfällt in 2.0                                                                                                                                        |
-| `hideOnPrint`          | `boolean`         | `true`          | FAB in Print-Medien ausblenden                                                                                                                                                                                                                           |
-| `textSizeMode`         | `'zoom' \| 'rem'` | `'zoom'`        | Wie `fontSize` die Seite skaliert: `'zoom'` auf `<body>` oder `'rem'`, die Root-Schriftgröße ¹. Vor dem Prepaint-Skript setzen                                                                                                                           |
-| `debug`                | `boolean`         | `false`         | Silent-Failures (localStorage-Quota, Load-Fehler, Validation) als `console.warn` ausgeben                                                                                                                                                                |
+| Feld               | Typ               | Default         | Zweck                                                                                                                                                                                                                                                    |
+| ------------------ | ----------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draggableFab`     | `boolean`         | `false`         | End-User kann FAB per Maus/Touch/Shift+Arrow verschieben. Position persistiert in `storageKey` und wird beim nächsten Besuch angewendet. Reset im Panel löscht sie.                                                                                      |
+| `keyboardShortcut` | `string \| false` | `'alt+shift+k'` | Tastenkombination, die das Panel von überall öffnet (`alt`, `ctrl`, `shift`, `meta` plus eine Taste, z. B. `'f2'`). `false` oder ein ungültiger String schaltet sie ab. Bis 1.5 war der Default `'ctrl+alt+a'` (unter macOS VoiceOvers „Alles vorlesen“) |
+| `hideOnPrint`      | `boolean`         | `true`          | FAB in Print-Medien ausblenden                                                                                                                                                                                                                           |
+| `textSizeMode`     | `'zoom' \| 'rem'` | `'zoom'`        | Wie `fontSize` die Seite skaliert: `'zoom'` auf `<body>` oder `'rem'`, die Root-Schriftgröße ¹. Vor dem Prepaint-Skript setzen                                                                                                                           |
+| `debug`            | `boolean`         | `false`         | Silent-Failures (localStorage-Quota, Load-Fehler, Validation) als `console.warn` ausgeben                                                                                                                                                                |
 
 ### Beispiel: Enterprise-Deployment
 
@@ -453,9 +473,7 @@ Alle Felder sind **optional**. TypeScript-Typdefinitionen liegen in `@bauer-grou
     // Self-hosted Assets mit SRI-Pinning — Platzhalter: Hashes aus
     // dist/integrity.json des deployten Builds übernehmen
     corePath: '/assets/accessibility-widget-core.min.js',
-    cssPath: '/assets/accessibility-widget.min.css',
     coreIntegrity: 'sha384-…',
-    cssIntegrity: 'sha384-…',
 
     // Brand
     locale: 'de',
@@ -524,30 +542,41 @@ Im Panel sind An/Aus-Features Schalter; `fontSize`, `lineHeight` und `letterSpac
 
 ### Profile
 
-Voreinstellungen aktivieren mehrere Features gleichzeitig: `visionImpaired`, `motor`, `cognitive`, `seizureSafe` (seit 1.6 beschriftet als „Weniger Bewegung“), `adhd`.
+Voreinstellungen aktivieren mehrere Features gleichzeitig. Seit 2.0 heißt jede nach dem, was sie tut, nicht nach einer Behinderung oder Erkrankung:
+
+| ID                  | Beschriftung im Panel | Schaltet ein                                                                         | ID in 1.x (veraltet) |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------ | -------------------- |
+| `easierToSee`       | Besser sehen          | `fontSize` (1.4), `contrast` (`high`), `highlightLinks`, `focusOutline`, `bigCursor` | `visionImpaired`     |
+| `easierToOperate`   | Leichter bedienen     | `bigCursor`, `focusOutline`, `pauseAnimations`                                       | `motor`              |
+| `easierToRead`      | Besser lesen          | `dyslexiaFont`, `lineHeight` (1.8), `letterSpacing` (0.05), `readingGuide`           | `cognitive`          |
+| `reduceMotion`      | Weniger Bewegung      | `pauseAnimations`, `grayscale`                                                       | `seizureSafe`        |
+| `fewerDistractions` | Weniger Ablenkung     | `readingMask`, `pauseAnimations`, `focusOutline`                                     | `adhd`               |
+
 (Deaktivierte Features via `disabledFeatures` werden von Profilen nicht aktiviert.)
 
-Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle seine Einstellungen gelten, und ein erneuter Druck stellt die Einstellungen wieder her, die seine Aktivierung geändert hat — außer denen, die ein anderes gedrücktes Profil ebenfalls nutzt. Die ersetzten Werte stehen persistent in `WidgetState.profileUndo`. `applyProfile()` wendet nur an; ein bereits angewendetes Profil erneut anzuwenden ändert nichts.
+`applyProfile()` akzeptiert die IDs aus 1.x weiterhin als veraltete Aliase: Sie wenden das umbenannte Preset an, das Event `profileApplied` und `WidgetState.profileUndo` tragen die neue ID, und mit `debug: true` schreibt jeder Alias einmal pro Seite eine `console.warn`. Ein späteres Major-Release entfernt sie. Ein unter einer ID aus 1.x gespeicherter Undo-Eintrag zieht beim Laden der Einstellungen auf die neue ID um ([Migrationsleitfaden](../../docs/migration.md#profile-nach-ihrer-wirkung-benannt)).
 
-**Veraltet:** `blind` schaltete nur visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen. Seit 1.6 bietet das Panel es nicht mehr an; `applyProfile('blind')` funktioniert weiter, schreibt aber einmal pro Seite eine `console.warn`. 2.0 entfernt es.
+Im Panel ist ein Profil ein Umschalter, der die Einstellungen, die er einschaltet, in seinem Tooltip nennt (`title`, zugleich seine zugängliche Beschreibung): gedrückt (`aria-pressed`), solange alle seine Einstellungen gelten, und ein erneuter Druck stellt die Einstellungen wieder her, die seine Aktivierung geändert hat — außer denen, die ein anderes gedrücktes Profil ebenfalls nutzt. Die ersetzten Werte stehen persistent in `WidgetState.profileUndo`. `applyProfile()` wendet nur an; ein bereits angewendetes Profil erneut anzuwenden ändert nichts.
+
+**Entfernt in 2.0:** `blind` (veraltet seit 1.6) schaltete nur visuelle Hilfen, die Screenreader-Nutzer:innen nicht brauchen. `applyProfile('blind')` liefert jetzt `false` und ändert nichts; mit `debug: true` schreibt es einmal pro Seite eine `console.warn`. Ein gespeicherter Undo-Eintrag dafür wird beim Laden der Einstellungen verworfen ([Migrationsleitfaden](../../docs/migration.md#profil-blind-entfernt)).
 
 ### Runtime-API
 
-| Method              | Signatur              | Zweck                                                                                                        |
-| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `open(opts?)`       | `Promise<void>`       | Panel öffnen (lädt Core bei Bedarf)                                                                          |
-| `close()`           | `void`                | Panel schließen                                                                                              |
-| `reset()`           | `void`                | Alle Präferenzen löschen + Page-Reload                                                                       |
-| `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln                                                                                    |
-| `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (siehe oben)                                                                          |
-| `setLocale(locale)` | `Promise<boolean>`    | Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)                                             |
-| `setPosition(pos)`  | `void`                | FAB an `{ x, y }` setzen oder mit `null` auf Config-Anker zurück (verwirft auch eine im Panel gewählte Ecke) |
-| `getState()`        | `WidgetState \| null` | Persistenten State synchron lesen                                                                            |
-| `on(event, cb)`     | `() => void`          | Event abonnieren, gibt Unsubscribe zurück                                                                    |
-| `destroy()`         | `void`                | Widget von der Seite entfernen; gespeicherte Einstellungen bleiben (siehe unten)                             |
-| `mount()`           | `void`                | Widget nach `destroy()` wieder einbinden; ändert nichts, solange es eingebunden ist                          |
+| Method              | Signatur              | Zweck                                                                                                                                                                                             |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open(opts?)`       | `Promise<void>`       | Panel öffnen (lädt Core bei Bedarf)                                                                                                                                                               |
+| `close()`           | `void`                | Panel schließen                                                                                                                                                                                   |
+| `reset()`           | `Promise<void>`       | Alle Einstellungen ohne Neuladen zurücksetzen, wie der Reset-Button im Panel: gespeicherte Einstellungen gelöscht, die Seite wie beim ersten Besuch                                               |
+| `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln                                                                                                                                                                         |
+| `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (siehe oben)                                                                                                                                                               |
+| `setLocale(locale)` | `Promise<boolean>`    | Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)                                                                                                                                  |
+| `setPosition(pos)`  | `Promise<void>`       | FAB an `{ x, y }` setzen oder mit `null` auf Config-Anker zurück, wie „Position zurücksetzen“ im Panel (verwirft auch eine im Panel gewählte Ecke und die gezogene Panel-Position); lädt den Core |
+| `getState()`        | `WidgetState \| null` | Persistenten State synchron lesen                                                                                                                                                                 |
+| `on(event, cb)`     | `() => void`          | Event abonnieren, gibt Unsubscribe zurück                                                                                                                                                         |
+| `destroy()`         | `void`                | Widget von der Seite entfernen; gespeicherte Einstellungen bleiben (siehe unten)                                                                                                                  |
+| `mount()`           | `void`                | Widget nach `destroy()` wieder einbinden; ändert nichts, solange es eingebunden ist                                                                                                               |
 
-`destroy()` entfernt alles, was das Widget hinzugefügt hat: den Button, das Panel, die Lesehilfen, die Sprachausgabe, seine Styles und das `<script>` und Stylesheet, die es in `<head>` eingefügt hat, jedes Attribut und jede Custom Property, die es auf `<html>` gesetzt hat, und seine Listener; von ihm pausierte Animationen und Medien laufen weiter. Die gespeicherten Einstellungen und deine `on()`-Abonnements bleiben. `mount()`, ein erneuter Lauf des Loader-Skripts oder ein Aufruf von `open()`, `set()`, `applyProfile()` oder `setLocale()` bringt das Widget mit den bis dahin gespeicherten Einstellungen zurück. Der Loader liest `AccessibilityWidgetConfig` nur bei seinem ersten Lauf. Das Stylesheet des optionalen Prepaint-Skripts bleibt; seine Regeln greifen nur, solange die Attribute des Widgets auf `<html>` stehen.
+`destroy()` entfernt alles, was das Widget hinzugefügt hat: den Button, das Panel und die Lesehilfen mit ihrem Shadow-Host, die Sprachausgabe, seine Styles und das `<script>`, das es in `<head>` eingefügt hat, jedes Attribut und jede Custom Property, die es auf `<html>` gesetzt hat, und seine Listener; von ihm pausierte Animationen und Medien laufen weiter. Die gespeicherten Einstellungen und deine `on()`-Abonnements bleiben. `mount()`, ein erneuter Lauf des Loader-Skripts oder ein Aufruf von `open()`, `set()`, `applyProfile()`, `setLocale()`, `setPosition()` oder `reset()` bringt das Widget mit den bis dahin gespeicherten Einstellungen zurück. Der Loader liest `AccessibilityWidgetConfig` nur bei seinem ersten Lauf. Das Stylesheet des optionalen Prepaint-Skripts bleibt; seine Regeln greifen nur, solange die Attribute des Widgets auf `<html>` stehen.
 
 **TypeScript:** Wer einen beliebigen Typ aus dem Paket importiert, erhält auch die Seiten-Globals deklariert: `window.AccessibilityWidget` (`AccessibilityWidgetApi`), `window.AccessibilityWidgetConfig` (`WidgetConfig`) und die Events auf `document` (`DocumentEventMap`), sodass `document.addEventListener('accessibility-widget:open', (e) => e.detail.trigger)` sein `detail` kennt. Ohne Typ zum Importieren genügt `import type {} from '@bauer-group/accessibility-widget';`. Eine eigene Deklaration dieser Globals ist nicht mehr nötig ([Migrationsleitfaden](../../docs/migration.md#-deutsch)).
 
@@ -558,7 +587,7 @@ Im Panel ist ein Profil ein Umschalter: gedrückt (`aria-pressed`), solange alle
 window.AccessibilityWidget.set('fontSize', true);
 
 // Profil anwenden
-await window.AccessibilityWidget.applyProfile('visionImpaired');
+await window.AccessibilityWidget.applyProfile('easierToSee');
 
 // Sprache wechseln (ohne Reload, Panel rerendert)
 await window.AccessibilityWidget.setLocale('fr');
@@ -582,24 +611,27 @@ document.addEventListener('accessibility-widget:open', () => {
 });
 ```
 
-> **Datenschutz:** Widget-Events oder -Zustand nicht an Analytics senden. Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23), die eine ausdrückliche Rechtsgrundlage erfordern. Details: [docs/privacy.md](../../docs/privacy.md#-deutsch).
+> **Datenschutz:** Widget-Events oder -Zustand nicht an Analytics senden. Profil-IDs und Feature-Kombinationen lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23), die eine ausdrückliche Rechtsgrundlage erfordern. Details: [docs/privacy.md](../../docs/privacy.md#-deutsch).
 
 #### Events
 
-| Event            | Payload                                                                                 | Feuert bei                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stateChange`    | `{ state: WidgetState }`                                                                | jeder State-Änderung (Feature, Profil, Locale, Reset), auch einer in einem anderen Tab oder Fenster der Website                                                                                                                                                                                                                                                                             |
-| `open`           | `{ trigger: HTMLElement \| null }`                                                      | Panel wird geöffnet                                                                                                                                                                                                                                                                                                                                                                         |
-| `close`          | `{}`                                                                                    | Panel wird geschlossen                                                                                                                                                                                                                                                                                                                                                                      |
-| `profileApplied` | `{ profile: ProfileId; state: WidgetState }`                                            | Profil-Preset wird angewendet                                                                                                                                                                                                                                                                                                                                                               |
-| `localeChanged`  | `{ locale: Locale }`                                                                    | Locale wechselt                                                                                                                                                                                                                                                                                                                                                                             |
-| `reset`          | `{}`                                                                                    | alle Präferenzen gelöscht                                                                                                                                                                                                                                                                                                                                                                   |
-| `error`          | `{ phase: 'core-load' \| 'css-load' \| 'trusted-types' \| 'locale-load'; url: string }` | Core oder CSS konnte nicht geladen werden (Netzwerk, 404, SRI, CSP), nächster Klick / API-Aufruf versucht es erneut; `trusted-types`: die Seite hat die Policy `accessibility-widget` abgelehnt ([CSP](../../docs/csp.md#-deutsch)); `locale-load`: ein Sprachpaket konnte nicht geladen werden oder passte nicht zu seinem Digest, das Panel zeigt für den Rest des Seitenaufrufs Englisch |
+| Event            | Wann                                                                                                                                                                                                                                                                                                                                                                                   | `detail`                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `stateChange`    | nach jeder Änderung der Einstellungen: Feature, Stufe, Modus, Profil, Sprache, XL-Modus, Ecke oder Position, Reset; aus dem Panel, über die API oder in einem anderen Tab oder Fenster der Website                                                                                                                                                                                     | `{ state: WidgetState; source }`                                                            |
+| `open`           | das Panel wurde geöffnet                                                                                                                                                                                                                                                                                                                                                               | `{ trigger: HTMLElement \| null; source }`                                                  |
+| `close`          | das Panel wurde geschlossen                                                                                                                                                                                                                                                                                                                                                            | `{ source }`                                                                                |
+| `profileApplied` | ein Profil wurde angewendet: `applyProfile()` oder sein Button im Panel (die Rücknahme per zweitem Druck sendet nur `stateChange`)                                                                                                                                                                                                                                                     | `{ profile: ProfileId; state: WidgetState; source }`                                        |
+| `localeChanged`  | die Sprache hat gewechselt: `setLocale()` oder das Sprachmenü des Panels                                                                                                                                                                                                                                                                                                               | `{ locale: Locale; source }`                                                                |
+| `reset`          | die Einstellungen wurden zurückgesetzt: `reset()` oder der Reset-Button des Panels                                                                                                                                                                                                                                                                                                     | `{ source }`                                                                                |
+| `error`          | der Core konnte nicht geladen werden (Netzwerk, 404, SRI, CSP), nächster Klick / API-Aufruf versucht es erneut; `trusted-types`: die Seite hat die Policy `accessibility-widget` abgelehnt ([CSP](../../docs/csp.md#-deutsch)); `locale-load`: ein Sprachpaket konnte nicht geladen werden oder passte nicht zu seinem Digest, das Panel zeigt für den Rest des Seitenaufrufs Englisch | `{ phase: 'core-load' \| 'trusted-types' \| 'locale-load'; url: string; source: 'loader' }` |
+
+`source` nennt, wer das Event ausgelöst hat: `'panel'` die Besucher:in im Panel, `'api'` dein Skript über `window.AccessibilityWidget`, `'loader'` der Loader selbst: sein Button oder sein Tastenkürzel (`open`, `close`), eine Änderung in einem anderen Tab (`stateChange`), ein fehlgeschlagener Ladevorgang (`error`). Eine Änderung sendet dieselben Events, egal auf welchem Weg sie kam: der Graustufen-Schalter im Panel und `set('grayscale', true)` senden beide `stateChange` mit demselben State, nur `source` unterscheidet sich. `profileApplied`, `localeChanged` und `reset` kommen direkt vor dem `stateChange` derselben Änderung.
 
 ### Architektur
 
-- `loader.ts` — IIFE, ~8 KB gzip, injiziert Critical-CSS, rendert FAB, lädt Core bei Klick
-- `core.ts` — Panel-UI, Features, TTS; erst on-demand geladen
+- `loader.ts` — IIFE, ~8 KB gzip, injiziert Critical-CSS, legt den Shadow Root des Widgets an und rendert den FAB darin, lädt Core bei Klick
+- `core.ts` — Panel-UI, Features, TTS und das Widget-CSS (`styles/widget.css`, beim Build eingebacken); erst on-demand geladen
+- `ui.ts` — der Shadow Root des Widgets auf Seiten des Cores: der des Loaders, beim Laden des Cores übergeben; das Widget-CSS darin übernommen
 - `esm.ts` — `init()` für gebündelte Apps (Export `/esm`, `dist/esm.js`): übernimmt die Config und fügt den Loader-Tag ein ([Einbindung](../../docs/usage.md#bundler-init-aus-esm))
 - `i18n/*` — 1 Datei pro Locale; der Core enthält `de` und `en`, der Build schreibt die übrigen als Pakete (`dist/i18n/<code>.json`), die `i18n/load.ts` neben dem Core lädt und gegen ihre SRI-Digests prüft
 - `config.ts` — Config-Resolution mit Runtime-Validation (`resolveConfig`)

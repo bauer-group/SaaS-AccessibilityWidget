@@ -8,11 +8,11 @@ export const th: Translation = {
   loading: 'กำลังโหลด…',
   profiles: {
     h: 'โปรไฟล์',
-    visionImpaired: 'สายตาเลือนราง',
-    motor: 'การเคลื่อนไหว',
-    cognitive: 'ปัญญา / ช่วยอ่าน',
-    seizureSafe: 'ลดการเคลื่อนไหว',
-    adhd: 'ADHD / สมาธิ',
+    easierToSee: 'มองเห็นง่ายขึ้น',
+    easierToOperate: 'ใช้งานง่ายขึ้น',
+    easierToRead: 'อ่านง่ายขึ้น',
+    reduceMotion: 'ลดการเคลื่อนไหว',
+    fewerDistractions: 'ลดสิ่งรบกวน',
   },
   features: {
     h: 'การตั้งค่าทีละรายการ',

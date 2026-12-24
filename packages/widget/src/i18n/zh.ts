@@ -8,11 +8,11 @@ export const zh: Translation = {
   loading: '正在加载…',
   profiles: {
     h: '配置方案',
-    visionImpaired: '视力障碍',
-    motor: '运动障碍',
-    cognitive: '认知 / 阅读辅助',
-    seizureSafe: '减弱动态效果',
-    adhd: 'ADHD / 专注',
+    easierToSee: '看得更清楚',
+    easierToOperate: '更易操作',
+    easierToRead: '更易阅读',
+    reduceMotion: '减弱动态效果',
+    fewerDistractions: '减少干扰',
   },
   features: {
     h: '单项设置',

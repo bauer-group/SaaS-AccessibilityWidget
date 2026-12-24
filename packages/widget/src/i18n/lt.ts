@@ -8,11 +8,11 @@ export const lt: Translation = {
   loading: 'Įkeliama…',
   profiles: {
     h: 'Profiliai',
-    visionImpaired: 'Silpna rega',
-    motor: 'Motorika',
-    cognitive: 'Kognityvinis / skaitymo pagalba',
-    seizureSafe: 'Mažinti judėjimą',
-    adhd: 'ADHD / dėmesys',
+    easierToSee: 'Geresnis matomumas',
+    easierToOperate: 'Lengvesnis valdymas',
+    easierToRead: 'Lengvesnis skaitymas',
+    reduceMotion: 'Mažinti judėjimą',
+    fewerDistractions: 'Mažiau trukdžių',
   },
   features: {
     h: 'Atskiri nustatymai',

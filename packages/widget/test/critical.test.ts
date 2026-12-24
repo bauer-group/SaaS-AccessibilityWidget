@@ -1,14 +1,33 @@
 import { describe, it, expect } from 'vitest';
-import { CRITICAL_CSS } from '../src/styles/critical.js';
+import { FAB_CSS, HOST_CSS } from '../src/styles/critical.js';
 
-describe('CRITICAL_CSS', () => {
+/** The whole critical CSS: host rules for the document, FAB rules for the shadow root. */
+const CRITICAL_CSS = HOST_CSS + FAB_CSS;
+
+describe('critical CSS', () => {
   // PLAT-02: no rule may apply without an active-feature attribute.
   it('keys every host rule on an active-feature attribute', () => {
-    const css = CRITICAL_CSS;
+    const css = HOST_CSS;
     expect(css).not.toContain('data-aw-instant');
-    const hostRules = css.split('}').filter((rule) => rule.startsWith('html'));
+    const hostRules = css.split('}').filter(Boolean);
     expect(hostRules.length).toBeGreaterThan(0);
     for (const rule of hostRules) expect(rule).toMatch(/^html\[data-aw-[a-z-]+/);
+  });
+
+  // PLAT-04: the widget's UI is in a shadow root, out of reach of the host
+  // rules, which need no exclusions for it; the FAB rules style only it.
+  it('splits into host rules for the page and FAB rules for the shadow root', () => {
+    expect(HOST_CSS).not.toMatch(/\.aw-|data-aw-panel|data-aw-fab|:host/);
+    expect(FAB_CSS).not.toContain('html[');
+    expect(FAB_CSS.startsWith(':host{')).toBe(true);
+  });
+
+  // PLAT-04: the page cannot style the shadow host or pass its typography,
+  // cursor or visibility on, and the host adds no box to the page.
+  it('resets the shadow host from inside, with no box and the body zoom undone', () => {
+    expect(FAB_CSS).toContain(
+      ':host{all:initial!important;display:contents!important;zoom:var(--aw-unzoom,1)!important}',
+    );
   });
 
   it('scales host text once via zoom on <body>, never via a nested font-size', () => {
@@ -22,41 +41,45 @@ describe('CRITICAL_CSS', () => {
     ]);
   });
 
-  // The visionImpaired profile (fontSizeLevel 1.4) once exploded the panel
-  // layout. The widget's own UI counter-zooms back to 100 %.
+  // The easierToSee profile (fontSizeLevel 1.4) once exploded the panel
+  // layout. The widget's own UI counter-zooms back to 100 %: its shadow
+  // host reads --aw-unzoom, set in zoom mode only (PLAT-04).
   it('keeps the panel, FAB and overlays at 100 % while the host is zoomed', () => {
-    const css = CRITICAL_CSS;
-    const rule = css.split('}').find((r) => r.includes('zoom:calc(1/var(--aw-font-scale))'));
-    for (const ui of ['.aw-fab', '[data-aw-panel]', '.aw-reading-mask', '.aw-reading-guide']) {
-      expect(rule).toContain(ui);
-    }
+    expect(HOST_CSS).toContain(
+      'html[data-aw-font-scale]:not([data-aw-font-mode=rem]){--aw-unzoom:calc(1/var(--aw-font-scale))}',
+    );
+    expect(FAB_CSS).toContain('zoom:var(--aw-unzoom,1)!important');
   });
 
-  // FEAT-14: running text to the start of the line, not the panel's text.
-  it('aligns running text to the start, never in the panel', () => {
-    expect(CRITICAL_CSS).toContain(
-      'html[data-aw-text-align] :where(:is(p,li,dd,dt,blockquote,figcaption,caption,h1,h2,h3,h4,h5,h6):not([data-aw-panel] *)){text-align:start!important}',
+  // FEAT-14: running text to the start of the line.
+  it('aligns running text to the start', () => {
+    expect(HOST_CSS).toContain(
+      'html[data-aw-text-align] :where(p,li,dd,dt,blockquote,figcaption,caption,h1,h2,h3,h4,h5,h6){text-align:start!important}',
     );
   });
 
-  // FEAT-14: content images go transparent, background images go; the
-  // widget's own UI keeps both.
-  it('hides images and background images outside the widget UI', () => {
-    const ui = '.aw-fab,[data-aw-panel],.aw-reading-mask,.aw-reading-guide';
-    expect(CRITICAL_CSS).toContain(
-      `html[data-aw-hide-images] :is(img,[role=img]):not(:is(${ui}) *){opacity:0!important}`,
+  // FEAT-14: content images go transparent, background images go.
+  it('hides images and background images', () => {
+    expect(HOST_CSS).toContain(
+      'html[data-aw-hide-images] :is(img,[role=img]){opacity:0!important}',
     );
-    expect(CRITICAL_CSS).toContain(
-      `html[data-aw-hide-images] :not(${ui},:is(${ui}) *){background-image:none!important}`,
-    );
+    expect(HOST_CSS).toContain('html[data-aw-hide-images] *{background-image:none!important}');
   });
 
-  it('applies spacing with zero specificity and outside the widget panel', () => {
-    const css = CRITICAL_CSS;
+  it('applies spacing with zero specificity', () => {
+    const css = HOST_CSS;
     expect(css).toMatch(
-      /html\[data-aw-line-height\] :where\(:is\([^)]*\):not\(\[data-aw-panel\] \*\)\)\{line-height:var\(--aw-line-height\)!important\}/,
+      /html\[data-aw-line-height\] :where\([^)]*\)\{line-height:var\(--aw-line-height\)!important\}/,
     );
     expect(css).toContain('{letter-spacing:var(--aw-letter-spacing)!important}');
+  });
+
+  // PLAT-09: read aloud takes rendered text; aria-hidden content is hidden
+  // while it does (a rule of widget.css up to 1.x).
+  it('hides aria-hidden content while the text to read is taken', () => {
+    expect(HOST_CSS).toContain(
+      'html[data-aw-reading] :is([aria-hidden=true],[aria-hidden=true] *){visibility:hidden!important}',
+    );
   });
 
   // PLAT-03: colour features no longer overwrite each other's filter.
@@ -123,9 +146,7 @@ describe('CRITICAL_CSS', () => {
     expect(css).toMatch(
       /html\[data-aw-text-spacing\] :where\([^{]*\{word-spacing:\.16em!important\}/,
     );
-    expect(css).toContain(
-      'html[data-aw-text-spacing] :where(p:not([data-aw-panel] *)){margin-block-end:2em!important}',
-    );
+    expect(css).toContain('html[data-aw-text-spacing] :where(p){margin-block-end:2em!important}');
   });
 
   // A11Y-07: focus stays visible — two-coloured rings, never removed.

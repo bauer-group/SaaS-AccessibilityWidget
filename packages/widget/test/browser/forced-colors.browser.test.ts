@@ -15,6 +15,13 @@ function system(host: Host, keyword: string): string {
 
 const style = (host: Host, el: Element): CSSStyleDeclaration => host.win.getComputedStyle(el);
 
+/** Hover `el` and wait for its transitions: until then it shows the old colours. */
+async function hover(host: Host, el: Element): Promise<void> {
+  await host.locate(el).hover();
+  await Promise.all(el.getAnimations().map((a) => a.finished));
+  expect(el.matches(':hover')).toBe(true);
+}
+
 // A11Y-07: Windows contrast themes force every colour to the theme's and drop
 // shadows. WebKit only flips the media query (Safari has no forced-colours
 // mode), so the rendering is checked in the engines that implement it.
@@ -23,7 +30,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     await emulateMedia({ forcedColors: 'active' });
     const host = await mountWidget({
       state: {
-        // grayscale + fontSize on; the motor profile applied.
+        // grayscale + fontSize on; the easierToOperate profile applied.
         features: {
           grayscale: true,
           fontSize: true,
@@ -46,7 +53,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
 
     for (let i = 0; i < 6; i++) {
       await userEvent.keyboard('{Tab}');
-      const el = host.doc.activeElement!;
+      const el = host.active()!;
       const ring = style(host, el.closest('.aw-tool') ?? el);
       expect(ring.outlineStyle, el.className).toBe('solid');
       expect(parseFloat(ring.outlineWidth)).toBeGreaterThanOrEqual(3);
@@ -68,7 +75,7 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     const [down, up] = tile.querySelectorAll<HTMLElement>('.aw-btn');
     down!.focus();
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(up);
+    expect(host.active()).toBe(up);
     expect(style(host, tile).backgroundColor).toBe(system(host, 'Highlight'));
     const highlightText = system(host, 'HighlightText');
     expect(style(host, up!).outlineColor).toBe(highlightText);
@@ -82,10 +89,10 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
 
     const on = panel.querySelector('[data-feature="grayscale"]')!;
     const off = panel.querySelector('[data-feature="invertColors"]')!;
-    const motor = panel.querySelector('[data-profile="motor"]')!;
+    const easierToOperate = panel.querySelector('[data-profile="easierToOperate"]')!;
     expect(on.classList.contains('is-on')).toBe(true);
-    expect(motor.getAttribute('aria-pressed')).toBe('true');
-    for (const el of [on, motor]) {
+    expect(easierToOperate.getAttribute('aria-pressed')).toBe('true');
+    for (const el of [on, easierToOperate]) {
       expect(style(host, el).backgroundColor).toBe(highlight);
       expect(style(host, el).color).toBe(highlightText);
     }
@@ -100,6 +107,17 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     // Icons of an off tile keep contrast with the tile.
     const icon = style(host, off.querySelector('.aw-feat-icon svg')!).color;
     expect(contrast(icon, style(host, off).backgroundColor)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps a hovered on tile in Highlight', async () => {
+    // Regression: button.aw-feat:hover (0,2,1) outranked the on rule
+    // (0,2,0), so the tile, out of forcing, painted its light hover colour
+    // behind HighlightText.
+    const { host, panel } = await open();
+    const on = panel.querySelector('[data-feature="grayscale"]')!;
+    await hover(host, on);
+    expect(style(host, on).backgroundColor).toBe(system(host, 'Highlight'));
+    expect(style(host, on).borderTopColor).toBe(system(host, 'Highlight'));
   });
 
   it('keeps the stage dots visible', async () => {
@@ -124,4 +142,24 @@ describe.skipIf(server.browser === 'webkit')('panel in forced colours', () => {
     expect(tip.borderTopStyle).toBe('solid');
     expect(contrast(tip.borderTopColor, tip.backgroundColor)).toBeGreaterThanOrEqual(3);
   });
+});
+
+describe('a hovered on tile', () => {
+  for (const [colorScheme, fill] of [
+    ['light', 'rgb(238, 245, 255)'],
+    ['dark', 'rgb(15, 45, 76)'],
+  ] as const) {
+    it(`keeps its on fill, as a focused one does (${colorScheme})`, async () => {
+      // Regression: the hover colour of an off tile hid the state while the
+      // pointer was on it.
+      await emulateMedia({ colorScheme });
+      const host = await mountWidget({
+        state: { features: { grayscale: true } as WidgetState['features'] },
+      });
+      const panel = await host.openPanel();
+      const on = panel.querySelector('[data-feature="grayscale"]')!;
+      await hover(host, on);
+      expect(style(host, on).backgroundColor).toBe(fill);
+    });
+  }
 });

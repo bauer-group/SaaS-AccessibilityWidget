@@ -29,7 +29,7 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(panel.matches(':popover-open')).toBe(true);
     // Where the page overlay and the panel overlap, the panel is on top.
     const r = panel.getBoundingClientRect();
-    const hit = host.doc.elementFromPoint(r.left + 40, r.top + 40);
+    const hit = host.ui.elementFromPoint(r.left + 40, r.top + 40);
     expect(panel.contains(hit), `hit ${hit?.id || hit?.className}`).toBe(true);
   });
 
@@ -54,10 +54,10 @@ describe('non-modal panel (PLAT-06)', () => {
     await host.openPanel();
     const field = host.doc.getElementById('field')!;
     await host.locate(field).click();
-    expect(host.doc.activeElement).toBe(field);
+    expect(host.active()).toBe(field);
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => host.panel()).toBeNull();
-    expect(host.doc.activeElement).toBe(field);
+    expect(host.active()).toBe(field);
     expect(host.fab.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -80,19 +80,19 @@ describe('non-modal panel (PLAT-06)', () => {
     const panel = await host.openPanel();
     expect(panel.previousElementSibling).toBe(host.fab);
     const close = panel.querySelector('[data-aw-action="close"]');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
 
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
 
     // From the last control on into the page, and back.
     panel.querySelector<HTMLElement>('.aw-poweredby a')!.focus();
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(after);
+    expect(host.active()).toBe(after);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(panel.contains(host.doc.activeElement)).toBe(true);
+    expect(panel.contains(host.active())).toBe(true);
     expect(isOpen(host)).toBe(true);
   });
 
@@ -108,24 +108,125 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(panel.getAttribute('aria-modal')).toBe('true');
     const close = panel.querySelector('[data-aw-action="close"]');
     const last = panel.querySelector('.aw-poweredby a');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(last);
+    expect(host.active()).toBe(last);
     await userEvent.keyboard('{Tab}');
-    expect(host.doc.activeElement).toBe(close);
+    expect(host.active()).toBe(close);
+    // Tab from the reset button: WebKit's Tab skips links, so the sheet
+    // moves focus itself, on to the link and around to the close button.
+    panel.querySelector<HTMLElement>('[data-aw-action="reset"]')!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(last);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(close);
 
     // Wider again: a non-modal dialog next to the FAB.
     await host.setViewport({ width: 1280, height: 800 });
     await expect.poll(() => panel.hasAttribute('aria-modal')).toBe(false);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
+  });
+
+  it('keeps Tab inside the sheet through the statement link, without the Powered by line', async () => {
+    const host = await mountWidget({
+      body: PAGE,
+      config: { statementUrl: '/statement', hidePoweredBy: true },
+      viewport: { width: 375, height: 667 },
+    });
+    const panel = await host.openPanel();
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const link = panel.querySelector('.aw-statement-link');
+    panel.querySelector<HTMLElement>('[data-aw-action="reset"]')!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(link);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(close);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(link);
+  });
+
+  // The sheet's own Tab took only buttons, links and selects: it skipped
+  // the Profiles <summary> (WCAG 2.1.1), and once the section was
+  // collapsed it tried to focus the profile buttons the engines still lay
+  // out but never focus, so focus stuck on the control before them.
+  it('reaches the Profiles summary in the sheet and skips what it folds away', async () => {
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const panel = await host.openPanel();
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const summary = panel.querySelector<HTMLElement>('summary')!;
+    const profile = panel.querySelector('[data-profile]');
+    const feature = panel.querySelector('.aw-feat-grid button');
+    // Shift+Tab from the first stop wraps around to the last.
+    expect(host.active()).toBe(close);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(panel.querySelector('.aw-poweredby a'));
+
+    panel.querySelector<HTMLElement>('[data-aw-action="oversized"]')!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(summary);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(profile);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(summary);
+
+    // Collapsed from the keyboard: Tab goes past the profile buttons.
+    await userEvent.keyboard('{Enter}');
+    expect((summary.parentElement as HTMLDetailsElement).open).toBe(false);
+    await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(feature);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(host.active()).toBe(summary);
+  });
+
+  it('leaves a Tab with Ctrl or Meta to the browser in the sheet', async () => {
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const panel = await host.openPanel();
+    const close = panel.querySelector<HTMLElement>('[data-aw-action="close"]')!;
+    /** Whether the sheet took a Tab keydown on the close button with `mods`. */
+    const taken = (mods: KeyboardEventInit): boolean => {
+      const e = new host.win.KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+        ...mods,
+      });
+      close.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    for (const mod of ['ctrlKey', 'metaKey'] as const) {
+      expect(taken({ [mod]: true }), mod).toBe(false);
+      expect(taken({ [mod]: true, shiftKey: true }), `${mod} + Shift`).toBe(false);
+    }
+    expect(host.active()).toBe(close);
+    // A plain Tab the sheet moves itself.
+    expect(taken({})).toBe(true);
+    expect(host.active()).not.toBe(close);
+  });
+
+  it('wraps an Option+Tab around inside the sheet', async () => {
+    // Option+Tab is Safari's Tab through links and buttons (with "Press
+    // Tab to highlight each item" off, the default). Left to WebKit, it
+    // moved focus from the sheet's last stop to a page control it covers.
+    const host = await mountWidget({ body: PAGE, viewport: { width: 375, height: 667 } });
+    const after = host.doc.createElement('button');
+    after.textContent = 'After the widget';
+    host.doc.body.append(after);
+    const panel = await host.openPanel();
+    const close = panel.querySelector('[data-aw-action="close"]');
+    const last = panel.querySelector<HTMLElement>('.aw-poweredby a')!;
+    last.focus();
+    await userEvent.keyboard('{Alt>}{Tab}{/Alt}');
+    expect(host.active()).toBe(close);
+    await userEvent.keyboard('{Alt>}{Shift>}{Tab}{/Shift}{/Alt}');
+    expect(host.active()).toBe(last);
   });
 
   it('keeps the reading mask on the pointer over the page while open', async () => {
     const host = await mountWidget({ body: PAGE });
     const panel = await host.openPanel();
     await host.locate(panel.querySelector('[data-feature="readingMask"]')!).click();
-    const mask = host.doc.querySelector<HTMLElement>('.aw-reading-mask')!;
+    const mask = host.ui.querySelector<HTMLElement>('.aw-reading-mask')!;
     const text = host.doc.getElementById('text')!;
     await host.locate(text).hover();
     const r = text.getBoundingClientRect();
@@ -147,9 +248,9 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(host.fab.getBoundingClientRect().right).toBe(panel.getBoundingClientRect().right);
     // The document order alone puts it after the FAB in the focus order.
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
     await userEvent.keyboard('{Tab}{Escape}');
     await expect.poll(() => host.panel()).toBeNull();
-    expect(host.doc.activeElement).toBe(host.fab);
+    expect(host.active()).toBe(host.fab);
   });
 });

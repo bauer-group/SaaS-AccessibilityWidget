@@ -10,8 +10,8 @@
  * asks of an integration: it merges the config into
  * window.AccessibilityWidgetConfig and adds the loader <script> once. The
  * widget itself still runs from the loader's own URL, from which the loader
- * derives the core, the stylesheet and the locale packs, as with the
- * documented tag; this module bundles none of it.
+ * derives the core and the locale packs, as with the documented tag; this
+ * module bundles none of it.
  *
  * Importing it reads neither window nor document, so server-side rendering
  * can import it; init() there does nothing.
@@ -29,7 +29,10 @@ export interface InitOptions {
   src?: string;
   /** SRI digest of the loader at `src` (`sha384-…`). Default: none for your own `src`. */
   integrity?: string;
-  /** CSP nonce for the loader tag; the loader passes it on to the core and the stylesheet. */
+  /**
+   * CSP nonce for the loader tag; the loader passes it on to the core and to
+   * the widget's `<style>` fallbacks.
+   */
   nonce?: string;
 }
 

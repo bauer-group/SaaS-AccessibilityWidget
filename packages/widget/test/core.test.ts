@@ -17,6 +17,17 @@ import { stubSpeech } from './speech-stub.js';
 import { preloadPacks } from './packs.js';
 
 import '../src/core.js';
+import { activeEl, makeUi, widgetUi } from './ui.js';
+
+/** The widget's shadow root (PLAT-04), else the document: where its UI is looked for. */
+const ui = (): Document | ShadowRoot => widgetUi() ?? document;
+
+/** `html` as the page's content, the widget's shadow host kept after it (PLAT-04). */
+function setPage(html: string): void {
+  const host = widgetUi()?.host;
+  document.body.innerHTML = html;
+  if (host) document.body.append(host);
+}
 
 // Window types come from src/globals.d.ts — don't redeclare here (that
 // would create a merge conflict with other test files).
@@ -34,6 +45,8 @@ function api() {
 
 beforeEach(() => {
   document.body.replaceChildren();
+  // A fresh shadow root for the widget, handed over as the loader does (PLAT-04).
+  api().mount(makeUi());
   document.documentElement.removeAttribute('data-aw-contrast');
   localStorage.clear();
   window.AccessibilityWidgetConfig = { storageKey: STORAGE };
@@ -44,12 +57,32 @@ afterEach(() => {
 });
 
 describe('core.open — language (PLAT-09)', () => {
-  afterEach(() => document.documentElement.removeAttribute('lang'));
+  afterEach(() => {
+    document.documentElement.removeAttribute('lang');
+    vi.restoreAllMocks();
+  });
+  const panelLang = (): string | null | undefined =>
+    ui().getElementById('aw-panel')?.getAttribute('lang');
 
   it('opens in the page language, the rule the loader labels the FAB by', () => {
     document.documentElement.lang = 'fr-CA';
     api().open({});
-    expect(document.getElementById('aw-panel')?.getAttribute('lang')).toBe('fr');
+    expect(panelLang()).toBe('fr');
+  });
+
+  // V2-02: neither the page nor the browser language is supported.
+  it('opens in English, else in the configured fallbackLocale', () => {
+    document.documentElement.lang = 'is';
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
+    api().open({});
+    expect(panelLang()).toBe('en');
+    api().close();
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, fallbackLocale: 'fr' };
+    api().open({});
+    expect(panelLang()).toBe('fr');
+    api().close();
+    api().open({ config: { fallbackLocale: 'de' } });
+    expect(panelLang()).toBe('de');
   });
 });
 
@@ -86,7 +119,7 @@ describe('core.setLocale', () => {
 
 describe('core.applyProfile', () => {
   it('turns on the features a profile declares and persists them', () => {
-    const ok = api().applyProfile('visionImpaired');
+    const ok = api().applyProfile('easierToSee');
     expect(ok).toBe(true);
     const saved = loadState(STORAGE);
     expect(saved.features.fontSize).toBe(true);
@@ -101,7 +134,7 @@ describe('core.applyProfile', () => {
       fabPosition: { x: 40, y: 60 },
       locale: 'fr',
     });
-    api().applyProfile('motor');
+    api().applyProfile('easierToOperate');
     const saved = loadState(STORAGE);
     expect(saved.features.bigCursor).toBe(true);
     expect(saved.locale).toBe('fr');
@@ -120,7 +153,7 @@ describe('core.applyProfile', () => {
       storageKey: STORAGE,
       disabledFeatures: ['tts', 'fontSize'],
     };
-    api().applyProfile('visionImpaired');
+    api().applyProfile('easierToSee');
     const saved = loadState(STORAGE);
     // Profile wants fontSize: true, but config.disabledFeatures forbids it.
     expect(saved.features.fontSize).toBe(false);
@@ -129,26 +162,77 @@ describe('core.applyProfile', () => {
 
   // FEAT-04: the API applies (idempotent); only the panel button toggles.
   it('keeps a profile applied when applied twice', () => {
-    api().applyProfile('motor');
-    api().applyProfile('motor');
+    api().applyProfile('easierToOperate');
+    api().applyProfile('easierToOperate');
     const saved = loadState(STORAGE);
     expect(saved.features.bigCursor).toBe(true);
-    expect(saved.profileUndo?.motor).toEqual({
+    expect(saved.profileUndo?.easierToOperate).toEqual({
       bigCursor: false,
       focusOutline: false,
       pauseAnimations: false,
     });
   });
 
-  it('still applies the deprecated blind profile and warns once, without debug', () => {
+  // FEAT-04: deprecated in 1.6, removed in 2.0.
+  it('rejects the removed blind profile; with debug it says so once', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      expect(api().applyProfile('blind')).toBe(true);
-      api().applyProfile('blind');
-      expect(loadState(STORAGE).features.highlightLinks).toBe(true);
-      const deprecations = warn.mock.calls.filter(([m]) => String(m).includes('"blind"'));
-      expect(deprecations).toHaveLength(1);
-      expect(String(deprecations[0]?.[0])).toContain('2.0');
+      const before = loadState(STORAGE);
+      expect(api().applyProfile('blind')).toBe(false);
+      expect(loadState(STORAGE)).toEqual(before);
+      expect(warn).not.toHaveBeenCalled();
+      window.AccessibilityWidgetConfig = { storageKey: STORAGE, debug: true };
+      expect(api().applyProfile('blind')).toBe(false);
+      expect(api().applyProfile('blind')).toBe(false);
+      expect(loadState(STORAGE)).toEqual(before);
+      const removals = warn.mock.calls.filter(([m]) => String(m).includes('"blind"'));
+      expect(removals).toHaveLength(1);
+      expect(String(removals[0]?.[0])).toContain('removed in 2.0');
+      // An unknown ID still warns on every call.
+      api().applyProfile('nope');
+      api().applyProfile('nope');
+      expect(warn.mock.calls.filter(([m]) => String(m).includes('"nope"'))).toHaveLength(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  // FEAT-04: the 1.x IDs are deprecated aliases of the presets 2.0 renamed.
+  it('applies a preset by its 1.x ID and reports and stores the 2.0 ID', () => {
+    const handler = vi.fn();
+    const off = onWidgetEvent('profileApplied', handler);
+    expect(api().applyProfile('seizureSafe')).toBe(true);
+    off();
+    expect(handler.mock.calls[0]?.[0]?.profile).toBe('reduceMotion');
+    const saved = loadState(STORAGE);
+    expect(saved.features.pauseAnimations).toBe(true);
+    expect(saved.features.grayscale).toBe(true);
+    expect(Object.keys(saved.profileUndo ?? {})).toEqual(['reduceMotion']);
+  });
+
+  it('maps every 1.x ID to its preset; with debug each warns once', () => {
+    const renamed = {
+      visionImpaired: 'easierToSee',
+      motor: 'easierToOperate',
+      cognitive: 'easierToRead',
+      seizureSafe: 'reduceMotion',
+      adhd: 'fewerDistractions',
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      for (const [old, id] of Object.entries(renamed)) {
+        localStorage.clear();
+        expect(api().applyProfile(old)).toBe(true);
+        expect(Object.keys(loadState(STORAGE).profileUndo ?? {})).toEqual([id]);
+      }
+      expect(warn).not.toHaveBeenCalled();
+      window.AccessibilityWidgetConfig = { storageKey: STORAGE, debug: true };
+      api().applyProfile('motor');
+      api().applyProfile('motor');
+      api().applyProfile('easierToOperate');
+      expect(warn.mock.calls.map(([m]) => String(m))).toEqual([
+        '[aw] core.applyProfile: "motor" is deprecated, use "easierToOperate"',
+      ]);
     } finally {
       warn.mockRestore();
     }
@@ -157,11 +241,11 @@ describe('core.applyProfile', () => {
   it('dispatches profileApplied with the profile id and resulting state', () => {
     const handler = vi.fn();
     const off = onWidgetEvent('profileApplied', handler);
-    api().applyProfile('cognitive');
+    api().applyProfile('easierToRead');
     off();
     expect(handler).toHaveBeenCalledTimes(1);
     const detail = handler.mock.calls[0]?.[0];
-    expect(detail?.profile).toBe('cognitive');
+    expect(detail?.profile).toBe('easierToRead');
     expect(detail?.state.features.dyslexiaFont).toBe(true);
   });
 });
@@ -266,6 +350,62 @@ describe('core.set', () => {
 });
 
 describe('core.reset', () => {
+  // ARCH-07: one reset, in place, whoever asks.
+  const click = (selector: string): void => ui().querySelector<HTMLElement>(selector)!.click();
+
+  it('the panel button clears the stored state too, and the initialFeatures come back', () => {
+    window.AccessibilityWidgetConfig = {
+      storageKey: STORAGE,
+      initialFeatures: { focusOutline: true },
+    };
+    api().open({});
+    click('[data-feature="focusOutline"]');
+    click('[data-feature="grayscale"]');
+    expect(loadState(STORAGE).features.focusOutline).toBe(false);
+    const events: unknown[] = [];
+    const off = onWidgetEvent('reset', (d) => events.push(d));
+    click('[data-aw-action="reset"]');
+    off();
+    expect(events).toEqual([{ source: 'panel' }]);
+    expect(localStorage.getItem(STORAGE)).toBeNull();
+    const html = document.documentElement;
+    expect(html.getAttribute('data-aw-focus')).toBe('1');
+    expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
+    expect(ui().querySelector('[data-feature="focusOutline"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
+  it('shows the open panel in the configured language again', () => {
+    api().open({});
+    api().setLocale('de');
+    expect(ui().getElementById('aw-panel')!.lang).toBe('de');
+    api().reset();
+    expect(ui().getElementById('aw-panel')!.lang).toBe('en');
+  });
+
+  it('puts the FAB back in the configured corner with the panel closed', () => {
+    const fab = document.createElement('button');
+    fab.className = 'aw-fab aw-fab--top-left';
+    fab.setAttribute('data-aw-fab', '1');
+    widgetUi()!.append(fab);
+    api().setPosition({ x: 10, y: 20 });
+    expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
+    api().reset();
+    expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
+    expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
+    expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
+  });
+
+  it('leaves no empty style attribute on <html>', () => {
+    const html = document.documentElement;
+    html.removeAttribute('style');
+    api().set('fontSizeLevel', 1.4);
+    expect(html.style.getPropertyValue('--aw-font-scale')).toBe('1.4');
+    api().reset();
+    expect(html.hasAttribute('style')).toBe(false);
+  });
+
   it('clears persisted state and dispatches reset + stateChange', () => {
     // Prime with some customised state.
     saveState(STORAGE, {
@@ -301,10 +441,10 @@ describe('initialFeatures', () => {
 
   it('show in the panel and are stored only with the first change', () => {
     api().open({});
-    const focus = document.querySelector('[data-feature="focusOutline"]')!;
+    const focus = ui().querySelector('[data-feature="focusOutline"]')!;
     expect(focus.getAttribute('aria-checked')).toBe('true');
     expect(localStorage.getItem(STORAGE)).toBeNull();
-    document.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
+    ui().querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
     expect(loadState(STORAGE).features).toMatchObject({ focusOutline: true, grayscale: true });
   });
 
@@ -326,16 +466,16 @@ describe('initialFeatures', () => {
 describe('core.open / close', () => {
   it('creates a dialog on open() and removes it on close()', () => {
     api().open({});
-    expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
+    expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
     api().close();
-    expect(document.querySelector('[data-aw-panel]')).toBeNull();
+    expect(ui().querySelector('[data-aw-panel]')).toBeNull();
   });
 
   it('is idempotent — a second open() while already open is a no-op', () => {
     api().open({});
-    const first = document.querySelector('[data-aw-panel]');
+    const first = ui().querySelector('[data-aw-panel]');
     api().open({});
-    const second = document.querySelector('[data-aw-panel]');
+    const second = ui().querySelector('[data-aw-panel]');
     expect(first).toBe(second); // same node, not re-created
   });
 
@@ -344,22 +484,22 @@ describe('core.open / close', () => {
     const trigger = document.createElement('button');
     const input = document.createElement('input');
     document.body.append(trigger, input);
-    const panel = (): HTMLElement => document.getElementById('aw-panel')!;
+    const panel = (): HTMLElement => ui().getElementById('aw-panel')!;
 
     api().open({ trigger });
-    expect(panel().contains(document.activeElement)).toBe(true);
+    expect(panel().contains(activeEl())).toBe(true);
     api().close();
-    expect(document.activeElement).toBe(trigger);
+    expect(activeEl()).toBe(trigger);
 
     api().open({ trigger });
-    (document.activeElement as HTMLElement).blur();
+    (activeEl() as HTMLElement).blur();
     api().close();
-    expect(document.activeElement).toBe(trigger);
+    expect(activeEl()).toBe(trigger);
 
     api().open({ trigger });
     input.focus();
     api().close();
-    expect(document.activeElement).toBe(input);
+    expect(activeEl()).toBe(input);
   });
 
   it('dispatches the open event with the trigger element attached to detail', () => {
@@ -375,17 +515,17 @@ describe('core.open / close', () => {
   it('a valid open({ statementUrl }) overrides config.statementUrl', () => {
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
     api().open({ statementUrl: 'https://example.com/a11y' });
-    expect(
-      document.querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href'),
-    ).toBe('https://example.com/a11y');
+    expect(ui().querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href')).toBe(
+      'https://example.com/a11y',
+    );
   });
 
   it('validates open({ statementUrl }) and falls back to config.statementUrl', () => {
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
     api().open({ statementUrl: 'java\tscript:alert(1)' });
-    expect(
-      document.querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href'),
-    ).toBe('/statement');
+    expect(ui().querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href')).toBe(
+      '/statement',
+    );
   });
 
   it('takes no option or config value from a polluted Object.prototype', () => {
@@ -394,8 +534,8 @@ describe('core.open / close', () => {
     try {
       window.AccessibilityWidgetConfig = { storageKey: STORAGE };
       api().open({});
-      expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
-      expect(document.querySelector('.aw-statement-link')).toBeNull();
+      expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
+      expect(ui().querySelector('.aw-statement-link')).toBeNull();
     } finally {
       delete proto.statementUrl;
     }
@@ -403,15 +543,15 @@ describe('core.open / close', () => {
 
   it('renders no statement link for an unsafe open({ statementUrl }) without config', () => {
     api().open({ statementUrl: '\njavascript:alert(1)' });
-    expect(document.querySelector('[data-aw-panel]')).not.toBeNull();
-    expect(document.querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
+    expect(ui().querySelector('.aw-statement-link')).toBeNull();
   });
 
   it('setLocale() while the panel is open re-renders in the new language', () => {
     api().open({ locale: 'en' });
-    const titleBefore = document.querySelector<HTMLElement>('#aw-panel-title')?.textContent;
+    const titleBefore = ui().querySelector<HTMLElement>('#aw-panel-title')?.textContent;
     api().setLocale('de');
-    const titleAfter = document.querySelector<HTMLElement>('#aw-panel-title')?.textContent;
+    const titleAfter = ui().querySelector<HTMLElement>('#aw-panel-title')?.textContent;
     expect(titleBefore).not.toBe(titleAfter);
     expect(titleAfter).toBe('Barrierefreiheit');
   });
@@ -422,8 +562,8 @@ describe('API changes while the panel is open', () => {
   // panel from the state copy taken at open(), so it showed stale values and
   // its next toggle persisted that copy, silently undoing the API change.
   const en = t('en');
-  const control = (sel: string): HTMLElement => document.querySelector<HTMLElement>(sel)!;
-  const liveText = (): string | null | undefined => document.querySelector('.aw-live')?.textContent;
+  const control = (sel: string): HTMLElement => ui().querySelector<HTMLElement>(sel)!;
+  const liveText = (): string | null | undefined => ui().querySelector('.aw-live')?.textContent;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -466,7 +606,7 @@ describe('API changes while the panel is open', () => {
     api().open({ locale: 'en' });
     control('[data-feature="contrast"] [data-v="dark"]').click();
     api().set('contrast', false);
-    const checked = document.querySelector('[data-feature="contrast"] [aria-checked="true"]');
+    const checked = ui().querySelector('[data-feature="contrast"] [aria-checked="true"]');
     expect(checked?.getAttribute('data-v')).toBe('off');
     vi.advanceTimersByTime(150);
     expect(liveText()).toBe(`${en.features.contrast}: ${en.contrastLabels.off}`);
@@ -474,15 +614,13 @@ describe('API changes while the panel is open', () => {
     // The stored mode comes back with set('contrast', true).
     api().set('contrast', true);
     expect(
-      document
-        .querySelector('[data-feature="contrast"] [aria-checked="true"]')
-        ?.getAttribute('data-v'),
+      ui().querySelector('[data-feature="contrast"] [aria-checked="true"]')?.getAttribute('data-v'),
     ).toBe('dark');
   });
 
   it('applyProfile() shows the profile and survives the next in-panel toggle', () => {
     api().open({});
-    api().applyProfile('visionImpaired');
+    api().applyProfile('easierToSee');
     expect(control('[data-feature="fontSize"] .aw-feat-badge').textContent).toBe('1.4');
 
     control('[data-feature="grayscale"]').click();
@@ -516,15 +654,8 @@ describe('API changes while the panel is open', () => {
     expectStatus(`${en.features.contrast}: ${en.contrastLabels.dark}`);
     api().set('oversized', false);
     expectStatus(`${en.aria.oversized}: ${en.values.off}`);
-    api().applyProfile('motor');
-    expectStatus(en.profiles.motor);
-    // The deprecated profile has no label: its settings are named instead.
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api().applyProfile('blind');
-    vi.mocked(console.warn).mockRestore();
-    expectStatus(
-      [en.features.structureNav, en.features.highlightLinks, en.features.focusOutline].join(', '),
-    );
+    api().applyProfile('easierToOperate');
+    expectStatus(en.profiles.easierToOperate);
     api().reset();
     expectStatus(en.resetDone);
   });
@@ -532,13 +663,13 @@ describe('API changes while the panel is open', () => {
   // ARCH-06: read aloud is a session toggle; the core adds it to the stored state.
   it('keeps reading through API changes; set("tts", false) and reset() stop it', () => {
     stubSpeech();
-    document.body.innerHTML = '<main><p>One. Two.</p></main>';
+    setPage('<main><p>One. Two.</p></main>');
     try {
       api().open({ locale: 'en' });
       const tile = control('[data-feature="tts"]');
       tile.click();
       api().set('grayscale', true);
-      api().applyProfile('motor');
+      api().applyProfile('easierToOperate');
       expect(tile.getAttribute('aria-checked')).toBe('true');
       expect(api().getState().features.tts).toBe(true);
       expect(loadState(STORAGE).features.tts).toBe(false);
@@ -575,8 +706,8 @@ describe('core.destroy (PLAT-11)', () => {
     api().destroy();
     off();
     expect(closed).toHaveBeenCalledTimes(1);
-    expect(document.getElementById('aw-panel')).toBeNull();
-    expect(document.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(ui().getElementById('aw-panel')).toBeNull();
+    expect(ui().querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
     expect(
       Array.from(html.attributes, (a) => a.name).filter((n) => n.startsWith('data-aw-')),
     ).toEqual([]);
@@ -588,6 +719,8 @@ describe('core.destroy (PLAT-11)', () => {
 });
 
 describe('core.sync (PLAT-11)', () => {
+  // The FAB follows in the loader's storage listener, before it calls sync()
+  // (loader.test.ts).
   it('shows settings another tab stored, the corner too, and stores nothing', () => {
     const fab = document.createElement('button');
     fab.className = 'aw-fab aw-fab--bottom-right';
@@ -595,7 +728,7 @@ describe('core.sync (PLAT-11)', () => {
     document.body.append(fab);
     localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 30, y: 40 }));
     api().open({ trigger: fab });
-    const panel = document.getElementById('aw-panel')!;
+    const panel = ui().getElementById('aw-panel')!;
     const stored = loadState(STORAGE);
     stored.features.grayscale = true;
     stored.fabCorner = 'top-left';
@@ -608,13 +741,13 @@ describe('core.sync (PLAT-11)', () => {
     off();
     expect(changes).toHaveBeenCalledWith({
       state: expect.objectContaining({ fabCorner: 'top-left' }),
+      source: 'loader',
     });
     expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
     expect(panel.querySelector('[data-feature="grayscale"]')!.getAttribute('aria-checked')).toBe(
       'true',
     );
     expect(panel.classList.contains('aw-panel--top-left')).toBe(true);
-    expect(fab.classList.contains('aw-fab--top-left')).toBe(true);
     expect(setItem).not.toHaveBeenCalled();
     expect(removeItem).not.toHaveBeenCalled();
     setItem.mockRestore();
@@ -624,25 +757,197 @@ describe('core.sync (PLAT-11)', () => {
 });
 
 describe('core.mount (PLAT-11)', () => {
-  it('puts the open panel and the reading aids back into an emptied <body>', () => {
+  it('keeps the open panel and the reading aids in the shadow root when <body> is emptied', () => {
+    const root = widgetUi()!;
     const fab = document.createElement('button');
     fab.setAttribute('data-aw-fab', '1');
-    document.body.append(fab);
+    root.append(fab);
     api().open({ trigger: fab });
     api().set('readingMask', true);
     api().set('readingGuide', true);
-    const panel = document.getElementById('aw-panel')!;
-    const aids = Array.from(document.querySelectorAll('.aw-reading-mask, .aw-reading-guide'));
+    const panel = root.getElementById('aw-panel')!;
+    const aids = Array.from(root.querySelectorAll('.aw-reading-mask, .aw-reading-guide'));
     expect(aids).toHaveLength(2);
-    document.body.replaceChildren(fab);
-    api().mount();
+    // As the loader puts the host back into an emptied <body> (PLAT-04).
+    document.body.replaceChildren();
+    document.body.append(root.host);
+    api().mount(root);
     expect(fab.nextSibling).toBe(panel);
-    for (const aid of aids) expect(aid.parentNode).toBe(document.body);
+    for (const aid of aids) expect(aid.parentNode).toBe(root);
     // In place: nothing moves.
-    api().mount();
+    api().mount(root);
     expect(fab.nextSibling).toBe(panel);
     api().set('readingMask', false);
     api().set('readingGuide', false);
+  });
+});
+
+// ARCH-07: one action path. A change fires the same events whether the
+// panel or the API made it; only `source` tells them apart.
+describe('one action path (ARCH-07)', () => {
+  type Logged = [name: string, detail: Record<string, unknown>];
+  const NAMES = [
+    'stateChange',
+    'open',
+    'close',
+    'profileApplied',
+    'localeChanged',
+    'reset',
+  ] as const;
+
+  /** Every widget event `run` dispatches, in order. */
+  function record(run: () => void): Logged[] {
+    const log: Logged[] = [];
+    const offs = NAMES.map((name) =>
+      onWidgetEvent(name, (detail) => log.push([name, detail as Record<string, unknown>])),
+    );
+    try {
+      run();
+    } finally {
+      for (const off of offs) off();
+    }
+    return log;
+  }
+  const withoutSource = (log: Logged[]): Logged[] =>
+    log.map(([name, { source: _, ...rest }]) => [name, rest]);
+  const sources = (log: Logged[]): unknown[] => log.map(([, detail]) => detail.source);
+  const click = (selector: string): void => ui().querySelector<HTMLElement>(selector)!.click();
+  const chooseLanguage = (locale: string): void => {
+    const select = ui().querySelector<HTMLSelectElement>('select.aw-lang')!;
+    select.value = locale;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  const CASES: [string, () => void, () => unknown][] = [
+    ['a switch', () => click('[data-feature="grayscale"]'), () => api().set('grayscale', true)],
+    [
+      'a stepper button',
+      () => click('[data-feature="fontSize"] [data-v="1"]'),
+      () => api().set('fontSizeLevel', 1.2),
+    ],
+    [
+      'a contrast mode',
+      () => click('[data-feature="contrast"] [data-v="dark"]'),
+      () => api().set('contrastMode', 'dark'),
+    ],
+    ['XL mode', () => click('[data-aw-action="oversized"]'), () => api().set('oversized', true)],
+    [
+      'a profile',
+      () => click('[data-profile="easierToOperate"]'),
+      () => api().applyProfile('easierToOperate'),
+    ],
+    ['the language', () => chooseLanguage('fr'), () => api().setLocale('fr')],
+    [
+      'the position reset',
+      () => click('[data-aw-action="position"]:not([data-v])'),
+      () => api().setPosition(null),
+    ],
+    ['the reset', () => click('[data-aw-action="reset"]'), () => api().reset()],
+  ];
+
+  it.each(CASES)('%s fires the same events from the panel and the API', (_, inPanel, call) => {
+    api().open({ locale: 'en' });
+    const fromPanel = record(inPanel);
+    api().close();
+    localStorage.clear();
+    api().open({ locale: 'en' });
+    const fromApi = record(() => void call());
+    expect(fromPanel.length).toBeGreaterThan(0);
+    expect(withoutSource(fromApi)).toEqual(withoutSource(fromPanel));
+    expect(new Set(sources(fromPanel))).toEqual(new Set(['panel']));
+    expect(new Set(sources(fromApi))).toEqual(new Set(['api']));
+  });
+
+  it('names the source of opening and closing', () => {
+    const named = (log: Logged[]): unknown[][] => log.map(([name, d]) => [name, d.source]);
+    const escape = (): boolean =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    // The loader's button opens and closes the panel as 'loader'.
+    expect(named(record(() => api().open({}, 'loader')))).toEqual([['open', 'loader']]);
+    expect(named(record(() => click('[data-aw-action="close"]')))).toEqual([['close', 'panel']]);
+    api().open({});
+    expect(named(record(escape))).toEqual([['close', 'panel']]);
+    api().open({});
+    expect(named(record(() => api().close('loader')))).toEqual([['close', 'loader']]);
+    expect(named(record(() => api().open({})))).toEqual([['open', 'api']]);
+    expect(named(record(() => api().close()))).toEqual([['close', 'api']]);
+  });
+
+  it('dispatches a change from another tab as the loader', () => {
+    saveState(STORAGE, { ...loadState(STORAGE), oversized: true });
+    const log = record(() => api().sync());
+    expect(log).toEqual([['stateChange', { state: loadState(STORAGE), source: 'loader' }]]);
+  });
+
+  it('fires profileApplied only for applying, not for taking back', () => {
+    api().open({});
+    click('[data-profile="easierToOperate"]');
+    const log = record(() => click('[data-profile="easierToOperate"]'));
+    expect(log.map(([name]) => name)).toEqual(['stateChange']);
+    expect(loadState(STORAGE).features.bigCursor).toBe(false);
+  });
+
+  it('dispatches nothing for a rejected action', () => {
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, disabledFeatures: ['grayscale'] };
+    expect(
+      record(() => {
+        api().set('grayscale', true);
+        api().set('nope', true);
+        api().applyProfile('nope');
+        api().setLocale('xx');
+        api().setPosition({ x: Infinity, y: 0 });
+      }),
+    ).toEqual([]);
+  });
+
+  it('setPosition({ x, y }) moves the FAB, clamped into the viewport, and stores it', () => {
+    const fab = document.createElement('button');
+    fab.className = 'aw-fab aw-fab--bottom-right';
+    fab.setAttribute('data-aw-fab', '1');
+    widgetUi()!.append(fab);
+    const log = record(() => api().setPosition({ x: 40, y: 99_999 }));
+    expect(fab.getAttribute('data-aw-fab-pos')).toBe('custom');
+    expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('40px');
+    expect(fab.style.getPropertyValue('--aw-fab-y')).toBe(`${window.innerHeight - 48}px`);
+    expect(loadState(STORAGE).fabPosition).toEqual({ x: 40, y: 99_999 });
+    expect(log).toEqual([
+      [
+        'stateChange',
+        { state: expect.objectContaining({ fabPosition: { x: 40, y: 99_999 } }), source: 'api' },
+      ],
+    ]);
+    api().setPosition(null);
+    expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
+    expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
+    expect(loadState(STORAGE).fabPosition).toBeUndefined();
+  });
+
+  // PLAT-09: read aloud starts in the open panel, from the tile or the API,
+  // and its end carries the source that started it.
+  it('reads aloud on set("tts", true) while the panel is open, and ends as the API', () => {
+    const speech = stubSpeech();
+    setPage('<main><p>One.</p></main>');
+    try {
+      api().set('tts', true);
+      expect(ttsActive()).toBe(false);
+      api().open({ locale: 'en' });
+      api().set('tts', true);
+      expect(ttsActive()).toBe(true);
+      const log = record(() => speech.finish());
+      expect(ttsActive()).toBe(false);
+      expect(log).toEqual([
+        [
+          'stateChange',
+          {
+            state: expect.objectContaining({ features: expect.objectContaining({ tts: false }) }),
+            source: 'api',
+          },
+        ],
+      ]);
+    } finally {
+      ttsStop();
+      vi.unstubAllGlobals();
+    }
   });
 });
 
@@ -657,10 +962,36 @@ describe('core load', () => {
     saveState(STORAGE, stored);
     vi.resetModules();
     await import('../src/core.js');
-    expect(document.querySelector('.aw-reading-mask')).not.toBeNull();
-    expect(document.querySelector('.aw-reading-guide')).not.toBeNull();
+    // Made before the core has the shadow root; in it once the loader hands
+    // it over (PLAT-04).
+    const root = widgetUi()!;
+    expect(root.querySelector('.aw-reading-mask')).toBeNull();
+    api().mount(root);
+    expect(root.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(root.querySelector('.aw-reading-guide')).not.toBeNull();
     api().set('readingMask', false);
     api().set('readingGuide', false);
-    expect(document.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+    expect(root.querySelector('.aw-reading-mask, .aw-reading-guide')).toBeNull();
+  });
+
+  // PLAT-04: without the loader (a loader of an older release in the cache,
+  // or the core alone) the core makes a shadow host of its own for the panel.
+  it('opens the panel in a shadow host of its own without the loader', async () => {
+    document.body.replaceChildren();
+    vi.resetModules();
+    await import('../src/core.js');
+    api().open({});
+    const hosts = document.querySelectorAll('accessibility-widget-root');
+    expect(hosts).toHaveLength(1);
+    const root = hosts[0]!.shadowRoot!;
+    expect(root.mode).toBe('open');
+    expect(root.getElementById('aw-panel')).not.toBeNull();
+    // The widget CSS adopted into it.
+    expect(root.adoptedStyleSheets).toHaveLength(1);
+    api().close();
+    // Put back when the page emptied <body>.
+    document.body.replaceChildren();
+    api().open({});
+    expect(hosts[0]!.parentNode).toBe(document.body);
   });
 });

@@ -8,11 +8,11 @@ export const nl: Translation = {
   loading: 'Laden…',
   profiles: {
     h: 'Profielen',
-    visionImpaired: 'Slechtziend',
-    motor: 'Motoriek',
-    cognitive: 'Cognitief / leeshulp',
-    seizureSafe: 'Verminder beweging',
-    adhd: 'ADHD / focus',
+    easierToSee: 'Beter zien',
+    easierToOperate: 'Makkelijker bedienen',
+    easierToRead: 'Makkelijker lezen',
+    reduceMotion: 'Verminder beweging',
+    fewerDistractions: 'Minder afleiding',
   },
   features: {
     h: 'Individuele instellingen',

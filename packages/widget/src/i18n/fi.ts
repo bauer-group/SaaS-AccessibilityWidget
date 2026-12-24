@@ -8,11 +8,11 @@ export const fi: Translation = {
   loading: 'Ladataan…',
   profiles: {
     h: 'Profiilit',
-    visionImpaired: 'Heikko näkö',
-    motor: 'Motoriikka',
-    cognitive: 'Kognitiivinen / lukemisen tuki',
-    seizureSafe: 'Vähennä liikettä',
-    adhd: 'ADHD / keskittyminen',
+    easierToSee: 'Parempi näkyvyys',
+    easierToOperate: 'Helpompi käyttö',
+    easierToRead: 'Helpompi lukeminen',
+    reduceMotion: 'Vähennä liikettä',
+    fewerDistractions: 'Vähemmän häiriöitä',
   },
   features: {
     h: 'Yksittäiset asetukset',

@@ -124,6 +124,21 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // is parsed; a prepaint script or loader tag in <head> before the page's
   // stylesheets read the browser default, and text stayed too large. The
   // 8 B slack stays.
+  // V2-02 (the FAB label falls back to fallbackLocale, English unless
+  // configured) costs the loader 14 B with the baked digests; it fits
+  // without a raise since ARCH-07 moved setPosition() into the core.
+  // FEAT-04 (2.0 names the profile presets for what they do) costs the
+  // loader 40 B: the stored-state checks know the new profile IDs and move
+  // an undo record stored under a 1.x ID to the new one, so the loader's
+  // getState() matches the core's. It fits without a raise, as V2-02 does.
+  // PLAT-04 (2.0, FAB and panel in a shadow root) made the loader 199 B
+  // smaller: no stylesheet to request, wait for and retry, and no CSS
+  // digest baked in, which outweighs making the shadow root and adopting
+  // the FAB rules into it.
+  // ARCH-07 (a review finding on 2.0) costs the loader 27 B: the FAB's
+  // name follows the language in force (chosen in the panel, by
+  // setLocale() or in another tab; the configured one after a reset, which
+  // no longer reloads). It fits without a raise.
   'accessibility-widget-loader.min.js': { gzip: 8 * 1024 + 846 },
   // Phase 2 meant to keep the core at 30 KB until Phase 3 moves the locales
   // out of it. The PLAT items below could not stay inside: every new panel
@@ -159,8 +174,27 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // panel language's ("Align text right" in de and en, the check of the
   // page's direction); with the modal full-screen sheet (A11Y-01, +144 B)
   // the core had outgrown the budget by 19 B.
-  'accessibility-widget-core.min.js': { gzip: 19 * 1024 + 544 },
-  // Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
+  // +219 B for ARCH-07 (one action path): the core grew 237 B for the
+  // dispatch() every panel control and API method now goes through, with
+  // the FAB placement moved in from the panel; the slack took 18 B of it.
+  // +197 B for ARCH-07: the FAB placement moved in from the loader too
+  // (setPosition() goes through the core), and the source in every event.
+  // The loader shrank 117 B with it.
+  // +27 B for ARCH-07 (one reset, in place, for reset() and the panel's
+  // button: the panel back in the configured language, no empty style
+  // attribute left on <html>); the loader dropped its reload path.
+  // +41 B for V2-02: resolveConfig() passes fallbackLocale to the shared
+  // locale rule, which falls back to English, and with debug warns about
+  // an unsupported value.
+  // +55 B for FEAT-04 (2.0 names the profile presets for what they do):
+  // the 1.x IDs as aliases with a once-per-page debug warning, and the
+  // move of an undo record stored under a 1.x ID; removing "blind" had
+  // saved 39 B.
+  // +27 B for FEAT-04: a profile button's title (tooltip and accessible
+  // description) lists the settings its preset switches on, built from
+  // the feature labels the locales already have.
+  // The widget CSS (accessibility-widget.min.css, a stylesheet of its own up
+  // to 1.x, budget 3 * 1024 + 812 B): Phase 2 widget UI accessibility: +48 B for A11Y-01 (border-box sizing,
   // viewport-capped panel, full-screen sheet below 520 px), +112 B for
   // A11Y-06 (hoverable, dismissable tooltips; descriptions as text in XL),
   // +16 B for A11Y-13 (pressed style of an applied profile), +144 B for
@@ -188,7 +222,46 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // the increase button under the row.
   // +24 B for FEAT-14: the align-text icon mirrored where its label names
   // the right edge (now: on a right-to-left page, by a class).
-  'accessibility-widget.min.css': { gzip: 3 * 1024 + 812 },
+  // PLAT-04 (2.0) baked the widget CSS into the core, which adopts it into
+  // the widget's shadow root: one request fewer, and the panel never waits
+  // for a stylesheet or opens unstyled. The core budget took the CSS
+  // budget (+3884 B) and +85 B: the core grew 108 B over core and CSS
+  // together, for the shadow root it takes over from the loader (or makes
+  // without one), the adoption with its <style> fallback carrying the
+  // nonce, and the CSS as an escaped string; the read-aloud rule for the
+  // page moved to the critical CSS.
+  // +1 B for ARCH-11 / DOC-10 (2.0 removes the deprecated DEFAULT_STATE
+  // type declaration): the code is unchanged, but without the declared
+  // symbol esbuild swaps some minified names, which gzips 1 B larger.
+  // +7 B for ARCH-07 and ARCH-04 (a review finding on 2.0): a reset that
+  // switches the open panel's language says its message in the new
+  // language once the strings show, where the language's name, said when
+  // a pack arrived, replaced it.
+  // +13 B for PLAT-04 (a review finding on 2.0): the panel defines the
+  // custom properties of its hover and focus colours, which it read with
+  // fallbacks, so a page's values for them no longer inherit in; the core
+  // grew 16 B, the slack took 3 B.
+  // +105 B for A11Y-01 (a review finding on 2.0, WCAG 2.1.1): the
+  // full-screen sheet's own Tab takes every stop that can take focus now,
+  // the Profiles <summary> too, and skips disabled, inert, hidden and
+  // invisible controls and what a closed <details> folds away; a Tab with
+  // Ctrl or Meta stays the browser's.
+  // +8 B for ARCH-07 and ARCH-04 (a review finding on 2.0): of two
+  // language requests that wait for the same pack, only the latest applies
+  // it, so the second no longer says the language's name over a reset's
+  // message.
+  // +37 B for ARCH-07 and ARCH-04 (review findings on 2.0): a status is
+  // said at once, also while a pack loads, in place of a held reset
+  // message, and put in words when announce() writes it, so a pack that
+  // arrives meanwhile gets it in the panel's language; the arriving strings
+  // say no language's name over a status still waiting to be written, but
+  // a held message, which came after it.
+  // +6 B for A11Y-07 (a review finding on 2.0): the hover rule of the
+  // feature tiles weighs no more than their focus rule, so a hovered on
+  // tile keeps its fill, in forced colours its Highlight.
+  'accessibility-widget-core.min.js': {
+    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105 + 8 + 37 + 6,
+  },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical
@@ -201,6 +274,9 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +69 B for FEAT-14: hide images applies before first paint too.
   // +97 B for FEAT-14: saturation applies before first paint too.
   // +39 B for FEAT-14: align text applies before first paint too.
+  // PLAT-04 (2.0) made it 31 B smaller: with the widget's UI in a shadow
+  // root, the host rules need no exclusions for it; the read-aloud rule
+  // for aria-hidden content moved in from widget.css.
   'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 712 },
   // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
   // bundle: init() only (config merge, loader tag, this version's CDN URL

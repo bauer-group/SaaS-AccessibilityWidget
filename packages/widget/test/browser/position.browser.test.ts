@@ -21,7 +21,7 @@ describe('position control in a real browser', () => {
     // Keyboard: Tab to the reset button and press Enter.
     topLeft.focus();
     await userEvent.keyboard('{Tab}{Tab}{Tab}{Tab}');
-    expect(host.doc.activeElement?.textContent).toBe('Reset position');
+    expect(host.active()?.textContent).toBe('Reset position');
     await userEvent.keyboard('{Enter}');
     const vw = host.doc.documentElement.clientWidth;
     await expect.poll(() => vw - host.fab.getBoundingClientRect().right).toBe(20);

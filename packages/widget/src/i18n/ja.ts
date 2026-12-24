@@ -8,11 +8,11 @@ export const ja: Translation = {
   loading: '読み込み中…',
   profiles: {
     h: 'プロファイル',
-    visionImpaired: '視覚障害',
-    motor: '肢体 / 運動',
-    cognitive: '認知 / 読書補助',
-    seizureSafe: '動きを減らす',
-    adhd: 'ADHD / 集中',
+    easierToSee: '見やすくする',
+    easierToOperate: '操作しやすくする',
+    easierToRead: '読みやすくする',
+    reduceMotion: '動きを減らす',
+    fewerDistractions: '気が散るものを減らす',
   },
   features: {
     h: '個別設定',

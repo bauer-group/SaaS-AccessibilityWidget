@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — they complement, never replace, the accessibility of your website.
-> Lazy-loading, CDN-ready, zero-tracking. Loader ~8 KB gzip, Core ~18 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
+> Lazy-loading, CDN-ready, zero-tracking. Loader ~8 KB gzip, Core ~24 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
 
 > [!IMPORTANT]
 > Embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
@@ -33,7 +33,7 @@ It is an **addition** to an accessible website, not a substitute for one: the si
 What the widget leaves out on purpose, and why:
 
 - **No automatic repair of host markup ("AI auto-fix").** Guessed alt texts, labels or roles can be wrong without anyone noticing, and they hide defects that only fixes in the site's own code and content remove.
-- **No overriding of host ARIA or DOM semantics.** Assistive technology relies on the semantics the site's authors wrote and tested, so the widget changes no role, name or ARIA attribute of the page; it works through CSS keyed on `data-aw-*` attributes of `<html>` and through its own elements.
+- **No overriding of host ARIA or DOM semantics.** Assistive technology relies on the semantics the site's authors wrote and tested, so the widget changes no role, name or ARIA attribute of the page; it works through CSS keyed on `data-aw-*` attributes of `<html>` and through its own elements, which live in one shadow root at the end of `<body>`.
 - **No tracking or analytics.** The settings a visitor chooses can reveal a health condition, which Art. 9 GDPR protects as special-category data, so they stay in the visitor's `localStorage` and the widget sets no cookie and sends them nowhere ([privacy](./docs/privacy.md)).
 - **No claim of conformance by embedding.** Conformance with WCAG, EN 301 549 or the BFSG is a property of the site's own code, content and testing, which a widget added on top cannot supply.
 - **No screen-reader replacement.** Blind visitors already use a screen reader with their own settings, shortcuts and navigation, which a panel inside the page cannot replace; read aloud and structure navigation are meant for visitors without one.
@@ -43,8 +43,8 @@ What the widget leaves out on purpose, and why:
 |                          |                                                                                                                                                                                                                                                                                              |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Role**                 | User settings that complement the site's accessibility — no auto-fix                                                                                                                                                                                                                         |
-| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA                                                                                                                                                                                                                                                   |
-| **Bundle sizes**         | Loader ~8 KB · Core ~18 KB · CSS ~3.5 KB (gzip), plus a ~1–2 KB pack for a language other than German and English                                                                                                                                                                            |
+| **Own UI**               | Panel and FAB designed against WCAG 2.2 AA, in a shadow root: the page's CSS does not change them, theirs does not reach the page ([theming](./docs/theming.md#shadow-dom))                                                                                                                  |
+| **Bundle sizes**         | Loader ~8 KB · Core ~24 KB with the widget CSS (gzip), plus a ~1–2 KB pack for a language other than German and English                                                                                                                                                                      |
 | **Locales**              | 39 — every official EU language plus 15 other languages with ≥ ~8 M speakers each; RTL support (ar, fa, ur, he). Most are translated without native-speaker review, including the ten EU languages added in 1.7 — corrections welcome ([CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md)) |
 | **Runtime dependencies** | 0                                                                                                                                                                                                                                                                                            |
 | **Tracking**             | none — no cookies, no requests beyond loading its own files ([privacy](./docs/privacy.md))                                                                                                                                                                                                   |
@@ -59,7 +59,7 @@ What the widget leaves out on purpose, and why:
 ```html
 <!-- Latest within a major — auto-applies patch/minor updates (no SRI pin): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -67,17 +67,21 @@ What the widget leaves out on purpose, and why:
 For production, **pin an immutable version** and verify it with Subresource Integrity:
 
 ```html
-<!-- Placeholders: replace 1.x.y with "version" and sha384-… with the loader hash from
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Placeholders: replace 2.x.y with "version" and sha384-… with the loader hash from
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-The immutable `…/<version>/…` paths never change (safe to pin SRI); the floating `…/v<major>/…` alias always serves the latest release in that major. SRI hashes for each release are published at `…/<version>/integrity.json`; the floating [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) always names the current version and its hashes. For optional configuration (pre-selected locale, branding, feature-gating, statement URL, draggable FAB, …) see the [full config reference](./packages/widget/README.md#vollständige-config-referenz) in the widget package README.
+The immutable `…/<version>/…` paths never change (safe to pin SRI); the floating `…/v<major>/…` alias always serves the latest release in that major. SRI hashes for each release are published at `…/<version>/integrity.json`; the floating [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) always names the current version and its hashes.
+
+**Versions:** 2.x is the current major — `…/v2/…` on the CDN, `@bauer-group/accessibility-widget@^2` on npm ([usage](./docs/usage.md#2-npm--self-hosted)). `…/v1/…` stays on the last 1.x release, which gets no new features ([SECURITY.md](./SECURITY.md#supported-versions)); coming from 1.x, see the [migration guide](./docs/migration.md#upgrading-from-1x-to-20). Pinning an immutable `…/<x.y.z>/…` path with its SRI hash is the stable way: its bytes never change.
+
+For optional configuration (pre-selected locale, branding, feature-gating, statement URL, draggable FAB, …) see the [full config reference](./packages/widget/README.md#vollständige-config-referenz) in the widget package README.
 
 ## Documentation
 
@@ -94,7 +98,7 @@ In-depth guides live in [`docs/`](./docs/):
 - [**Accessibility Conformance Report**](./docs/acr.md) — EN 301 549 / WCAG 2.2 conformance of the widget's own UI (VPAT 2.5 EU format); not a statement about your site
 - [**FAQ**](./docs/faq.md#english) — does the widget make a site BFSG-conformant (no), privacy, CSP, single-page apps, self-hosting, translations
 - [**Authoring integrations**](./docs/authoring-integrations.md) — the contract for building a wrapper / plugin
-- [**Migration**](./docs/migration.md) — what to check when upgrading from 1.4 or later, and the changes planned for 2.0
+- [**Migration**](./docs/migration.md) — upgrading from 1.x to 2.0 (every breaking change with the code before and after), and from 1.4 or later
 
 ## Repository layout
 
@@ -136,14 +140,14 @@ window.AccessibilityWidgetConfig = {
 };
 
 // API — imperative, after the script has loaded
-await AccessibilityWidget.applyProfile('visionImpaired');
+await AccessibilityWidget.applyProfile('easierToSee');
 await AccessibilityWidget.setLocale('ja');
-AccessibilityWidget.setPosition({ x: 40, y: 200 });
+await AccessibilityWidget.setPosition({ x: 40, y: 200 });
 AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // keep it local
 ```
 
 > [!WARNING]
-> Do not send widget events or state to analytics: profile IDs such as `blind` or `seizureSafe` allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [docs/privacy.md](./docs/privacy.md).
+> Do not send widget events or state to analytics: profile IDs and feature combinations allow inferences about health or disability — special-category data under Art. 9 GDPR (CJEU C-21/23). See [docs/privacy.md](./docs/privacy.md).
 
 Full reference: [`packages/widget/README.md`](./packages/widget/README.md).
 
@@ -185,7 +189,7 @@ Details: [LICENSING.md](./LICENSING.md). Contributions require a signed [CLA](./
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für Ihre Besucher:innen** — ergänzt die Barrierefreiheit Ihrer Website, ersetzt sie nicht.
-> Lazy-loading, CDN-ready, tracking-frei. Loader ~8 KB gzip, Core ~18 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Lazy-loading, CDN-ready, tracking-frei. Loader ~8 KB gzip, Core ~24 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > [!IMPORTANT]
 > Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
@@ -215,7 +219,7 @@ Es ist eine **Ergänzung** zu einer barrierefreien Website, kein Ersatz: Die Web
 Was das Widget bewusst nicht tut, und warum:
 
 - **Keine automatische Reparatur des Host-Markups („KI-Auto-Fix“).** Geratene Alternativtexte, Beschriftungen oder Rollen können unbemerkt falsch sein und verdecken Mängel, die nur Korrekturen im Code und in den Inhalten der Website selbst beheben.
-- **Kein Überschreiben von ARIA oder DOM-Semantik der Host-Seite.** Assistive Technologien verlassen sich auf die Semantik, die die Autor:innen der Website geschrieben und geprüft haben; deshalb ändert das Widget keine Rolle, keinen Namen und kein ARIA-Attribut der Seite; es wirkt über CSS, das an `data-aw-*`-Attributen von `<html>` hängt, und über eigene Elemente.
+- **Kein Überschreiben von ARIA oder DOM-Semantik der Host-Seite.** Assistive Technologien verlassen sich auf die Semantik, die die Autor:innen der Website geschrieben und geprüft haben; deshalb ändert das Widget keine Rolle, keinen Namen und kein ARIA-Attribut der Seite; es wirkt über CSS, das an `data-aw-*`-Attributen von `<html>` hängt, und über eigene Elemente, die in einem Shadow Root am Ende von `<body>` liegen.
 - **Kein Tracking, keine Analytics.** Die gewählten Einstellungen können Rückschlüsse auf die Gesundheit zulassen, die Art. 9 DSGVO als besondere Kategorie personenbezogener Daten schützt; deshalb bleiben sie im `localStorage` der Besucher:innen, und das Widget setzt kein Cookie und sendet sie nirgendwohin ([Datenschutz](./docs/privacy.md#-deutsch)).
 - **Keine Konformität durch Einbindung.** Konformität mit WCAG, EN 301 549 oder BFSG ist eine Eigenschaft von Code, Inhalten und Prüfungen der Website selbst, die ein aufgesetztes Widget nicht liefern kann.
 - **Kein Ersatz für Screenreader.** Blinde Besucher:innen nutzen bereits einen Screenreader mit eigenen Einstellungen, Tastenkürzeln und Navigation, den ein Panel in der Seite nicht ersetzen kann; Vorlesen und Strukturnavigation sind für Besucher:innen ohne Screenreader gedacht.
@@ -225,8 +229,8 @@ Was das Widget bewusst nicht tut, und warum:
 |                          |                                                                                                                                                                                                                                                                                                                |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix                                                                                                                                                                                                                            |
-| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet                                                                                                                                                                                                                                                                       |
-| **Bundle-Größen**        | Loader ~8 KB · Core ~18 KB · CSS ~3.5 KB (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                                                                                                                                                                                        |
+| **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet, in einem Shadow Root: Das CSS der Seite verändert sie nicht, ihres erreicht die Seite nicht ([Theming](./docs/theming.md#shadow-dom-1))                                                                                                                              |
+| **Bundle-Größen**        | Loader ~8 KB · Core ~24 KB mit dem Widget-CSS (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                                                                                                                                                                                   |
 | **Locales**              | 39 — alle EU-Amtssprachen plus 15 weitere Sprachen mit je ≥ ~8 Mio. Sprechern; RTL-Support (ar, fa, ur, he). Die meisten sind ohne Muttersprachler-Review übersetzt, auch die zehn in 1.7 hinzugekommenen EU-Sprachen — Korrekturen willkommen ([CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md#-deutsch)) |
 | **Runtime-Dependencies** | 0                                                                                                                                                                                                                                                                                                              |
 | **Tracking**             | keines — kein Cookie, keine Requests außer zum Laden der eigenen Dateien ([Datenschutz](./docs/privacy.md#-deutsch))                                                                                                                                                                                           |
@@ -239,7 +243,7 @@ Was das Widget bewusst nicht tut, und warum:
 ```html
 <!-- Neueste Version eines Majors — automatische Patch/Minor-Updates (ohne SRI): -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 ></script>
 ```
@@ -247,17 +251,21 @@ Was das Widget bewusst nicht tut, und warum:
 Für Produktion eine **unveränderliche Version pinnen** und per Subresource Integrity verifizieren:
 
 ```html
-<!-- Platzhalter: 1.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
-     https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json -->
+<!-- Platzhalter: 2.x.y durch "version" und sha384-… durch den Loader-Hash ersetzen aus
+     https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json -->
 <script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
 ></script>
 ```
 
-Die unveränderlichen `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der gleitende `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release werden unter `…/<version>/integrity.json` veröffentlicht; die gleitende [`…/v1/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json) nennt stets die aktuelle Version samt Hashes. Für die optionale Konfiguration (vorausgewählte Locale, Branding, Feature-Gating, Statement-URL, verschiebbarer FAB, …) siehe die [vollständige Config-Referenz](./packages/widget/README.md#vollständige-config-referenz) im README des Widget-Pakets.
+Die unveränderlichen `…/<version>/…`-Pfade ändern sich nie (SRI-sicher zu pinnen); der gleitende `…/v<major>/…`-Alias liefert stets das neueste Release dieses Majors. SRI-Hashes je Release werden unter `…/<version>/integrity.json` veröffentlicht; die gleitende [`…/v2/integrity.json`](https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json) nennt stets die aktuelle Version samt Hashes.
+
+**Versionen:** 2.x ist das aktuelle Major — `…/v2/…` auf dem CDN, `@bauer-group/accessibility-widget@^2` auf npm ([Usage](./docs/usage.md#2-npm--self-hosted-1)). `…/v1/…` bleibt auf dem letzten Release von 1.x, das keine neuen Features mehr bekommt ([SECURITY.md](./SECURITY.md#unterstützte-versionen)); wer von 1.x kommt, siehe den [Migrationsleitfaden](./docs/migration.md#update-von-1x-auf-20). Ein unveränderlicher `…/<x.y.z>/…`-Pfad mit seinem SRI-Hash ist der stabile Weg: Seine Bytes ändern sich nie.
+
+Für die optionale Konfiguration (vorausgewählte Locale, Branding, Feature-Gating, Statement-URL, verschiebbarer FAB, …) siehe die [vollständige Config-Referenz](./packages/widget/README.md#vollständige-config-referenz) im README des Widget-Pakets.
 
 ### Dokumentation
 
@@ -274,7 +282,7 @@ Ausführliche Guides liegen in [`docs/`](./docs/):
 - [**Konformitätsbericht (ACR)**](./docs/acr.md#-deutsch) — EN-301-549-/WCAG-2.2-Konformität der Widget-Oberfläche (VPAT-2.5-EU-Format); keine Aussage über Ihre Website
 - [**FAQ**](./docs/faq.md) — macht das Widget eine Website BFSG-konform (nein), Datenschutz, CSP, Single-Page-Apps, Self-Hosting, Übersetzungen
 - [**Authoring integrations**](./docs/authoring-integrations.md) — der Vertrag zum Bau eines Wrappers / Plugins
-- [**Migration**](./docs/migration.md#-deutsch) — was beim Update ab 1.4 zu prüfen ist, und die für 2.0 geplanten Änderungen
+- [**Migration**](./docs/migration.md#-deutsch) — Update von 1.x auf 2.0 (jeder Breaking Change mit dem Code vorher und nachher) und ab 1.4
 
 ### Repository-Aufbau
 
@@ -316,14 +324,14 @@ window.AccessibilityWidgetConfig = {
 };
 
 // API — imperativ, nachdem das Script geladen ist
-await AccessibilityWidget.applyProfile('visionImpaired');
+await AccessibilityWidget.applyProfile('easierToSee');
 await AccessibilityWidget.setLocale('ja');
-AccessibilityWidget.setPosition({ x: 40, y: 200 });
+await AccessibilityWidget.setPosition({ x: 40, y: 200 });
 AccessibilityWidget.on('profileApplied', ({ profile }) => console.debug('a11y profile', profile)); // lokal halten
 ```
 
 > [!WARNING]
-> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs wie `blind` oder `seizureSafe` lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
+> Widget-Events oder -Zustand nicht an Analytics senden: Profil-IDs und Feature-Kombinationen lassen Rückschlüsse auf Gesundheit bzw. Behinderung zu — besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO (EuGH C-21/23). Siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
 
 Vollständige Referenz: [`packages/widget/README.md`](./packages/widget/README.md).
 

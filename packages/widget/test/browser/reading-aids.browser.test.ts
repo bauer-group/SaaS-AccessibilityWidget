@@ -14,7 +14,8 @@ const centreY = (el: Element): number => {
 /** Enable a feature through the public API and wait for widget.css. */
 async function enable(host: Host, id: string, selector: string): Promise<HTMLElement> {
   await host.win.AccessibilityWidget!.set(id, true);
-  const el = host.doc.querySelector<HTMLElement>(selector);
+  // In the widget's shadow root (PLAT-04).
+  const el = host.ui.querySelector<HTMLElement>(selector);
   expect(el, `${selector} rendered`).not.toBeNull();
   await expect
     .poll(() => host.win.getComputedStyle(el!).position, { timeout: 10_000 })
@@ -51,7 +52,7 @@ describe('reading mask', () => {
     await expectClickThrough(host);
 
     await host.win.AccessibilityWidget!.set('readingMask', false);
-    expect(host.doc.querySelector('.aw-reading-mask')).toBeNull();
+    expect(host.ui.querySelector('.aw-reading-mask')).toBeNull();
   });
 });
 
@@ -70,6 +71,6 @@ describe('reading guide', () => {
     await expectClickThrough(host);
 
     await host.win.AccessibilityWidget!.set('readingGuide', false);
-    expect(host.doc.querySelector('.aw-reading-guide')).toBeNull();
+    expect(host.ui.querySelector('.aw-reading-guide')).toBeNull();
   });
 });

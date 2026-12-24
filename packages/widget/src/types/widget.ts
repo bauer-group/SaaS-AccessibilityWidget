@@ -28,21 +28,32 @@ export const CONTRAST_MODES = ['off', 'high', 'dark', 'invert'] as const;
 export type ContrastMode = (typeof CONTRAST_MODES)[number];
 
 /**
- * Profile presets. `seizureSafe` is labelled "Reduce motion" in the panel
- * since 1.6 (pauses animations, removes colour). `blind` is deprecated: it
- * only switched visual aids, which a screen reader user does not need. It
- * is no longer shown in the panel, `applyProfile('blind')` still works but
- * warns once, and 2.0 removes it (FEAT-04).
+ * Profile presets, named since 2.0 for what they do, not for a disability
+ * or condition (FEAT-04). 2.0 removed `blind` (deprecated since 1.6): it
+ * only switched visual aids, which a screen reader user does not need.
  */
 export const PROFILE_IDS = [
+  'easierToSee',
+  'easierToOperate',
+  'easierToRead',
+  'reduceMotion',
+  'fewerDistractions',
+] as const;
+export type ProfileId = (typeof PROFILE_IDS)[number];
+
+/**
+ * The 1.x IDs of the presets, in `PROFILE_IDS` order: deprecated aliases
+ * since 2.0 (FEAT-04). `applyProfile()` accepts them (with `debug`, it
+ * warns once per page), and a stored undo record under one moves to the
+ * new ID. A later major removes them.
+ */
+export const LEGACY_PROFILE_IDS = [
   'visionImpaired',
   'motor',
   'cognitive',
   'seizureSafe',
   'adhd',
-  'blind',
 ] as const;
-export type ProfileId = (typeof PROFILE_IDS)[number];
 
 export const POSITIONS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'] as const;
 export type Position = (typeof POSITIONS)[number];
@@ -121,9 +132,7 @@ export type ProfileSnapshot = Partial<Record<FeatureId, boolean>> &
  * ```ts
  * window.AccessibilityWidgetConfig = {
  *   corePath: '/assets/accessibility-widget-core.min.js',
- *   cssPath:  '/assets/accessibility-widget.min.css',
  *   coreIntegrity: 'sha384-…',
- *   cssIntegrity:  'sha384-…',
  *   position: 'bottom-left',
  *   offset: { x: 24, y: 96 },  // clear the chat widget
  *   zIndex: 9999,
@@ -145,7 +154,12 @@ export interface WidgetConfig {
    * when the loader is bundled / inlined and cannot see its own URL.
    */
   corePath?: string;
-  /** URL to the widget stylesheet. Default: resolved like `corePath` (`accessibility-widget.min.css`). */
+  /**
+   * Ignored since 2.0: the widget CSS is part of the core bundle, which
+   * adopts it into the widget's shadow root, so no stylesheet loads. With
+   * `debug: true` the core warns when it is set.
+   * @deprecated Remove it; a later major release drops the key.
+   */
   cssPath?: string;
   /**
    * SRI hash for the core bundle (`sha384-…`). Matches the value printed in `dist/integrity.txt`.
@@ -153,15 +167,26 @@ export interface WidgetConfig {
    * official CDN (immutable version directory), else none.
    */
   coreIntegrity?: string | null;
-  /** SRI hash for the stylesheet. Default: like `coreIntegrity`, for the CSS. */
+  /**
+   * Ignored since 2.0, like `cssPath`: `coreIntegrity` covers the widget
+   * CSS, which is part of the core bundle.
+   * @deprecated Remove it; a later major release drops the key.
+   */
   cssIntegrity?: string | null;
 
   // ─── localization ─────────────────────────────────────────────────
   /**
    * Widget locale. `'auto'` (default) picks from `document.documentElement.lang`
-   * or `navigator.language`, falling back to `de`. Set explicitly to override.
+   * or `navigator.language`, falling back to `fallbackLocale`. Set explicitly to override.
    */
   locale?: Locale | 'auto';
+  /**
+   * Widget locale when neither `locale`, the visitor's choice,
+   * `document.documentElement.lang` nor `navigator.language` is a supported
+   * locale. Default: `en` (1.x: `de`). An unsupported value is ignored and
+   * `en` applies (with `debug: true`, a warning).
+   */
+  fallbackLocale?: Locale;
 
   // ─── UI / branding ────────────────────────────────────────────────
   /**
@@ -304,13 +329,6 @@ export interface WidgetConfig {
    * ```
    */
   keyboardShortcut?: string | false;
-  /**
-   * @deprecated Never read, so it has no effect; 2.0 removes it. The widget
-   * follows `prefers-reduced-motion` without it: the FAB and the panel's
-   * tiles and buttons lose their transitions, and structure navigation
-   * jumps instead of scrolling smoothly.
-   */
-  respectReducedMotion?: boolean;
   /** When true, the FAB is hidden in print media (`@media print`). Default: `true`. */
   hideOnPrint?: boolean;
   /**
@@ -348,16 +366,8 @@ export interface ProfilePreset {
   contrastMode?: ContrastMode;
 }
 
-/**
- * @deprecated For type positions such as `typeof DEFAULT_STATE` only; 2.0
- * removes it. The package's main entry exports types only, so this constant
- * never existed at runtime; the widget builds its defaults internally. Use
- * the `WidgetState` type.
- */
-export declare const DEFAULT_STATE: WidgetState;
-
 export const PROFILES: Record<ProfileId, ProfilePreset> = {
-  visionImpaired: {
+  easierToSee: {
     features: {
       fontSize: true,
       contrast: true,
@@ -368,10 +378,10 @@ export const PROFILES: Record<ProfileId, ProfilePreset> = {
     fontSizeLevel: 1.4,
     contrastMode: 'high',
   },
-  motor: {
+  easierToOperate: {
     features: { bigCursor: true, focusOutline: true, pauseAnimations: true },
   },
-  cognitive: {
+  easierToRead: {
     features: {
       dyslexiaFont: true,
       lineHeight: true,
@@ -381,13 +391,10 @@ export const PROFILES: Record<ProfileId, ProfilePreset> = {
     lineHeightLevel: 1.8,
     letterSpacingLevel: 0.05,
   },
-  seizureSafe: {
+  reduceMotion: {
     features: { pauseAnimations: true, grayscale: true },
   },
-  adhd: {
+  fewerDistractions: {
     features: { readingMask: true, pauseAnimations: true, focusOutline: true },
-  },
-  blind: {
-    features: { structureNav: true, highlightLinks: true, focusOutline: true },
   },
 };

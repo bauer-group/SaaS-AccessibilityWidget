@@ -9,7 +9,14 @@
  */
 import { describe, it, expect, vi, afterEach, onTestFinished } from 'vitest';
 import { SUPPORTED_LOCALES, type WidgetConfig, type WidgetState } from '../src/types/index.js';
-import { CRITICAL_CSS } from '../src/styles/critical.js';
+import { FAB_CSS, HOST_CSS } from '../src/styles/critical.js';
+import { activeEl, fabOf, panelOf, widgetUi } from './ui.js';
+
+/** Every FAB in the page: in the shadow root of each widget host (PLAT-04). */
+const fabs = (): Element[] =>
+  Array.from(document.querySelectorAll('accessibility-widget-root'), (host) =>
+    Array.from(host.shadowRoot!.querySelectorAll('[data-aw-fab]')),
+  ).flat();
 
 import '../src/core.js';
 
@@ -55,7 +62,7 @@ async function bootLoader(
   } finally {
     Object.defineProperty(Document.prototype, 'currentScript', realCurrentScript);
   }
-  const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
+  const fab = fabOf();
   if (!fab) throw new Error('FAB was not rendered by loader');
   return fab;
 }
@@ -65,7 +72,7 @@ function resetPage(config?: WidgetConfig, initialState?: WidgetState | string): 
   // The previous test's loader: its listeners would react to this one's page.
   window.AccessibilityWidget?.destroy();
   document.body.replaceChildren();
-  document.head.querySelectorAll('[data-aw-css], script').forEach((n) => n.remove());
+  document.head.querySelectorAll('script').forEach((n) => n.remove());
   document.getElementById('aw-critical-css')?.remove();
   document.adoptedStyleSheets = [];
   document.documentElement.removeAttribute('style');
@@ -107,13 +114,30 @@ describe('FAB rendering', () => {
     expect(fab.classList.contains('aw-fab--top-left')).toBe(true);
   });
 
-  // SEC-02: a constructed stylesheet, which CSP style-src does not restrict.
-  it('injects the static critical CSS once, as an adopted stylesheet', async () => {
+  // SEC-02: constructed stylesheets, which CSP style-src does not restrict.
+  it('injects the static critical CSS once, as adopted stylesheets', async () => {
     await bootLoader();
     expect(document.adoptedStyleSheets).toHaveLength(1);
     const rules = Array.from(document.adoptedStyleSheets[0]!.cssRules, (r) => r.cssText);
-    expect(rules.some((r) => r.startsWith('.aw-fab'))).toBe(true);
+    expect(rules.every((r) => r.startsWith('html['))).toBe(true);
     expect(document.getElementById('aw-critical-css')).toBeNull();
+    // PLAT-04: the FAB rules in the widget's shadow root, nowhere else.
+    const ui = widgetUi()!;
+    expect(ui.adoptedStyleSheets).toHaveLength(1);
+    expect(ui.adoptedStyleSheets[0]!.cssRules[0]!.cssText).toMatch(/^:host/);
+  });
+
+  // PLAT-04: one host element in <body>, an open shadow root with the FAB,
+  // no id or name, so no global of the page's named access.
+  it('renders the FAB in an open shadow root of one host in <body>', async () => {
+    const fab = await bootLoader();
+    const ui = fab.getRootNode() as ShadowRoot;
+    expect(ui).toBeInstanceOf(ShadowRoot);
+    expect(ui.mode).toBe('open');
+    expect(ui.host.localName).toBe('accessibility-widget-root');
+    expect(ui.host.parentNode).toBe(document.body);
+    expect(ui.host.attributes).toHaveLength(0);
+    expect(document.body.querySelectorAll('*')).toHaveLength(1);
   });
 });
 
@@ -274,11 +298,44 @@ describe('locale detection', () => {
       expect(fab.getAttribute('aria-label')).toBe('Tillgänglighetsinställningar');
     });
 
-    it('falls back to German when neither is supported', async () => {
+    // V2-02: English, not German as in 1.x, unless fallbackLocale says otherwise.
+    it('falls back to English when neither is supported', async () => {
       document.documentElement.lang = 'is';
       vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
       const fab = await bootLoader();
-      expect(fab.getAttribute('aria-label')).toBe('Barrierefreiheit einstellen');
+      expect(fab.getAttribute('aria-label')).toBe('Accessibility settings');
+      expect(fab.lang).toBe('en');
+    });
+
+    it('falls back to a configured fallbackLocale', async () => {
+      document.documentElement.lang = 'is';
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
+      const fab = await bootLoader({ fallbackLocale: 'pl' });
+      expect(fab.getAttribute('aria-label')).toBe('Ustawienia dostępności');
+      expect(fab.lang).toBe('pl');
+    });
+
+    it('prefers a supported page language over fallbackLocale', async () => {
+      document.documentElement.lang = 'fr';
+      const fab = await bootLoader({ fallbackLocale: 'de' });
+      expect(fab.lang).toBe('fr');
+    });
+
+    // The FAB is labelled before the core loads, the panel by the core.
+    it.each([
+      [undefined, 'en'],
+      ['de', 'de'],
+      ['xx', 'en'],
+    ])('names FAB and panel alike for fallbackLocale %s', async (fallbackLocale, lang) => {
+      document.documentElement.lang = 'is';
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('ka-GE');
+      const fab = await bootLoader({ fallbackLocale: fallbackLocale as never });
+      const core = window.AccessibilityWidgetCore!;
+      onTestFinished(() => core.close());
+      // The shadow root, as the loader hands it over once the core loaded.
+      core.mount(widgetUi()!);
+      core.open({});
+      expect([fab.lang, panelOf()?.lang]).toEqual([lang, lang]);
     });
   });
 });
@@ -289,9 +346,14 @@ const coreScripts = (): HTMLScriptElement[] =>
       'script[src*="accessibility-widget-core.min.js"]',
     ),
   );
-const cssLink = (): HTMLLinkElement | null =>
-  document.head.querySelector<HTMLLinkElement>('link[data-aw-css]');
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+/** Make an API call that loads the core, let the core script it added load, and wait for it. */
+function withCore<T>(call: () => Promise<T>): Promise<T> {
+  const done = call();
+  coreScripts()[0]?.dispatchEvent(new Event('load'));
+  return done;
+}
 
 describe('FAB click — open path', () => {
   it('marks the FAB busy via ARIA while core is loading, keeping it focusable (A11Y-14)', async () => {
@@ -305,7 +367,7 @@ describe('FAB click — open path', () => {
     expect(fab.getAttribute('aria-disabled')).toBe('true');
     // Not the `disabled` property — that would drop focus to <body>.
     expect(fab.disabled).toBe(false);
-    expect(document.activeElement).toBe(fab);
+    expect(activeEl()).toBe(fab);
   });
 
   it('ignores further clicks while busy (no second core request)', async () => {
@@ -315,105 +377,52 @@ describe('FAB click — open path', () => {
     expect(coreScripts()).toHaveLength(1);
   });
 
-  it('clears the busy state and opens the panel once core and stylesheet have loaded', async () => {
+  it('clears the busy state and opens the panel once the core has loaded', async () => {
     const fab = await bootLoader();
     const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
     fab.click();
+    // PLAT-04: the widget CSS comes with the core; no stylesheet is requested.
+    expect(document.querySelector('link')).toBeNull();
     coreScripts()[0]!.dispatchEvent(new Event('load'));
-    cssLink()!.dispatchEvent(new Event('load'));
     await flush();
     expect(fab.hasAttribute('aria-busy')).toBe(false);
     expect(fab.hasAttribute('aria-disabled')).toBe(false);
     expect(fab.getAttribute('aria-expanded')).toBe('true');
-    expect(openSpy).toHaveBeenCalledWith(expect.objectContaining({ trigger: fab }));
-    openSpy.mockRestore();
-  });
-
-  // The core can arrive before the stylesheet (a cold CDN edge cache): the
-  // panel must not show unstyled meanwhile.
-  it('waits for the stylesheet when the core arrives first', async () => {
-    const fab = await bootLoader();
-    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
-    fab.click();
-    coreScripts()[0]!.dispatchEvent(new Event('load'));
-    await flush();
-    expect(openSpy).not.toHaveBeenCalled();
-    expect(fab.getAttribute('aria-busy')).toBe('true');
-
-    cssLink()!.dispatchEvent(new Event('load'));
-    await flush();
-    expect(openSpy).toHaveBeenCalledTimes(1);
-    expect(fab.hasAttribute('aria-busy')).toBe(false);
-    openSpy.mockRestore();
-  });
-
-  it('opens unstyled when the stylesheet fails, and retries it next time', async () => {
-    const fab = await bootLoader();
-    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
-    fab.click();
-    coreScripts()[0]!.dispatchEvent(new Event('load'));
-    cssLink()!.dispatchEvent(new Event('error'));
-    await flush();
-    expect(openSpy).toHaveBeenCalledTimes(1);
-    expect(cssLink()).toBeNull();
-    openSpy.mockRestore();
-  });
-
-  it('opens after 3 s when the stylesheet request hangs', async () => {
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-    const fab = await bootLoader();
-    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
-    const opened = window.AccessibilityWidget!.open();
-    fab.click();
-    coreScripts()[0]!.dispatchEvent(new Event('load'));
-    await vi.advanceTimersByTimeAsync(2999);
-    expect(openSpy).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    await opened;
-    // The API call and the click, each once.
-    expect(openSpy).toHaveBeenCalledTimes(2);
-    // The stylesheet stays: it may still arrive.
-    expect(cssLink()).not.toBeNull();
+    // The loader's button opens the panel as 'loader' (ARCH-07).
+    expect(openSpy).toHaveBeenCalledWith(expect.objectContaining({ trigger: fab }), 'loader');
     openSpy.mockRestore();
   });
 });
 
-describe('default core/CSS location (ARCH-01)', () => {
+describe('default core location (ARCH-01)', () => {
   const CDN = 'https://widgets.professional-hosting.com/accessibility-widget';
   // vitest.config.ts bakes version 0.0.0-dev → floating alias "v0".
 
   async function requestedAssets(
     loaderSrc?: string,
     config?: WidgetConfig,
-  ): Promise<{ core: HTMLScriptElement; css: HTMLLinkElement | null }> {
+  ): Promise<{ core: HTMLScriptElement }> {
     const fab = await bootLoader(config, undefined, loaderSrc);
     fab.click();
     // bootLoader() cleared <head> scripts, so the only one is the core request.
     const core = document.head.querySelector<HTMLScriptElement>('script');
     if (!core) throw new Error('loader did not request the core');
-    return { core, css: cssLink() };
+    // PLAT-04: no stylesheet beside it, whatever the config says.
+    expect(document.querySelector('link')).toBeNull();
+    return { core };
   }
 
   it('CDN floating alias → immutable sibling of the baked version, with baked SRI', async () => {
-    const { core, css } = await requestedAssets(`${CDN}/v0/accessibility-widget-loader.min.js`);
+    const { core } = await requestedAssets(`${CDN}/v0/accessibility-widget-loader.min.js`);
     expect(core.src).toBe(`${CDN}/0.0.0-dev/accessibility-widget-core.min.js`);
     expect(core.integrity).toBe('sha384-test-core');
     expect(core.crossOrigin).toBe('anonymous');
-    expect(css?.href).toBe(`${CDN}/0.0.0-dev/accessibility-widget.min.css`);
-    expect(css?.integrity).toBe('sha384-test-css');
-    expect(css?.crossOrigin).toBe('anonymous');
   });
 
   it('CDN immutable version → same directory, with baked SRI', async () => {
-    const { core, css } = await requestedAssets(
-      `${CDN}/0.0.0-dev/accessibility-widget-loader.min.js`,
-    );
+    const { core } = await requestedAssets(`${CDN}/0.0.0-dev/accessibility-widget-loader.min.js`);
     expect(core.src).toBe(`${CDN}/0.0.0-dev/accessibility-widget-core.min.js`);
     expect(core.integrity).toBe('sha384-test-core');
-    expect(css?.href).toBe(`${CDN}/0.0.0-dev/accessibility-widget.min.css`);
   });
 
   it('CDN alias of a different major is not rewritten', async () => {
@@ -424,25 +433,21 @@ describe('default core/CSS location (ARCH-01)', () => {
   it('self-hosted subdirectory (same origin) → sibling files without baked SRI', async () => {
     // Self-hosted names are mutable: a cached older loader must still load a
     // newer core after an in-place upgrade, so no build hash is pinned.
-    const { core, css } = await requestedAssets(
+    const { core } = await requestedAssets(
       'http://localhost/static/a11y/accessibility-widget-loader.min.js?ver=3',
     );
     expect(core.src).toBe('http://localhost/static/a11y/accessibility-widget-core.min.js');
     expect(core.integrity).toBeFalsy();
     expect(core.crossOrigin).toBeFalsy();
-    expect(css?.href).toBe('http://localhost/static/a11y/accessibility-widget.min.css');
-    expect(css?.integrity).toBeFalsy();
-    expect(css?.crossOrigin).toBeFalsy();
   });
 
   it('self-hosted with explicit integrity → the host-supplied hash is applied', async () => {
-    const { core, css } = await requestedAssets(
+    const { core } = await requestedAssets(
       'http://localhost/static/a11y/accessibility-widget-loader.min.js',
-      { coreIntegrity: 'sha384-user-core', cssIntegrity: 'sha384-user-css' },
+      { coreIntegrity: 'sha384-user-core' },
     );
     expect(core.integrity).toBe('sha384-user-core');
     expect(core.crossOrigin).toBe('anonymous');
-    expect(css?.integrity).toBe('sha384-user-css');
   });
 
   it('never applies the floating-alias rewrite to other origins', async () => {
@@ -455,22 +460,19 @@ describe('default core/CSS location (ARCH-01)', () => {
   });
 
   it('self-hosted on a foreign non-CDN origin → sibling files without SRI/CORS', async () => {
-    const { core, css } = await requestedAssets(
+    const { core } = await requestedAssets(
       'https://static.example.com/a11y/accessibility-widget-loader.js',
     );
     expect(core.src).toBe('https://static.example.com/a11y/accessibility-widget-core.min.js');
     expect(core.integrity).toBeFalsy();
     expect(core.crossOrigin).toBeFalsy();
-    expect(css?.integrity).toBeFalsy();
   });
 
   it('bundled / no currentScript → legacy root-relative default, no baked SRI', async () => {
-    const { core, css } = await requestedAssets(undefined);
+    const { core } = await requestedAssets(undefined);
     expect(core.src).toBe('http://localhost/accessibility-widget/accessibility-widget-core.min.js');
     expect(core.integrity).toBeFalsy();
     expect(core.crossOrigin).toBeFalsy();
-    expect(css?.href).toBe('http://localhost/accessibility-widget/accessibility-widget.min.css');
-    expect(css?.integrity).toBeFalsy();
   });
 
   it('currentScript of an app bundle (not the loader file) → legacy default', async () => {
@@ -480,19 +482,17 @@ describe('default core/CSS location (ARCH-01)', () => {
   });
 
   it('user-supplied corePath wins and never gets the baked SRI', async () => {
-    const { core, css } = await requestedAssets(`${CDN}/v0/accessibility-widget-loader.min.js`, {
+    const { core } = await requestedAssets(`${CDN}/v0/accessibility-widget-loader.min.js`, {
       corePath: '/vendor/core.js',
     });
     expect(core.src).toBe('http://localhost/vendor/core.js');
     expect(core.integrity).toBeFalsy();
     expect(core.crossOrigin).toBeFalsy();
-    // cssPath was not supplied → still the derived, pinned default.
-    expect(css?.href).toBe(`${CDN}/0.0.0-dev/accessibility-widget.min.css`);
-    expect(css?.integrity).toBe('sha384-test-css');
   });
 
   it('user-supplied integrity is honoured for user-supplied paths', async () => {
-    const { core, css } = await requestedAssets(undefined, {
+    // cssPath and cssIntegrity, ignored since 2.0 (PLAT-04), load nothing.
+    const { core } = await requestedAssets(undefined, {
       corePath: '/vendor/core.js',
       cssPath: '/vendor/widget.css',
       coreIntegrity: 'sha384-user-core',
@@ -500,8 +500,6 @@ describe('default core/CSS location (ARCH-01)', () => {
     });
     expect(core.integrity).toBe('sha384-user-core');
     expect(core.crossOrigin).toBe('anonymous');
-    expect(css?.href).toBe('http://localhost/vendor/widget.css');
-    expect(css?.integrity).toBe('sha384-user-css');
   });
 });
 
@@ -521,6 +519,7 @@ describe('core load failure → retry (ARCH-05)', () => {
       {
         phase: 'core-load',
         url: '/accessibility-widget/accessibility-widget-core.min.js',
+        source: 'loader',
       },
     ]);
     expect(fab.hasAttribute('aria-busy')).toBe(false);
@@ -545,64 +544,6 @@ describe('core load failure → retry (ARCH-05)', () => {
     expect(retry).toHaveLength(1);
     expect(retry[0]).not.toBe(failed);
   });
-
-  it('drops a failed stylesheet so the retry re-adds it', async () => {
-    const fab = await bootLoader();
-    const errors: unknown[] = [];
-    const off = window.AccessibilityWidget!.on('error', (d) => errors.push(d));
-    fab.click();
-    const link = cssLink()!;
-    link.dispatchEvent(new Event('error'));
-    expect(cssLink()).toBeNull();
-    expect(errors).toEqual([
-      { phase: 'css-load', url: '/accessibility-widget/accessibility-widget.min.css' },
-    ]);
-    coreScripts()[0]!.dispatchEvent(new Event('error'));
-    await flush();
-    fab.click();
-    expect(cssLink()).not.toBeNull();
-    expect(cssLink()).not.toBe(link);
-    off();
-  });
-
-  it('re-adds a failed stylesheet on the next attempt even though the core loaded', async () => {
-    const fab = await bootLoader();
-    const openSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'open').mockImplementation(() => {});
-    fab.click();
-    const link = cssLink()!;
-    link.dispatchEvent(new Event('error')); // only the CSS fails …
-    coreScripts()[0]!.dispatchEvent(new Event('load')); // … the core loads fine
-    await flush();
-    expect(cssLink()).toBeNull();
-
-    // Next click (panel closed again) and API calls re-request the stylesheet.
-    fab.setAttribute('aria-expanded', 'false');
-    fab.click();
-    const retried = cssLink();
-    expect(retried).not.toBeNull();
-    expect(retried).not.toBe(link);
-    // The resolved core is reused, not requested again.
-    expect(coreScripts()).toHaveLength(1);
-
-    retried!.dispatchEvent(new Event('error'));
-    const opened = window.AccessibilityWidget!.open();
-    expect(cssLink()).not.toBeNull();
-    expect(document.head.querySelectorAll('link[data-aw-css]')).toHaveLength(1);
-    cssLink()!.dispatchEvent(new Event('load'));
-    await opened;
-    openSpy.mockRestore();
-  });
-
-  it('keeps a stylesheet that did not fail when only the core failed', async () => {
-    const fab = await bootLoader();
-    fab.click();
-    const link = cssLink();
-    coreScripts()[0]!.dispatchEvent(new Event('error'));
-    await flush();
-    fab.click();
-    expect(cssLink()).toBe(link);
-    expect(document.head.querySelectorAll('link[data-aw-css]')).toHaveLength(1);
-  });
 });
 
 describe('FAB click — toggle close path (bug #7 regression)', () => {
@@ -613,6 +554,7 @@ describe('FAB click — toggle close path (bug #7 regression)', () => {
     const closeSpy = vi.spyOn(window.AccessibilityWidgetCore!, 'close');
     fab.click();
     expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(closeSpy).toHaveBeenCalledWith('loader');
     closeSpy.mockRestore();
   });
 });
@@ -631,6 +573,33 @@ describe('FAB aria-expanded sync via events', () => {
       new CustomEvent('accessibility-widget:open', { detail: { trigger: fab } }),
     );
     expect(fab.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('names the FAB from a localeChanged event only for a supported language', async () => {
+    // Any script in the page can dispatch the event: one without detail
+    // threw in the listener, an unknown language named the FAB "undefined".
+    const fab = await bootLoader({ locale: 'de' });
+    const errors: unknown[] = [];
+    const onError = (e: ErrorEvent): void => {
+      errors.push(e.error);
+      e.preventDefault();
+    };
+    window.addEventListener('error', onError);
+    onTestFinished(() => window.removeEventListener('error', onError));
+    const fire = (detail?: unknown): void => {
+      document.dispatchEvent(new CustomEvent('accessibility-widget:localeChanged', { detail }));
+    };
+    const name = (): unknown[] => [fab.lang, fab.getAttribute('aria-label')];
+
+    fire({ locale: 'fr' });
+    expect(name()).toEqual(['fr', 'Réglages d’accessibilité']);
+    // Not a language of the widget: the configured one, as after a reset.
+    fire({ locale: 'xx' });
+    expect(name()).toEqual(['de', 'Barrierefreiheit einstellen']);
+    fire({ locale: 'fr' });
+    fire();
+    expect(name()).toEqual(['de', 'Barrierefreiheit einstellen']);
+    expect(errors).toEqual([]);
   });
 });
 
@@ -765,14 +734,13 @@ describe('core warm-up in idle time', () => {
     },
   );
 
-  it('loads the core and its stylesheet when the idle callback runs', async () => {
+  it('loads the core when the idle callback runs', async () => {
     const idle = stubIdle();
     await bootLoader(undefined, savedByCore({ grayscale: true }));
     (idle.mock.calls[0]![0] as () => void)();
     expect(
       document.querySelector('script[src$="accessibility-widget-core.min.js"]'),
     ).not.toBeNull();
-    expect(document.querySelector('link[data-aw-css]')).not.toBeNull();
   });
 });
 
@@ -790,10 +758,10 @@ describe('boot while the document is still loading', () => {
     }
     expect(document.documentElement.getAttribute('data-aw-grayscale')).toBe('1');
     expect(document.adoptedStyleSheets).toHaveLength(1);
-    expect(document.querySelector('[data-aw-fab]')).toBeNull();
+    expect(fabOf()).toBeNull();
 
     document.dispatchEvent(new Event('DOMContentLoaded'));
-    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(fabs()).toHaveLength(1);
     // Applied once, not again with the FAB.
     expect(document.adoptedStyleSheets).toHaveLength(1);
   });
@@ -996,7 +964,7 @@ describe('FAB drag (config.draggableFab)', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1000, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
     const fab = await bootLoader({ draggableFab: true });
-    window.AccessibilityWidget!.setPosition({ x: 300, y: 400 });
+    await withCore(() => window.AccessibilityWidget!.setPosition({ x: 300, y: 400 }));
     expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('300px');
     expect(fab.style.getPropertyValue('--aw-fab-y')).toBe('400px');
     const stored = JSON.parse(localStorage.getItem('accessibility-widget')!) as {
@@ -1014,7 +982,7 @@ describe('FAB drag (config.draggableFab)', () => {
       contrastMode: 'off',
       fabPosition: { x: 200, y: 150 },
     } as unknown as WidgetState);
-    window.AccessibilityWidget!.setPosition(null);
+    await withCore(() => window.AccessibilityWidget!.setPosition(null));
     expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
     expect(fab.style.getPropertyValue('--aw-fab-x')).toBe('');
     const stored = JSON.parse(localStorage.getItem('accessibility-widget')!) as {
@@ -1040,28 +1008,36 @@ describe('FAB drag (config.draggableFab)', () => {
 
   it('setPosition(null) also drops a chosen corner', async () => {
     const fab = await bootLoader({}, { fabCorner: 'top-left' } as WidgetState);
-    window.AccessibilityWidget!.setPosition(null);
+    await withCore(() => window.AccessibilityWidget!.setPosition(null));
     expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
     expect(JSON.parse(localStorage.getItem('accessibility-widget')!).fabCorner).toBeUndefined();
   });
 
-  it('reset() also forgets the dragged panel position', async () => {
-    await bootLoader();
+  // ARCH-07: reset() goes through the core and resets in place.
+  it('reset() clears the settings and the dragged panel position without a reload', async () => {
+    await bootLoader(undefined, savedByCore({ grayscale: true }));
+    expect(document.documentElement.hasAttribute('data-aw-grayscale')).toBe(true);
     localStorage.setItem('accessibility-widget-pos', JSON.stringify({ x: 1, y: 2 }));
     const reload = vi.fn();
     vi.spyOn(window, 'location', 'get').mockReturnValue({ reload } as unknown as Location);
+    const resets: unknown[] = [];
+    const off = window.AccessibilityWidget!.on('reset', (d) => resets.push(d));
     try {
-      window.AccessibilityWidget!.reset();
+      await withCore(() => window.AccessibilityWidget!.reset());
     } finally {
+      off();
       vi.restoreAllMocks();
     }
-    expect(reload).toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+    expect(resets).toEqual([{ source: 'api' }]);
+    expect(localStorage.getItem('accessibility-widget')).toBeNull();
     expect(localStorage.getItem('accessibility-widget-pos')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-aw-grayscale')).toBe(false);
   });
 
   it('setPosition() with non-finite coords is a no-op (silently rejected)', async () => {
     const fab = await bootLoader({ draggableFab: true });
-    window.AccessibilityWidget!.setPosition({ x: NaN, y: 50 });
+    await withCore(() => window.AccessibilityWidget!.setPosition({ x: NaN, y: 50 }));
     expect(fab.hasAttribute('data-aw-fab-pos')).toBe(false);
   });
 });
@@ -1104,7 +1080,7 @@ describe('public API — AccessibilityWidget global', () => {
     vi.resetModules();
     await import('../src/loader.js');
     expect(window.AccessibilityWidget).toBe(api);
-    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(fabs()).toHaveLength(1);
   });
 
   // SEC-02, PLAT-11: a second copy calls the first copy's mount(), read
@@ -1121,7 +1097,7 @@ describe('public API — AccessibilityWidget global', () => {
     try {
       vi.resetModules();
       await expect(import('../src/loader.js')).resolves.toBeDefined();
-      expect(document.querySelector('[data-aw-fab]')).toBeNull();
+      expect(fabOf()).toBeNull();
       expect(window.AccessibilityWidget).toBe(form);
     } finally {
       Reflect.deleteProperty(window, 'AccessibilityWidget');
@@ -1142,7 +1118,7 @@ describe('public API — AccessibilityWidget global', () => {
     } finally {
       delete proto.__accessibilityWidgetLoaded;
     }
-    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    expect(fabOf()).not.toBeNull();
     expect(typeof window.AccessibilityWidget?.mount).toBe('function');
     expect(Object.prototype.hasOwnProperty.call(window, '__accessibilityWidgetLoaded')).toBe(true);
   });
@@ -1155,7 +1131,7 @@ describe('public API — AccessibilityWidget global', () => {
       document.createElement('a');
     vi.resetModules();
     await import('../src/loader.js');
-    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    expect(fabOf()).not.toBeNull();
     expect(window.__accessibilityWidgetLoaded).toBe(true);
   });
 });
@@ -1389,28 +1365,33 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     expect(document.documentElement.hasAttribute('style')).toBe(false);
   });
 
-  it('falls back to a <style> with the loader nonce without constructable stylesheets', async () => {
-    // Before Chromium 99 adoptedStyleSheets was a frozen array.
-    Object.defineProperty(document, 'adoptedStyleSheets', {
-      configurable: true,
-      get: () => Object.freeze([]),
-      set: () => {},
-    });
+  it('falls back to <style>s with the loader nonce without constructable stylesheets', async () => {
+    // Before Chromium 99 adoptedStyleSheets was a frozen array, in the
+    // document and in shadow roots alike.
+    const frozen = { configurable: true, get: () => Object.freeze([]), set: () => {} };
+    const adopted = Object.getOwnPropertyDescriptor(ShadowRoot.prototype, 'adoptedStyleSheets');
+    Object.defineProperty(document, 'adoptedStyleSheets', frozen);
+    Object.defineProperty(ShadowRoot.prototype, 'adoptedStyleSheets', frozen);
     try {
-      await bootLoader(undefined, undefined, undefined, 'r4nd0m');
+      const fab = await bootLoader(undefined, undefined, undefined, 'r4nd0m');
       const style = document.getElementById('aw-critical-css') as HTMLStyleElement;
-      expect(style.textContent).toBe(CRITICAL_CSS);
+      expect(style.parentNode).toBe(document.head);
+      expect(style.textContent).toBe(HOST_CSS);
       expect(style.nonce).toBe('r4nd0m');
+      // PLAT-04: the FAB rules in the widget's shadow root.
+      const inUi = (fab.getRootNode() as ShadowRoot).querySelector('style')!;
+      expect(inUi.textContent).toBe(FAB_CSS);
+      expect(inUi.nonce).toBe('r4nd0m');
     } finally {
       Reflect.deleteProperty(document, 'adoptedStyleSheets');
+      if (adopted) Object.defineProperty(ShadowRoot.prototype, 'adoptedStyleSheets', adopted);
     }
   });
 
-  it('passes the loader nonce to the core script and the stylesheet link', async () => {
+  it('passes the loader nonce to the core script', async () => {
     const fab = await bootLoader(undefined, undefined, undefined, 'r4nd0m');
     fab.click();
     expect(coreScripts()[0]!.nonce).toBe('r4nd0m');
-    expect(cssLink()!.nonce).toBe('r4nd0m');
   });
 
   it('adds no nonce when the loader tag has none', async () => {
@@ -1432,7 +1413,6 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     fab.click();
     const added = Array.from(document.head.querySelectorAll('script[src], link[href]'));
     expect(added.map((n) => n.getAttribute('src') ?? n.getAttribute('href'))).toEqual([
-      '/accessibility-widget/accessibility-widget.min.css',
       '/accessibility-widget/accessibility-widget-core.min.js',
     ]);
     expect(coreScripts()[0]!.nonce).toBe('r4nd0m');
@@ -1473,9 +1453,7 @@ describe('strict CSP (SEC-02, SEC-07)', () => {
     expect(coreScripts()[0]!.getAttribute('src')).toBe(
       '/accessibility-widget/accessibility-widget-core.min.js',
     );
-    expect(cssLink()!.getAttribute('href')).toBe(
-      '/accessibility-widget/accessibility-widget.min.css',
-    );
+    expect(document.querySelector('link')).toBeNull();
     expect(fab.className).toContain('aw-fab--top-left');
   });
 });
@@ -1540,7 +1518,7 @@ describe('Trusted Types (SEC-02)', () => {
     const fab = await bootLoader({ debug: true });
     const errors = collectErrors();
     fab.click();
-    expect(errors).toEqual([{ phase: 'trusted-types', url: CORE_URL }]);
+    expect(errors).toEqual([{ phase: 'trusted-types', url: CORE_URL, source: 'loader' }]);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('Trusted Types'),
       expect.any(TypeError),
@@ -1569,8 +1547,8 @@ describe('Trusted Types (SEC-02)', () => {
       const errors = collectErrors();
       await expect(window.AccessibilityWidget!.open()).rejects.toThrow(TypeError);
       expect(errors).toEqual([
-        { phase: 'trusted-types', url: CORE_URL },
-        { phase: 'core-load', url: CORE_URL },
+        { phase: 'trusted-types', url: CORE_URL, source: 'loader' },
+        { phase: 'core-load', url: CORE_URL, source: 'loader' },
       ]);
       expect(coreScripts()).toHaveLength(0);
       // No cached rejection: the next click tries again and clears its busy state.
@@ -1604,10 +1582,9 @@ describe('destroy() and mount() (PLAT-11)', () => {
     fontSizeLevel: 1.4,
   };
 
-  /** Load the core and the stylesheet the loader requested. */
+  /** Load the core the loader requested. */
   async function arrive(): Promise<void> {
     coreScripts()[0]?.dispatchEvent(new Event('load'));
-    cssLink()?.dispatchEvent(new Event('load'));
     await flush();
   }
 
@@ -1617,11 +1594,11 @@ describe('destroy() and mount() (PLAT-11)', () => {
     const before = snapshot();
     vi.resetModules();
     await import('../src/loader.js');
-    const fab = document.querySelector<HTMLButtonElement>('[data-aw-fab]')!;
+    const fab = fabOf()!;
     fab.click();
     await arrive();
-    expect(document.getElementById('aw-panel')).not.toBeNull();
-    expect(document.querySelector('.aw-reading-mask')).not.toBeNull();
+    expect(panelOf()).not.toBeNull();
+    expect(widgetUi()?.querySelector('.aw-reading-mask')).not.toBeNull();
     expect(snapshot()).not.toEqual(before);
 
     const closed = vi.fn();
@@ -1641,7 +1618,7 @@ describe('destroy() and mount() (PLAT-11)', () => {
       new KeyboardEvent('keydown', { key: 'K', code: 'KeyK', altKey: true, shiftKey: true }),
     );
     expect(coreScripts()).toHaveLength(0);
-    expect(document.querySelector('[data-aw-fab]')).toBeNull();
+    expect(fabOf()).toBeNull();
   });
 
   it('mounts again with the settings stored by then, once however often it is called', async () => {
@@ -1655,7 +1632,7 @@ describe('destroy() and mount() (PLAT-11)', () => {
     );
     api.mount();
     api.mount();
-    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(fabs()).toHaveLength(1);
     expect(document.adoptedStyleSheets).toHaveLength(1);
     expect(html.getAttribute('data-aw-invert')).toBe('1');
     expect(html.hasAttribute('data-aw-grayscale')).toBe(false);
@@ -1669,20 +1646,24 @@ describe('destroy() and mount() (PLAT-11)', () => {
     vi.resetModules();
     await import('../src/loader.js');
     expect(window.AccessibilityWidget).toBe(api);
-    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(fabs()).toHaveLength(1);
   });
 
   it.each([
     ['open', (api: AwApi) => api.open()],
     ['set', (api: AwApi) => api.set('grayscale', true)],
-    ['applyProfile', (api: AwApi) => api.applyProfile('motor')],
+    ['applyProfile', (api: AwApi) => api.applyProfile('easierToOperate')],
     ['setLocale', (api: AwApi) => api.setLocale('fr')],
+    // 2.0: both load the core like set() (ARCH-07); 1.x setPosition() did
+    // nothing without a FAB, so docs/migration.md names this change.
+    ['setPosition', (api: AwApi) => api.setPosition({ x: 10, y: 10 })],
+    ['reset', (api: AwApi) => api.reset()],
   ])('%s() mounts a destroyed widget first', async (_name, call) => {
     await bootLoader();
     const api = window.AccessibilityWidget!;
     api.destroy();
     const done = call(api);
-    expect(document.querySelector('[data-aw-fab]')).not.toBeNull();
+    expect(fabOf()).not.toBeNull();
     await arrive();
     await done;
   });
@@ -1707,7 +1688,7 @@ describe('destroy() and mount() (PLAT-11)', () => {
     expect(open).not.toHaveBeenCalled();
     expect(set).not.toHaveBeenCalled();
     expect(script.isConnected).toBe(false);
-    expect(await api.applyProfile('motor').then(() => 'mounted')).toBe('mounted');
+    expect(await api.applyProfile('easierToOperate').then(() => 'mounted')).toBe('mounted');
     open.mockRestore();
     set.mockRestore();
     destroy.mockRestore();
@@ -1774,16 +1755,19 @@ describe('re-attached after the host replaces <body> (PLAT-11)', () => {
   it('puts the same FAB into a new <body>, once for many changes, without triggering itself', async () => {
     const frames = stubFrames();
     const fab = await bootLoader();
+    // The FAB comes back with the widget's shadow host (PLAT-04).
+    const host = (fab.getRootNode() as ShadowRoot).host;
     replaceBody();
     const body = replaceBody();
     expect(fab.isConnected).toBe(false);
     await nextFrame(frames);
-    expect(body.lastChild).toBe(fab);
+    expect(body.lastChild).toBe(host);
+    expect(fab.isConnected).toBe(true);
     expect(frames.count()).toBe(1);
     // Watching the new <body>: emptied as htmx swaps it.
     body.replaceChildren();
     await nextFrame(frames);
-    expect(body.lastChild).toBe(fab);
+    expect(body.lastChild).toBe(host);
     expect(frames.count()).toBe(2);
   });
 
@@ -1793,7 +1777,7 @@ describe('re-attached after the host replaces <body> (PLAT-11)', () => {
     document.body.append(document.createElement('div'));
     await nextFrame(frames);
     expect(frames.count()).toBe(1);
-    expect(document.querySelectorAll('[data-aw-fab]')).toHaveLength(1);
+    expect(fabs()).toHaveLength(1);
     expect(fab.isConnected).toBe(true);
   });
 
@@ -1805,10 +1789,10 @@ describe('re-attached after the host replaces <body> (PLAT-11)', () => {
     );
     fab.click();
     coreScripts()[0]!.dispatchEvent(new Event('load'));
-    cssLink()!.dispatchEvent(new Event('load'));
     await flush();
-    const panel = document.getElementById('aw-panel')!;
-    const mask = document.querySelector('.aw-reading-mask')!;
+    const panel = panelOf()!;
+    const ui = widgetUi()!;
+    const mask = ui.querySelector('.aw-reading-mask')!;
     expect(panel).not.toBeNull();
 
     // swapRootAttributes, swapHeadElements, swapBodyElement.
@@ -1817,12 +1801,13 @@ describe('re-attached after the host replaces <body> (PLAT-11)', () => {
     document.head.replaceChildren();
     const body = replaceBody();
     await nextFrame(frames);
-    expect(fab.parentNode).toBe(body);
+    expect(ui.host.parentNode).toBe(body);
     expect(fab.nextSibling).toBe(panel);
-    expect(mask.parentNode).toBe(body);
+    expect(mask.parentNode).toBe(ui);
     expect(html.getAttribute('data-aw-grayscale')).toBe('1');
     expect(html.style.getPropertyValue('--aw-primary')).toBe('#123456');
-    expect(cssLink()).not.toBeNull();
+    // The widget CSS is in the shadow root (PLAT-04): nothing to request again.
+    expect(document.querySelector('link')).toBeNull();
     expect(document.adoptedStyleSheets).toHaveLength(1);
     expect(frames.count()).toBe(1);
   });
@@ -1855,14 +1840,14 @@ describe('re-attached after the host replaces <body> (PLAT-11)', () => {
     replaceBody();
     await nextFrame(frames);
     expect(frames.count()).toBe(0);
-    expect(document.querySelector('[data-aw-fab]')).toBeNull();
+    expect(fabOf()).toBeNull();
   });
 
   it('mount() puts back what the host removed at once', async () => {
     const fab = await bootLoader();
     const body = replaceBody();
     window.AccessibilityWidget!.mount();
-    expect(body.lastChild).toBe(fab);
+    expect(body.lastChild).toBe((fab.getRootNode() as ShadowRoot).host);
   });
 });
 
@@ -1947,9 +1932,8 @@ describe('settings from another tab (PLAT-11)', () => {
     const fab = await bootLoader({ locale: 'en' });
     fab.click();
     coreScripts()[0]!.dispatchEvent(new Event('load'));
-    cssLink()!.dispatchEvent(new Event('load'));
     await flush();
-    const panel = document.getElementById('aw-panel')!;
+    const panel = panelOf()!;
     const tile = panel.querySelector('[data-feature="grayscale"]')!;
     expect(tile.getAttribute('aria-checked')).toBe('false');
     localStorage.setItem(

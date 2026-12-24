@@ -14,7 +14,7 @@ describe('panel render model in a real browser', () => {
     await expect.poll(() => host.liveText()).toBe('Grayscale');
     expect(tile.getAttribute('aria-checked')).toBe('true');
     expect(panel.querySelector('[data-feature="grayscale"]')).toBe(tile);
-    expect(host.doc.activeElement).toBe(tile);
+    expect(host.active()).toBe(tile);
   });
 
   it('a click deep in the scrolled panel leaves its scroll offset unchanged', async () => {
@@ -59,7 +59,7 @@ describe('panel render model in a real browser', () => {
     await expect.poll(() => title.textContent).toBe('Barrierefreiheit');
     expect(panel.querySelector('#aw-panel-title')).toBe(title);
     expect(panel.getAttribute('lang')).toBe('de');
-    expect(host.doc.activeElement).toBe(select);
+    expect(host.active()).toBe(select);
     await expect.poll(() => host.liveText()).toBe('Deutsch');
   });
 });

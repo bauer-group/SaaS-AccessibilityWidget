@@ -8,11 +8,11 @@ export const bg: Translation = {
   loading: 'Зареждане…',
   profiles: {
     h: 'Профили',
-    visionImpaired: 'Слабо зрение',
-    motor: 'Моторика',
-    cognitive: 'Когнитивни / помощ при четене',
-    seizureSafe: 'Намаляване на движението',
-    adhd: 'СДВХ / концентрация',
+    easierToSee: 'По-добра видимост',
+    easierToOperate: 'По-лесно управление',
+    easierToRead: 'По-лесно четене',
+    reduceMotion: 'Намаляване на движението',
+    fewerDistractions: 'По-малко разсейване',
   },
   features: {
     h: 'Отделни настройки',

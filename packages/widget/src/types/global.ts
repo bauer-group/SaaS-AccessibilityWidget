@@ -36,27 +36,42 @@ export interface AccessibilityWidgetApi {
   open(opts?: WidgetOpenOptions): Promise<void>;
   /** Close the panel; focus returns to its trigger only from inside the panel. */
   close(): void;
-  /** Clear the stored settings and reload the page. */
-  reset(): void;
+  /**
+   * Reset every setting in place, as the panel's reset button does: the
+   * stored settings are cleared and the page returns to what a first visit
+   * shows (the host's `initialFeatures` included), read aloud stops, the
+   * button returns to its configured corner. No reload; loads the core like
+   * `set()`.
+   */
+  reset(): Promise<void>;
   /**
    * Turn a feature on or off (`set('fontSize', true)`), or set `contrastMode`,
    * `fontSizeLevel`, `lineHeightLevel`, `letterSpacingLevel`,
-   * `saturationLevel` (0.5, 1 or 2) or `oversized`.
-   * Unknown ids are ignored.
+   * `saturationLevel` (0.5, 1 or 2), `oversized` or `ttsRate` (the
+   * read-aloud speed: 0.75, 1, 1.25 or 1.5). Unknown ids are ignored.
    */
   set(id: string, value: unknown): Promise<void>;
-  /** Apply a profile preset; resolves `false` for an unknown profile. */
+  /**
+   * Apply a profile preset; resolves `false` for an unknown profile. The
+   * 1.x IDs (`visionImpaired`, `motor`, `cognitive`, `seizureSafe`,
+   * `adhd`) still apply their preset as deprecated aliases.
+   */
   applyProfile(id: string): Promise<boolean>;
   /** Switch the panel language; resolves `false` for an unsupported locale. */
   setLocale(locale: string): Promise<boolean>;
-  /** Move the button to viewport coordinates from the top left, or `null` for its corner. */
-  setPosition(pos: { x: number; y: number } | null): void;
+  /**
+   * Move the button to viewport coordinates from the top left, or with
+   * `null` back to its configured corner, forgetting a corner chosen in the
+   * panel and where the panel was dragged. Loads the core like `set()`.
+   */
+  setPosition(pos: { x: number; y: number } | null): Promise<void>;
   /** The stored settings, validated; `null` when nothing is stored or configured. */
   getState(): WidgetState | null;
   /**
    * Mount the widget again after `destroy()`, with the settings stored by
    * then. Idempotent: while the widget is mounted it changes nothing.
-   * `open()`, `set()`, `applyProfile()` and `setLocale()` mount it too.
+   * `open()`, `set()`, `applyProfile()`, `setLocale()`, `setPosition()` and
+   * `reset()` mount it too.
    */
   mount(): void;
   /**
@@ -66,7 +81,12 @@ export interface AccessibilityWidgetApi {
    * or running the loader script again brings it back.
    */
   destroy(): void;
-  /** Subscribe to a widget event; returns the function that unsubscribes. */
+  /**
+   * Subscribe to a widget event; returns the function that unsubscribes.
+   * Every event's `detail.source` says whether the visitor in the panel
+   * (`'panel'`), your script through this API (`'api'`) or the loader
+   * (`'loader'`: the button, another tab, a failed load) caused it.
+   */
   on<K extends WidgetEventName>(name: K, handler: (detail: WidgetEventMap[K]) => void): () => void;
   /** Version of the loader, e.g. `'1.7.0'`. */
   readonly version: string;

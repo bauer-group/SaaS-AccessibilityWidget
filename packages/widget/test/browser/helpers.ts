@@ -4,8 +4,10 @@
  * Every mount is a fresh host page in its own same-origin <iframe>: the built
  * loader (dist/, served unmodified at the server root) runs exactly as on a
  * customer site, so each test starts with a new window, no loaded core and
- * no leftover widget DOM. `host.ui` drives the page with real Playwright
- * input (clicks, hover, keys); `host.win` / `host.doc` are for assertions.
+ * no leftover widget DOM. `host.input` drives the page with real Playwright
+ * input (clicks, hover, keys); `host.win` / `host.doc` are for assertions,
+ * `host.ui` is the widget's shadow root (PLAT-04), where FAB, panel and
+ * reading aids live.
  */
 import { expect, onTestFinished } from 'vitest';
 import { commands, page, type FrameLocator, type Locator } from 'vitest/browser';
@@ -84,12 +86,19 @@ export interface Host {
   headProbe: HeadProbe;
   win: HostWindow;
   doc: Document;
+  /** The widget's shadow root (PLAT-04): FAB, panel and reading aids. */
+  ui: ShadowRoot;
   /** Real user input inside the host page (Playwright frame locator). */
-  ui: FrameLocator;
+  input: FrameLocator;
   /** localStorage key of this mount (unique, so mounts never share state). */
   storageKey: string;
   fab: HTMLButtonElement;
   panel(): HTMLElement | null;
+  /**
+   * The focused element, also inside the widget's shadow root, where the
+   * document reports only the shadow host.
+   */
+  active(): Element | null;
   /** Text currently in the panel's status live region. */
   liveText(): string;
   /** Locator for any element of the host page, for real clicks / hover. */
@@ -104,6 +113,15 @@ export interface Host {
 
 const LOADER_FILE = 'accessibility-widget-loader.min.js';
 const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
+/** Tag of the widget's shadow host (PLAT-04). */
+export const HOST_TAG = 'accessibility-widget-root';
+
+/** The focused element of `doc`, inside open shadow roots too. */
+export function deepActive(doc: Document): Element | null {
+  let el = doc.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+}
 
 /** Records host.headProbe; the last element of every mount's <head>. */
 const HEAD_PROBE =
@@ -167,9 +185,11 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
 
   const win = frame.contentWindow as HostWindow;
   const doc = frame.contentDocument!;
-  const fab = doc.querySelector<HTMLButtonElement>('[data-aw-fab]');
-  if (!fab) throw new Error(`loader rendered no FAB — is dist/${LOADER_FILE} built?`);
-  const ui = page.frameLocator(page.elementLocator(frame));
+  // The loader's host is the last of the page: markup can add look-alikes.
+  const ui = Array.from(doc.querySelectorAll(HOST_TAG)).pop()?.shadowRoot;
+  const fab = ui?.querySelector<HTMLButtonElement>('[data-aw-fab]');
+  if (!ui || !fab) throw new Error(`loader rendered no FAB — is dist/${LOADER_FILE} built?`);
+  const input = page.frameLocator(page.elementLocator(frame));
 
   const host: Host = {
     frame,
@@ -177,10 +197,12 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
     win,
     doc,
     ui,
+    input,
     storageKey,
     fab,
-    panel: () => doc.getElementById('aw-panel'),
-    liveText: () => doc.querySelector('.aw-live')?.textContent ?? '',
+    panel: () => ui.getElementById('aw-panel'),
+    active: () => deepActive(doc),
+    liveText: () => ui.querySelector('.aw-live')?.textContent ?? '',
     locate(el) {
       let id = el.getAttribute('data-testid');
       if (!id) {
@@ -188,7 +210,7 @@ export async function mountWidget(opts: MountOptions = {}): Promise<Host> {
         id = `aw-target-${seq}`;
         el.setAttribute('data-testid', id);
       }
-      return ui.getByTestId(id);
+      return input.getByTestId(id);
     },
     async openPanel() {
       await host.locate(fab).click();

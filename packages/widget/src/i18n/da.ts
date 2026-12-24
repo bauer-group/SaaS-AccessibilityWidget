@@ -8,11 +8,11 @@ export const da: Translation = {
   loading: 'Indlæser…',
   profiles: {
     h: 'Profiler',
-    visionImpaired: 'Svagsynet',
-    motor: 'Motorik',
-    cognitive: 'Kognitiv / læsehjælp',
-    seizureSafe: 'Reducer bevægelse',
-    adhd: 'ADHD / fokus',
+    easierToSee: 'Lettere at se',
+    easierToOperate: 'Lettere at betjene',
+    easierToRead: 'Lettere at læse',
+    reduceMotion: 'Reducer bevægelse',
+    fewerDistractions: 'Færre forstyrrelser',
   },
   features: {
     h: 'Enkelte indstillinger',

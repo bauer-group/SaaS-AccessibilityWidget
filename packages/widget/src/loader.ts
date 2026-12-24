@@ -10,23 +10,22 @@
  *      first paint when it runs in <head>), unless the prepaint script of
  *      its build already did (prepaint.ts).
  *   2. Inject critical CSS for data-attribute based features.
- *   3. Render the FAB (Floating Action Button) once <body> is parsed.
- *   4. Lazy-load the core bundle on first user intent (click / keyboard shortcut).
+ *   3. Render the FAB (Floating Action Button) once <body> is parsed, in
+ *      the widget's shadow root (PLAT-04), where the core adds the panel.
+ *   4. Lazy-load the core bundle on first user intent (click / keyboard
+ *      shortcut). It carries the widget CSS: no stylesheet is requested.
  *
  * Imports only tiny modules shared with the core (critical CSS, src/shared/,
  * events) — never the panel or i18n code, to keep the bundle small.
  */
-import {
-  SUPPORTED_LOCALES,
-  type Locale,
-  type WidgetConfig,
-  type WidgetState,
-} from './types/index.js';
+import { SUPPORTED_LOCALES, type WidgetConfig, type WidgetState } from './types/index.js';
 import type { AccessibilityWidgetApi } from './types/global.js';
-import { CRITICAL_CSS, FAB_CSS } from './styles/critical.js';
+import { FAB_CSS, HOST_CSS } from './styles/critical.js';
+import { adoptCss } from './shared/adopt.js';
 import { applyHostEffects } from './shared/host-effects.js';
 import { readStored, sanitizeState } from './shared/state.js';
 import { resolveLocale } from './shared/locale.js';
+import { isLocale } from './types/locale.js';
 import { isPlainColor, positionOf, storageKeyOf } from './shared/config.js';
 import {
   dispatchWidgetEvent,
@@ -54,16 +53,17 @@ const cs: unknown = csDesc && csDesc.get ? csDesc.get.call(document) : document.
 const me = cs instanceof HTMLScriptElement ? cs : null;
 /**
  * CSP nonce of the loader tag (SEC-02), passed on to the elements the loader
- * adds: the core <script>, the stylesheet <link> and the critical-CSS <style>
- * fallback. `.nonce` still returns it after the browser hid the attribute.
- * '' (no nonce) when there is no loader <script>, e.g. in a bundle.
+ * adds: the core <script> (whose nonce the core gives the <style> fallback
+ * of its widget CSS) and the <style> fallbacks of the critical CSS.
+ * `.nonce` still returns it after the browser hid the attribute. '' (no
+ * nonce) when there is no loader <script>, e.g. in a bundle.
  */
 const nonce = (me && me.nonce) || '';
 
 /**
- * Directory the default core + CSS are loaded from: the loader's own
- * directory. MUST run synchronously at top level — `document.currentScript`
- * is only set during the initial execution of a classic script.
+ * Directory the default core is loaded from: the loader's own directory.
+ * MUST run synchronously at top level — `document.currentScript` is only
+ * set during the initial execution of a classic script.
  *
  * Returns `undefined` (→ legacy root-relative `/accessibility-widget/`
  * default) when there is no loader `<script src>` to anchor on: loader
@@ -72,7 +72,7 @@ const nonce = (me && me.nonce) || '';
  *
  * On the official CDN the floating `v<major>/` alias maps to the immutable
  * `<version>/` sibling, so a cached older floating loader always pairs with
- * the core + CSS of its own build (and the SRI baked into it).
+ * the core of its own build (and the SRI baked into it).
  */
 function loaderBase(): string | undefined {
   // `.src` is the resolved absolute URL.
@@ -86,19 +86,18 @@ function loaderBase(): string | undefined {
 }
 
 const base = loaderBase();
-// Baked SRI pins the derived default URLs to this exact build — only on the
+// Baked SRI pins the derived default URL to this exact build — only on the
 // official CDN, whose <version>/ roots are immutable (and which sends CORS,
 // which SRI requires). Self-hosted files keep fixed, mutable names: a cached
 // older loader would block a newer core, and an optimizer rewriting the
 // bytes would block it for good.
-const pinDefaults = !!base && base.startsWith(__AW_CDN_ORIGIN__ + '/');
-const assetUrl = (file: string): string => (base || '/accessibility-widget/') + file;
-const bakedSri = (userPath: string | undefined, sri: string): string | null =>
-  (userPath === undefined && pinDefaults && sri) || null;
+const pinDefault = !!base && base.startsWith(__AW_CDN_ORIGIN__ + '/');
 
+// cssPath and cssIntegrity are ignored since 2.0 (PLAT-04): the widget CSS
+// is in the core, which warns about them with debug (config.ts).
 const cfg = {
-  corePath: userCfg.corePath ?? assetUrl('accessibility-widget-core.min.js'),
-  cssPath: userCfg.cssPath ?? assetUrl('accessibility-widget.min.css'),
+  corePath:
+    userCfg.corePath ?? (base || '/accessibility-widget/') + 'accessibility-widget-core.min.js',
   // Resolved like the core does (src/shared/), so the loader reads the key
   // the core writes and puts the FAB in the corner the panel opens at.
   position: positionOf(userCfg.position),
@@ -106,9 +105,10 @@ const cfg = {
   draggableFab: Boolean(userCfg.draggableFab),
   debug: Boolean(userCfg.debug),
   // A host-supplied integrity always wins; the baked one only covers the
-  // derived default URLs, never a host-supplied corePath / cssPath.
-  coreIntegrity: userCfg.coreIntegrity ?? bakedSri(userCfg.corePath, __AW_CORE_SRI__),
-  cssIntegrity: userCfg.cssIntegrity ?? bakedSri(userCfg.cssPath, __AW_CSS_SRI__),
+  // derived default URL, never a host-supplied corePath.
+  coreIntegrity:
+    userCfg.coreIntegrity ??
+    ((userCfg.corePath === undefined && pinDefault && __AW_CORE_SRI__) || null),
   initialFeatures: userCfg.initialFeatures ?? null,
   // Alt+Shift+K (ARCH-05): Ctrl+Alt+A was VoiceOver's "read all" (VO =
   // Control+Option) and AltGr+A on Windows. See keyboardShortcut in
@@ -282,7 +282,18 @@ const prepainted = flag('__accessibilityWidgetPrepaint') === __AW_VERSION__;
 let mounted: AbortController | null = null;
 /** The FAB while it is rendered. */
 let fab: HTMLButtonElement | null = null;
-/** The critical CSS as added: an adopted sheet, or the <style> fallback. */
+/**
+ * The widget's shadow root (PLAT-04): FAB, panel and reading aids, styled
+ * by the FAB rules adopted here and the core's widget CSS, out of reach of
+ * the page's selectors and with IDs of their own. Made on the first
+ * mount(), kept across destroy(): only its host leaves the page. Open, so
+ * that the page's own tests, axe audits and extensions can see the widget;
+ * a closed root would protect nothing from the page's scripts.
+ */
+let ui: ShadowRoot | undefined;
+/** Whether the FAB rules are in the shadow root. */
+let fabStyled = false;
+/** The host rules as added to the document: an adopted sheet, or the <style> fallback. */
 let criticalCss: CSSStyleSheet | HTMLStyleElement | undefined;
 /** The core once loaded, and the <script> that loaded it. */
 let core: CoreApi | undefined;
@@ -316,7 +327,7 @@ if (isFirstCopy) {
 function mount(): void {
   if (mounted) return attach();
   const { signal } = (mounted = new AbortController());
-  injectCriticalCSS(prepainted ? FAB_CSS : CRITICAL_CSS);
+  injectCriticalCSS();
   addEventListener('storage', onStorage, { signal });
   const stored = readStored(cfg.storageKey, readFailed) as Partial<WidgetState> | null;
   const state = stateOf(stored);
@@ -337,8 +348,12 @@ function mount(): void {
       applyHostEffects(state, true);
     }
     // After destroy(), a loaded core puts back what only it applies: the
-    // reading aids and the script part of pause animations.
-    if (core) core.apply();
+    // reading aids and the script part of pause animations; and shows a
+    // panel opened before the host was in the page.
+    if (core) {
+      core.apply();
+      core.mount(ui);
+    }
     // Saved by the core, which always writes `oversized` with the features
     // (V1-03).
     if (warmCore(state, !!stored && !!stored.features && 'oversized' in stored)) {
@@ -358,12 +373,13 @@ function mount(): void {
 }
 
 /**
- * Remove the widget from the page (PLAT-11): the FAB, the core's panel,
- * reading aids and speech, the critical CSS, the stylesheet and core
+ * Remove the widget from the page (PLAT-11): the FAB and the shadow host,
+ * the core's panel, reading aids and speech, the critical CSS and the core
  * <script> it added to <head>, every attribute and custom property it set
- * on <html>, its listeners. The stored settings, the loaded core and the
- * Trusted Types policy stay, so mount() brings it back. The prepaint
- * script's sheet stays too: each of its rules needs an attribute on <html>.
+ * on <html>, its listeners. The stored settings, the loaded core, the
+ * shadow root and the Trusted Types policy stay, so mount() brings it
+ * back. The prepaint script's sheet stays too: each of its rules needs an
+ * attribute on <html>.
  */
 function destroy(): void {
   if (!mounted) return;
@@ -375,7 +391,7 @@ function destroy(): void {
   if (core) core.destroy();
   // A core <script> still loading runs anyway: its onload removes it.
   const script = core && coreScript;
-  for (const el of [fab, criticalCss, script, document.querySelector('link[data-aw-css]')]) {
+  for (const el of [fab, ui && ui.host, criticalCss, script]) {
     if (el instanceof Element) el.remove();
   }
   fab = null;
@@ -403,6 +419,7 @@ function onStorage(e: StorageEvent): void {
   const p = s.fabPosition;
   if (fab) {
     fab.className = 'aw-fab aw-fab--' + (s.fabCorner || cfg.position);
+    labelFab(fab, s.locale);
     if (p) setFabPos(fab, p.x, p.y);
     else fab.removeAttribute('data-aw-fab-pos');
   }
@@ -413,7 +430,7 @@ function onStorage(e: StorageEvent): void {
       /* silent — user can click FAB to retry */
     });
   }
-  dispatchWidgetEvent('stateChange', { state: s });
+  dispatchWidgetEvent('stateChange', { state: s, source: 'loader' });
 }
 
 /** Observe the childList of <html> and of the <body> in place now, no subtree. */
@@ -437,7 +454,7 @@ function attach(): void {
   const body = document.body;
   if (!fab || !body) return;
   if (!fab.isConnected) {
-    body.appendChild(fab);
+    body.appendChild(ui!.host);
     watch();
     setProps(true);
     const s = readState();
@@ -445,10 +462,8 @@ function attach(): void {
     if (criticalCss instanceof Element && !criticalCss.isConnected) {
       document.head.appendChild(criticalCss);
     }
-    // Adds the stylesheet again when it is gone; the core stays loaded.
-    if (core) void loadCore();
   }
-  if (core) core.mount();
+  if (core) core.mount(ui);
   observer.takeRecords();
 }
 
@@ -493,30 +508,23 @@ function warmCore(s: WidgetState | null, saved: boolean): boolean {
 }
 
 /**
- * Inject the static critical CSS (`css`: all of it, or the FAB rules after
- * the prepaint script) CSP-safely (SEC-02): as a constructed stylesheet,
- * which style-src does not restrict in Chromium, Firefox or WebKit; without
- * constructable stylesheets as a <style> carrying the loader's nonce (or
- * allowed by the published sha256 hash). The prepaint script never runs
- * there, so the <style> always holds all of it.
+ * Inject the static host rules of the critical CSS CSP-safely (SEC-02,
+ * shared/adopt.ts) into the document, unless the prepaint script of this
+ * build did (it never runs without constructable stylesheets, so the
+ * <style> fallback always holds them). The first mount also makes the
+ * widget's shadow root (PLAT-04); renderFab() adds the FAB rules to it.
  *
  * The configured values go to custom properties on <html> via CSSOM, which
  * CSP allows; only configured, valid ones (PROPS), so a default embed
- * leaves <html> alone and the CSS default applies for any other.
+ * leaves <html> alone and the CSS default applies for any other. The
+ * shadow root inherits them.
  */
-function injectCriticalCSS(css: string): void {
-  try {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(css);
-    // Throws where the array is frozen (Chromium < 99): <style> then.
-    document.adoptedStyleSheets.push((criticalCss = sheet));
-  } catch {
-    const style = (criticalCss = document.createElement('style'));
-    style.id = 'aw-critical-css';
-    style.nonce = nonce;
-    style.textContent = CRITICAL_CSS;
-    (document.head || document.documentElement).appendChild(style);
+function injectCriticalCSS(): void {
+  if (!prepainted) {
+    criticalCss = adoptCss(document, HOST_CSS, nonce);
+    if (criticalCss instanceof Element) criticalCss.id = 'aw-critical-css';
   }
+  ui ||= document.createElement('accessibility-widget-root').attachShadow({ mode: 'open' });
   setProps(true);
 }
 
@@ -530,23 +538,28 @@ function setProps(on: boolean): void {
   }
 }
 
-function renderFab(s: WidgetState | null, signal: AbortSignal): void {
-  // Runtime override wins: setLocale() persists the visitor's choice to
-  // state.locale, so the FAB label matches the language the panel will
-  // render in. Then the core's rule (PLAT-09).
-  const locale = ((s && s.locale) || resolveLocale(userCfg.locale)) as Locale;
-  const label = userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(locale)]!;
+/**
+ * Name the FAB in the language the panel shows: the visitor's choice
+ * (`locale`, from the stored state or the core's event) when the widget
+ * has it, else the core's rule (PLAT-09), as on a first visit. Any script
+ * can dispatch the event, so its value is checked like the stored one.
+ * WCAG 3.1.2: the built-in name is in the widget's language, which a
+ * configured locale or a visitor's choice can set apart from the page's; a
+ * host's own buttonLabel keeps the page language.
+ */
+function labelFab(btn: HTMLButtonElement, locale?: unknown): void {
+  const l = isLocale(locale) ? locale : resolveLocale(userCfg.locale, userCfg.fallbackLocale);
+  btn.setAttribute('aria-label', userCfg.buttonLabel ?? LABELS[SUPPORTED_LOCALES.indexOf(l)]!);
+  if (!userCfg.buttonLabel) btn.lang = l;
+}
 
+function renderFab(s: WidgetState | null, signal: AbortSignal): void {
   const btn = (fab = document.createElement('button'));
   btn.type = 'button';
   // A corner chosen in the panel's position control (A11Y-11) wins over the
   // configured one. Both are validated: they end up in a class name.
   btn.className = 'aw-fab aw-fab--' + ((s && s.fabCorner) || cfg.position);
-  btn.setAttribute('aria-label', label);
-  // WCAG 3.1.2: the built-in name is in the widget's language, which a
-  // configured locale or a visitor's choice can set apart from the page's.
-  // A host's own buttonLabel keeps the page language.
-  if (!userCfg.buttonLabel) btn.lang = locale;
+  labelFab(btn, s ? s.locale : undefined);
   btn.setAttribute('aria-haspopup', 'dialog');
   btn.setAttribute('aria-controls', 'aw-panel');
   btn.setAttribute('aria-expanded', 'false');
@@ -584,18 +597,18 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
     // We read aria-expanded off the FAB itself — it's the single source of
     // truth, kept in sync with panel state via the widget's open/close events.
     if (btn.getAttribute('aria-expanded') === 'true') {
-      window.AccessibilityWidgetCore?.close();
+      window.AccessibilityWidgetCore?.close('loader');
       return;
     }
     setBusy(true);
-    loadPanel()
+    loadCore()
       .then((core) => {
         setBusy(false);
         // Not after destroy(), which removed this FAB, while the core loaded.
         if (fab !== btn) return;
         btn.setAttribute('aria-expanded', 'true');
         // The core reads the config global itself, fresh on every open.
-        core.open({ trigger: btn });
+        core.open({ trigger: btn }, 'loader');
       })
       .catch((err) => {
         setBusy(false);
@@ -620,6 +633,11 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
     },
     signal,
   );
+  // The name follows the language in force: a language chosen in the panel
+  // or by setLocale(), and the configured one again after a reset, which
+  // no longer reloads the page (ARCH-07).
+  onWidgetEvent('localeChanged', (d) => labelFab(btn, d && d.locale), signal);
+  onWidgetEvent('reset', () => labelFab(btn), signal);
 
   const shortcut = parseShortcut(cfg.keyboardShortcut);
   if (!shortcut && cfg.keyboardShortcut !== false) {
@@ -651,7 +669,13 @@ function renderFab(s: WidgetState | null, signal: AbortSignal): void {
   }
   if (keys) btn.title = keys;
 
-  document.body.appendChild(btn);
+  // The FAB rules go in as the host joins the page, not before: WebKit
+  // kept no styles for a shadow root that got a sheet while its host was
+  // out of the page if a style update came in between (a script in <head>
+  // reading a computed style after a loader tag there).
+  if (!fabStyled) fabStyled = !!adoptCss(ui!, FAB_CSS, nonce);
+  ui!.appendChild(btn);
+  document.body.appendChild(ui!.host);
 }
 
 // ─── FAB drag (opt-in via config.draggableFab) ─────────────────────
@@ -788,52 +812,21 @@ function coreScriptUrl(): string {
     } catch (err) {
       policy = null;
       warn('Trusted Types policy failed', err);
-      dispatchWidgetEvent('error', { phase: 'trusted-types', url });
+      dispatchWidgetEvent('error', { phase: 'trusted-types', url, source: 'loader' });
     }
   }
   return (policy ? policy.createScriptURL(url) : url) as string;
 }
 
 /**
- * Settles when the stylesheet has loaded or failed, at the latest 3 s after
- * it was added. The core and the stylesheet load in parallel, and the core
- * can arrive first (a cold CDN edge cache): the panel waits for this so it
- * does not show unstyled, but a hanging stylesheet request never keeps it
- * closed.
- */
-let cssReady: Promise<unknown> = Promise.resolve();
-
-/**
- * Load the core bundle (+ stylesheet) once. A failed attempt is fully undone
- * — failed elements removed, promise cache cleared — so the next click or
- * API call retries instead of replaying the cached rejection forever.
- * The stylesheet is checked on every call, before the cached promise, so a
- * CSS-only failure is retried even after the core has loaded.
- * Failures are reported as `accessibility-widget:error` events.
+ * Load the core bundle once; it brings the widget CSS (PLAT-04), so the
+ * panel opens styled. A failed attempt is fully undone — failed element
+ * removed, promise cache cleared — so the next click or API call retries
+ * instead of replaying the cached rejection forever. Failures are reported
+ * as `accessibility-widget:error` events.
  */
 let corePromise: Promise<CoreApi> | null = null;
 function loadCore(): Promise<CoreApi> {
-  if (cfg.cssPath && !document.querySelector('link[data-aw-css]')) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = cfg.cssPath;
-    link.setAttribute('data-aw-css', '1');
-    link.nonce = nonce;
-    if (cfg.cssIntegrity) {
-      link.integrity = cfg.cssIntegrity;
-      link.crossOrigin = 'anonymous';
-    }
-    cssReady = new Promise((settle) => {
-      link.onload = settle;
-      link.onerror = () => {
-        link.remove(); // lets the next attempt re-add it
-        dispatchWidgetEvent('error', { phase: 'css-load', url: cfg.cssPath });
-        settle(0);
-      };
-      setTimeout(settle, 3000);
-    });
-    document.head.appendChild(link);
-  }
   if (corePromise) return corePromise;
   corePromise = new Promise<CoreApi>((resolve, reject) => {
     const s = (coreScript = document.createElement('script'));
@@ -852,11 +845,12 @@ function loadCore(): Promise<CoreApi> {
     s.onload = () => {
       core = window.AccessibilityWidgetCore;
       if (!core) return fail('Core loaded but AccessibilityWidgetCore is undefined');
-      // Arrived after destroy(): undo what it applied as it ran.
+      // Arrived after destroy(): undo what it applied as it ran. Else it
+      // takes the shadow root, for the panel and the reading aids.
       if (!mounted) {
         core.destroy();
         s.remove();
-      }
+      } else core.mount(ui);
       resolve(core);
     };
     s.onerror = () => fail(`Failed to load ${cfg.corePath}`);
@@ -865,16 +859,10 @@ function loadCore(): Promise<CoreApi> {
     // Any failure, also a synchronous one: forget the attempt so the next
     // click or API call retries instead of replaying the rejection.
     corePromise = null;
-    dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath });
+    dispatchWidgetEvent('error', { phase: 'core-load', url: cfg.corePath, source: 'loader' });
     throw err;
   });
   return corePromise;
-}
-
-/** The core for opening the panel: loaded, with its stylesheet settled (cssReady). */
-function loadPanel(): Promise<CoreApi> {
-  const loading = loadCore(); // first: it adds the stylesheet and sets cssReady
-  return Promise.all([loading, cssReady]).then(([c]) => c);
 }
 
 /*
@@ -885,22 +873,23 @@ function loadPanel(): Promise<CoreApi> {
 const publicApi: AccessibilityWidgetApi = {
   open(opts?: Parameters<CoreApi['open']>[0]): Promise<void> {
     mount();
-    return loadPanel().then((c) => {
+    return loadCore().then((c) => {
       if (mounted) c.open(opts ?? {});
     });
   },
   close(): void {
     window.AccessibilityWidgetCore?.close();
   },
-  reset(): void {
-    try {
-      localStorage.removeItem(cfg.storageKey);
-      // The dragged panel position too (A11Y-11).
-      localStorage.removeItem(cfg.storageKey + '-pos');
-    } catch (err) {
-      warn('loader.reset clear failed', err);
-    }
-    location.reload();
+  /**
+   * Reset every setting in place, as the panel's reset button does
+   * (ARCH-07): the core clears the stored settings and returns the page to
+   * what a first visit shows. No reload.
+   */
+  reset(): Promise<void> {
+    mount();
+    return loadCore().then((c) => {
+      if (mounted) c.reset();
+    });
   },
   set(id: string, value: unknown): Promise<void> {
     mount();
@@ -919,38 +908,16 @@ const publicApi: AccessibilityWidgetApi = {
   mount,
   destroy,
   /**
-   * Programmatically move the FAB to viewport-pixel coords (from top-left)
-   * or reset to the config-anchor via `null` (which also drops a corner the
-   * visitor chose in the panel). Works independently of `draggableFab` —
-   * the host is always allowed to set the position.
+   * Move the FAB to viewport-pixel coords (from top-left), or back to the
+   * configured corner with `null`, as the panel's "Reset position" does
+   * (ARCH-07). Works independently of `draggableFab` — the host is always
+   * allowed to set the position.
    */
-  setPosition(pos: { x: number; y: number } | null): void {
-    const btn = document.querySelector<HTMLButtonElement>('[data-aw-fab]');
-    if (!btn) return;
-    if (pos === null) {
-      btn.removeAttribute('data-aw-fab-pos');
-      btn.className = 'aw-fab aw-fab--' + cfg.position;
-      btn.style.removeProperty('--aw-fab-x');
-      btn.style.removeProperty('--aw-fab-y');
-      try {
-        const raw = localStorage.getItem(cfg.storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw) as Record<string, unknown>;
-          delete parsed.fabPosition;
-          delete parsed.fabCorner;
-          localStorage.setItem(cfg.storageKey, JSON.stringify(parsed));
-        }
-      } catch (err) {
-        warn('setPosition(null) clear failed', err);
-      }
-      return;
-    }
-    if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
-      warn('setPosition: x and y must be finite numbers');
-      return;
-    }
-    setFabPos(btn, pos.x, pos.y);
-    persistFab(pos.x, pos.y);
+  setPosition(pos: { x: number; y: number } | null): Promise<void> {
+    mount();
+    return loadCore().then((c) => {
+      if (mounted) c.setPosition(pos);
+    });
   },
   getState(): WidgetState | null {
     return readState();

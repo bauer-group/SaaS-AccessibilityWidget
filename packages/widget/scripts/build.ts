@@ -1,10 +1,11 @@
-import { build, context, type BuildOptions } from 'esbuild';
+import { build, context, type BuildContext, type BuildOptions } from 'esbuild';
 import { createHash } from 'node:crypto';
+import { watch as watchFile } from 'node:fs';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CRITICAL_CSS } from '../src/styles/critical.js';
+import { FAB_CSS, HOST_CSS } from '../src/styles/critical.js';
 import { ALL_TRANSLATIONS } from '../src/i18n/all.js';
 import { translations as EMBEDDED } from '../src/i18n/index.js';
 
@@ -22,7 +23,13 @@ const CDN_ORIGIN = 'https://widgets.professional-hosting.com';
 
 const LOADER_FILE = 'accessibility-widget-loader.min.js';
 const CORE_FILE = 'accessibility-widget-core.min.js';
-const CSS_FILE = 'accessibility-widget.min.css';
+/**
+ * The stylesheet up to 1.x. Since 2.0 the widget CSS is baked into the core
+ * (PLAT-04, buildCss()); a stale copy from an older build is deleted, so
+ * neither the npm package nor the CDN upload ships it.
+ */
+const STALE_CSS = ['accessibility-widget.min.css', 'accessibility-widget.min.css.map'];
+const CSS_ENTRY = resolve(root, 'src/styles/widget.css');
 const PREPAINT_FILE = 'accessibility-widget-prepaint.min.js';
 /**
  * The ESM entry for bundlers (DOC-10, `./esm` in package.json): npm only.
@@ -37,7 +44,7 @@ const PACKS = Object.keys(ALL_TRANSLATIONS)
   .filter((code) => !(code in EMBEDDED))
   .map((code) => ({ code, file: `i18n/${code}.json` }));
 /** Every shipped artifact, for integrity.* and size.json. */
-const FILES = [LOADER_FILE, CORE_FILE, CSS_FILE, PREPAINT_FILE, ...PACKS.map((p) => p.file)];
+const FILES = [LOADER_FILE, CORE_FILE, PREPAINT_FILE, ...PACKS.map((p) => p.file)];
 
 interface BundleSpec {
   entry: string;
@@ -80,16 +87,19 @@ const ESM: BundleSpec = {
   format: 'esm',
 };
 
-async function run(opts: BuildOptions): Promise<void> {
+async function run(opts: BuildOptions): Promise<BuildContext | undefined> {
   if (watch) {
     const ctx = await context(opts);
     await ctx.watch();
-    return;
+    return ctx;
   }
   await build(opts);
 }
 
-function buildOne(spec: BundleSpec, define: Record<string, string>): Promise<void> {
+function buildOne(
+  spec: BundleSpec,
+  define: Record<string, string>,
+): Promise<BuildContext | undefined> {
   return run({
     entryPoints: [resolve(root, spec.entry)],
     outfile: resolve(dist, spec.out),
@@ -115,15 +125,22 @@ function buildOne(spec: BundleSpec, define: Record<string, string>): Promise<voi
   });
 }
 
-function buildCss(): Promise<void> {
-  return run({
-    entryPoints: [resolve(root, 'src/styles/widget.css')],
-    outfile: resolve(dist, CSS_FILE),
+/**
+ * The widget CSS, minified, as the text the core bakes in (PLAT-04) and
+ * adopts into the widget's shadow root: one request less, and the panel
+ * never shows unstyled. No license comment: the core carries its own.
+ */
+async function buildCss(): Promise<string> {
+  const out = await build({
+    entryPoints: [CSS_ENTRY],
     bundle: true,
     minify: true,
-    sourcemap: true,
+    write: false,
+    legalComments: 'none',
     loader: { '.css': 'css' },
+    logLevel: 'warning',
   });
+  return out.outputFiles[0]!.text.trim();
 }
 
 /**
@@ -150,13 +167,18 @@ async function sri(file: string): Promise<string> {
 }
 
 /**
- * CSP hash source of the loader's static critical CSS (SEC-02), for sites
- * that allow the `<style id="aw-critical-css">` fallback by hash instead of
- * by nonce: `style-src 'sha256-…'` (docs/csp.md). Browsers hash the
- * element's text, which is exactly CRITICAL_CSS (UTF-8).
+ * CSP hash sources of the static CSS (SEC-02), for sites that allow the
+ * <style> fallbacks of browsers without constructable stylesheets by hash
+ * instead of by nonce: `style-src 'sha256-…' 'sha256-…' 'sha256-…'`
+ * (docs/csp.md). One per <style>: the loader's host rules in <head>
+ * (`id="aw-critical-css"`), its FAB rules and the core's widget CSS in the
+ * widget's shadow root (PLAT-04). Browsers hash the element's text, which
+ * is exactly each string (UTF-8).
  */
-const criticalCssHash = (): string =>
-  `sha256-${createHash('sha256').update(CRITICAL_CSS, 'utf8').digest('base64')}`;
+const styleHashes = (css: string): string[] =>
+  [HOST_CSS, FAB_CSS, css].map(
+    (text) => `sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}`,
+  );
 
 /**
  * Emit SRI digests for the shipped artifacts in two forms:
@@ -164,9 +186,9 @@ const criticalCssHash = (): string =>
  *   - integrity.json — machine-readable { version, algorithm, files } that the CDN
  *     deploy reads (`.version` → the immutable + floating path roots) and that
  *     Step-2 plugin sync reads (SRI + version baked into wrapper/plugin defaults).
- * Both also carry `criticalCssHash`, the CSP hash of the critical CSS.
+ * Both also carry `styleHashes`, the CSP hashes of the <style> fallbacks.
  */
-async function writeIntegrity(version: string): Promise<void> {
+async function writeIntegrity(version: string, css: string): Promise<void> {
   const lines: string[] = [
     'BAUER GROUP Accessibility Widget — SRI Hashes (sha384, base64)',
     `Version: ${version}`,
@@ -177,12 +199,12 @@ async function writeIntegrity(version: string): Promise<void> {
     version: string;
     algorithm: string;
     files: Record<string, string>;
-    criticalCssHash: string;
+    styleHashes: string[];
   } = {
     version,
     algorithm: 'sha384',
     files: {},
-    criticalCssHash: criticalCssHash(),
+    styleHashes: styleHashes(css),
   };
   for (const f of FILES) {
     const buf = await readFile(resolve(dist, f));
@@ -194,8 +216,8 @@ async function writeIntegrity(version: string): Promise<void> {
     json.files[f] = hash;
   }
   lines.push(
-    'Critical CSS (loader <style> fallback) — CSP hash source, see docs/csp.md',
-    `  style-src '${json.criticalCssHash}'`,
+    '<style> fallbacks without constructable stylesheets — CSP hash sources, see docs/csp.md',
+    `  style-src ${json.styleHashes.map((h) => `'${h}'`).join(' ')}`,
     '',
   );
   await writeFile(resolve(dist, 'integrity.txt'), lines.join('\n'));
@@ -236,26 +258,45 @@ async function main(): Promise<void> {
   const versionDefine = { __AW_VERSION__: JSON.stringify(version) };
 
   await mkdir(dist, { recursive: true });
+  await Promise.all(STALE_CSS.map((f) => rm(resolve(dist, f), { force: true })));
   // The packs before the core, which bakes their SRI digests: the browser
   // rejects a pack that is not of this build. Watch builds bake none, like
   // the loader below.
   await writePacks();
   const localeSri: Record<string, string> = {};
   if (!watch) for (const { code, file } of PACKS) localeSri[code] = await sri(file);
-  const coreDefine = { ...versionDefine, __AW_LOCALE_SRI__: JSON.stringify(localeSri) };
-  // Core + CSS first: the loader bakes their SRI digests so the default
-  // (sibling / immutable CDN) core and CSS URLs are integrity-pinned to this
-  // exact build. Watch builds rebuild core/CSS independently of the loader,
-  // so they bake no SRI (a stale digest would block every reload).
+  // The core bakes the widget CSS (PLAT-04).
+  let css = await buildCss();
+  const coreDefine = (): Record<string, string> => ({
+    ...versionDefine,
+    __AW_LOCALE_SRI__: JSON.stringify(localeSri),
+    __AW_CSS__: JSON.stringify(css),
+  });
+  // Core first: the loader bakes its SRI digest so the default (sibling /
+  // immutable CDN) core URL is integrity-pinned to this exact build. Watch
+  // builds rebuild the core independently of the loader, so they bake no
+  // SRI (a stale digest would block every reload); a change of widget.css
+  // starts a new watch build of the core with it.
   // The prepaint script needs only the version (its flag for the loader).
-  await Promise.all([buildOne(CORE, coreDefine), buildCss(), buildOne(PREPAINT, versionDefine)]);
+  const [coreCtx] = await Promise.all([
+    buildOne(CORE, coreDefine()),
+    buildOne(PREPAINT, versionDefine),
+  ]);
+  if (coreCtx) {
+    let ctx = coreCtx;
+    watchFile(CSS_ENTRY, () => {
+      void (async () => {
+        css = await buildCss();
+        await ctx.dispose();
+        ctx = (await buildOne(CORE, coreDefine()))!;
+      })().catch((err: unknown) => console.error(err));
+    });
+  }
   const coreSri = watch ? '' : await sri(CORE_FILE);
-  const cssSri = watch ? '' : await sri(CSS_FILE);
   await buildOne(LOADER, {
     ...versionDefine,
     __AW_CDN_ORIGIN__: JSON.stringify(CDN_ORIGIN),
     __AW_CORE_SRI__: JSON.stringify(coreSri),
-    __AW_CSS_SRI__: JSON.stringify(cssSri),
   });
   // The ESM entry last: it pins the loader of this build by its digest.
   await buildOne(ESM, {
@@ -263,7 +304,7 @@ async function main(): Promise<void> {
     __AW_CDN_ORIGIN__: JSON.stringify(CDN_ORIGIN),
     __AW_LOADER_SRI__: JSON.stringify(watch ? '' : await sri(LOADER_FILE)),
   });
-  if (!watch) await Promise.all([writeIntegrity(version), writeSizes(version)]);
+  if (!watch) await Promise.all([writeIntegrity(version, css), writeSizes(version)]);
 }
 
 main().catch((err) => {

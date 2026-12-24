@@ -8,11 +8,11 @@ export const tr: Translation = {
   loading: 'Yükleniyor…',
   profiles: {
     h: 'Profiller',
-    visionImpaired: 'Görme engelli',
-    motor: 'Motor',
-    cognitive: 'Bilişsel / okuma yardımı',
-    seizureSafe: 'Hareketi azalt',
-    adhd: 'DEHB / odak',
+    easierToSee: 'Daha iyi görünürlük',
+    easierToOperate: 'Daha kolay kullanım',
+    easierToRead: 'Daha kolay okuma',
+    reduceMotion: 'Hareketi azalt',
+    fewerDistractions: 'Dikkat dağıtıcıları azalt',
   },
   features: {
     h: 'Bireysel ayarlar',

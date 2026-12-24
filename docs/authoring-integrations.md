@@ -10,17 +10,16 @@ Integrations (framework wrappers, CMS/shop plugins) live in the **[integrations 
 
 ## The principle: a thin wrapper, no re-bundling
 
-An integration **does not re-bundle** the widget. It does exactly three things:
+An integration **does not re-bundle** the widget. It does exactly two things:
 
 1. Sets `window.AccessibilityWidgetConfig` **before** the loader runs.
 2. Injects the loader `<script>` (CDN, preferred) — idempotently.
-3. Optionally injects the CSS `<link>` (or sets `cssPath`).
 
-At runtime the loader fetches the core + CSS itself. The integration imports **types only** from the core (`import type`), never runtime code — so the npm dependency is a build-time type provider, not a runtime dependency.
+At runtime the loader fetches the core itself, which carries the widget CSS. Since 2.0 there is no stylesheet: an integration that injected the CSS `<link>` or set `cssPath` for 1.x drops both (a `<link>` to `accessibility-widget.min.css` of a 2.x version gets a 404). The widget renders into its own shadow root, so a component of the integration has no markup of the widget to wrap or style. The integration imports **types only** from the core (`import type`), never runtime code — so the npm dependency is a build-time type provider, not a runtime dependency.
 
 ## Default URL: always the immutable, SRI-pinned version
 
-Plugins should default to an **immutable** version + SRI (not the floating `v1`), so the SRI they ship always matches what they load:
+Plugins should default to an **immutable** version + SRI (not the floating `v<major>` alias), so the SRI they ship always matches what they load:
 
 ```
 https://widgets.professional-hosting.com/accessibility-widget/<version>/accessibility-widget-loader.min.js
@@ -30,7 +29,7 @@ Take the matching loader hash from `…/<version>/integrity.json`. See [versioni
 
 ## Idempotency & SSR
 
-- **Inject idempotently:** before inserting, check whether the loader/CSS already exist (marker attributes `data-aw-loader` / `data-aw-css`). Multiple component mounts must not load it twice.
+- **Inject idempotently:** before inserting, check whether the loader already exists (marker attribute `data-aw-loader`). Multiple component mounts must not load it twice.
 - **SSR-safe:** always guard with `typeof window !== 'undefined'`; the widget is client-only.
 - **Merge config without clobbering:** respect an existing `window.AccessibilityWidgetConfig` instead of overwriting it.
 
@@ -65,17 +64,16 @@ Integrationen (Framework-Wrapper, CMS-/Shop-Plugins) liegen im **[Integrations-R
 
 ### Das Prinzip: ein dünner Wrapper, kein Re-Bundling
 
-Eine Integration **bündelt das Widget nicht neu**. Sie tut genau drei Dinge:
+Eine Integration **bündelt das Widget nicht neu**. Sie tut genau zwei Dinge:
 
 1. Setzt `window.AccessibilityWidgetConfig` **vor** dem Lauf des Loaders.
 2. Injiziert das Loader-`<script>` (CDN, bevorzugt) — idempotent.
-3. Injiziert optional das CSS-`<link>` (oder setzt `cssPath`).
 
-Zur Laufzeit holt der Loader Core + CSS selbst. Die Integration importiert **nur Typen** aus dem Core (`import type`), niemals Runtime-Code — die npm-Abhängigkeit ist also ein Build-Time-Typ-Provider, keine Runtime-Abhängigkeit.
+Zur Laufzeit holt der Loader den Core selbst, der das Widget-CSS mitbringt. Seit 2.0 gibt es kein Stylesheet: Eine Integration, die für 1.x das CSS-`<link>` eingefügt oder `cssPath` gesetzt hat, lässt beides weg (ein `<link>` auf `accessibility-widget.min.css` einer Version 2.x bekommt ein 404). Das Widget rendert in seinen eigenen Shadow Root; eine Komponente der Integration hat also kein Markup des Widgets, das sie umschließen oder gestalten könnte. Die Integration importiert **nur Typen** aus dem Core (`import type`), niemals Runtime-Code — die npm-Abhängigkeit ist also ein Build-Time-Typ-Provider, keine Runtime-Abhängigkeit.
 
 ### Default-URL: immer die immutable, SRI-gepinnte Version
 
-Plugins sollten standardmäßig eine **immutable** Version + SRI nutzen (nicht das floating `v1`), damit die ausgelieferte SRI stets zu dem passt, was geladen wird:
+Plugins sollten standardmäßig eine **immutable** Version + SRI nutzen (nicht den floating Alias `v<major>`), damit die ausgelieferte SRI stets zu dem passt, was geladen wird:
 
 ```
 https://widgets.professional-hosting.com/accessibility-widget/<version>/accessibility-widget-loader.min.js
@@ -85,7 +83,7 @@ Den passenden Loader-Hash aus `…/<version>/integrity.json` nehmen. Siehe [vers
 
 ### Idempotenz & SSR
 
-- **Idempotent injizieren:** vor dem Einfügen prüfen, ob Loader/CSS bereits existieren (Marker-Attribute `data-aw-loader` / `data-aw-css`). Mehrfaches Mounten von Komponenten darf nicht doppelt laden.
+- **Idempotent injizieren:** vor dem Einfügen prüfen, ob der Loader bereits existiert (Marker-Attribut `data-aw-loader`). Mehrfaches Mounten von Komponenten darf nicht doppelt laden.
 - **SSR-sicher:** immer mit `typeof window !== 'undefined'` absichern; das Widget ist client-only.
 - **Config mergen ohne Überschreiben:** eine bestehende `window.AccessibilityWidgetConfig` respektieren statt sie zu überschreiben.
 

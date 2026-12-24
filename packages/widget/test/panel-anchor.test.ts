@@ -3,6 +3,10 @@ import { cornerForPoint, openPanel, type PanelHandle } from '../src/panel/panel.
 import { resolveConfig } from '../src/config.js';
 import type { Position } from '../src/types/index.js';
 import { createDefaultState } from '../src/shared/state.js';
+import { makeUi } from './ui.js';
+
+/** The widget's shadow root of the running test (PLAT-04), with the FAB in it. */
+let ui: ShadowRoot;
 
 describe('cornerForPoint', () => {
   // 1000×800 viewport ⇒ midpoints at x=500, y=400.
@@ -43,24 +47,25 @@ describe('panel anchor follows a moved FAB', () => {
         y: rect.top,
         toJSON: () => ({}),
       }) as DOMRect;
-    document.body.appendChild(fab);
+    ui.appendChild(fab);
     return fab;
   }
 
   function open(position: Position): PanelHandle {
     const config = resolveConfig({ position }, 'en');
     handle = openPanel({
+      ui,
       config,
       locale: 'en',
       state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
+      dispatch: () => {},
     });
     return handle;
   }
 
   beforeEach(() => {
     document.body.replaceChildren();
+    ui = makeUi();
     Object.defineProperty(window, 'innerWidth', { value: 1000, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
   });
@@ -106,20 +111,24 @@ describe('panel anchoring to the FAB', () => {
       const el = document.createElement('button');
       el.setAttribute('data-aw-fab', '1');
       if (fab === 'rendered') el.getClientRects = () => [new DOMRect(0, 0, 48, 48)] as never;
-      document.body.appendChild(el);
+      ui.appendChild(el);
     }
     handle = openPanel({
+      ui,
       config: resolveConfig({}, 'en'),
       locale: 'en',
       state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
+      // A corner button's action, as the core carries it out for the panel.
+      dispatch: (action) => {
+        if (action.type === 'position' && typeof action.to === 'string') handle!.place(action.to);
+      },
     });
     return handle.root;
   }
 
   beforeEach(() => {
     document.body.replaceChildren();
+    ui = makeUi();
     supports = vi.spyOn(CSS, 'supports');
   });
 
@@ -146,6 +155,7 @@ describe('panel anchoring to the FAB', () => {
     expect(open('hidden').classList.contains('aw-anchored')).toBe(false);
     handle?.destroy();
     document.body.replaceChildren();
+    ui = makeUi();
     expect(open('none').classList.contains('aw-anchored')).toBe(false);
   });
 

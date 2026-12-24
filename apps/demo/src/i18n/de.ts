@@ -40,7 +40,7 @@ export const de: Dict = {
     eyebrow: 'Barrierefreiheits-Einstellungen für deine Besucher:innen',
     title: 'Ergänzt die Barrierefreiheit deiner Website —',
     titleAccent: 'ersetzt sie nicht',
-    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~8 KB Loader, ~18 KB Core, <strong>39 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
+    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~8 KB Loader, ~24 KB Core, <strong>39 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
     codeCaption: 'Einbinden mit einem Script-Tag:',
     copy: 'Kopieren',
     copied: 'Kopiert ✓',
@@ -54,7 +54,7 @@ export const de: Dict = {
     loaderV: '~8 KB',
     loaderU: 'gzip',
     coreT: 'Core',
-    coreV: '~18 KB',
+    coreV: '~24 KB',
     coreU: 'gzip',
     localesT: 'Sprachen',
     localesV: '39',
@@ -78,10 +78,10 @@ export const de: Dict = {
       'Keine Analytics, keine Cookies, keine Tracking-Requests. Präferenzen liegen im <code>localStorage</code> auf dem Gerät der Besucher:innen. Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von unserem CDN — per Self-Hosting entfällt dieser Request.',
     i18nT: '39 Sprachen, RTL-fähig',
     i18nB:
-      'Erkennt die Browsersprache automatisch und rendert das Panel entsprechend — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
+      'Erkennt die Seiten- oder Browsersprache automatisch und rendert das Panel entsprechend, auf Englisch, wo keine davon unterstützt wird — inklusive vollständigem Rechts-nach-Links-Layout für Arabisch, Hebräisch, Persisch und Urdu. Alle EU-Amtssprachen sind dabei; die meisten Übersetzungen hatten noch kein Muttersprachler-Review — Korrekturen willkommen.',
     profilesT: 'Kuratierte Profile',
     profilesB:
-      'Sechs Ein-Klick-Presets (Sehen, Motorik, Kognition, anfallsicher, ADHS, Screenreader) bündeln die passenden Features für echte Bedürfnisse.',
+      'Fünf Ein-Klick-Presets, jedes nach seiner Wirkung benannt, bündeln die passenden Features für echte Bedürfnisse.',
     lightT: 'Leichtgewichtig per Design',
     lightB:
       'Ein ~8 KB Loader — kleiner als die meisten Analytics-Snippets. Der schwerere Core wird bei Bedarf nachgeladen und ist beim Build budget-gedeckelt.',
@@ -94,16 +94,16 @@ export const de: Dict = {
     lead: 'Ein Klick aktiviert ein kuratiertes Set aus Features via <code>AccessibilityWidget.applyProfile()</code>. Änderungen sind <strong>sofort sichtbar</strong> auf dieser Seite und persistieren.',
     footnote:
       'Kein passendes Profil? <button type="button" class="link-btn" data-action="open">Alle Features einzeln wählen →</button>',
-    visionLabel: 'Sehbehinderung',
-    visionHint: 'Größere Schrift · Hoher Kontrast · Links hervorheben',
-    motorLabel: 'Motorik',
-    motorHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
-    cognitiveLabel: 'Kognition',
-    cognitiveHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
-    seizureLabel: 'Weniger Bewegung',
-    seizureHint: 'Animationen pausiert · Graustufen',
-    adhdLabel: 'ADHS',
-    adhdHint: 'Lesemaske · Animationen pausiert · Fokusring',
+    seeLabel: 'Besser sehen',
+    seeHint: 'Größere Schrift · Hoher Kontrast · Links hervorheben',
+    operateLabel: 'Leichter bedienen',
+    operateHint: 'Großer Cursor · Animationen pausiert · Dicker Fokus',
+    readLabel: 'Besser lesen',
+    readHint: 'Lesefreundliche Schrift · Zeilenabstand · Leseführung',
+    motionLabel: 'Weniger Bewegung',
+    motionHint: 'Animationen pausiert · Graustufen',
+    distractLabel: 'Weniger Ablenkung',
+    distractHint: 'Lesemaske · Animationen pausiert · Fokusring',
   },
 
   trial: {
@@ -117,8 +117,8 @@ export const de: Dict = {
     resetKicker: 'Alles zurück',
     resetTitle: 'Präferenzen löschen',
     resetBody:
-      'Löscht den <code>localStorage</code>-Key und lädt die Seite neu. Das Widget kommt zurück in den <em>niemals-konfigurierten</em>-Zustand.',
-    resetBtn: 'Zurücksetzen & neu laden',
+      'Ruft <code>AccessibilityWidget.reset()</code> auf: löscht den <code>localStorage</code>-Key und bringt die Seite ohne Neuladen zurück in den <em>niemals-konfigurierten</em> Zustand.',
+    resetBtn: 'Alle Einstellungen zurücksetzen',
   },
 
   sample: {
@@ -140,10 +140,10 @@ export const de: Dict = {
     cdnKicker: 'Empfohlen',
     cdnTitle: 'CDN — eine Zeile',
     cdnBody:
-      'Der <code>v1</code>-Alias liefert immer das neueste Release im Major. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen.',
+      'Der <code>v2</code>-Alias liefert immer das neueste Release von 2.x; <code>v1</code> bleibt auf dem letzten Release von 1.x. Erkennt die Sprache automatisch, rendert den FAB unten rechts, persistiert Präferenzen.',
     prodTitle: 'Produktion: Version pinnen + SRI',
     prodBody:
-      'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Ersetze <code>1.x.y</code> und <code>sha384-…</code> durch die aktuelle Version und den Loader-Hash aus <a href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json" rel="noopener"><code>…/v1/integrity.json</code></a>.',
+      'Pinne einen unveränderlichen <code>…/&lt;version&gt;/…</code>-Pfad und sichere ihn mit Subresource Integrity. Ersetze <code>2.x.y</code> und <code>sha384-…</code> durch die aktuelle Version und den Loader-Hash aus <a href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json" rel="noopener"><code>…/v2/integrity.json</code></a>.',
     npmKicker: 'Bundler',
     npmTitle: 'npm',
     npmBody:
@@ -173,7 +173,7 @@ export const de: Dict = {
     colPurpose: 'Zweck',
     mOpen: 'Panel öffnen (lädt den Core bei Bedarf)',
     mClose: 'Panel schließen',
-    mReset: 'Alle Präferenzen löschen + Seite neu laden',
+    mReset: 'Alle Einstellungen ohne Neuladen der Seite zurücksetzen',
     mSet: 'Einzelnes Feature umschalten',
     mApply: 'Profil-Preset anwenden',
     mLocale: 'Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)',
@@ -199,7 +199,7 @@ export const de: Dict = {
     cleared: 'Log geleert. Neue Events erscheinen hier.',
     empty: 'Noch keine Events. Klicke im API-Explorer oder im Panel.',
     refLead:
-      'Abonniere mit <code>AccessibilityWidget.on(name, cb)</code> — es gibt eine Unsubscribe-Funktion zurück.',
+      'Abonniere mit <code>AccessibilityWidget.on(name, cb)</code> — es gibt eine Unsubscribe-Funktion zurück. Eine Änderung sendet aus dem Panel und über die API dieselben Events; <code>source</code> sagt, woher: <code>panel</code>, <code>api</code> oder <code>loader</code>.',
   },
 
   state: {
@@ -229,11 +229,11 @@ export const de: Dict = {
     q2: 'Verändert es mein HTML oder ARIA?',
     a2: 'Nein. Das Widget schreibt weder deinen DOM noch deine ARIA-Attribute um. Jede Präferenz wird über eine eigene, isolierte Ebene angewendet — Daten-Attribute am Wurzelelement und ein gekapseltes Stylesheet. Eine bereits barrierefreie Seite kann es so nicht beschädigen und assistive Technologien nicht stören.',
     q3: 'Wie groß ist es wirklich?',
-    a3: 'Der Loader ist ~8 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ~18 KB große Core wird erst bei Bedarf nachgeladen, sobald jemand das Panel öffnet. Für beide erzwingt der Build automatisch ein Größenbudget, sie können also nicht unbemerkt anwachsen.',
+    a3: 'Der Loader ist ~8 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ~24 KB große Core wird erst bei Bedarf nachgeladen, sobald jemand das Panel öffnet. Für beide erzwingt der Build automatisch ein Größenbudget, sie können also nicht unbemerkt anwachsen.',
     q4: 'Gibt es Tracking oder Cookies?',
     a4: 'Kein Tracking, keine Analytics, keine Cookies, kein Fingerprinting — und das Widget selbst sendet nichts: Präferenzen liegen ausschließlich im localStorage auf dem Gerät der Besucher:innen. Eine Einschränkung: Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von widgets.professional-hosting.com (ausgeliefert über Cloudflare); dabei wird — wie bei jedem Web-Request — die IP-Adresse übertragen. Self-Hosting der Dateien vermeidet das. Die Vorlesefunktion nutzt eine Stimme auf dem Gerät; nur wenn es für die Sprache der Seite keine hat, nutzt sie eine Netzwerk-Stimme, die den Text an den Browser- bzw. Betriebssystem-Anbieter übertragen kann.',
     q5: 'Ist es DSGVO-konform? Brauche ich ein Consent-Banner?',
-    a5: 'Das Widget setzt keine Cookies und speichert nur die Einstellungen, die Besucher:innen aktiv wählen, lokal im localStorage. Nach unserer Einschätzung ist das für die gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG); für das Widget selbst ist daher in der Regel kein Consent-Banner nötig. Erwähne es in deiner Datenschutzerklärung, einschließlich des CDN-Requests (IP-Adresse) — oder hoste selbst. Widget-Events wie Profil-IDs („blind“, „seizureSafe“) nie an Analytics weitergeben: Sie können Gesundheitsdaten offenlegen (Art. 9 DSGVO). Details und Mustertext: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md#-deutsch" rel="noopener">Datenschutz-Leitfaden</a>.',
+    a5: 'Das Widget setzt keine Cookies und speichert nur die Einstellungen, die Besucher:innen aktiv wählen, lokal im localStorage. Nach unserer Einschätzung ist das für die gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG); für das Widget selbst ist daher in der Regel kein Consent-Banner nötig. Erwähne es in deiner Datenschutzerklärung, einschließlich des CDN-Requests (IP-Adresse) — oder hoste selbst. Widget-Events wie Profil-IDs nie an Analytics weitergeben: Sie können Gesundheitsdaten offenlegen (Art. 9 DSGVO). Details und Mustertext: <a href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md#-deutsch" rel="noopener">Datenschutz-Leitfaden</a>.',
     q6: 'Was kostet es und wie ist es lizenziert?',
     a6: 'Die Nutzung ist kostenlos: Jede:r darf das Widget gratis auf jeder Website einbinden. Es ist dual-lizenziert. Solange du es nur einbindest oder Änderungen am Code selbst wieder offenlegst, gilt die AGPL-3.0-only (Copyleft — Anpassungen müssen unter derselben Lizenz veröffentlicht werden). Erst wenn du das Widget oder geänderten Code in ein eigenes Closed-Source- bzw. proprietäres Produkt einbauen willst, ohne den Quellcode offenzulegen, brauchst du eine kommerzielle Lizenz. Für kommerzielle Konditionen und Support die BAUER GROUP kontaktieren.',
   },
@@ -325,18 +325,17 @@ export const de: Dict = {
     },
     f: {
       corePath: { l: 'Core-Pfad', d: 'URL des On-Demand-Core-Bundles.' },
-      cssPath: { l: 'CSS-Pfad', d: 'URL des Widget-Stylesheets.' },
       coreIntegrity: {
         l: 'Core-SRI-Hash',
         d: 'Subresource-Integrity-Hash für das Core-Bundle (sha384-…).',
       },
-      cssIntegrity: {
-        l: 'CSS-SRI-Hash',
-        d: 'Subresource-Integrity-Hash für das Stylesheet.',
-      },
       locale: {
         l: 'Widget-Sprache',
-        d: 'Panel-Sprache. „auto“ erkennt anhand von Seite/Browser.',
+        d: 'Panel-Sprache. „auto“ erkennt anhand von Seite/Browser, sonst gilt die Fallback-Sprache.',
+      },
+      fallbackLocale: {
+        l: 'Fallback-Sprache',
+        d: 'Sprache, wenn weder die Seiten- noch die Browsersprache unterstützt wird. Standard en; de behält den Fallback von 1.x.',
       },
       position: { l: 'FAB-Position', d: 'Ankerecke des Buttons.' },
       offset: { l: 'Offset x / y (px)', d: 'Abstand zur Ankerecke.' },

@@ -59,10 +59,16 @@ export function quotedSizes(text) {
   return [...found.values()];
 }
 
-/** Claims more than TOLERANCE off the built gzip size, as messages. */
+/**
+ * Claims more than TOLERANCE off the built gzip size, as messages; also a
+ * claim about a file the build no longer writes (the CSS, in the core
+ * since 2.0, PLAT-04).
+ */
 export function deviations(claims, sizes) {
   return claims.flatMap(({ part, kb, line }) => {
-    const actual = sizes.files[FILES[part]].gzip / 1024;
+    const built = sizes.files[FILES[part]];
+    if (!built) return [`line ${line}: ${part} ~${kb} KB, but the build has no ${FILES[part]}`];
+    const actual = built.gzip / 1024;
     const off = Math.abs(kb - actual) / actual;
     return off > TOLERANCE
       ? [

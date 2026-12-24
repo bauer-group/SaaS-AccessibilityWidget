@@ -18,9 +18,7 @@ import { safeUrl } from './util/url.js';
  */
 export interface ResolvedConfig {
   corePath: string;
-  cssPath: string;
   coreIntegrity: string | null;
-  cssIntegrity: string | null;
   locale: Locale;
   position: Position;
   offset: { x: number; y: number };
@@ -41,7 +39,6 @@ export interface ResolvedConfig {
 
 const DEFAULTS = {
   corePath: '/accessibility-widget/accessibility-widget-core.min.js',
-  cssPath: '/accessibility-widget/accessibility-widget.min.css',
   offset: { x: 20, y: 20 },
   zIndex: 2_147_483_646,
   primaryColor: '#0058a3',
@@ -53,13 +50,14 @@ const DEFAULTS = {
 export function resolveConfig(input: WidgetConfig | undefined, navLang: string): ResolvedConfig {
   const cfg = input ?? {};
   const debug = cfg.debug ?? DEFAULTS.debug;
+  // PLAT-04: the widget CSS is in the core since 2.0; no stylesheet loads.
+  if (debug && (cfg.cssPath !== undefined || cfg.cssIntegrity !== undefined))
+    warnIfDebug('config.cssPath and config.cssIntegrity are ignored: the CSS is in the core');
 
   return {
     corePath: cfg.corePath ?? DEFAULTS.corePath,
-    cssPath: cfg.cssPath ?? DEFAULTS.cssPath,
     coreIntegrity: cfg.coreIntegrity ?? null,
-    cssIntegrity: cfg.cssIntegrity ?? null,
-    locale: resolveLocale(cfg.locale, navLang, debug),
+    locale: resolveLocale(cfg, navLang, debug),
     position: resolvePosition(cfg.position, debug),
     offset: resolveOffset(cfg.offset, debug),
     zIndex: resolveZIndex(cfg.zIndex, debug),
@@ -83,12 +81,16 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
 // Locale, position and storage key are resolved in shared/ (ARCH-11): the
 // loader resolves them too, before the core loads, and must agree.
 
-function resolveLocale(requested: WidgetConfig['locale'], navLang: string, debug: boolean): Locale {
-  if (debug && requested && requested !== 'auto' && !isLocale(requested))
-    warnIfDebug(
-      `config.locale "${String(requested)}" is not supported; falling back to auto-detect`,
-    );
-  return uiLocale(requested, navLang);
+function resolveLocale(
+  { locale, fallbackLocale }: WidgetConfig,
+  navLang: string,
+  debug: boolean,
+): Locale {
+  if (debug && locale && locale !== 'auto' && !isLocale(locale))
+    warnIfDebug(`config.locale "${String(locale)}" is not supported; falling back to auto-detect`);
+  if (debug && fallbackLocale !== undefined && !isLocale(fallbackLocale))
+    warnIfDebug(`config.fallbackLocale "${String(fallbackLocale)}" is not supported; using 'en'`);
+  return uiLocale(locale, fallbackLocale, navLang);
 }
 
 function resolvePosition(requested: WidgetConfig['position'], debug: boolean): Position {

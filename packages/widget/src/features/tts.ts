@@ -42,9 +42,10 @@ export function ttsPaused(): boolean {
  * The text to read and its language: the selection, else `<main>`, else
  * the first `<article>`, else the page, in the language of its closest
  * `lang` (`fallback` if the page declares none). innerText skips what is
- * not rendered; widget.css also hides aria-hidden content and the widget's
- * own UI from it while `data-aw-reading` is set. No paint happens in
- * between, so the page never shows that state.
+ * not rendered, and the widget's own UI in its shadow root (PLAT-04); the
+ * critical CSS also hides aria-hidden content from it while
+ * `data-aw-reading` is set. No paint happens in between, so the page never
+ * shows that state.
  */
 export function readableText(fallback: string): [text: string, lang: string] {
   const html = document.documentElement;

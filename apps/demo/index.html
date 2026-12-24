@@ -189,7 +189,7 @@
               </h1>
               <p class="hero__lede" data-i18n-html="hero.lede">
                 A lazy-loading widget that lets visitors adjust contrast, text size, spacing,
-                reading aids and more: ~8 KB loader, ~18 KB core, <strong>39 languages</strong>, no
+                reading aids and more: ~8 KB loader, ~24 KB core, <strong>39 languages</strong>, no
                 cookies, no tracking, no DOM/ARIA override of your page. Conformance with the BFSG
                 or WCAG still comes from your own accessible code.
               </p>
@@ -225,7 +225,7 @@
                 <div>
                   <dt data-i18n="facts.coreT">Core</dt>
                   <dd>
-                    <span data-i18n="facts.coreV">~18 KB</span>
+                    <span data-i18n="facts.coreV">~24 KB</span>
                     <small data-i18n="facts.coreU">gzip</small>
                   </dd>
                 </div>
@@ -257,7 +257,7 @@
             <div class="code-block code-block--hero">
               <button type="button" class="copy-btn" data-copy data-i18n="hero.copy">Copy</button>
               <pre tabindex="0"><code>&lt;script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 &gt;&lt;/script&gt;</code></pre>
             </div>
@@ -302,7 +302,7 @@
             <article class="feature-card">
               <span class="feature-card__icon" aria-hidden="true">🎛️</span>
               <h3 data-i18n="features.profilesT">Curated profiles</h3>
-              <p data-i18n-html="features.profilesB">Six one-click presets.</p>
+              <p data-i18n-html="features.profilesB">Five one-click presets.</p>
             </article>
             <article class="feature-card">
               <span class="feature-card__icon" aria-hidden="true">🪶</span>
@@ -335,12 +335,12 @@
               <p class="install-card__kicker" data-i18n="quickstart.cdnKicker">Recommended</p>
               <h3 data-i18n="quickstart.cdnTitle">CDN — one line</h3>
               <p data-i18n-html="quickstart.cdnBody">
-                The <code>v1</code> alias always serves the latest release in that major.
+                The <code>v2</code> alias always serves the latest release in that major.
               </p>
               <div class="code-block">
                 <button type="button" class="copy-btn" data-copy data-i18n="hero.copy">Copy</button>
                 <pre tabindex="0"><code>&lt;script
-  src="https://widgets.professional-hosting.com/accessibility-widget/v1/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/v2/accessibility-widget-loader.min.js"
   defer
 &gt;&lt;/script&gt;</code></pre>
               </div>
@@ -348,12 +348,12 @@
                 <summary data-i18n="quickstart.prodTitle">Production: pin a version + SRI</summary>
                 <p data-i18n-html="quickstart.prodBody">
                   Pin an immutable <code>…/&lt;version&gt;/…</code> path and secure it with
-                  Subresource Integrity. Replace <code>1.x.y</code> and <code>sha384-…</code> with
+                  Subresource Integrity. Replace <code>2.x.y</code> and <code>sha384-…</code> with
                   the current version and loader hash from
                   <a
-                    href="https://widgets.professional-hosting.com/accessibility-widget/v1/integrity.json"
+                    href="https://widgets.professional-hosting.com/accessibility-widget/v2/integrity.json"
                     rel="noopener"
-                    ><code>…/v1/integrity.json</code></a
+                    ><code>…/v2/integrity.json</code></a
                   >.
                 </p>
                 <div class="code-block">
@@ -361,7 +361,7 @@
                     Copy
                   </button>
                   <pre tabindex="0"><code>&lt;script
-  src="https://widgets.professional-hosting.com/accessibility-widget/1.x.y/accessibility-widget-loader.min.js"
+  src="https://widgets.professional-hosting.com/accessibility-widget/2.x.y/accessibility-widget-loader.min.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   defer
@@ -379,7 +379,7 @@
               </p>
               <div class="code-block">
                 <button type="button" class="copy-btn" data-copy data-i18n="hero.copy">Copy</button>
-                <pre tabindex="0"><code>npm i @bauer-group/accessibility-widget</code></pre>
+                <pre tabindex="0"><code>npm i @bauer-group/accessibility-widget@^2</code></pre>
               </div>
               <p class="install-card__link">
                 <a
@@ -498,7 +498,7 @@
               <summary data-i18n="faq.q3">How big is it really?</summary>
               <p data-i18n="faq.a3">
                 The loader is ~8 KB gzip — smaller than most analytics snippets — and that is all
-                that ships on first paint. The ~18 KB core is fetched on demand, only once a visitor
+                that ships on first paint. The ~24 KB core is fetched on demand, only once a visitor
                 actually opens the panel. Size budgets for both are enforced automatically at build
                 time, so they cannot grow unnoticed.
               </p>
@@ -523,8 +523,7 @@
                 function the visitor requested (§ 25(2) no. 2 TDDDG), so the widget itself generally
                 needs no consent banner. Mention it in your privacy policy, including the CDN
                 request (IP address) — or self-host. Never forward widget events such as profile IDs
-                (“blind”, “seizureSafe”) to analytics: they can reveal health data (Art. 9 GDPR).
-                Details and a model text:
+                to analytics: they can reveal health data (Art. 9 GDPR). Details and a model text:
                 <a
                   href="https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/docs/privacy.md"
                   rel="noopener"

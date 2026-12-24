@@ -26,11 +26,11 @@ describe('state and loading in a real browser', () => {
       state: { features: { readingMask: true, readingGuide: true } as WidgetState['features'] },
     });
     await expect
-      .poll(() => host.doc.querySelector('.aw-reading-mask'), { timeout: 10_000 })
+      .poll(() => host.ui.querySelector('.aw-reading-mask'), { timeout: 10_000 })
       .not.toBeNull();
-    expect(host.doc.querySelector('.aw-reading-guide')).not.toBeNull();
+    expect(host.ui.querySelector('.aw-reading-guide')).not.toBeNull();
     // widget.css arrives with the core: the overlay is fixed and lets clicks through.
-    const el = host.doc.querySelector('.aw-reading-mask')!;
+    const el = host.ui.querySelector('.aw-reading-mask')!;
     await expect.poll(() => host.win.getComputedStyle(el).position).toBe('fixed');
     expect(host.win.getComputedStyle(el).pointerEvents).toBe('none');
     expect(host.panel()).toBeNull();
@@ -39,7 +39,7 @@ describe('state and loading in a real browser', () => {
   it('loads the core for initialFeatures only the core applies, still storing nothing', async () => {
     const host = await mountWidget({ config: { initialFeatures: { readingGuide: true } } });
     await expect
-      .poll(() => host.doc.querySelector('.aw-reading-guide'), { timeout: 10_000 })
+      .poll(() => host.ui.querySelector('.aw-reading-guide'), { timeout: 10_000 })
       .not.toBeNull();
     expect(localStorage.getItem(host.storageKey)).toBeNull();
   });

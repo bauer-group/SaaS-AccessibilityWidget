@@ -1,6 +1,8 @@
 /**
- * Panel-level integration tests: mount the real panel into jsdom, simulate
- * user interactions, and assert DOM + state + event side-effects.
+ * Panel-level integration tests: open the real panel into jsdom through the
+ * core, as the loader does, simulate user interactions, and assert DOM +
+ * state + event side-effects. The panel stores nothing itself: its controls
+ * hand their actions to the core's dispatch() (ARCH-07).
  *
  * Covers the bugs that slipped past the unit tests in earlier rounds:
  *   - drag handlers dropping after a state change (bug #1)
@@ -11,16 +13,31 @@
  *   - disabledFeatures filtering out both the tile and profile auto-enablement
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { openPanel, settingStatus, type PanelHandle } from '../src/panel/panel.js';
+import { openPanel, settingStatus } from '../src/panel/panel.js';
 import { SHEET_QUERY } from '../src/panel/drag.js';
 import { resolveConfig, type ResolvedConfig } from '../src/config.js';
 import { loadState, saveState } from '../src/state.js';
 import { createDefaultState } from '../src/shared/state.js';
+import { applyState } from '../src/features/apply.js';
 import { ttsActive, ttsStop } from '../src/features/tts.js';
+import { onWidgetEvent } from '../src/util/events.js';
 import { stubSpeech, type SpeechStub } from './speech-stub.js';
 import { preloadPacks } from './packs.js';
 import { t } from '../src/i18n/index.js';
-import type { WidgetConfig, WidgetState } from '../src/types/index.js';
+import type { Locale, WidgetConfig, WidgetState } from '../src/types/index.js';
+
+import '../src/core.js';
+import { activeEl, makeUi, widgetUi } from './ui.js';
+
+/** The widget's shadow root (PLAT-04), else the document: where its UI is looked for. */
+const ui = (): Document | ShadowRoot => widgetUi() ?? document;
+
+/** `html` as the page's content, the widget's shadow host kept after it (PLAT-04). */
+function setPage(html: string): void {
+  const host = widgetUi()?.host;
+  document.body.innerHTML = html;
+  if (host) document.body.append(host);
+}
 
 // Locale behaviour with every pack in memory; the loading is locale-packs.test.ts.
 preloadPacks();
@@ -31,45 +48,71 @@ function buildConfig(overrides: WidgetConfig = {}): ResolvedConfig {
   return resolveConfig({ storageKey: STORAGE, ...overrides }, 'en-US');
 }
 
+const core = (): NonNullable<Window['AccessibilityWidgetCore']> => window.AccessibilityWidgetCore!;
+
+/** The open panel as a test sees it. */
+interface Mounted {
+  root: HTMLDivElement;
+  /** Close it, as AccessibilityWidget.close() does. */
+  destroy(): void;
+  /** Switch its language, as AccessibilityWidget.setLocale() does. */
+  setLocale(locale: Locale): void;
+}
+
+/**
+ * Open the panel through the core in `locale`, with `state` stored and
+ * `cfgOverride` as the host config. `onClose` and `onStateChange` record
+ * the core's close and stateChange events (the latter with the state).
+ */
 function mount(
   state?: WidgetState,
   cfgOverride?: WidgetConfig,
-  locale: 'de' | 'en' = 'en',
+  locale: Locale = 'en',
 ): {
-  handle: PanelHandle;
+  handle: Mounted;
   onClose: ReturnType<typeof vi.fn>;
   onStateChange: ReturnType<typeof vi.fn>;
 } {
   const onClose = vi.fn();
   const onStateChange = vi.fn();
-  const handle = openPanel({
-    config: buildConfig(cfgOverride),
-    locale,
-    state: state ?? createDefaultState(),
-    onClose,
-    onStateChange,
-  });
+  if (state) saveState(STORAGE, state);
+  window.AccessibilityWidgetConfig = { storageKey: STORAGE, ...cfgOverride };
+  const offs = [
+    onWidgetEvent('close', () => onClose()),
+    onWidgetEvent('stateChange', ({ state }) => onStateChange(state)),
+  ];
+  core().open({ locale });
+  const handle: Mounted = {
+    root: ui().getElementById('aw-panel') as HTMLDivElement,
+    destroy: () => {
+      core().close();
+      for (const off of offs) off();
+    },
+    setLocale: (next) => void core().setLocale(next),
+  };
   return { handle, onClose, onStateChange };
 }
 
-let mounted: PanelHandle | null = null;
+let mounted: Mounted | null = null;
 
 beforeEach(() => {
   document.body.replaceChildren();
-  document.documentElement.removeAttribute('data-aw-contrast');
-  document.documentElement.removeAttribute('data-aw-grayscale');
+  // A fresh shadow root for the widget, handed over as the loader does (PLAT-04).
+  core().mount(makeUi());
   localStorage.clear();
 });
 
 afterEach(() => {
   mounted?.destroy();
   mounted = null;
+  // Whatever a test switched on stays on the page after the panel closed.
+  applyState(createDefaultState());
 });
 
 describe('openPanel — DOM output', () => {
   it('attaches a labelled dialog to document.body', () => {
     mounted = mount().handle;
-    const root = document.querySelector('[data-aw-panel]');
+    const root = ui().querySelector('[data-aw-panel]');
     expect(root).not.toBeNull();
     expect(root?.getAttribute('role')).toBe('dialog');
     // Non-modal (PLAT-06): the page stays usable while it is open.
@@ -78,33 +121,54 @@ describe('openPanel — DOM output', () => {
   });
 
   it('uses dir=rtl for RTL locales', () => {
-    mounted = openPanel({
-      config: buildConfig(),
-      locale: 'ar',
-      state: createDefaultState(),
-      onClose: () => {},
-      onStateChange: () => {},
-    });
-    expect(document.querySelector('[data-aw-panel]')?.getAttribute('dir')).toBe('rtl');
+    mounted = mount(undefined, {}, 'ar').handle;
+    expect(ui().querySelector('[data-aw-panel]')?.getAttribute('dir')).toBe('rtl');
   });
 
-  // FEAT-04: "blind" is deprecated and only reachable through the API.
-  it('renders a button per profile except the deprecated blind', () => {
+  // FEAT-04: named for what they do since 2.0, which also removed "blind"
+  // (left out of the panel since 1.6).
+  it('renders a button per profile, labelled by what it does', () => {
     mounted = mount().handle;
-    const ids = Array.from(document.querySelectorAll('[data-profile]'), (b) =>
-      b.getAttribute('data-profile'),
-    );
-    expect(ids).toEqual(['visionImpaired', 'motor', 'cognitive', 'seizureSafe', 'adhd']);
-    expect(document.querySelector('[data-profile="seizureSafe"]')?.textContent).toBe(
-      'Reduce motion',
-    );
+    const buttons = Array.from(ui().querySelectorAll('[data-profile]'));
+    expect(buttons.map((b) => [b.getAttribute('data-profile'), b.textContent])).toEqual([
+      ['easierToSee', 'Easier to see'],
+      ['easierToOperate', 'Easier to operate'],
+      ['easierToRead', 'Easier to read'],
+      ['reduceMotion', 'Reduce motion'],
+      ['fewerDistractions', 'Fewer distractions'],
+    ]);
+  });
+
+  // FEAT-04: a preset says what it switches on, in the panel's language.
+  it('describes each profile by the settings it switches on', () => {
+    const { handle } = mount(undefined, { disabledFeatures: ['bigCursor'] });
+    mounted = handle;
+    const title = (id: string): string | null | undefined =>
+      ui().querySelector(`[data-profile="${id}"]`)?.getAttribute('title');
+    expect(title('easierToSee')).toBe('Font size, Contrast, Highlight links, Thick focus ring');
+    // A feature the host disabled is not named: the preset skips it.
+    expect(title('easierToOperate')).toBe('Thick focus ring, Pause animations');
+    expect(title('easierToRead')).toBe('Readable font, Line height, Letter spacing, Reading guide');
+    handle.setLocale('de');
+    expect(title('reduceMotion')).toBe('Animationen pausieren, Graustufen');
+  });
+
+  it('labels the profiles in German', () => {
+    mounted = mount(undefined, undefined, 'de').handle;
+    expect(Array.from(ui().querySelectorAll('[data-profile]'), (b) => b.textContent)).toEqual([
+      'Besser sehen',
+      'Leichter bedienen',
+      'Besser lesen',
+      'Weniger Bewegung',
+      'Weniger Ablenkung',
+    ]);
   });
 
   it('leaves out a profile whose features the host all disabled', () => {
     mounted = mount(undefined, { disabledFeatures: ['pauseAnimations', 'grayscale'] }).handle;
-    expect(document.querySelector('[data-profile="seizureSafe"]')).toBeNull();
+    expect(ui().querySelector('[data-profile="reduceMotion"]')).toBeNull();
     // A profile that keeps one of its features is still offered.
-    expect(document.querySelector('[data-profile="motor"]')).not.toBeNull();
+    expect(ui().querySelector('[data-profile="easierToOperate"]')).not.toBeNull();
   });
 
   it('has no profile section when no profile has a feature left', () => {
@@ -124,8 +188,8 @@ describe('openPanel — DOM output', () => {
         'readingMask',
       ],
     }).handle;
-    expect(document.querySelector('.aw-profile-grid [data-profile]')).toBeNull();
-    expect(document.querySelector('details.aw-collapsible')).toBeNull();
+    expect(ui().querySelector('.aw-profile-grid [data-profile]')).toBeNull();
+    expect(ui().querySelector('details.aw-collapsible')).toBeNull();
   });
 
   // A11Y-13: no landmarks leak into the host page; the heading names the dialog.
@@ -133,7 +197,7 @@ describe('openPanel — DOM output', () => {
     mounted = mount().handle;
     const root = mounted.root;
     expect(root.querySelector('header, footer, nav, aside, main, section, form')).toBeNull();
-    const title = document.getElementById(root.getAttribute('aria-labelledby')!);
+    const title = ui().getElementById(root.getAttribute('aria-labelledby')!);
     expect(title?.tagName).toBe('H2');
     expect(title?.textContent).toBe('Accessibility');
   });
@@ -141,19 +205,17 @@ describe('openPanel — DOM output', () => {
   // A11Y-13 (WCAG 3.1.2): every language name is marked up in its language.
   it('marks each language option with its own lang', () => {
     mounted = mount().handle;
-    const options = Array.from(
-      document.querySelectorAll<HTMLOptionElement>('select.aw-lang option'),
-    );
+    const options = Array.from(ui().querySelectorAll<HTMLOptionElement>('select.aw-lang option'));
     expect(options.length).toBeGreaterThan(20);
     for (const option of options) expect(option.lang).toBe(option.value);
-    expect(document.querySelector('option[value="fr"]')?.textContent).toBe('Français');
+    expect(ui().querySelector('option[value="fr"]')?.textContent).toBe('Français');
   });
 
   it('hides features listed in config.disabledFeatures', () => {
     mounted = mount(undefined, { disabledFeatures: ['tts', 'readingGuide'] }).handle;
-    expect(document.querySelector('[data-feature="tts"]')).toBeNull();
-    expect(document.querySelector('[data-feature="readingGuide"]')).toBeNull();
-    expect(document.querySelector('[data-feature="fontSize"]')).not.toBeNull();
+    expect(ui().querySelector('[data-feature="tts"]')).toBeNull();
+    expect(ui().querySelector('[data-feature="readingGuide"]')).toBeNull();
+    expect(ui().querySelector('[data-feature="fontSize"]')).not.toBeNull();
   });
 });
 
@@ -161,10 +223,10 @@ describe('feature toggling', () => {
   it('clicking a boolean feature toggles is-on and persists', () => {
     const { handle, onStateChange } = mount();
     mounted = handle;
-    const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const btn = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     btn.click();
     // Updated in place: the clicked button itself carries the new state.
-    expect(document.querySelector('[data-feature="grayscale"]')).toBe(btn);
+    expect(ui().querySelector('[data-feature="grayscale"]')).toBe(btn);
     expect(btn.classList.contains('is-on')).toBe(true);
     expect(btn.getAttribute('aria-checked')).toBe('true');
     expect(btn.querySelector('.aw-feat-badge')?.textContent).toBe('On');
@@ -174,10 +236,10 @@ describe('feature toggling', () => {
 
   it('names a switch by its visible label only', () => {
     mounted = mount().handle;
-    const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const btn = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     expect(btn.getAttribute('role')).toBe('switch');
     expect(btn.hasAttribute('aria-label')).toBe(false);
-    const label = document.getElementById(btn.getAttribute('aria-labelledby')!);
+    const label = ui().getElementById(btn.getAttribute('aria-labelledby')!);
     expect(label?.textContent).toBe('Grayscale');
     expect(btn.contains(label)).toBe(true);
   });
@@ -185,11 +247,11 @@ describe('feature toggling', () => {
   it('the focused control keeps focus as the same DOM node after a toggle', () => {
     const { handle } = mount();
     mounted = handle;
-    const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const btn = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     btn.focus();
     const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
     btn.click();
-    expect(document.activeElement).toBe(btn);
+    expect(activeEl()).toBe(btn);
     expect(btn.isConnected).toBe(true);
     // Nothing had to move focus back: no restore step exists any more.
     expect(focusSpy).not.toHaveBeenCalled();
@@ -200,7 +262,7 @@ describe('feature toggling', () => {
     const { handle } = mount();
     mounted = handle;
     const root = handle.root;
-    const btn = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const btn = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     root.scrollTop = 120;
     btn.focus();
     btn.click();
@@ -212,11 +274,11 @@ describe('feature toggling', () => {
     const { handle } = mount();
     mounted = handle;
     const before = Array.from(handle.root.querySelectorAll('*'));
-    const click = (sel: string): void => document.querySelector<HTMLElement>(sel)!.click();
+    const click = (sel: string): void => ui().querySelector<HTMLElement>(sel)!.click();
     click('[data-feature="grayscale"]');
     click('[data-feature="contrast"] [data-v="dark"]');
     click('[data-feature="fontSize"] [data-v="1"]');
-    click('[data-profile="motor"]');
+    click('[data-profile="easierToOperate"]');
     click('[data-aw-action="oversized"]');
     click('[data-aw-action="reset"]');
     const after = Array.from(handle.root.querySelectorAll('*'));
@@ -230,7 +292,7 @@ describe('feature toggling', () => {
     const details = handle.root.querySelector<HTMLDetailsElement>('details.aw-collapsible')!;
     expect(details.open).toBe(true);
     details.open = false;
-    document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.click();
+    ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.click();
     expect(handle.root.querySelector<HTMLDetailsElement>('details.aw-collapsible')?.open).toBe(
       false,
     );
@@ -241,7 +303,7 @@ describe('feature toggling', () => {
 // arrow keys and wrapped from the top step back to "off".
 describe('stepper (font size, line height, letter spacing)', () => {
   const T = t('en');
-  const tile = (): HTMLElement => document.querySelector<HTMLElement>('[data-feature="fontSize"]')!;
+  const tile = (): HTMLElement => ui().querySelector<HTMLElement>('[data-feature="fontSize"]')!;
   const down = (): HTMLButtonElement => tile().querySelector<HTMLButtonElement>('[data-v="-1"]')!;
   const up = (): HTMLButtonElement => tile().querySelector<HTMLButtonElement>('[data-v="1"]')!;
   const value = (): string | null | undefined =>
@@ -251,17 +313,17 @@ describe('stepper (font size, line height, letter spacing)', () => {
     mounted = mount().handle;
     expect(tile().tagName).toBe('DIV');
     expect(tile().getAttribute('role')).toBe('group');
-    expect(document.getElementById(tile().getAttribute('aria-labelledby')!)?.textContent).toBe(
+    expect(ui().getElementById(tile().getAttribute('aria-labelledby')!)?.textContent).toBe(
       T.features.fontSize,
     );
     expect(down().getAttribute('aria-label')).toBe(T.aria.decrease);
     expect(up().getAttribute('aria-label')).toBe(T.aria.increase);
     // Both buttons are described by the visible value, which is no live region.
-    const valueEl = document.getElementById(up().getAttribute('aria-describedby')!)!;
+    const valueEl = ui().getElementById(up().getAttribute('aria-describedby')!)!;
     expect(valueEl.textContent).toBe(T.values.off);
     expect(down().getAttribute('aria-describedby')).toBe(valueEl.id);
     expect(valueEl.closest('[aria-live]')).toBeNull();
-    expect(document.querySelectorAll('[role="slider"]').length).toBe(0);
+    expect(ui().querySelectorAll('[role="slider"]').length).toBe(0);
   });
 
   it('steps up to the top level and stops there, no wrap-around', () => {
@@ -285,8 +347,7 @@ describe('stepper (font size, line height, letter spacing)', () => {
   // FEAT-14: saturation steps down to lower and up to higher, off between.
   it('steps saturation both ways from off in the middle', () => {
     mounted = mount().handle;
-    const sat = (): HTMLElement =>
-      document.querySelector<HTMLElement>('[data-feature="saturation"]')!;
+    const sat = (): HTMLElement => ui().querySelector<HTMLElement>('[data-feature="saturation"]')!;
     const btn = (v: string): HTMLButtonElement =>
       sat().querySelector<HTMLButtonElement>(`[data-v="${v}"]`)!;
     const badge = (): string | null | undefined =>
@@ -335,7 +396,7 @@ describe('stepper (font size, line height, letter spacing)', () => {
     // aria-disabled, not disabled: focus stays on the button at the end.
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(button.disabled).toBe(false);
-    expect(document.activeElement).toBe(button);
+    expect(activeEl()).toBe(button);
     button.click();
     expect(loadState(STORAGE).fontSizeLevel).toBe(1);
   });
@@ -344,11 +405,9 @@ describe('stepper (font size, line height, letter spacing)', () => {
     vi.useFakeTimers();
     try {
       mounted = mount().handle;
-      document
-        .querySelector<HTMLButtonElement>('[data-feature="lineHeight"] [data-v="1"]')!
-        .click();
+      ui().querySelector<HTMLButtonElement>('[data-feature="lineHeight"] [data-v="1"]')!.click();
       vi.advanceTimersByTime(150);
-      expect(document.querySelector('.aw-live')?.textContent).toBe(`${T.features.lineHeight}: 1.8`);
+      expect(ui().querySelector('.aw-live')?.textContent).toBe(`${T.features.lineHeight}: 1.8`);
     } finally {
       vi.useRealTimers();
     }
@@ -369,7 +428,7 @@ describe('contrast radiogroup', () => {
   const T = t('en');
   const radios = (): HTMLButtonElement[] =>
     Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[data-feature="contrast"] [role="radio"]'),
+      ui().querySelectorAll<HTMLButtonElement>('[data-feature="contrast"] [role="radio"]'),
     );
   const checked = (): string[] =>
     radios()
@@ -381,9 +440,9 @@ describe('contrast radiogroup', () => {
 
   it('is a labelled radiogroup of the four modes, one checked and tabbable', () => {
     mounted = mount().handle;
-    const group = document.querySelector('[data-feature="contrast"]')!;
+    const group = ui().querySelector('[data-feature="contrast"]')!;
     expect(group.getAttribute('role')).toBe('radiogroup');
-    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe(
+    expect(ui().getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe(
       T.features.contrast,
     );
     expect(radios().map((r) => r.textContent)).toEqual([
@@ -417,14 +476,14 @@ describe('contrast radiogroup', () => {
     const [off, high, , invert] = radios();
     off!.focus();
     key(off!, 'ArrowRight');
-    expect(document.activeElement).toBe(high);
+    expect(activeEl()).toBe(high);
     expect(checked()).toEqual(['high']);
     key(high!, 'ArrowUp');
     key(off!, 'ArrowLeft');
-    expect(document.activeElement).toBe(invert);
+    expect(activeEl()).toBe(invert);
     expect(checked()).toEqual(['invert']);
     key(invert!, 'ArrowDown');
-    expect(document.activeElement).toBe(off);
+    expect(activeEl()).toBe(off);
     expect(checked()).toEqual(['off']);
   });
 
@@ -439,7 +498,7 @@ describe('contrast radiogroup', () => {
     key(high!, 'ArrowRight');
     key(off!, 'ArrowRight');
     expect(checked()).toEqual(['invert']);
-    expect(document.activeElement).toBe(invert);
+    expect(activeEl()).toBe(invert);
   });
 
   it('leaves modified arrows (panel move) and other keys alone', () => {
@@ -449,7 +508,7 @@ describe('contrast radiogroup', () => {
     key(off!, 'ArrowRight', { ctrlKey: true, shiftKey: true });
     key(off!, 'Home');
     expect(checked()).toEqual(['off']);
-    expect(document.activeElement).toBe(off);
+    expect(activeEl()).toBe(off);
   });
 
   it('announces the chosen mode', () => {
@@ -458,7 +517,7 @@ describe('contrast radiogroup', () => {
       mounted = mount().handle;
       radios()[1]!.click();
       vi.advanceTimersByTime(150);
-      expect(document.querySelector('.aw-live')?.textContent).toBe(
+      expect(ui().querySelector('.aw-live')?.textContent).toBe(
         `${T.features.contrast}: ${T.contrastLabels.high}`,
       );
     } finally {
@@ -475,7 +534,7 @@ describe('status live region (WCAG 4.1.3)', () => {
   const liveRegions = (root: HTMLElement): NodeListOf<HTMLElement> =>
     root.querySelectorAll<HTMLElement>('.aw-live');
   const clickFeature = (id: string): void =>
-    document.querySelector<HTMLButtonElement>(`[data-feature="${id}"]`)!.click();
+    ui().querySelector<HTMLButtonElement>(`[data-feature="${id}"]`)!.click();
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -530,7 +589,7 @@ describe('status live region (WCAG 4.1.3)', () => {
     clickFeature('grayscale');
     handle.destroy();
     vi.advanceTimersByTime(150);
-    expect(document.querySelector('.aw-live')).toBeNull();
+    expect(ui().querySelector('.aw-live')).toBeNull();
   });
 });
 
@@ -538,25 +597,25 @@ describe('locale switching', () => {
   it('setLocale() re-translates the panel in place', () => {
     const { handle } = mount(undefined, {}, 'en');
     mounted = handle;
-    const title = document.querySelector('#aw-panel-title');
-    const grayscale = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const title = ui().querySelector('#aw-panel-title');
+    const grayscale = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     expect(title?.textContent).toBe('Accessibility');
     handle.setLocale('de');
-    expect(document.querySelector('#aw-panel-title')).toBe(title);
+    expect(ui().querySelector('#aw-panel-title')).toBe(title);
     expect(title?.textContent).toBe('Barrierefreiheit');
-    expect(document.querySelector('[data-aw-panel]')?.getAttribute('lang')).toBe('de');
+    expect(ui().querySelector('[data-aw-panel]')?.getAttribute('lang')).toBe('de');
     const de = t('de');
-    expect(document.getElementById(grayscale.getAttribute('aria-labelledby')!)?.textContent).toBe(
+    expect(ui().getElementById(grayscale.getAttribute('aria-labelledby')!)?.textContent).toBe(
       de.features.grayscale,
     );
     expect(
-      document.querySelector('[data-feature="fontSize"] [data-v="1"]')?.getAttribute('aria-label'),
+      ui().querySelector('[data-feature="fontSize"] [data-v="1"]')?.getAttribute('aria-label'),
     ).toBe(de.aria.increase);
-    expect(document.querySelector('[data-feature="contrast"] [data-v="dark"]')?.textContent).toBe(
+    expect(ui().querySelector('[data-feature="contrast"] [data-v="dark"]')?.textContent).toBe(
       de.contrastLabels.dark,
     );
     expect(grayscale.querySelector('.aw-feat-badge')?.textContent).toBe(de.values.off);
-    expect(document.querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('de');
+    expect(ui().querySelector<HTMLSelectElement>('select.aw-lang')?.value).toBe('de');
   });
 
   // FEAT-10: 26 of the locales showed the English descriptions, without
@@ -583,11 +642,11 @@ describe('locale switching', () => {
   it('the language select keeps focus after choosing a language', () => {
     const { handle } = mount(undefined, {}, 'en');
     mounted = handle;
-    const select = document.querySelector<HTMLSelectElement>('select.aw-lang')!;
+    const select = ui().querySelector<HTMLSelectElement>('select.aw-lang')!;
     select.focus();
     select.value = 'fr';
     select.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(document.activeElement).toBe(select);
+    expect(activeEl()).toBe(select);
     expect(handle.root.getAttribute('lang')).toBe('fr');
     expect(loadState(STORAGE).locale).toBe('fr');
   });
@@ -606,19 +665,21 @@ describe('locale switching', () => {
     expect(loadState(STORAGE).locale).toBe('ja');
   });
 
-  it('setLocale() to the same locale is a no-op', () => {
+  it('setLocale() to the locale in force is a no-op', () => {
     const { handle, onStateChange } = mount(undefined, {}, 'en');
     mounted = handle;
+    handle.setLocale('fr');
     const calls = onStateChange.mock.calls.length;
-    handle.setLocale('en');
+    handle.setLocale('fr');
     expect(onStateChange.mock.calls.length).toBe(calls);
+    expect(handle.root.lang).toBe('fr');
   });
 });
 
 describe('drag handle', () => {
   it('the header carries the drag-handle attribute immediately', () => {
     mounted = mount().handle;
-    expect(document.querySelector('.aw-header')?.getAttribute('data-aw-drag-handle')).toBe('1');
+    expect(ui().querySelector('.aw-header')?.getAttribute('data-aw-drag-handle')).toBe('1');
   });
 
   it('after a feature toggle, the panel still moves with Ctrl+Shift+Arrow', () => {
@@ -626,7 +687,7 @@ describe('drag handle', () => {
     // dropped the drag handler. The keyboard path proves the listeners live.
     const { handle } = mount();
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')?.click();
+    ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')?.click();
     expect(handle.root.hasAttribute('data-aw-moved')).toBe(false);
     handle.root.dispatchEvent(
       new KeyboardEvent('keydown', {
@@ -645,11 +706,11 @@ describe('drag handle', () => {
 describe('position control', () => {
   const T = t('en');
   const corner = (c: string): HTMLButtonElement =>
-    document.querySelector<HTMLButtonElement>(`[data-aw-action="position"][data-v="${c}"]`)!;
+    ui().querySelector<HTMLButtonElement>(`[data-aw-action="position"][data-v="${c}"]`)!;
   const resetPosition = (): HTMLButtonElement =>
-    document.querySelector<HTMLButtonElement>('[data-aw-action="position"]:not([data-v])')!;
+    ui().querySelector<HTMLButtonElement>('[data-aw-action="position"]:not([data-v])')!;
   const pressedCorners = (): string[] =>
-    Array.from(document.querySelectorAll('[data-aw-action="position"][aria-pressed="true"]'), (b) =>
+    Array.from(ui().querySelectorAll('[data-aw-action="position"][aria-pressed="true"]'), (b) =>
       b.getAttribute('data-v')!,
     );
   function installFab(): HTMLButtonElement {
@@ -659,7 +720,8 @@ describe('position control', () => {
     fab.setAttribute('data-aw-fab-pos', 'custom');
     fab.style.setProperty('--aw-fab-x', '300px');
     fab.style.setProperty('--aw-fab-y', '200px');
-    document.body.appendChild(fab);
+    // In the widget's shadow root, as the loader renders it (PLAT-04).
+    widgetUi()!.appendChild(fab);
     return fab;
   }
 
@@ -667,10 +729,10 @@ describe('position control', () => {
     mounted = mount().handle;
     const group = corner('top-left').parentElement!;
     expect(group.getAttribute('role')).toBe('group');
-    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe(
+    expect(ui().getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe(
       T.aria.dragHandle,
     );
-    expect(document.getElementById(group.getAttribute('aria-describedby')!)?.textContent).toBe(
+    expect(ui().getElementById(group.getAttribute('aria-describedby')!)?.textContent).toBe(
       'Ctrl+Shift+←↑→↓',
     );
     expect(Array.from(group.querySelectorAll('button'), (b) => b.textContent)).toEqual([
@@ -746,7 +808,7 @@ describe('position control', () => {
       expect(stored.fabPosition).toBeUndefined();
       expect(pressedCorners()).toEqual(['top-left']);
       vi.advanceTimersByTime(150);
-      expect(document.querySelector('.aw-live')?.textContent).toBe(
+      expect(ui().querySelector('.aw-live')?.textContent).toBe(
         `${T.aria.dragHandle}: ${T.position['top-left']}`,
       );
     } finally {
@@ -787,7 +849,7 @@ describe('position control', () => {
     const fab = installFab();
     mounted = mount().handle;
     corner('top-right').click();
-    mounted.update(createDefaultState(), () => '');
+    core().reset();
     expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
     expect(mounted.root.classList.contains('aw-panel--bottom-right')).toBe(true);
   });
@@ -797,7 +859,7 @@ describe('position control', () => {
     mounted = mount().handle;
     corner('top-left').click();
     localStorage.setItem(`${STORAGE}-pos`, JSON.stringify({ x: 40, y: 50 }));
-    document.querySelector<HTMLButtonElement>('[data-aw-action="reset"]')!.click();
+    ui().querySelector<HTMLButtonElement>('[data-aw-action="reset"]')!.click();
     expect(fab.className).toBe('aw-fab aw-fab--bottom-right');
     expect('fabCorner' in loadState(STORAGE)).toBe(false);
     expect(localStorage.getItem(`${STORAGE}-pos`)).toBeNull();
@@ -822,13 +884,13 @@ describe('reset button', () => {
     saveState(STORAGE, seed);
     mounted = mount(seed).handle;
 
-    const grayscale = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const grayscale = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     const checkedMode = (): string | null | undefined =>
-      document.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute('data-v');
+      ui().querySelector('[role="radio"][aria-checked="true"]')?.getAttribute('data-v');
     expect(grayscale.getAttribute('aria-checked')).toBe('true');
     expect(checkedMode()).toBe('high');
 
-    document.querySelector<HTMLButtonElement>('[data-aw-action="reset"]')?.click();
+    ui().querySelector<HTMLButtonElement>('[data-aw-action="reset"]')?.click();
     const stored = loadState(STORAGE);
     expect(stored.features.grayscale).toBe(false);
     expect(stored.features.bigCursor).toBe(false);
@@ -844,7 +906,7 @@ describe('close button', () => {
   it('invokes the onClose callback', () => {
     const { handle, onClose } = mount();
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-aw-action="close"]')?.click();
+    ui().querySelector<HTMLButtonElement>('[data-aw-action="close"]')?.click();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -869,7 +931,9 @@ describe('non-modal panel', () => {
     const fab = document.createElement('button');
     fab.setAttribute('data-aw-fab', '1');
     const input = document.createElement('input');
-    document.body.append(fab, input);
+    // The FAB in the widget's shadow root, as the loader renders it (PLAT-04).
+    widgetUi()!.append(fab);
+    document.body.prepend(input);
     return { fab, input };
   }
 
@@ -894,10 +958,10 @@ describe('non-modal panel', () => {
       expect(showPopover).toHaveBeenCalledWith({ source: fab });
     });
 
-    it('has no source and goes to the end of the body without a FAB', () => {
-      document.body.append(document.createElement('main'));
+    it('has no source and goes to the end of the shadow root without a FAB', () => {
+      widgetUi()!.append(document.createElement('div'));
       mounted = mount().handle;
-      expect(document.body.lastElementChild).toBe(mounted.root);
+      expect(widgetUi()!.lastElementChild).toBe(mounted.root);
       expect(showPopover).toHaveBeenCalledWith(undefined);
     });
 
@@ -929,7 +993,7 @@ describe('non-modal panel', () => {
     input.focus();
     escape(input);
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(input);
+    expect(activeEl()).toBe(input);
   });
 
   it('Escape on the page closes the structure view too, not only the view', () => {
@@ -958,17 +1022,17 @@ describe('tooltip dismissal', () => {
   const escape = (): boolean =>
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   const wrapOf = (id: string): HTMLElement =>
-    document.querySelector<HTMLElement>(`[data-feature="${id}"]`)!.closest('.aw-feat-wrap')!;
+    ui().querySelector<HTMLElement>(`[data-feature="${id}"]`)!.closest('.aw-feat-wrap')!;
 
   it('the first Escape hides the focused tile tooltip, the second closes', () => {
     const { handle, onClose } = mount();
     mounted = handle;
-    const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const tile = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     tile.focus();
     escape();
     expect(wrapOf('grayscale').classList.contains('is-tip-off')).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(tile);
+    expect(activeEl()).toBe(tile);
     escape();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -976,8 +1040,8 @@ describe('tooltip dismissal', () => {
   it('shows the tooltip again once focus enters the tile anew', () => {
     const { handle } = mount();
     mounted = handle;
-    const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
-    const other = document.querySelector<HTMLButtonElement>('[data-feature="invertColors"]')!;
+    const tile = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const other = ui().querySelector<HTMLButtonElement>('[data-feature="invertColors"]')!;
     tile.focus();
     escape();
     other.focus();
@@ -989,7 +1053,7 @@ describe('tooltip dismissal', () => {
   it('keeps a dismissed tooltip hidden while the pointer moves within its tile', () => {
     const { handle } = mount();
     mounted = handle;
-    const tile = document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
+    const tile = ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     const tip = wrapOf('grayscale').querySelector('.aw-feat-tooltip')!;
     tile.focus();
     escape();
@@ -1002,7 +1066,7 @@ describe('tooltip dismissal', () => {
   it('closes at once in XL mode, where descriptions are text', () => {
     const { handle, onClose } = mount({ ...createDefaultState(), oversized: true });
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.focus();
+    ui().querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!.focus();
     escape();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -1012,11 +1076,9 @@ describe('oversized toggle', () => {
   it('applies the aw-panel--xl class and persists', () => {
     const { handle } = mount();
     mounted = handle;
-    const btn = document.querySelector<HTMLButtonElement>('[data-aw-action="oversized"]');
+    const btn = ui().querySelector<HTMLButtonElement>('[data-aw-action="oversized"]');
     btn?.click();
-    expect(document.querySelector('[data-aw-panel]')?.classList.contains('aw-panel--xl')).toBe(
-      true,
-    );
+    expect(ui().querySelector('[data-aw-panel]')?.classList.contains('aw-panel--xl')).toBe(true);
     expect(loadState(STORAGE).oversized).toBe(true);
   });
 });
@@ -1024,41 +1086,43 @@ describe('oversized toggle', () => {
 // A11Y-13: a profile button says whether its settings are in force.
 describe('profile pressed state', () => {
   const pressed = (): string[] =>
-    Array.from(document.querySelectorAll('[data-profile][aria-pressed="true"]')).map((b) =>
+    Array.from(ui().querySelectorAll('[data-profile][aria-pressed="true"]')).map((b) =>
       b.getAttribute('data-profile')!,
     );
-  const click = (sel: string): void => document.querySelector<HTMLElement>(sel)!.click();
+  const click = (sel: string): void => ui().querySelector<HTMLElement>(sel)!.click();
 
   it('starts unpressed and follows profiles, toggles and API changes', () => {
     const { handle } = mount();
     mounted = handle;
-    expect(document.querySelectorAll('[data-profile][aria-pressed="false"]').length).toBe(5);
+    expect(ui().querySelectorAll('[data-profile][aria-pressed="false"]').length).toBe(5);
 
-    click('[data-profile="visionImpaired"]');
-    expect(pressed()).toEqual(['visionImpaired']);
-    // Motor adds pause animations; vision-impaired settings stay in force.
-    click('[data-profile="motor"]');
-    expect(pressed()).toEqual(['visionImpaired', 'motor']);
+    click('[data-profile="easierToSee"]');
+    expect(pressed()).toEqual(['easierToSee']);
+    // "Easier to operate" adds pause animations; "easier to see" stays in force.
+    click('[data-profile="easierToOperate"]');
+    expect(pressed()).toEqual(['easierToSee', 'easierToOperate']);
     // One of its settings switched off: no longer applied.
     click('[data-feature="highlightLinks"]');
-    expect(pressed()).toEqual(['motor']);
+    expect(pressed()).toEqual(['easierToOperate']);
     // A changed level counts too.
-    click('[data-profile="cognitive"]');
-    expect(pressed()).toContain('cognitive');
+    click('[data-profile="easierToRead"]');
+    expect(pressed()).toContain('easierToRead');
     click('[data-feature="lineHeight"] [data-v="1"]');
-    expect(pressed()).not.toContain('cognitive');
+    expect(pressed()).not.toContain('easierToRead');
 
-    const api = { ...createDefaultState() };
-    api.features = { ...api.features, pauseAnimations: true, grayscale: true };
-    handle.update(api, () => '');
-    expect(pressed()).toEqual(['seizureSafe']);
+    // Settings another tab stored.
+    const other = { ...createDefaultState() };
+    other.features = { ...other.features, pauseAnimations: true, grayscale: true };
+    saveState(STORAGE, other);
+    core().sync();
+    expect(pressed()).toEqual(['reduceMotion']);
   });
 
   it('counts a profile as applied when only host-disabled features are missing', () => {
     const { handle } = mount(undefined, { disabledFeatures: ['fontSize'] });
     mounted = handle;
-    click('[data-profile="visionImpaired"]');
-    expect(pressed()).toEqual(['visionImpaired']);
+    click('[data-profile="easierToSee"]');
+    expect(pressed()).toEqual(['easierToSee']);
   });
 });
 
@@ -1066,7 +1130,7 @@ describe('profile pressed state', () => {
 describe('profile toggle', () => {
   const T = t('en');
   const profile = (id: string): HTMLButtonElement =>
-    document.querySelector<HTMLButtonElement>(`[data-profile="${id}"]`)!;
+    ui().querySelector<HTMLButtonElement>(`[data-profile="${id}"]`)!;
   const seed = (): WidgetState => ({
     ...createDefaultState(),
     features: { ...createDefaultState().features, grayscale: true, fontSize: true },
@@ -1084,30 +1148,30 @@ describe('profile toggle', () => {
   it('a second press restores the settings from before the first', () => {
     saveState(STORAGE, seed());
     mounted = mount(seed()).handle;
-    profile('visionImpaired').click();
-    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('true');
+    profile('easierToSee').click();
+    expect(profile('easierToSee').getAttribute('aria-pressed')).toBe('true');
     expect(loadState(STORAGE).contrastMode).toBe('high');
 
-    profile('visionImpaired').click();
+    profile('easierToSee').click();
     const stored = loadState(STORAGE);
-    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('false');
+    expect(profile('easierToSee').getAttribute('aria-pressed')).toBe('false');
     expect(stored.features).toEqual(seed().features);
     expect(stored.fontSizeLevel).toBe(1.2);
     expect(stored.contrastMode).toBe('off');
-    expect(stored.profileUndo?.visionImpaired).toBeUndefined();
+    expect(stored.profileUndo?.easierToSee).toBeUndefined();
     vi.advanceTimersByTime(150);
-    expect(document.querySelector('.aw-live')?.textContent).toBe(
-      `${T.profiles.visionImpaired}: ${T.values.off}`,
+    expect(ui().querySelector('.aw-live')?.textContent).toBe(
+      `${T.profiles.easierToSee}: ${T.values.off}`,
     );
   });
 
   it('remembers what to restore across a reload', () => {
     mounted = mount(seed()).handle;
-    profile('adhd').click();
+    profile('fewerDistractions').click();
     mounted.destroy();
     mounted = mount(loadState(STORAGE)).handle;
-    expect(profile('adhd').getAttribute('aria-pressed')).toBe('true');
-    profile('adhd').click();
+    expect(profile('fewerDistractions').getAttribute('aria-pressed')).toBe('true');
+    profile('fewerDistractions').click();
     const stored = loadState(STORAGE);
     expect(stored.features.readingMask).toBe(false);
     expect(stored.features.grayscale).toBe(true);
@@ -1115,11 +1179,11 @@ describe('profile toggle', () => {
 
   it('keeps what another pressed profile needs', () => {
     mounted = mount().handle;
-    profile('visionImpaired').click();
-    profile('motor').click();
-    profile('visionImpaired').click();
-    expect(profile('motor').getAttribute('aria-pressed')).toBe('true');
-    expect(profile('visionImpaired').getAttribute('aria-pressed')).toBe('false');
+    profile('easierToSee').click();
+    profile('easierToOperate').click();
+    profile('easierToSee').click();
+    expect(profile('easierToOperate').getAttribute('aria-pressed')).toBe('true');
+    expect(profile('easierToSee').getAttribute('aria-pressed')).toBe('false');
     expect(loadState(STORAGE).features.bigCursor).toBe(true);
     expect(loadState(STORAGE).features.highlightLinks).toBe(false);
   });
@@ -1129,7 +1193,7 @@ describe('profile auto-application', () => {
   it('clicking a profile button flips the correct feature set', () => {
     const { handle } = mount();
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-profile="visionImpaired"]')?.click();
+    ui().querySelector<HTMLButtonElement>('[data-profile="easierToSee"]')?.click();
     const stored = loadState(STORAGE);
     expect(stored.features.fontSize).toBe(true);
     expect(stored.features.contrast).toBe(true);
@@ -1141,24 +1205,22 @@ describe('profile auto-application', () => {
     const seed: WidgetState = { ...createDefaultState(), oversized: true, locale: 'en' };
     saveState(STORAGE, seed);
     mounted = mount(seed).handle;
-    document.querySelector<HTMLButtonElement>('[data-profile="motor"]')?.click();
+    ui().querySelector<HTMLButtonElement>('[data-profile="easierToOperate"]')?.click();
 
     const stored = loadState(STORAGE);
     expect(stored.features.bigCursor).toBe(true);
     expect(stored.oversized).toBe(true);
     expect(stored.locale).toBe('en');
-    expect(
-      document.querySelector('[data-aw-action="oversized"]')?.getAttribute('aria-checked'),
-    ).toBe('true');
-    expect(document.querySelector('[data-aw-panel]')?.classList.contains('aw-panel--xl')).toBe(
-      true,
+    expect(ui().querySelector('[data-aw-action="oversized"]')?.getAttribute('aria-checked')).toBe(
+      'true',
     );
+    expect(ui().querySelector('[data-aw-panel]')?.classList.contains('aw-panel--xl')).toBe(true);
   });
 
   it('refuses to enable features that the host has disabled, even via a profile', () => {
     const { handle } = mount(undefined, { disabledFeatures: ['fontSize'] });
     mounted = handle;
-    document.querySelector<HTMLButtonElement>('[data-profile="visionImpaired"]')?.click();
+    ui().querySelector<HTMLButtonElement>('[data-profile="easierToSee"]')?.click();
     expect(loadState(STORAGE).features.fontSize).toBe(false);
   });
 });
@@ -1166,25 +1228,25 @@ describe('profile auto-application', () => {
 describe('footer: disclaimer + powered-by', () => {
   it('renders no disclaimer paragraph when config.disclaimer is unset', () => {
     mounted = mount().handle;
-    expect(document.querySelector('.aw-disclaimer')).toBeNull();
+    expect(ui().querySelector('.aw-disclaimer')).toBeNull();
   });
 
   it('renders the host-supplied disclaimer as plain text (no HTML injection)', () => {
     mounted = mount(undefined, { disclaimer: 'Feedback an a11y@example.com' }).handle;
-    const p = document.querySelector<HTMLParagraphElement>('.aw-disclaimer');
+    const p = ui().querySelector<HTMLParagraphElement>('.aw-disclaimer');
     expect(p?.textContent).toBe('Feedback an a11y@example.com');
   });
 
   it('does NOT render HTML inside disclaimer — tags appear as literal text', () => {
     mounted = mount(undefined, { disclaimer: '<script>alert(1)</script>' }).handle;
-    const p = document.querySelector<HTMLParagraphElement>('.aw-disclaimer');
+    const p = ui().querySelector<HTMLParagraphElement>('.aw-disclaimer');
     expect(p?.querySelector('script')).toBeNull();
     expect(p?.textContent).toBe('<script>alert(1)</script>');
   });
 
   it('shows the powered-by line by default, linking to the product page', () => {
     mounted = mount().handle;
-    const p = document.querySelector<HTMLParagraphElement>('.aw-poweredby');
+    const p = ui().querySelector<HTMLParagraphElement>('.aw-poweredby');
     expect(p).not.toBeNull();
     const a = p?.querySelector<HTMLAnchorElement>('a');
     expect(a?.getAttribute('href')).toBe('https://accessibility.widget.professional-hosting.com');
@@ -1195,39 +1257,39 @@ describe('footer: disclaimer + powered-by', () => {
 
   it('uses the localised connector phrase ("Powered by" in en, "Bereitgestellt von" in de)', () => {
     mounted = mount(undefined, {}, 'en').handle;
-    expect(document.querySelector('.aw-poweredby')?.textContent).toContain('Powered by');
+    expect(ui().querySelector('.aw-poweredby')?.textContent).toContain('Powered by');
     mounted.destroy();
     mounted = mount(undefined, {}, 'de').handle;
-    expect(document.querySelector('.aw-poweredby')?.textContent).toContain('Bereitgestellt von');
+    expect(ui().querySelector('.aw-poweredby')?.textContent).toContain('Bereitgestellt von');
   });
 
   it('hides the powered-by line when config.hidePoweredBy=true (white-label)', () => {
     mounted = mount(undefined, { hidePoweredBy: true }).handle;
-    expect(document.querySelector('.aw-poweredby')).toBeNull();
+    expect(ui().querySelector('.aw-poweredby')).toBeNull();
   });
 });
 
 describe('accessibility statement link (statementUrl)', () => {
-  function mountWithStatement(statementUrl?: string): PanelHandle {
+  function mountWithStatement(statementUrl?: string): Mounted {
     const handle = openPanel({
+      ui: widgetUi()!,
       config: buildConfig(),
       locale: 'en',
       state: createDefaultState(),
       statementUrl,
-      onClose: () => {},
-      onStateChange: () => {},
+      dispatch: () => {},
     });
-    return handle;
+    return { ...handle, setLocale: () => {} };
   }
 
   it('renders no link when statementUrl is omitted', () => {
     mounted = mountWithStatement();
-    expect(document.querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('.aw-statement-link')).toBeNull();
   });
 
   it('renders a relative URL as same-tab link — no target attribute', () => {
     mounted = mountWithStatement('/barrierefreiheit.html');
-    const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
     expect(link?.getAttribute('href')).toBe('/barrierefreiheit.html');
     expect(link?.hasAttribute('target')).toBe(false);
     expect(link?.hasAttribute('rel')).toBe(false);
@@ -1237,7 +1299,7 @@ describe('accessibility statement link (statementUrl)', () => {
     // External origins: open in a new tab so the panel stays put,
     // rel guards against reverse-tabnabbing + referrer leakage.
     mounted = mountWithStatement('https://example.com/a11y');
-    const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
     expect(link?.getAttribute('href')).toBe('https://example.com/a11y');
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
@@ -1245,18 +1307,18 @@ describe('accessibility statement link (statementUrl)', () => {
 
   it('renders no link for scheme-relative URLs (//host/...)', () => {
     mounted = mountWithStatement('//cdn.example.com/a11y.html');
-    expect(document.querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('.aw-statement-link')).toBeNull();
   });
 
   it('keeps hash-fragment URLs in same tab', () => {
     mounted = mountWithStatement('#a11y');
-    const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
     expect(link?.hasAttribute('target')).toBe(false);
   });
 
   it('renders a mailto: link in the same tab', () => {
     mounted = mountWithStatement('mailto:a11y@example.com');
-    const link = document.querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
     expect(link?.getAttribute('href')).toBe('mailto:a11y@example.com');
     expect(link?.hasAttribute('target')).toBe(false);
   });
@@ -1265,7 +1327,7 @@ describe('accessibility statement link (statementUrl)', () => {
     'renders no link for the unsafe scheme %j',
     (url) => {
       mounted = mountWithStatement(url);
-      expect(document.querySelector('.aw-statement-link')).toBeNull();
+      expect(ui().querySelector('.aw-statement-link')).toBeNull();
     },
   );
 });
@@ -1274,20 +1336,19 @@ describe('read aloud (PLAT-09)', () => {
   const T = t('en');
   let speech: SpeechStub;
   const tile = (): HTMLButtonElement =>
-    document.querySelector<HTMLButtonElement>('[data-feature="tts"]')!;
-  const row = (): HTMLElement => document.querySelector<HTMLElement>('.aw-tts')!;
+    ui().querySelector<HTMLButtonElement>('[data-feature="tts"]')!;
+  const row = (): HTMLElement => ui().querySelector<HTMLElement>('.aw-tts')!;
   const rate = (v: string): HTMLButtonElement =>
     row().querySelector<HTMLButtonElement>(`[data-v="${v}"]`)!;
   const pause = (): HTMLButtonElement =>
     row().querySelector<HTMLButtonElement>('[data-aw-action="pause"]')!;
-  const live = (): string => document.querySelector('.aw-live')!.textContent!;
+  const live = (): string => ui().querySelector('.aw-live')!.textContent!;
 
   beforeEach(() => {
     speech = stubSpeech();
     vi.useFakeTimers();
     // Line breaks between the blocks, as innerText has them.
-    document.body.innerHTML =
-      '<main lang="de"><h1>Titel</h1>\n<p>Erster Satz. Zweiter Satz.</p></main>';
+    setPage('<main lang="de"><h1>Titel</h1>\n<p>Erster Satz. Zweiter Satz.</p></main>');
   });
 
   afterEach(() => {
@@ -1303,7 +1364,7 @@ describe('read aloud (PLAT-09)', () => {
     vi.unstubAllGlobals();
     mounted = mount().handle;
     expect(tile()).toBeNull();
-    expect(document.querySelector('.aw-tts')).toBeNull();
+    expect(ui().querySelector('.aw-tts')).toBeNull();
   });
 
   it('reads the main content in the page language, not the panel language', () => {
@@ -1413,19 +1474,15 @@ describe('read aloud (PLAT-09)', () => {
     tile().click();
     rate('1.5').focus();
     speech.last().onerror?.();
-    expect(document.activeElement).toBe(tile());
+    expect(activeEl()).toBe(tile());
   });
 
-  it('an API change that switches it off (reset) stops reading', () => {
-    const { handle } = mount();
-    mounted = handle;
+  it('keeps reading through API changes; reset() stops it', () => {
+    mounted = mount().handle;
     tile().click();
-    // The core hands over the stored state plus `tts: ttsActive()`.
-    const reading = loadState(STORAGE);
-    reading.features.tts = true;
-    handle.update({ ...reading, features: { ...reading.features, grayscale: true } }, () => 'x');
+    core().set('grayscale', true);
     expect(tile().getAttribute('aria-checked')).toBe('true');
-    handle.update(createDefaultState(), (T) => T.resetDone);
+    core().reset();
     expect(tile().getAttribute('aria-checked')).toBe('false');
     expect(speech.cancel).toHaveBeenCalled();
     vi.advanceTimersByTime(150);
@@ -1445,16 +1502,16 @@ describe('read aloud (PLAT-09)', () => {
 describe('structure navigation view (PLAT-10)', () => {
   const T = t('en');
   const tile = (): HTMLButtonElement =>
-    document.querySelector<HTMLButtonElement>('[data-feature="structureNav"]')!;
-  const view = (): HTMLElement =>
-    document.querySelector<HTMLElement>('[aria-labelledby="aw-nav-h"]')!;
+    ui().querySelector<HTMLButtonElement>('[data-feature="structureNav"]')!;
+  const view = (): HTMLElement => ui().querySelector<HTMLElement>('[aria-labelledby="aw-nav-h"]')!;
   const entries = (): HTMLButtonElement[] =>
     Array.from(view().querySelectorAll<HTMLButtonElement>('.aw-nav button'));
 
   beforeEach(() => {
-    document.body.innerHTML =
+    setPage(
       '<nav aria-label="Main menu"><a href="/">Home</a></nav>' +
-      '<main><h1 id="top">Welcome</h1><h3>Details</h3></main>';
+        '<main><h1 id="top">Welcome</h1><h3>Details</h3></main>',
+    );
   });
 
   it('opens from a plain button tile, not a switch', () => {
@@ -1473,7 +1530,7 @@ describe('structure navigation view (PLAT-10)', () => {
     expect(view().hidden).toBe(false);
     expect(handle.root.contains(view())).toBe(true);
     expect(view().getAttribute('role')).toBe('group');
-    expect(document.getElementById('aw-nav-h')!.textContent).toBe(T.features.structureNav);
+    expect(ui().getElementById('aw-nav-h')!.textContent).toBe(T.features.structureNav);
     // Landmark type or heading level, then the name — never the panel's own headings.
     expect(entries().map((b) => b.textContent)).toEqual([
       `${T.landmarks.navigation}Main menu`,
@@ -1482,7 +1539,7 @@ describe('structure navigation view (PLAT-10)', () => {
       'H3Details',
     ]);
     expect(entries()[3]!.parentElement!.style.paddingInlineStart).toBe('2em');
-    expect(document.activeElement).toBe(entries()[0]);
+    expect(activeEl()).toBe(entries()[0]);
     // Nothing changed in the state.
     expect(loadState(STORAGE).features.structureNav).toBe(false);
   });
@@ -1491,9 +1548,10 @@ describe('structure navigation view (PLAT-10)', () => {
   // its place in the page, not in the panel's.
   it("marks each name with the language of the page text, not the panel's", () => {
     document.documentElement.lang = 'de';
-    document.body.innerHTML =
+    setPage(
       '<main><h1>Willkommen</h1>' +
-      '<section lang="fr" aria-label="Accueil"><h2>Bonjour</h2></section></main>';
+        '<section lang="fr" aria-label="Accueil"><h2>Bonjour</h2></section></main>',
+    );
     try {
       mounted = mount().handle;
       tile().click();
@@ -1519,12 +1577,12 @@ describe('structure navigation view (PLAT-10)', () => {
   });
 
   it('shows the empty message and focuses the back button on a page without structure', () => {
-    document.body.innerHTML = '<p>Just text.</p>';
+    setPage('<p>Just text.</p>');
     mounted = mount().handle;
     tile().click();
     expect(entries()).toEqual([]);
     expect(view().querySelector('.aw-nav li')!.textContent).toBe(T.structureNavEmpty);
-    expect(document.activeElement).toBe(view().querySelector('[data-aw-action="back"]'));
+    expect(activeEl()).toBe(view().querySelector('[data-aw-action="back"]'));
   });
 
   it('Escape returns to the settings and keeps the panel open', () => {
@@ -1535,7 +1593,7 @@ describe('structure navigation view (PLAT-10)', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(view().hidden).toBe(true);
     expect(handle.root.querySelector('.aw-feat-grid')!.closest('[hidden]')).toBeNull();
-    expect(document.activeElement).toBe(tile());
+    expect(activeEl()).toBe(tile());
     // Then as before: the focused tile's tooltip first, then the panel.
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(onClose).not.toHaveBeenCalled();
@@ -1550,7 +1608,7 @@ describe('structure navigation view (PLAT-10)', () => {
     expect(back.textContent).toBe(T.back);
     back.click();
     expect(view().hidden).toBe(true);
-    expect(document.activeElement).toBe(tile());
+    expect(activeEl()).toBe(tile());
   });
 
   it('an entry closes the dialog, then focuses and scrolls to its target without ids', () => {
@@ -1562,7 +1620,7 @@ describe('structure navigation view (PLAT-10)', () => {
     tile().click();
     entries()[3]!.click();
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(h3);
+    expect(activeEl()).toBe(h3);
     expect(h3.getAttribute('tabindex')).toBe('-1');
     expect(h3.hasAttribute('id')).toBe(false);
     expect(h3.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
@@ -1593,11 +1651,9 @@ describe('structure navigation view (PLAT-10)', () => {
 // direction, so its label and icon name that edge, not the start of the
 // panel language's.
 describe('align text label (FEAT-14)', () => {
-  const label = (): string | null => document.getElementById('aw-lbl-textAlign')!.textContent;
+  const label = (): string | null => ui().getElementById('aw-lbl-textAlign')!.textContent;
   const mirrored = (): boolean =>
-    document
-      .querySelector('[data-feature="textAlign"] .aw-feat-icon')!
-      .classList.contains('aw-mirror');
+    ui().querySelector('[data-feature="textAlign"] .aw-feat-icon')!.classList.contains('aw-mirror');
 
   it('names the edge of the page direction, whatever the panel language', () => {
     try {
@@ -1615,6 +1671,22 @@ describe('align text label (FEAT-14)', () => {
         'Align text right: Off',
       );
     } finally {
+      document.body.style.removeProperty('direction');
+    }
+  });
+
+  // The switch's status line comes from the core's dispatch() (ARCH-07),
+  // not from the panel: it must name the same edge as the label.
+  it('announces the edge its label names when the switch is pressed', () => {
+    vi.useFakeTimers();
+    document.body.style.direction = 'rtl';
+    try {
+      mounted = mount().handle;
+      ui().querySelector<HTMLElement>('[data-feature="textAlign"]')!.click();
+      vi.advanceTimersByTime(150);
+      expect(ui().querySelector('.aw-live')?.textContent).toBe('Align text right');
+    } finally {
+      vi.useRealTimers();
       document.body.style.removeProperty('direction');
     }
   });

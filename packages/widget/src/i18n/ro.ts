@@ -8,11 +8,11 @@ export const ro: Translation = {
   loading: 'Se încarcă…',
   profiles: {
     h: 'Profiluri',
-    visionImpaired: 'Deficiență de vedere',
-    motor: 'Motorie',
-    cognitive: 'Cognitiv / ajutor de citire',
-    seizureSafe: 'Reducere mișcare',
-    adhd: 'ADHD / concentrare',
+    easierToSee: 'Vizibilitate mai bună',
+    easierToOperate: 'Utilizare mai ușoară',
+    easierToRead: 'Citire mai ușoară',
+    reduceMotion: 'Reducere mișcare',
+    fewerDistractions: 'Mai puține distrageri',
   },
   features: {
     h: 'Setări individuale',

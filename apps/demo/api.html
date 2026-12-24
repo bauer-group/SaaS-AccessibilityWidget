@@ -190,9 +190,9 @@
                   type="button"
                   class="btn btn-ghost"
                   data-api="applyProfile"
-                  data-args='["seizureSafe"]'
+                  data-args='["reduceMotion"]'
                 >
-                  applyProfile('seizureSafe')
+                  applyProfile('reduceMotion')
                 </button>
               </div>
 
@@ -284,8 +284,8 @@
                   </tr>
                   <tr>
                     <td><code>reset()</code></td>
-                    <td><code>void</code></td>
-                    <td data-i18n="api.mReset">Clear all preferences + reload</td>
+                    <td><code>Promise&lt;void&gt;</code></td>
+                    <td data-i18n="api.mReset">Reset all settings in place, no reload</td>
                   </tr>
                   <tr>
                     <td><code>set(id, value)</code></td>
@@ -304,7 +304,7 @@
                   </tr>
                   <tr>
                     <td><code>setPosition(pos)</code></td>
-                    <td><code>void</code></td>
+                    <td><code>Promise&lt;void&gt;</code></td>
                     <td data-i18n="api.mPosition">Move the FAB or reset to anchor</td>
                   </tr>
                   <tr>

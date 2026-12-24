@@ -28,7 +28,7 @@ The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors
 | [acr.md](./acr.md)                                                           | Accessibility Conformance Report (VPAT 2.5 EU, EN 301 549 V4.1.1) for the widget's own UI |
 | [faq.md](./faq.md#english)                                                   | FAQ for site operators: BFSG, privacy, CSP, SPA, self-hosting, translations               |
 | [authoring-integrations.md](./authoring-integrations.md)                     | Building a **new** integration (wrapper / plugin)                                         |
-| [migration.md](./migration.md)                                               | Upgrading from 1.4 / 1.5: deprecations, behaviour changes, planned 2.0 changes            |
+| [migration.md](./migration.md)                                               | Upgrading from 1.x to 2.0 and from 1.4 / 1.5: breaking changes, deprecations, behaviour   |
 | [npm-publishing.md](./npm-publishing.md)                                     | (Maintainers) how the core is published to npm                                            |
 
 ## The two integration paths at a glance
@@ -38,11 +38,15 @@ The **core widget** (`@bauer-group/accessibility-widget`) gives website visitors
 
 > **Rule of thumb:** use the CDN for most sites; use npm / self-hosting only when external scripts are disallowed or assets must come from your own origin.
 
-## CDN host
+## CDN host and versions
 
+```text
+https://widgets.professional-hosting.com/accessibility-widget/v2/…       floating alias of the current major, 2.x
+https://widgets.professional-hosting.com/accessibility-widget/<x.y.z>/…  immutable release, pin it with SRI
+https://widgets.professional-hosting.com/accessibility-widget/v1/…       floating alias of 1.x, stays on its last release
 ```
-https://widgets.professional-hosting.com/accessibility-widget/…
-```
+
+On npm, `@bauer-group/accessibility-widget@^2` follows 2.x. `v1/` never switches to 2.x by itself; upgrade with [migration.md](./migration.md#upgrading-from-1x-to-20). The 1.x line gets no new features ([SECURITY.md](../SECURITY.md#supported-versions)). Pinning an immutable `<x.y.z>/` path is the stable way: its bytes never change ([versioning.md](./versioning.md)).
 
 ## Integrations
 
@@ -67,21 +71,21 @@ Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besuche
 
 ### Inhalt
 
-| Dokument                                                                     | Was es abdeckt                                                                           |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [usage.md](./usage.md)                                                       | Einbinden des Widgets — **CDN (bevorzugt)** oder npm / Self-Hosted                       |
-| [versioning.md](./versioning.md)                                             | Versionierung, das Schema unveränderlicher/gleitender CDN-Pfade, SRI                     |
-| [configuration.md](./configuration.md)                                       | `window.AccessibilityWidgetConfig` + die Runtime-API                                     |
-| [theming.md](./theming.md#-deutsch)                                          | `primaryColor`, dunkle Seiten, Forced Colors, z-index und Top Layer; was öffentlich ist  |
-| [spa.md](./spa.md#-deutsch)                                                  | Single-Page-Apps: React, Vue, Next.js, Nuxt, Astro, Turbo, htmx, View Transitions        |
-| [privacy.md](./privacy.md#-deutsch)                                          | Was gespeichert / übertragen wird, TTS-Stimmen, Mustertext Datenschutzerklärung          |
-| [csp.md](./csp.md#-deutsch)                                                  | Rezepte für Content Security Policy + Trusted Types                                      |
-| [accessibility-statement-template.md](./accessibility-statement-template.md) | Vorlage für die eigene Erklärung zur Barrierefreiheit (Anlage 3 BFSG)                    |
-| [acr.md](./acr.md)                                                           | Konformitätsbericht (ACR, VPAT 2.5 EU, EN 301 549 V4.1.1) für die Oberfläche des Widgets |
-| [faq.md](./faq.md)                                                           | FAQ für Betreiber:innen: BFSG, Datenschutz, CSP, SPA, Self-Hosting, Übersetzungen        |
-| [authoring-integrations.md](./authoring-integrations.md)                     | Bau einer **neuen** Integration (Wrapper / Plugin)                                       |
-| [migration.md](./migration.md#-deutsch)                                      | Update von 1.4 / 1.5: veraltete Optionen, Verhaltensänderungen, geplante 2.0-Änderungen  |
-| [npm-publishing.md](./npm-publishing.md)                                     | (Maintainer) wie der Core auf npm veröffentlicht wird                                    |
+| Dokument                                                                     | Was es abdeckt                                                                            |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [usage.md](./usage.md)                                                       | Einbinden des Widgets — **CDN (bevorzugt)** oder npm / Self-Hosted                        |
+| [versioning.md](./versioning.md)                                             | Versionierung, das Schema unveränderlicher/gleitender CDN-Pfade, SRI                      |
+| [configuration.md](./configuration.md)                                       | `window.AccessibilityWidgetConfig` + die Runtime-API                                      |
+| [theming.md](./theming.md#-deutsch)                                          | `primaryColor`, dunkle Seiten, Forced Colors, z-index und Top Layer; was öffentlich ist   |
+| [spa.md](./spa.md#-deutsch)                                                  | Single-Page-Apps: React, Vue, Next.js, Nuxt, Astro, Turbo, htmx, View Transitions         |
+| [privacy.md](./privacy.md#-deutsch)                                          | Was gespeichert / übertragen wird, TTS-Stimmen, Mustertext Datenschutzerklärung           |
+| [csp.md](./csp.md#-deutsch)                                                  | Rezepte für Content Security Policy + Trusted Types                                       |
+| [accessibility-statement-template.md](./accessibility-statement-template.md) | Vorlage für die eigene Erklärung zur Barrierefreiheit (Anlage 3 BFSG)                     |
+| [acr.md](./acr.md)                                                           | Konformitätsbericht (ACR, VPAT 2.5 EU, EN 301 549 V4.1.1) für die Oberfläche des Widgets  |
+| [faq.md](./faq.md)                                                           | FAQ für Betreiber:innen: BFSG, Datenschutz, CSP, SPA, Self-Hosting, Übersetzungen         |
+| [authoring-integrations.md](./authoring-integrations.md)                     | Bau einer **neuen** Integration (Wrapper / Plugin)                                        |
+| [migration.md](./migration.md#-deutsch)                                      | Update von 1.x auf 2.0 und von 1.4 / 1.5: Breaking Changes, veraltete Optionen, Verhalten |
+| [npm-publishing.md](./npm-publishing.md)                                     | (Maintainer) wie der Core auf npm veröffentlicht wird                                     |
 
 ### Die zwei Integrationswege auf einen Blick
 
@@ -90,11 +94,15 @@ Das **Core-Widget** (`@bauer-group/accessibility-widget`) bietet Website-Besuche
 
 > **Faustregel:** für die meisten Seiten das CDN nutzen; npm / Self-Hosting nur, wenn externe Scripts unzulässig sind oder Assets vom eigenen Origin kommen müssen.
 
-### CDN-Host
+### CDN-Host und Versionen
 
+```text
+https://widgets.professional-hosting.com/accessibility-widget/v2/…       gleitender Alias des aktuellen Majors, 2.x
+https://widgets.professional-hosting.com/accessibility-widget/<x.y.z>/…  unveränderliches Release, mit SRI pinnen
+https://widgets.professional-hosting.com/accessibility-widget/v1/…       gleitender Alias von 1.x, bleibt auf dessen letztem Release
 ```
-https://widgets.professional-hosting.com/accessibility-widget/…
-```
+
+Auf npm folgt `@bauer-group/accessibility-widget@^2` der Linie 2.x. `v1/` wechselt nie von selbst auf 2.x; das Update beschreibt [migration.md](./migration.md#update-von-1x-auf-20). Die Linie 1.x bekommt keine neuen Features ([SECURITY.md](../SECURITY.md#unterstützte-versionen)). Ein unveränderlicher `<x.y.z>/`-Pfad ist der stabile Weg: Seine Bytes ändern sich nie ([versioning.md](./versioning.md#-deutsch)).
 
 ### Integrationen
 

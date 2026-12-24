@@ -1,7 +1,7 @@
 {
   "name": "@bauer-group/accessibility-widget",
-  "version": "1.6.0",
-  "description": "Barrierefreiheits-Einstellungen für Website-Besucher:innen als Lazy-Loading-Widget – ergänzt, ersetzt nicht die Barrierefreiheit der Website; die Einbindung allein macht keine Website BFSG-/WCAG-konform. Loader ~8 KB, Core ~18 KB gzip. Kein Tracking, kein Cookie, kein DOM-/ARIA-Override.",
+  "version": "2.0.0",
+  "description": "Barrierefreiheits-Einstellungen für Website-Besucher:innen als Lazy-Loading-Widget – ergänzt, ersetzt nicht die Barrierefreiheit der Website; die Einbindung allein macht keine Website BFSG-/WCAG-konform. Loader ~8 KB, Core ~24 KB gzip. Kein Tracking, kein Cookie, kein DOM-/ARIA-Override.",
   "license": "AGPL-3.0-only",
   "author": "BAUER GROUP <info@ge.bauer-group.com>",
   "repository": {
@@ -28,7 +28,6 @@
     },
     "./core": "./dist/accessibility-widget-core.min.js",
     "./prepaint": "./dist/accessibility-widget-prepaint.min.js",
-    "./styles": "./dist/accessibility-widget.min.css",
     "./i18n/*.json": "./dist/i18n/*.json",
     "./integrity.json": "./dist/integrity.json",
     "./package.json": "./package.json"
@@ -50,7 +49,7 @@
     "test:coverage": "vitest run --project unit --coverage",
     "test:browser": "tsx scripts/build.ts && vitest run --project browser",
     "test:types": "tsc -p test/types/tsconfig.json",
-    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./core ./prepaint ./styles --include-entrypoints ./i18n/fr.json && pnpm test:types",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./core ./prepaint --include-entrypoints ./i18n/fr.json && pnpm test:types",
     "e2e:cdn": "tsx scripts/e2e-cdn.ts",
     "typecheck": "tsc --noEmit",
     "size": "tsx scripts/measure-size.ts",

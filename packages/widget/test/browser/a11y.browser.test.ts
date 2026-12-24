@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { AxeResults } from 'axe-core';
-import { CONTRAST_MODES, type WidgetState } from '../../src/types/index.js';
-import { emulateMedia, mountWidget, nextFrame, runAxe, stubSpeech, type Host } from './helpers.js';
+import { CONTRAST_MODES, PROFILES, type WidgetState } from '../../src/types/index.js';
+import {
+  emulateMedia,
+  HOST_TAG,
+  mountWidget,
+  nextFrame,
+  runAxe,
+  stubSpeech,
+  type Host,
+} from './helpers.js';
 
 /**
  * FEAT-11: axe-core as a hard gate on the widget's own UI (FAB and open
@@ -38,7 +46,7 @@ async function expectClean(host: Host, panel: HTMLElement): Promise<void> {
   expect(result.passes.length).toBeGreaterThan(0);
 }
 
-/** Features switched on, a stepper at its top end, the motor profile pressed. */
+/** Features switched on, a stepper at its top end, the easierToOperate profile pressed. */
 const BUSY: Partial<WidgetState> = {
   features: {
     fontSize: true,
@@ -60,6 +68,16 @@ const BUSY: Partial<WidgetState> = {
   saturationLevel: 2,
 };
 
+/** Every profile preset in force at once (FEAT-04). */
+const ALL_PROFILES = Object.values(PROFILES).reduce<Partial<WidgetState>>(
+  (state, preset) => ({
+    ...state,
+    ...preset,
+    features: { ...state.features!, ...preset.features },
+  }),
+  { features: {} as WidgetState['features'] },
+);
+
 const NAV_BODY =
   '<header><p>Logo</p></header><nav aria-label="Main"><a href="#a">A</a></nav>' +
   '<main><h1>Title</h1><h2>Part</h2><h3>Detail</h3></main><footer><p>Footer</p></footer>';
@@ -69,6 +87,19 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
     const host = await mountWidget({ body: '<main><button id="bad"></button></main>' });
     const result = await runAxe(host, host.doc.getElementById('bad')!);
     expect(result.violations.map((v) => v.id)).toContain('button-name');
+  });
+
+  // PLAT-04: FAB and panel are in the widget's shadow root, which axe must
+  // audit, or every check below would pass on nothing.
+  it('runAxe reports violations inside the widget shadow root', async () => {
+    const host = await mountWidget();
+    const panel = await host.openPanel();
+    panel.append(host.doc.createElement('button'));
+    const result = await runAxe(host, { include: [host.fab, panel] });
+    const nodes = result.violations.find((v) => v.id === 'button-name')?.nodes ?? [];
+    expect(nodes).toHaveLength(1);
+    // A target in a shadow root is a path of selectors that starts at its host.
+    expect(nodes[0]!.target[0]).toEqual([HOST_TAG, expect.any(String)]);
   });
 
   it('the FAB alone (core not loaded) has no violations', async () => {
@@ -120,8 +151,18 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
   it('features on, steppers at their end, a profile pressed', async () => {
     const host = await mountWidget({ state: BUSY });
     const panel = await host.openPanel();
-    expect(panel.querySelector('[data-profile="motor"]')!.getAttribute('aria-pressed')).toBe(
-      'true',
+    expect(
+      panel.querySelector('[data-profile="easierToOperate"]')!.getAttribute('aria-pressed'),
+    ).toBe('true');
+    await expectClean(host, panel);
+  });
+
+  it('every profile pressed, each named for what it does', async () => {
+    const host = await mountWidget({ state: ALL_PROFILES });
+    const panel = await host.openPanel();
+    const pressed = panel.querySelectorAll('[data-profile][aria-pressed="true"]');
+    expect(Array.from(pressed, (b) => b.getAttribute('data-profile'))).toEqual(
+      Object.keys(PROFILES),
     );
     await expectClean(host, panel);
   });

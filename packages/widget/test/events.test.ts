@@ -14,6 +14,7 @@ describe('widget events', () => {
         saturationLevel: 1,
         contrastMode: 'off',
       },
+      source: 'api',
     });
     expect(handler).toHaveBeenCalledTimes(1);
     expect(handler.mock.calls[0]?.[0].state.fontSizeLevel).toBe(1);
@@ -23,19 +24,19 @@ describe('widget events', () => {
   it('unsubscribe stops further delivery', () => {
     const handler = vi.fn();
     const off = onWidgetEvent('close', handler);
-    dispatchWidgetEvent('close', {});
+    dispatchWidgetEvent('close', { source: 'api' });
     off();
-    dispatchWidgetEvent('close', {});
+    dispatchWidgetEvent('close', { source: 'api' });
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
   it('supports native document.addEventListener as escape hatch', () => {
     const handler = vi.fn();
     document.addEventListener('accessibility-widget:localeChanged', handler as EventListener);
-    dispatchWidgetEvent('localeChanged', { locale: 'fr' });
+    dispatchWidgetEvent('localeChanged', { locale: 'fr', source: 'panel' });
     expect(handler).toHaveBeenCalledTimes(1);
     const event = handler.mock.calls[0]?.[0] as CustomEvent;
-    expect(event.detail).toEqual({ locale: 'fr' });
+    expect(event.detail).toEqual({ locale: 'fr', source: 'panel' });
     document.removeEventListener('accessibility-widget:localeChanged', handler as EventListener);
   });
 
@@ -44,7 +45,7 @@ describe('widget events', () => {
     const b = vi.fn();
     const offA = onWidgetEvent('open', a);
     const offB = onWidgetEvent('close', b);
-    dispatchWidgetEvent('open', { trigger: null });
+    dispatchWidgetEvent('open', { trigger: null, source: 'loader' });
     expect(a).toHaveBeenCalledTimes(1);
     expect(b).not.toHaveBeenCalled();
     offA();
