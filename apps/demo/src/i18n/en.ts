@@ -132,7 +132,7 @@ export const en = {
       'A widget never replaces clean code. But a well-built preference layer (contrast, font size, focus ring, TTS) is a real win for users — and a visible commitment from the operator.',
     animTitle: 'Animation test',
     animBody:
-      'This dot pulses until you turn on <em>Pause animations</em> in the widget. When your system asks for less motion (<code>prefers-reduced-motion</code>), this page stops the dot itself; the widget’s panel and button transitions follow that setting too.',
+      'This dot pulses until you turn on <em>Pause animations</em> in the widget. When your system asks for less motion (<code>prefers-reduced-motion</code>), this page stops the dot itself, and the widget switches off all of its own transitions.',
   },
 
   quickstart: {

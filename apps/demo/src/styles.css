@@ -96,8 +96,8 @@ html {
 
 /* Less motion when the system asks for it: every animation and transition of
    the page stops, the sample's pulsing dot included. The widget's UI sits in
-   its shadow root; its panel and button transitions follow the preference
-   there (not every small transition inside the panel does). */
+   its shadow root, out of this rule's reach; the widget switches off all of
+   its own transitions there under the same preference. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

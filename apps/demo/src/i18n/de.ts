@@ -129,7 +129,7 @@ export const de: Dict = {
       'Ein Widget ersetzt keinen sauberen Code. Aber eine gut implementierte Präferenz-Ebene (Kontrast, Schriftgröße, Fokusrahmen, TTS) ist ein echter Gewinn für Nutzer:innen — und ein sichtbares Bekenntnis des Betreibers.',
     animTitle: 'Animations-Test',
     animBody:
-      'Dieser Punkt pulsiert, bis du im Widget <em>Animationen pausieren</em> aktivierst. Wenn dein System weniger Bewegung anfordert (<code>prefers-reduced-motion</code>), stoppt diese Seite den Punkt selbst; auch die Übergänge von Panel und Button des Widgets folgen dieser Einstellung.',
+      'Dieser Punkt pulsiert, bis du im Widget <em>Animationen pausieren</em> aktivierst. Wenn dein System weniger Bewegung anfordert (<code>prefers-reduced-motion</code>), stoppt diese Seite den Punkt selbst, und das Widget schaltet alle eigenen Übergänge ab.',
   },
 
   quickstart: {
