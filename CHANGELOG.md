@@ -4,6 +4,27 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [2.0.1](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.0.0...v2.0.1) (2026-12-24)
+
+### 🚀 Features
+
+* **demo:** showed the full 2.0 API, events and config options ([1e6cfb9](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/1e6cfb981291b31dc36f3c91eafa745071de4bfe))
+
+### 🐛 Bug Fixes
+
+* **demo:** corrected claims that no longer match the 2.0 widget ([fd5612d](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/fd5612dbca926d323556d0a650aff64cca08c956))
+* **demo:** kept the config snippet from widening the page on phones ([bc2814a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/bc2814a8983ce2effa1a231e2ea60ffe352c09ab))
+* **demo:** kept the widget language and the config form in step ([2978d5a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/2978d5a1d59f9597cd94834b5cd8f718f80725d1))
+* **demo:** localized accessible names and added status messages ([9fff172](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/9fff172940de8aa990eebd4bad005d4c618b1897))
+* **demo:** localized the reload and live badges of the config rows ([4665077](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/46650774520706e2ea8ec922c1a67e6ee95b0afe))
+* **demo:** named the API result panel instead of pointing at it ([052e97a](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/052e97a1e15e6db6853efb12a1b572b3e8951b79))
+* **panel:** switched off every transition under reduced motion ([217c568](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/217c56838edb31835ae0edf60591ef91499c1d34))
+
+### 🔧 Maintenance
+
+* **demo:** removed the dead tabs code and unused i18n keys ([81fed95](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/81fed959294a222188afa04d20a2031ef20d52e3))
+* **deps:** updated @aws-sdk/client-s3 and playwright ([6242abf](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/6242abf271cc271376d0c6a48dfe433e0cf685aa)), closes [#34](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/34)
+
 ## [2.0.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v1.7.0...v2.0.0) (2026-12-23)
 
 ### ⚠ BREAKING CHANGES
