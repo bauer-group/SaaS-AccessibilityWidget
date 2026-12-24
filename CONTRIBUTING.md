@@ -80,6 +80,8 @@ The widget has **hard size budgets** (gzip, enforced by `scripts/measure-size.ts
 - Core: ~24 KB gzip (`de` and `en` and the widget CSS embedded — `accessibility-widget-core.min.js`)
 - Locale packs: ~1–2 KB gzip each, at most 2.5 KB (`i18n/<code>.json`, one per further locale)
 
+The budgets differ on purpose. The loader, which every page view loads, and the render-blocking prepaint script have budgets close to their size. The core loads only on demand, so its budget is a round cap that leaves room for new features; it still stops a stray dependency.
+
 Every build prints the sizes at the end (`scripts/measure-size.ts`) and writes them to `packages/widget/dist/size.json`. Sizes quoted in README, docs or the demo must stay within 15 % of that file; `pnpm docs:check` (CI) fails otherwise. If you make a feature PR that exceeds the budget, a discussion is due **before** any code is merged.
 
 ## i18n (39 locales)
@@ -214,6 +216,8 @@ Das Widget hat **harte Größenbudgets** (gzip, erzwungen von `scripts/measure-s
 - Loader: ~8 KB gzip
 - Core: ~24 KB gzip (`de`, `en` und das Widget-CSS eingebettet — `accessibility-widget-core.min.js`)
 - Sprachpakete: je ~1–2 KB gzip, höchstens 2,5 KB (`i18n/<code>.json`, eines je weiterer Locale)
+
+Die Budgets unterscheiden sich mit Absicht. Der Loader, den jeder Seitenaufruf lädt, und das render-blockierende Prepaint-Skript haben Budgets knapp über ihrer Größe. Der Core lädt nur bei Bedarf; sein Budget ist deshalb eine runde Obergrenze mit Luft für neue Features, die trotzdem eine versehentlich eingebundene Abhängigkeit stoppt.
 
 Jeder Build zeigt die Größen am Ende (`scripts/measure-size.ts`) und schreibt sie nach `packages/widget/dist/size.json`. In README, Doku oder Demo genannte Größen dürfen höchstens 15 % davon abweichen; sonst schlägt `pnpm docs:check` (CI) fehl. Wenn Sie einen Feature-PR machen, der das Budget überschreitet, ist eine Diskussion fällig, **bevor** Code gemergt wird.
 

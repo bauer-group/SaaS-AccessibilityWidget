@@ -259,9 +259,17 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // +6 B for A11Y-07 (a review finding on 2.0): the hover rule of the
   // feature tiles weighs no more than their focus rule, so a hovered on
   // tile keeps its fill, in forced colours its Highlight.
-  'accessibility-widget-core.min.js': {
-    gzip: 20 * 1024 + 86 + 3 * 1024 + 812 + 85 + 1 + 7 + 13 + 105 + 8 + 37 + 6,
-  },
+  // After 2.0.0 a round cap of 28 KB replaced that sum (24712 B, with the
+  // core at 24699 B). The core loads only on demand: when the panel opens,
+  // when a script calls the API, or when the browser is idle for a
+  // returning visitor whose saved settings need it. It never weighs on
+  // first paint; the loader, which every page view loads, and the
+  // render-blocking prepaint script keep budgets close to their size. A
+  // budget at the exact size turned every review fix into a budget change.
+  // The headroom (~3.9 KB) leaves room for 2.x features such as the host
+  // links (FEAT-12) and more packs (~75 B of digest each) and still stops
+  // a stray dependency or an inlined asset.
+  'accessibility-widget-core.min.js': { gzip: 28 * 1024 },
   // ARCH-03: the optional prepaint script, synchronous in <head>, so it
   // blocks rendering. The audit aimed for < 1 KB, which cannot hold it: the
   // attributes it sets do nothing without the host rules of the critical
