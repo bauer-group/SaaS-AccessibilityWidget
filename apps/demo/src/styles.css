@@ -1600,8 +1600,10 @@ html.i18n-cloak body {
   align-items: start;
 }
 @media (max-width: 880px) {
+  /* minmax(0, …): a long snippet line (the "defaults only" hint, an SRI
+     hash) scrolls inside its <pre> instead of widening the page. */
   .cfg-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .cfg-form {
