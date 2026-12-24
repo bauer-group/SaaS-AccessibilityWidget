@@ -88,7 +88,7 @@ export interface AccessibilityWidgetApi {
    * (`'loader'`: the button, another tab, a failed load) caused it.
    */
   on<K extends WidgetEventName>(name: K, handler: (detail: WidgetEventMap[K]) => void): () => void;
-  /** Version of the loader, e.g. `'1.7.0'`. */
+  /** Version of the loader, e.g. `'2.0.0'`. */
   readonly version: string;
 }
 
