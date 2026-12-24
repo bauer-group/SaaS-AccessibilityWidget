@@ -215,13 +215,16 @@
           <div class="grid-2">
             <article class="try-card">
               <h3>
-                <span class="try-card__kicker" data-i18n="trial.localeKicker">Live, no reload</span>
+                <span class="try-card__kicker" data-i18n="trial.localeKicker"
+                  >Live; “Auto” reloads</span
+                >
                 <span data-i18n="trial.localeTitle">Switch language</span>
               </h3>
               <p data-i18n-html="trial.localeBody">
                 39 languages available, most of them translated without native-speaker review. The
-                panel re-renders live via
-                <code>AccessibilityWidget.setLocale()</code>.
+                panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in
+                widget state. “Auto” reloads the page, as 2.x has no runtime switch back to
+                auto-detection.
               </p>
               <label class="field">
                 <span class="field__label" data-i18n="trial.localeLabel">Widget language</span>

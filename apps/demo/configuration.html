@@ -164,7 +164,7 @@
         </header>
 
         <div class="cfg-layout">
-          <form id="cfg-form" class="cfg-form" novalidate>
+          <form id="cfg-form" class="cfg-form" novalidate autocomplete="off">
             <!-- Asset loading -->
             <fieldset class="cfg-group">
               <legend data-i18n="config.grp.assets">Asset loading</legend>
@@ -218,7 +218,8 @@
                 <span class="cfg-badge cfg-badge--live">live</span>
                 <p class="cfg-desc" data-i18n="config.f.locale.d">
                   Panel language. <code>auto</code> detects from the page/browser, else uses the
-                  fallback locale.
+                  fallback locale. A fixed locale switches live; <code>auto</code> runs “Apply &amp;
+                  reload”, as 2.x has no runtime switch back to auto-detection.
                 </p>
                 <select
                   id="cfg-locale"
@@ -489,6 +490,7 @@
                   class="cfg-features"
                   data-cfg="disabledFeatures"
                   data-cfg-type="features"
+                  data-cfg-shape="list"
                   aria-label="disabledFeatures"
                 ></fieldset>
               </div>
@@ -586,8 +588,8 @@
                 >
                 <span class="cfg-badge cfg-badge--reload">reload</span>
                 <p class="cfg-desc" data-i18n="config.f.keyboardShortcut.d">
-                  Combo to open the panel, e.g. <code>alt+shift+k</code>, <code>f2</code>. Empty
-                  string disables it.
+                  Combo to open the panel, e.g. <code>alt+shift+k</code>, <code>f2</code>. Clear the
+                  field to disable the shortcut (<code>false</code>).
                 </p>
                 <input
                   id="cfg-keyboardShortcut"
@@ -595,7 +597,8 @@
                   data-cfg="keyboardShortcut"
                   data-cfg-type="string"
                   data-cfg-default="alt+shift+k"
-                  placeholder="alt+shift+k"
+                  data-cfg-empty="false"
+                  value="alt+shift+k"
                 />
               </div>
 
@@ -661,8 +664,10 @@
                 </button>
               </div>
               <p class="cfg-aside__note muted" data-i18n="config.note">
-                “Apply &amp; reload” stashes this config in sessionStorage and reloads, so even
-                load-time options take effect across the demo.
+                The form starts from the config this page runs with. “Apply &amp; reload” stashes
+                what you changed in sessionStorage and reloads, so even load-time options take
+                effect across the demo. “Your config” lists only what you set, never the demo’s own
+                settings.
               </p>
             </div>
           </aside>

@@ -109,10 +109,10 @@ export const de: Dict = {
   trial: {
     heading: 'Sprache & Zurücksetzen',
     lead: 'Alle Änderungen werden im <code>localStorage</code> persistiert und bei jedem Seitenaufruf erneut angewendet, sobald die Seite geparst ist.',
-    localeKicker: 'Live, ohne Reload',
+    localeKicker: 'Live; „Auto“ lädt neu',
     localeTitle: 'Sprache wechseln',
     localeBody:
-      '39 Sprachen verfügbar, die meisten ohne Muttersprachler-Review übersetzt. Das Panel rerendert live via <code>AccessibilityWidget.setLocale()</code>, persistiert im Widget-State.',
+      '39 Sprachen verfügbar, die meisten ohne Muttersprachler-Review übersetzt. Das Panel rerendert live via <code>AccessibilityWidget.setLocale()</code>, persistiert im Widget-State. „Auto“ lädt die Seite neu, weil 2.x zur Laufzeit nicht zur automatischen Erkennung zurückschalten kann.',
     localeLabel: 'Widget-Sprache',
     resetKicker: 'Alles zurück',
     resetTitle: 'Präferenzen löschen',
@@ -315,7 +315,7 @@ export const de: Dict = {
     preview: 'Im Panel ansehen',
     apply: 'Anwenden & neu laden',
     reset: 'Zurücksetzen',
-    note: '„Anwenden & neu laden“ legt diese Konfiguration in sessionStorage ab und lädt neu, sodass auch Lade-Optionen in der gesamten Demo greifen.',
+    note: 'Das Formular startet mit der Konfiguration, mit der diese Seite läuft. „Anwenden & neu laden“ legt deine Änderungen in sessionStorage ab und lädt neu, sodass auch Lade-Optionen in der gesamten Demo greifen. „Deine Konfiguration“ zeigt nur, was du eingestellt hast, nie die Einstellungen der Demo selbst.',
     grp: {
       assets: 'Asset-Laden',
       locale: 'Lokalisierung',
@@ -333,7 +333,7 @@ export const de: Dict = {
       },
       locale: {
         l: 'Widget-Sprache',
-        d: 'Panel-Sprache. „auto“ erkennt anhand von Seite/Browser, sonst gilt die Fallback-Sprache.',
+        d: 'Panel-Sprache. „auto“ erkennt anhand von Seite/Browser, sonst gilt die Fallback-Sprache. Eine feste Sprache wechselt live; „auto“ führt „Anwenden & neu laden“ aus, weil 2.x zur Laufzeit nicht zur automatischen Erkennung zurückschalten kann.',
       },
       fallbackLocale: {
         l: 'Fallback-Sprache',
@@ -374,7 +374,7 @@ export const de: Dict = {
       },
       keyboardShortcut: {
         l: 'Tastenkürzel',
-        d: 'Kombination zum Öffnen des Panels, z. B. alt+shift+k, f2. Leerer String deaktiviert es.',
+        d: 'Kombination zum Öffnen des Panels, z. B. alt+shift+k, f2. Leere das Feld, um das Kürzel zu deaktivieren (false).',
       },
       hideOnPrint: { l: 'Im Druck ausblenden', d: 'Blendet den FAB in @media print aus.' },
       debug: { l: 'Debug', d: 'console.warn für sonst stille Fehler.' },

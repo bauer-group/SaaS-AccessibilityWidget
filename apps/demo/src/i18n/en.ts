@@ -112,10 +112,10 @@ export const en = {
   trial: {
     heading: 'Language & reset',
     lead: 'Every change is persisted in <code>localStorage</code> and applied again on every page load, as soon as the page is parsed.',
-    localeKicker: 'Live, no reload',
+    localeKicker: 'Live; “Auto” reloads',
     localeTitle: 'Switch language',
     localeBody:
-      '39 languages available, most of them translated without native-speaker review. The panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in widget state.',
+      '39 languages available, most of them translated without native-speaker review. The panel re-renders live via <code>AccessibilityWidget.setLocale()</code>, persisted in widget state. “Auto” reloads the page, as 2.x has no runtime switch back to auto-detection.',
     localeLabel: 'Widget language',
     resetKicker: 'Back to zero',
     resetTitle: 'Clear preferences',
@@ -319,7 +319,7 @@ export const en = {
     preview: 'Preview in panel',
     apply: 'Apply & reload',
     reset: 'Reset',
-    note: '“Apply & reload” stashes this config in sessionStorage and reloads, so even load-time options take effect across the demo.',
+    note: 'The form starts from the config this page runs with. “Apply & reload” stashes what you changed in sessionStorage and reloads, so even load-time options take effect across the demo. “Your config” lists only what you set, never the demo’s own settings.',
     grp: {
       assets: 'Asset loading',
       locale: 'Localization',
@@ -337,7 +337,7 @@ export const en = {
       },
       locale: {
         l: 'Widget locale',
-        d: 'Panel language. “auto” detects from the page/browser, else uses the fallback locale.',
+        d: 'Panel language. “auto” detects from the page/browser, else uses the fallback locale. A fixed locale switches live; “auto” runs “Apply & reload”, as 2.x has no runtime switch back to auto-detection.',
       },
       fallbackLocale: {
         l: 'Fallback locale',
@@ -378,7 +378,7 @@ export const en = {
       },
       keyboardShortcut: {
         l: 'Keyboard shortcut',
-        d: 'Combo to open the panel, e.g. alt+shift+k, f2. Empty string disables it.',
+        d: 'Combo to open the panel, e.g. alt+shift+k, f2. Clear the field to disable the shortcut (false).',
       },
       hideOnPrint: { l: 'Hide on print', d: 'Hide the FAB in @media print.' },
       debug: { l: 'Debug', d: 'console.warn normally-silent failures.' },

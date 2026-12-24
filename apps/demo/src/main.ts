@@ -2,9 +2,13 @@
 import type {} from '@bauer-group/accessibility-widget';
 import { applyI18n, detectLang, wireLangToggle, t } from './i18n';
 import { renderChrome } from './chrome';
-import { wireConfigPlayground } from './config-playground';
+import {
+  DEMO_LOCALE_KEY,
+  forgetPinnedLocale,
+  pinnedLocale,
+  wireConfigPlayground,
+} from './config-playground';
 
-const DEMO_LOCALE_KEY = 'aw-demo-locale';
 const MAX_EVENT_LOG = 30;
 
 /**
@@ -99,19 +103,15 @@ function markTemporaryActive(btn: HTMLElement): void {
 }
 
 // ---------------------------------------------------------------------------
-// Locale switcher — uses runtime setLocale() API (no page reload)
+// Locale switcher — uses runtime setLocale() API (no page reload; "Auto" reloads)
 // ---------------------------------------------------------------------------
 function wireLocaleSwitcher(): void {
   const select = document.getElementById('locale-select');
   if (!(select instanceof HTMLSelectElement)) return;
 
-  const current = (() => {
-    try {
-      return localStorage.getItem(DEMO_LOCALE_KEY) ?? 'auto';
-    } catch {
-      return 'auto';
-    }
-  })();
+  // The language in force: one setLocale() stored, else the config's, which
+  // the head bootstrap built from the stash and the pick stored below.
+  const current = pinnedLocale() ?? window.AccessibilityWidgetConfig?.locale ?? 'auto';
 
   for (const [code, label] of Object.entries(LOCALES)) {
     const opt = document.createElement('option');
@@ -123,20 +123,17 @@ function wireLocaleSwitcher(): void {
 
   select.addEventListener('change', async () => {
     const next = select.value;
+    if (next === 'auto') {
+      // 2.x has no public API to go back to auto-detection: drop the stored
+      // language (it wins over config.locale), then reload with locale 'auto'.
+      forgetPinnedLocale();
+      location.reload();
+      return;
+    }
     try {
       localStorage.setItem(DEMO_LOCALE_KEY, next);
     } catch {
       /* ignore */
-    }
-    if (next === 'auto') {
-      // No API for "reset to auto-detect" — reload with cleared demo key.
-      try {
-        localStorage.removeItem(DEMO_LOCALE_KEY);
-      } catch {
-        /* ignore */
-      }
-      location.reload();
-      return;
     }
     // Runtime locale swap — panel (if open) rerenders, persisted in WidgetState.
     const ok = await window.AccessibilityWidget?.setLocale(next);
@@ -145,6 +142,16 @@ function wireLocaleSwitcher(): void {
       location.reload();
     }
   });
+
+  // Follow a language picked in the panel, and after reset(), which forgets
+  // the stored one, the config's again.
+  const follow = (locale: string | undefined): void => {
+    if (locale && LOCALES[locale]) select.value = locale;
+  };
+  document.addEventListener('accessibility-widget:localeChanged', (e) => follow(e.detail.locale));
+  document.addEventListener('accessibility-widget:reset', () =>
+    follow(window.AccessibilityWidgetConfig?.locale ?? 'auto'),
+  );
 }
 
 // ---------------------------------------------------------------------------
