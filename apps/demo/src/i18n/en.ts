@@ -161,7 +161,7 @@ export const en = {
 
   api: {
     heading: 'Runtime API — live',
-    lead: 'Every method and property of <code>window.AccessibilityWidget</code>, one click away — only <code>on()</code> is covered on the <a href="/events.html">Events</a> page. The result of the last call appears on the right.',
+    lead: 'Every method and property of <code>window.AccessibilityWidget</code>, one click away — only <code>on()</code> is covered on the <a href="/events.html">Events</a> page. The result of the last call appears under “Result”.',
     controlHeading: 'Control',
     lifecycleHeading: 'Lifecycle',
     lifecycleHint:
@@ -171,7 +171,7 @@ export const en = {
     posHeading: 'FAB position',
     inspectHeading: 'Inspection',
     resultHeading: 'Result',
-    resultPlaceholder: 'Click an API method on the left to see its result and return value.',
+    resultPlaceholder: 'Click an API method to see its result and return value here.',
     // Screen-reader status after a call: "open(): done", "applyProfile(…): true".
     statusDone: 'done',
     statusShown: 'result shown under Result',

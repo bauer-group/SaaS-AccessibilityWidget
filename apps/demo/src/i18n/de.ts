@@ -157,7 +157,7 @@ export const de: Dict = {
 
   api: {
     heading: 'Runtime-API — live',
-    lead: 'Jede Methode und Eigenschaft von <code>window.AccessibilityWidget</code> mit einem Klick — nur <code>on()</code> behandelt die Seite <a href="/events.html">Events</a>. Das Ergebnis der letzten Aktion erscheint rechts.',
+    lead: 'Jede Methode und Eigenschaft von <code>window.AccessibilityWidget</code> mit einem Klick — nur <code>on()</code> behandelt die Seite <a href="/events.html">Events</a>. Die Rückgabe des letzten Aufrufs erscheint unter „Ergebnis“.',
     controlHeading: 'Kontrolle',
     lifecycleHeading: 'Lebenszyklus',
     lifecycleHint:
@@ -167,7 +167,7 @@ export const de: Dict = {
     posHeading: 'FAB-Position',
     inspectHeading: 'Inspektion',
     resultHeading: 'Ergebnis',
-    resultPlaceholder: 'Klicke links eine API-Methode, um Ergebnis & Rückgabewert zu sehen.',
+    resultPlaceholder: 'Klicke eine API-Methode, um hier Ergebnis & Rückgabewert zu sehen.',
     statusDone: 'erledigt',
     statusShown: 'angezeigt unter „Ergebnis“',
     statusFailed: 'fehlgeschlagen, siehe „Ergebnis“',
