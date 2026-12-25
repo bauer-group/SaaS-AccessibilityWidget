@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — a lazy-loading widget that complements, never replaces, the accessibility of your website.
-> Loader ~8 KB gzip · Core ~24 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No tracking, no cookies, no DOM/ARIA overrides of the host page.
+> Loader ~8.5 KB gzip · Core ~24 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No tracking, no cookies, no DOM/ARIA overrides of the host page.
 
 > **Important:** embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
 
@@ -303,7 +303,7 @@ document.addEventListener('accessibility-widget:open', () => {
 
 ## Architecture
 
-- `loader.ts` — IIFE, ~8 KB gzip, injects critical CSS, makes the widget's shadow root and renders the FAB in it, loads the core on click
+- `loader.ts` — IIFE, ~8.5 KB gzip, injects critical CSS, makes the widget's shadow root and renders the FAB in it, loads the core on click
 - `core.ts` — panel UI, features, TTS and the widget CSS (`styles/widget.css`, baked in at build time); loaded on demand only
 - `ui.ts` — the widget's shadow root on the core's side: the loader's, handed over when the core loads; the widget CSS adopted into it
 - `esm.ts` — `init()` for bundled apps (`/esm` export, `dist/esm.js`): merges the config and adds the loader tag ([usage](../../docs/usage.md#bundlers-init-from-esm))
@@ -339,7 +339,7 @@ Details: [LICENSING.md](../../LICENSING.md).
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für deine Besucher:innen** — ein Lazy-Loading-Widget, das die Barrierefreiheit deiner Website ergänzt, nicht ersetzt.
-> Loader ~8 KB gzip · Core ~24 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Loader ~8,5 KB gzip · Core ~24 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Tracking, kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > **Wichtig:** Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
 
@@ -629,7 +629,7 @@ document.addEventListener('accessibility-widget:open', () => {
 
 ### Architektur
 
-- `loader.ts` — IIFE, ~8 KB gzip, injiziert Critical-CSS, legt den Shadow Root des Widgets an und rendert den FAB darin, lädt Core bei Klick
+- `loader.ts` — IIFE, ~8,5 KB gzip, injiziert Critical-CSS, legt den Shadow Root des Widgets an und rendert den FAB darin, lädt Core bei Klick
 - `core.ts` — Panel-UI, Features, TTS und das Widget-CSS (`styles/widget.css`, beim Build eingebacken); erst on-demand geladen
 - `ui.ts` — der Shadow Root des Widgets auf Seiten des Cores: der des Loaders, beim Laden des Cores übergeben; das Widget-CSS darin übernommen
 - `esm.ts` — `init()` für gebündelte Apps (Export `/esm`, `dist/esm.js`): übernimmt die Config und fügt den Loader-Tag ein ([Einbindung](../../docs/usage.md#bundler-init-aus-esm))

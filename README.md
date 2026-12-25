@@ -3,7 +3,7 @@
 <a id="english"></a>
 
 > **Accessibility settings for your visitors** — they complement, never replace, the accessibility of your website.
-> Lazy-loading, CDN-ready, zero-tracking. Loader ~8 KB gzip, Core ~24 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
+> Lazy-loading, CDN-ready, zero-tracking. Loader ~8.5 KB gzip, Core ~24 KB gzip (German and English embedded, 37 more languages as packs loaded on demand). No cookies, no DOM/ARIA overrides of the host page.
 
 > [!IMPORTANT]
 > Embedding this widget does **not** make a website accessible or conformant with the BFSG, EN 301 549 or WCAG — that only comes from the site's own accessible code, content and testing.
@@ -44,7 +44,7 @@ What the widget leaves out on purpose, and why:
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Role**                 | User settings that complement the site's accessibility — no auto-fix                                                                                                                                                                                                                         |
 | **Own UI**               | Panel and FAB designed against WCAG 2.2 AA, in a shadow root: the page's CSS does not change them, theirs does not reach the page ([theming](./docs/theming.md#shadow-dom))                                                                                                                  |
-| **Bundle sizes**         | Loader ~8 KB · Core ~24 KB with the widget CSS (gzip), plus a ~1–2 KB pack for a language other than German and English                                                                                                                                                                      |
+| **Bundle sizes**         | Loader ~8.5 KB · Core ~24 KB with the widget CSS (gzip), plus a ~1–2 KB pack for a language other than German and English                                                                                                                                                                    |
 | **Locales**              | 39 — every official EU language plus 15 other languages with ≥ ~8 M speakers each; RTL support (ar, fa, ur, he). Most are translated without native-speaker review, including the ten EU languages added in 1.7 — corrections welcome ([CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md)) |
 | **Runtime dependencies** | 0                                                                                                                                                                                                                                                                                            |
 | **Tracking**             | none — no cookies, no requests beyond loading its own files ([privacy](./docs/privacy.md))                                                                                                                                                                                                   |
@@ -189,7 +189,7 @@ Details: [LICENSING.md](./LICENSING.md). Contributions require a signed [CLA](./
 ## 🇩🇪 Deutsch
 
 > **Barrierefreiheits-Einstellungen für Ihre Besucher:innen** — ergänzt die Barrierefreiheit Ihrer Website, ersetzt sie nicht.
-> Lazy-loading, CDN-ready, tracking-frei. Loader ~8 KB gzip, Core ~24 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
+> Lazy-loading, CDN-ready, tracking-frei. Loader ~8,5 KB gzip, Core ~24 KB gzip (Deutsch und Englisch eingebettet, 37 weitere Sprachen als nachgeladene Pakete). Kein Cookie, kein DOM-/ARIA-Override der Host-Seite.
 
 > [!IMPORTANT]
 > Die Einbindung dieses Widgets macht eine Website **weder** barrierefrei **noch** konform mit BFSG, EN 301 549 oder WCAG — das leisten nur barrierefreier Code, barrierefreie Inhalte und Prüfungen der Website selbst.
@@ -230,7 +230,7 @@ Was das Widget bewusst nicht tut, und warum:
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rolle**                | Nutzer-Einstellungen, die die Barrierefreiheit der Website ergänzen — kein Auto-Fix                                                                                                                                                                                                                            |
 | **Eigene UI**            | Panel und FAB nach WCAG 2.2 AA gestaltet, in einem Shadow Root: Das CSS der Seite verändert sie nicht, ihres erreicht die Seite nicht ([Theming](./docs/theming.md#shadow-dom-1))                                                                                                                              |
-| **Bundle-Größen**        | Loader ~8 KB · Core ~24 KB mit dem Widget-CSS (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                                                                                                                                                                                   |
+| **Bundle-Größen**        | Loader ~8,5 KB · Core ~24 KB mit dem Widget-CSS (gzip), dazu ein Paket von ~1–2 KB für eine Sprache außer Deutsch und Englisch                                                                                                                                                                                 |
 | **Locales**              | 39 — alle EU-Amtssprachen plus 15 weitere Sprachen mit je ≥ ~8 Mio. Sprechern; RTL-Support (ar, fa, ur, he). Die meisten sind ohne Muttersprachler-Review übersetzt, auch die zehn in 1.7 hinzugekommenen EU-Sprachen — Korrekturen willkommen ([CONTRIBUTIONS-WANTED.md](./CONTRIBUTIONS-WANTED.md#-deutsch)) |
 | **Runtime-Dependencies** | 0                                                                                                                                                                                                                                                                                                              |
 | **Tracking**             | keines — kein Cookie, keine Requests außer zum Laden der eigenen Dateien ([Datenschutz](./docs/privacy.md#-deutsch))                                                                                                                                                                                           |

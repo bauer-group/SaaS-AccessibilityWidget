@@ -17,7 +17,7 @@ export const de: Dict = {
       scanner: 'Scanner-Testziel — Accessibility Widget',
     },
     description:
-      'Barrierefreiheits-Einstellungen für deine Besucher:innen: ein lazy-loading Widget, das die Barrierefreiheit deiner Website ergänzt — nicht ersetzt. 39 Sprachen, ~8 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
+      'Barrierefreiheits-Einstellungen für deine Besucher:innen: ein lazy-loading Widget, das die Barrierefreiheit deiner Website ergänzt — nicht ersetzt. 39 Sprachen, ~8,5 KB Loader, kein Tracking, kein DOM/ARIA-Override der Host-Seite. Jetzt die Live-Demo ausprobieren.',
   },
 
   nav: {
@@ -36,7 +36,7 @@ export const de: Dict = {
     eyebrow: 'Barrierefreiheits-Einstellungen für deine Besucher:innen',
     title: 'Ergänzt die Barrierefreiheit deiner Website —',
     titleAccent: 'ersetzt sie nicht',
-    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~8 KB Loader, ~24 KB Core, <strong>39 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
+    lede: 'Ein lazy-loading Widget, mit dem Besucher:innen Kontrast, Schriftgröße, Abstände, Lesehilfen u. v. m. anpassen: ~8,5 KB Loader, ~24 KB Core, <strong>39 Sprachen</strong>, keine Cookies, kein Tracking, kein DOM/ARIA-Override deiner Seite. Konformität mit BFSG oder WCAG entsteht weiterhin durch deinen eigenen barrierefreien Code.',
     codeCaption: 'Einbinden mit einem Script-Tag:',
     copy: 'Kopieren',
     copied: 'Kopiert ✓',
@@ -48,7 +48,7 @@ export const de: Dict = {
   facts: {
     label: 'Kurzfakten',
     loaderT: 'Loader',
-    loaderV: '~8 KB',
+    loaderV: '~8,5 KB',
     loaderU: 'gzip',
     coreT: 'Core',
     coreV: '~24 KB',
@@ -81,7 +81,7 @@ export const de: Dict = {
       'Fünf Ein-Klick-Presets, jedes nach seiner Wirkung benannt, bündeln die passenden Features für echte Bedürfnisse.',
     lightT: 'Leichtgewichtig per Design',
     lightB:
-      'Ein ~8 KB Loader — kleiner als die meisten Analytics-Snippets. Der schwerere Core wird bei Bedarf nachgeladen und ist beim Build budget-gedeckelt.',
+      'Ein ~8,5 KB Loader — kleiner als die meisten Analytics-Snippets. Der schwerere Core wird bei Bedarf nachgeladen und ist beim Build budget-gedeckelt.',
     explore:
       'Entdecke das Widget: <a href="/configuration.html">Konfiguration</a> · <a href="/api.html">API</a> · <a href="/events.html">Events</a> · <a href="/playground.html">Playground</a>.',
   },
@@ -242,7 +242,7 @@ export const de: Dict = {
     q2: 'Verändert es mein HTML oder ARIA?',
     a2: 'Nein. Das Widget schreibt weder deinen DOM noch deine ARIA-Attribute um. Jede Präferenz wird über eine eigene, isolierte Ebene angewendet — Daten-Attribute am Wurzelelement und ein gekapseltes Stylesheet. Eine bereits barrierefreie Seite kann es so nicht beschädigen und assistive Technologien nicht stören.',
     q3: 'Wie groß ist es wirklich?',
-    a3: 'Der Loader ist ~8 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ~24 KB große Core wird bei Bedarf nachgeladen: wenn sich das Panel öffnet, wenn dein Skript über die API eine Einstellung ändert, und im Leerlauf des Browsers, wenn wiederkehrende Besucher:innen Einstellungen mit einem aktiven Feature gespeichert haben oder wenn Lesemaske, Leseführung oder pausierte Animationen aktiv sind (sie brauchen den Core). Für beide erzwingt der Build automatisch ein Größenbudget, sie können also nicht unbemerkt anwachsen.',
+    a3: 'Der Loader ist ~8,5 KB gzip — kleiner als die meisten Analytics-Snippets — und mehr wird beim ersten Laden nicht ausgeliefert. Der ~24 KB große Core wird bei Bedarf nachgeladen: wenn sich das Panel öffnet, wenn dein Skript über die API eine Einstellung ändert, und im Leerlauf des Browsers, wenn wiederkehrende Besucher:innen Einstellungen mit einem aktiven Feature gespeichert haben oder wenn Lesemaske, Leseführung oder pausierte Animationen aktiv sind (sie brauchen den Core). Für beide erzwingt der Build automatisch ein Größenbudget, sie können also nicht unbemerkt anwachsen.',
     q4: 'Gibt es Tracking oder Cookies?',
     a4: 'Kein Tracking, keine Analytics, keine Cookies, kein Fingerprinting — und das Widget selbst sendet nichts: Präferenzen liegen ausschließlich im localStorage auf dem Gerät der Besucher:innen. Eine Einschränkung: Bei Einbindung über das CDN lädt der Browser die Widget-Dateien von widgets.professional-hosting.com (ausgeliefert über Cloudflare); dabei wird — wie bei jedem Web-Request — die IP-Adresse übertragen. Self-Hosting der Dateien vermeidet das. Die Vorlesefunktion nutzt eine Stimme auf dem Gerät; nur wenn es für die Sprache der Seite keine hat, nutzt sie eine Netzwerk-Stimme, die den Text an den Browser- bzw. Betriebssystem-Anbieter übertragen kann.',
     q5: 'Ist es DSGVO-konform? Brauche ich ein Consent-Banner?',

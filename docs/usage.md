@@ -124,7 +124,7 @@ The optional prepaint script closes that gap. Loaded **synchronously in `<head>`
 | Embed                                             | The visitor's stored settings apply                            | Cost                                                                 |
 | ------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Loader with `defer` (default)                     | once the page is parsed; the page can paint without them first | nothing that blocks rendering                                        |
-| Prepaint script in `<head>` + loader with `defer` | before first paint                                             | one render-blocking script, prepaint ~2.4 KB gzip, for every visitor |
+| Prepaint script in `<head>` + loader with `defer` | before first paint                                             | one render-blocking script, prepaint ~2.7 KB gzip, for every visitor |
 
 **The trade-off:** a script without `defer` or `async` in `<head>` blocks rendering until it has loaded and run — for every visitor, also for those who never changed a setting. The prepaint script holds only what first paint needs (the host rules of the critical CSS and the checks of the stored state); it adds no element and loads nothing else. Its versioned URL is cached for a year (`max-age=31536000, immutable`), so repeat views take it from the browser cache. Add it when returning visitors with settings matter more to you than one blocking request; without it, nothing else changes.
 
@@ -171,7 +171,7 @@ Production — both tags pinned to one immutable version with SRI:
 - **Self-hosted:** copy `accessibility-widget-prepaint.min.js` (package export `@bauer-group/accessibility-widget/prepaint`) next to the loader and load it the same way.
 - **CSP:** the tag needs `script-src` like the loader — the CDN origin or `'self'`, or a nonce on the tag. It needs no `style-src` and no Trusted Types policy: its CSS is a constructed stylesheet, and it adds no element (see [csp.md](./csp.md)).
 - **Browsers without constructable stylesheets** (Safari before 16.4, Firefox before 101, Chromium before 99): the script does nothing, and the loader applies the settings as without it.
-- A loader tag **without** `defer` in `<head>` applies the settings before first paint as well, but then the whole loader (~8.4 KB gzip) blocks rendering; the prepaint script is the smaller blocking part.
+- A loader tag **without** `defer` in `<head>` applies the settings before first paint as well, but then the whole loader (~8.5 KB gzip) blocks rendering; the prepaint script is the smaller blocking part.
 
 ---
 

@@ -76,7 +76,7 @@ The root scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) run a
 
 The widget has **hard size budgets** (gzip, enforced by `scripts/measure-size.ts`). Current sizes:
 
-- Loader: ~8 KB gzip
+- Loader: ~8.5 KB gzip
 - Core: ~24 KB gzip (`de` and `en` and the widget CSS embedded — `accessibility-widget-core.min.js`)
 - Locale packs: ~1–2 KB gzip each, at most 2.5 KB (`i18n/<code>.json`, one per further locale)
 
@@ -213,7 +213,7 @@ Die Root-Scripts (`pnpm build`, `pnpm dev`, `pnpm test`, `pnpm typecheck`) laufe
 
 Das Widget hat **harte Größenbudgets** (gzip, erzwungen von `scripts/measure-size.ts`). Aktuelle Größen:
 
-- Loader: ~8 KB gzip
+- Loader: ~8,5 KB gzip
 - Core: ~24 KB gzip (`de`, `en` und das Widget-CSS eingebettet — `accessibility-widget-core.min.js`)
 - Sprachpakete: je ~1–2 KB gzip, höchstens 2,5 KB (`i18n/<code>.json`, eines je weiterer Locale)
 
