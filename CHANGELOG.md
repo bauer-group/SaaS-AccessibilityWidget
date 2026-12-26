@@ -4,6 +4,16 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [2.1.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.0.1...v2.1.0) (2026-12-26)
+
+### 🚀 Features
+
+* **config:** added links for feedback, easy read and sign language ([3f93d23](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/3f93d231e001ef4dba80814c47bd792653c5889a))
+
+### 🔧 Maintenance
+
+* **deps:** bump the npm-minor-and-patch group with 5 updates ([#35](https://github.com/bauer-group/SaaS-AccessibilityWidget/issues/35)) ([21f01c3](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/21f01c332594c8ae0abf6e15ac450b2b657477f0))
+
 ## [2.0.1](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.0.0...v2.0.1) (2026-12-24)
 
 ### 🚀 Features
