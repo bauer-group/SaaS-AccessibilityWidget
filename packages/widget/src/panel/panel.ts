@@ -106,14 +106,15 @@ const pageRtl = (): boolean => getComputedStyle(document.body).direction === 'rt
  * the start of the page's direction, from which a configured or chosen
  * panel language can differ (WCAG 2.4.6).
  */
-export function featureName(id: FeatureId, T: Translation): string {
+function featureName(id: FeatureId, T: Translation): string {
   return id === 'textAlign' && pageRtl() ? T.textAlignRight : T.features[id];
 }
 
 /**
- * Status line for a setting changed from outside the panel, e.g.
- * "Grayscale: On" or "Contrast: Dark". A script call moves no focus, so the
- * live region names the control together with the value its badge shows.
+ * Status line for a changed setting, e.g. "Grayscale: On" or "Contrast:
+ * Dark": the control together with the value its badge shows. A script call
+ * moves no focus, and VoiceOver often speaks this line in place of the
+ * control's own state.
  */
 export function settingStatus(
   id: FeatureId | 'oversized',
@@ -559,7 +560,8 @@ export function openPanel(ctx: PanelContext): PanelHandle {
       i18n(make('span'), (T) => T.back),
     ],
   });
-  const navList = make('ul', { class: 'aw-nav' });
+  // role: WebKit takes a list without bullets for no list.
+  const navList = make('ul', { class: 'aw-nav', attrs: { role: 'list' } });
   const navView = make('div', {
     attrs: { hidden: true, role: 'group', 'aria-labelledby': 'aw-nav-h' },
     children: [
@@ -833,7 +835,7 @@ export function openPanel(ctx: PanelContext): PanelHandle {
 
   function announce(text: Message | string): void {
     // Clear now, write on a later task: setting the same text twice in a row
-    // ("Grayscale", "Grayscale") is otherwise no change and stays silent. A
+    // ("Settings reset.") is otherwise no change and stays silent. A
     // message is put in words then, in the strings that show by that time,
     // so a pack arriving meanwhile gets its text in the panel's language.
     liveEl.textContent = '';

@@ -41,6 +41,8 @@ describe('structure navigation view (PLAT-10)', () => {
       'Footer',
     ]);
     expect(host.active()).toBe(panel.querySelector('.aw-nav button'));
+    // Without bullets, WebKit exposes a list only with its role spelled out.
+    expect(panel.querySelector('.aw-nav')!.getAttribute('role')).toBe('list');
   });
 
   it('walks the list with Tab and returns with Escape', async () => {
