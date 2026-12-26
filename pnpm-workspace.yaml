@@ -19,3 +19,8 @@ onlyBuiltDependencies:
 # 24 h (1440 min) ago. Dependabot's cooldown must stay at least as long,
 # see .github/dependabot.yml.
 minimumReleaseAge: 1440
+
+# Optional dependency of @guidepup/setup, needed only to record the screen:
+# skips a downloaded ffmpeg binary and about 40 packages.
+ignoredOptionalDependencies:
+  - '@guidepup/record'

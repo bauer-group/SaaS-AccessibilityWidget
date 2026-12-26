@@ -55,3 +55,6 @@ scanner-reports
 *.scan.html
 *.scan.pdf
 
+
+# Transcripts of scripts/e2e-screenreader.ts
+screenreader-results/

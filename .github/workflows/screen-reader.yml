@@ -1,0 +1,60 @@
+# =============================================================================
+# Screen reader check
+# =============================================================================
+# Walks through the button and the panel of the built widget with real screen
+# readers, keyboard only, and compares what they say with the focused control
+# (packages/widget/scripts/e2e-screenreader.ts). Each job uploads the
+# transcript and writes its result to the run's summary.
+#
+# Started by hand, before a release that changes the panel, and not a gate of
+# build-test.yml: speech comes late or overlaps now and then, so a red job
+# needs a look at its transcript first.
+#
+# No pnpm cache: `guidepup setup` changes the runner's settings and `guidepup
+# install` downloads NVDA; neither should share a cache with the release.
+# =============================================================================
+
+name: 🔊 Screen reader check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.reader }} + ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, reader: NVDA, browser: chrome }
+          - { os: windows-2025, reader: NVDA, browser: firefox }
+          - { os: macos-26, reader: VoiceOver, browser: safari }
+          - { os: macos-26, reader: VoiceOver, browser: webkit }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @bauer-group/accessibility-widget build
+      - if: matrix.browser == 'firefox' || matrix.browser == 'webkit'
+        run: pnpm --filter @bauer-group/accessibility-widget exec playwright install ${{ matrix.browser }}
+      - run: pnpm --filter @bauer-group/accessibility-widget exec guidepup setup --ci
+      - run: pnpm --filter @bauer-group/accessibility-widget exec guidepup install
+      # The mouse in the bottom right corner opens a Quick Note over the page.
+      - if: runner.os == 'macOS'
+        run: defaults write com.apple.dock wvous-br-corner -int 1 && killall Dock
+      - run: pnpm --filter @bauer-group/accessibility-widget exec tsx scripts/e2e-screenreader.ts ${{ matrix.browser }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: transcript-${{ matrix.reader }}-${{ matrix.browser }}
+          path: packages/widget/screenreader-results/

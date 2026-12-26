@@ -15,6 +15,7 @@
 | Real browser    | Vitest project `browser`, Playwright: Chromium/Firefox/WebKit | `test/browser/*.browser.test.ts` | `pnpm test:browser`  |
 | CDN end-to-end  | Playwright Chromium + two local HTTP servers                  | `scripts/e2e-cdn.ts`             | `pnpm e2e:cdn`       |
 | Demo pages axe  | Playwright Chromium + axe-core, built `apps/demo/dist`        | `apps/demo/scripts/e2e-a11y.ts`  | `pnpm e2e:demo`      |
+| Screen readers  | NVDA and VoiceOver on GitHub's runners, through Guidepup      | `scripts/e2e-screenreader.ts`    | workflow, by hand    |
 | Deploy scripts  | `node:test`                                                   | `scripts/**/*.test.mjs` (root)   | `pnpm test:scripts`  |
 
 All commands run from the repo root. Both Vitest projects live in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). The demo has one check of its own, `e2e:demo` (below); its scanner target `/test/scanner-target.html` deliberately contains WCAG violations for external scanners (see [apps/demo/README.md](apps/demo/README.md)). The framework and CMS integrations are tested in their [own repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations).
@@ -65,6 +66,19 @@ Failure screenshots land in `packages/widget/.vitest/` (git-ignored).
 
 [`apps/demo/scripts/e2e-a11y.ts`](apps/demo/scripts/e2e-a11y.ts) needs a built demo (`pnpm build`). It serves `apps/demo/dist` locally and runs axe (the same tags as the widget gate) on every page except `/test/`, in both page languages and both colour schemes, in headless Chromium. It fails on any violation, on two pages sharing a title (WCAG 2.4.2) and on a link to `/test/`. The scanner target itself must still be flagged by axe and keep its `noindex`. axe audits the widget's FAB in its open shadow root with the page; one run on the FAB alone proves that it reaches in.
 
+## Screen readers (`screen-reader.yml`)
+
+[`scripts/e2e-screenreader.ts`](packages/widget/scripts/e2e-screenreader.ts) walks through the FAB and the panel with a real screen reader, by keyboard, and compares what the reader says with the focused control: name, role and state of every stop, the dialog's name, the new value after a change by the visitor or by a script, headings, structure view, focus return and reset. [`screen-reader.yml`](.github/workflows/screen-reader.yml) runs it with NVDA in Chrome and Firefox and with VoiceOver in Safari and Playwright's WebKit, in about six minutes:
+
+```bash
+gh workflow run screen-reader.yml --ref main
+```
+
+- The summary of the run lists the failed checks; the transcript of each combination is an artifact of the run. Read it before you call a failure a defect: speech comes late or overlaps now and then, and a second run settles it.
+- It is started by hand and does not gate releases. Run it before a release that changes the panel, and update the reader and browser versions in [docs/acr.md](docs/acr.md).
+- The script takes over keyboard and focus, so do not run it with a reader on a machine you work on. `DRY=1` runs the same walk headless without a reader and without checks: `DRY=1 pnpm --filter @bauer-group/accessibility-widget exec tsx scripts/e2e-screenreader.ts chrome` (after `pnpm build`).
+- It shows what is announced, not whether the panel is pleasant to use with a screen reader. JAWS, Narrator and screen readers on phones are not covered.
+
 ## Running locally
 
 ```bash
@@ -97,7 +111,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 Automation covers opening the panel, Escape with focus return, the focus order of the non-modal panel and use of the page while it is open, its anchoring to the FAB, the live region, the reading aids, the viewport matrix and axe on the widget UI. Still manual:
 
-- [ ] Walk through the panel with NVDA and VoiceOver — are all controls and status messages announced?
+- [ ] Panel changed? Run the screen reader check ([above](#screen-readers-screen-readeryml)) and read its transcripts.
 - [ ] Is `prefers-reduced-motion` respected?
 - [ ] Does the RTL layout (`ar`, `he`) work?
 - [ ] Does persistence survive a reload? (That `reset()` and the panel's reset button restore a fresh page is checked by `reset.browser.test.ts`.)
@@ -122,6 +136,7 @@ Automation covers opening the panel, Escape with focus return, the focus order o
 | Echter Browser  | Vitest-Projekt `browser`, Playwright: Chromium/Firefox/WebKit | `test/browser/*.browser.test.ts` | `pnpm test:browser`  |
 | CDN-End-to-End  | Playwright Chromium + zwei lokale HTTP-Server                 | `scripts/e2e-cdn.ts`             | `pnpm e2e:cdn`       |
 | Demo-Seiten-axe | Playwright Chromium + axe-core, gebautes `apps/demo/dist`     | `apps/demo/scripts/e2e-a11y.ts`  | `pnpm e2e:demo`      |
+| Screenreader    | NVDA und VoiceOver auf den Runnern von GitHub, über Guidepup  | `scripts/e2e-screenreader.ts`    | Workflow, von Hand   |
 | Deploy-Skripte  | `node:test`                                                   | `scripts/**/*.test.mjs` (Root)   | `pnpm test:scripts`  |
 
 Alle Befehle laufen im Repo-Root. Beide Vitest-Projekte stehen in [`packages/widget/vitest.config.ts`](packages/widget/vitest.config.ts). Die Demo hat eine eigene Prüfung, `e2e:demo` (unten); ihr Scanner-Testziel `/test/scanner-target.html` enthält bewusst WCAG-Verstöße für externe Scanner (siehe [apps/demo/README.md](apps/demo/README.md)). Die Framework- und CMS-Integrationen werden in ihrem [eigenen Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) getestet.
@@ -172,6 +187,19 @@ Fehler-Screenshots landen in `packages/widget/.vitest/` (git-ignoriert).
 
 [`apps/demo/scripts/e2e-a11y.ts`](apps/demo/scripts/e2e-a11y.ts) braucht eine gebaute Demo (`pnpm build`). Es liefert `apps/demo/dist` lokal aus und prüft jede Seite außer `/test/` mit axe (dieselben Tags wie das Widget-Gate), in beiden Seitensprachen und beiden Farbschemata, in Headless-Chromium. Es schlägt fehl bei jedem Verstoß, bei zwei Seiten mit demselben Titel (WCAG 2.4.2) und bei einem Link auf `/test/`. Das Scanner-Testziel selbst muss weiterhin von axe beanstandet werden und sein `noindex` behalten. axe prüft den FAB des Widgets in seinem offenen Shadow Root mit der Seite; ein Lauf nur auf dem FAB weist nach, dass es hineinreicht.
 
+### Screenreader (`screen-reader.yml`)
+
+[`scripts/e2e-screenreader.ts`](packages/widget/scripts/e2e-screenreader.ts) geht mit einem echten Screenreader und der Tastatur durch FAB und Panel und vergleicht die Ansage mit dem fokussierten Element: Name, Rolle und Zustand an jeder Station, der Name des Dialogs, der neue Wert nach einer Änderung durch Besuchende oder ein Skript, Überschriften, Strukturansicht, Fokus-Rückgabe und Zurücksetzen. [`screen-reader.yml`](.github/workflows/screen-reader.yml) startet es mit NVDA in Chrome und Firefox und mit VoiceOver in Safari und Playwrights WebKit, in etwa sechs Minuten:
+
+```bash
+gh workflow run screen-reader.yml --ref main
+```
+
+- Die Zusammenfassung des Laufs nennt die fehlgeschlagenen Prüfungen; das Protokoll jeder Kombination hängt als Artefakt am Lauf. Erst das Protokoll lesen, dann von einem Fehler sprechen: Ansagen kommen gelegentlich zu spät oder überlagern sich, ein zweiter Lauf klärt das.
+- Der Workflow wird von Hand gestartet und blockiert kein Release. Vor einem Release starten, das das Panel ändert, und danach die Versionen von Screenreader und Browser in [docs/acr.md](docs/acr.md) aktualisieren.
+- Das Skript übernimmt Tastatur und Fokus, also nicht mit Screenreader auf einem Rechner starten, an dem gerade jemand arbeitet. `DRY=1` führt denselben Ablauf headless ohne Screenreader und ohne Prüfungen aus: `DRY=1 pnpm --filter @bauer-group/accessibility-widget exec tsx scripts/e2e-screenreader.ts chrome` (nach `pnpm build`).
+- Es zeigt, was angesagt wird, nicht ob sich das Panel mit einem Screenreader angenehm bedienen lässt. JAWS, Narrator und Screenreader auf Smartphones sind nicht abgedeckt.
+
 ### Lokal ausführen
 
 ```bash
@@ -204,7 +232,7 @@ pnpm --filter @bauer-group/accessibility-widget test:watch
 
 Automatisiert sind das Öffnen des Panels, Escape mit Fokus-Rückgabe, die Fokusreihenfolge des nicht-modalen Panels und die Bedienung der Seite, während es offen ist, seine Verankerung am FAB, die Live-Region, die Lesehilfen, die Viewport-Matrix und axe auf der Widget-UI. Weiterhin manuell:
 
-- [ ] Panel mit NVDA und VoiceOver durchgehen — werden alle Bedienelemente und Statusmeldungen angesagt?
+- [ ] Panel geändert? Die Screenreader-Prüfung ([oben](#screenreader-screen-readeryml)) starten und ihre Protokolle lesen.
 - [ ] Wird `prefers-reduced-motion` respektiert?
 - [ ] Funktioniert das RTL-Layout (`ar`, `he`)?
 - [ ] Übersteht die Persistenz einen Reload? (Dass `reset()` und der Reset-Button im Panel eine frische Seite herstellen, prüft `reset.browser.test.ts`.)
