@@ -16,10 +16,9 @@
 # the release tag and Dependabot opens a PR for every new release. Not @main:
 # the action runs with write access under pull_request_target.
 #
-# CLA link: points to CLA.md at a fixed commit, so it stays provable which text
-# a contributor accepted. When the agreement text changes, update both links
-# below. Contributors see the one in custom-notsigned-prcomment;
-# path-to-document is only used by the action's default comment.
+# CLA link: points to CLA.md on main, so contributors always see the current
+# text. Which text someone accepted follows from created_at in cla.json and the
+# git history of CLA.md.
 #
 # Allowlist: BAUER GROUP's own accounts are the licensor and never have to
 # sign. The action matches the commit author's GitHub login (or the git author
@@ -65,8 +64,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           path-to-signatures: 'signatures/version1/cla.json'
-          path-to-document: 'https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/27ccedebf623eca653ee552af7bc36183b1e79e6/CLA.md'
+          path-to-document: 'https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/CLA.md'
           branch: 'main'
           allowlist: 'karlspace,dependabot[bot],github-actions[bot],semantic-release-bot,renovate[bot]'
-          custom-notsigned-prcomment: 'Thank you for your contribution! Because this project is **dual-licensed** (GNU AGPL-3.0 OR commercial), we first need your agreement to our [Contributor License Agreement](https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/27ccedebf623eca653ee552af7bc36183b1e79e6/CLA.md) before we can merge. Please read it, then post exactly the following comment on this pull request:'
+          custom-notsigned-prcomment: 'Thank you for your contribution! Because this project is **dual-licensed** (GNU AGPL-3.0 OR commercial), we first need your agreement to our [Contributor License Agreement](https://github.com/bauer-group/SaaS-AccessibilityWidget/blob/main/CLA.md) before we can merge. Please read it, then post exactly the following comment on this pull request:'
           custom-allsigned-prcomment: '✅ All contributors have signed the CLA — thank you!'
