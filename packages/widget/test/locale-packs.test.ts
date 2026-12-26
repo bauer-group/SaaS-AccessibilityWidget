@@ -398,7 +398,7 @@ describe('the panel while a pack loads', () => {
       'true',
     );
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+    expect(live()).toBe('Graustufen: An');
 
     net.respond(pack('fr'));
     await settle();
@@ -445,7 +445,9 @@ describe('the panel while a pack loads', () => {
     await settle();
     expect(handle.root.lang).toBe('fr');
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.fr.features.grayscale);
+    expect(live()).toBe(
+      `${ALL_TRANSLATIONS.fr.features.grayscale}: ${ALL_TRANSLATIONS.fr.values.on}`,
+    );
   });
 
   it('confirms a reset that follows a status within the delay, not the status', async () => {
@@ -505,7 +507,7 @@ describe('the panel while a pack loads', () => {
     handle.setLocale('fr');
     handle.root.querySelector<HTMLElement>('[data-feature="grayscale"]')!.click();
     await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(live()).toBe(ALL_TRANSLATIONS.de.features.grayscale);
+    expect(live()).toBe('Graustufen: An');
     net.fail();
     await settle();
     expect(handle.root.lang).toBe('en');

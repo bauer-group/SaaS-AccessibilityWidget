@@ -29,13 +29,7 @@ import {
   STEPS,
   TTS_RATES,
 } from './shared/state.js';
-import {
-  featureName,
-  openPanel,
-  settingStatus,
-  type Message,
-  type PanelHandle,
-} from './panel/panel.js';
+import { openPanel, settingStatus, type Message, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent, type WidgetEventSource } from './util/events.js';
 import { safeUrl } from './util/url.js';
 import { readableText, ttsActive, ttsRate, ttsStart, ttsStop } from './features/tts.js';
@@ -193,17 +187,14 @@ function setting(
   cfg: ResolvedConfig,
   source: WidgetEventSource,
 ): Message | null {
-  // The panel control the setting belongs to, for the status line.
+  // The panel control the setting belongs to, for the status line. The line
+  // names the value even when the pressed switch says it too: VoiceOver
+  // drops the switch's own "on" for a status that follows it.
   let control: FeatureId | 'oversized';
   if (hasOwn(next.features, id)) {
     const feature = (control = id as FeatureId);
     if (feature === 'tts') read(Boolean(value), next, cfg, source);
-    else {
-      next.features[feature] = Boolean(value);
-      // A switch pressed in the panel says on or off itself: the status
-      // names it. A script call moves no focus, so it gets the value too.
-      if (source === 'panel') return (T) => featureName(feature, T);
-    }
+    else next.features[feature] = Boolean(value);
   } else if (id === 'contrastMode') {
     // A mode, like a level, applies only while its feature is on, so the
     // mode and level setters switch the feature like the panel does: on
@@ -220,7 +211,6 @@ function setting(
   } else if (id === 'oversized') {
     control = 'oversized';
     next.oversized = Boolean(value);
-    if (source === 'panel') return (T) => T.aria.oversized;
   } else if (id === 'ttsRate') {
     // The read-aloud speed: stored, and in force at once for the text being read.
     const rate = (next.ttsRate = coerceStep(value, TTS_RATES, next.ttsRate ?? 1));
@@ -325,7 +315,7 @@ function dispatch(action: Action, source: WidgetEventSource): boolean {
         break;
       }
       next = applyProfile(state, profile, cfg.disabledFeatures);
-      message = (T) => T.profiles[profile];
+      message = (T) => `${T.profiles[profile]}: ${T.values.on}`;
       event = () => dispatchWidgetEvent('profileApplied', { profile, state: next, source });
       break;
     }

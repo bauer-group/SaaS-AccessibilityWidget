@@ -18,6 +18,7 @@ describe('profile toggles in a real browser', () => {
     await expect.poll(() => see.getAttribute('aria-pressed')).toBe('true');
     expect(html.getAttribute('data-aw-contrast')).toBe('high');
     expect(html.getAttribute('data-aw-font-scale')).toBe('1.4');
+    await expect.poll(() => host.liveText()).toBe('Easier to see: On');
 
     // Keyboard, like most profile users: Space on the focused button.
     see.focus();

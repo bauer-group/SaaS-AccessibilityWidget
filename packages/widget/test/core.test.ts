@@ -655,7 +655,7 @@ describe('API changes while the panel is open', () => {
     api().set('oversized', false);
     expectStatus(`${en.aria.oversized}: ${en.values.off}`);
     api().applyProfile('easierToOperate');
-    expectStatus(en.profiles.easierToOperate);
+    expectStatus(`${en.profiles.easierToOperate}: ${en.values.on}`);
     api().reset();
     expectStatus(en.resetDone);
   });

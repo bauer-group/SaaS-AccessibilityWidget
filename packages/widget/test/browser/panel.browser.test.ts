@@ -11,7 +11,8 @@ describe('panel render model in a real browser', () => {
     const tile = panel.querySelector<HTMLButtonElement>('[data-feature="grayscale"]')!;
     tile.focus();
     await userEvent.keyboard(' ');
-    await expect.poll(() => host.liveText()).toBe('Grayscale');
+    // With its value: VoiceOver drops the switch's own "on" for the status.
+    await expect.poll(() => host.liveText()).toBe('Grayscale: On');
     expect(tile.getAttribute('aria-checked')).toBe('true');
     expect(panel.querySelector('[data-feature="grayscale"]')).toBe(tile);
     expect(host.active()).toBe(tile);

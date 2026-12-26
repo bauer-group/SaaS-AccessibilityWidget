@@ -556,23 +556,23 @@ describe('status live region (WCAG 4.1.3)', () => {
     const after = liveRegions(handle.root);
     expect(after.length).toBe(1);
     expect(after[0]).toBe(region);
-    expect(after[0]?.textContent).toBe(T.features.grayscale);
+    expect(after[0]?.textContent).toBe(`${T.features.grayscale}: ${T.values.on}`);
   });
 
-  it('re-announces an identical message on a repeated toggle (clear, then set)', () => {
+  it('clears the region before each message, so a repeated one is announced again', () => {
     const { handle } = mount();
     mounted = handle;
     clickFeature('grayscale');
     vi.advanceTimersByTime(150);
     const region = liveRegions(handle.root)[0];
-    expect(region?.textContent).toBe(T.features.grayscale);
+    expect(region?.textContent).toBe(`${T.features.grayscale}: ${T.values.on}`);
 
     clickFeature('grayscale');
     // Cleared synchronously so the identical follow-up text registers as a change.
     expect(region?.textContent).toBe('');
     vi.advanceTimersByTime(150);
     expect(liveRegions(handle.root).length).toBe(1);
-    expect(region?.textContent).toBe(T.features.grayscale);
+    expect(region?.textContent).toBe(`${T.features.grayscale}: ${T.values.off}`);
   });
 
   it('announces the language name after a locale switch', () => {
@@ -1748,7 +1748,7 @@ describe('align text label (FEAT-14)', () => {
       mounted = mount().handle;
       ui().querySelector<HTMLElement>('[data-feature="textAlign"]')!.click();
       vi.advanceTimersByTime(150);
-      expect(ui().querySelector('.aw-live')?.textContent).toBe('Align text right');
+      expect(ui().querySelector('.aw-live')?.textContent).toBe('Align text right: On');
     } finally {
       vi.useRealTimers();
       document.body.style.removeProperty('direction');
