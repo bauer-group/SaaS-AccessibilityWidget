@@ -158,9 +158,6 @@ export const en = {
     integrationsBody:
       'React · Vue · Angular · Svelte · Next.js · Nuxt · Astro · WordPress · TYPO3 · Drupal · Shopify · Shopware · Magento — maintained in their own repo.',
     integrationsLink: 'Open the integrations repo →',
-    // Remove once the integrations load the 2.x line.
-    integrationsNote:
-      'Note: the integrations still load the 1.x line (<code>v1</code>); their move to 2.x is under way.',
   },
 
   api: {

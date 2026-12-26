@@ -155,8 +155,6 @@ export const de: Dict = {
     integrationsBody:
       'React · Vue · Angular · Svelte · Next.js · Nuxt · Astro · WordPress · TYPO3 · Drupal · Shopify · Shopware · Magento — gepflegt im eigenen Repo.',
     integrationsLink: 'Integrations-Repo öffnen →',
-    integrationsNote:
-      'Hinweis: Die Integrationen laden derzeit noch die 1.x-Linie (<code>v1</code>); ihr Umstieg auf 2.x läuft.',
   },
 
   api: {
