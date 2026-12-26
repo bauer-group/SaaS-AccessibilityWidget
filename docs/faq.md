@@ -36,7 +36,7 @@ Ja. Installiere `@bauer-group/accessibility-widget` und kopiere das ganze `dist/
 
 ## Ist das Widget selbst barrierefrei?
 
-Für seine eigene Oberfläche, den Button und das Panel, gibt es einen Konformitätsbericht nach VPAT 2.5 EU, geprüft gegen EN 301 549 V4.1.1: [acr.md](./acr.md#-deutsch-zusammenfassung). Er nennt für jedes Kriterium das Ergebnis und die Begründung, auch was noch aussteht (Tests mit Screenreadern). Er gilt nur für das Widget, nicht für deine Website.
+Für seine eigene Oberfläche, den Button und das Panel, gibt es einen Konformitätsbericht nach VPAT 2.5 EU, geprüft gegen EN 301 549 V4.1.1: [acr.md](./acr.md#-deutsch-zusammenfassung). Er nennt für jedes Kriterium das Ergebnis und die Begründung, und er sagt, womit geprüft wurde (auch mit den Screenreadern NVDA und VoiceOver) und womit nicht. Er gilt nur für das Widget, nicht für deine Website.
 
 ## Wie gut sind die Übersetzungen?
 
@@ -86,7 +86,7 @@ Yes. Install `@bauer-group/accessibility-widget` and copy the whole `dist/` dire
 
 ### Is the widget itself accessible?
 
-Its own user interface, the button and the panel, has a conformance report in the VPAT 2.5 EU format, evaluated against EN 301 549 V4.1.1: [acr.md](./acr.md). It gives the result and the reasoning for every criterion, including what is still pending (screen-reader tests). It covers the widget only, not your website.
+Its own user interface, the button and the panel, has a conformance report in the VPAT 2.5 EU format, evaluated against EN 301 549 V4.1.1: [acr.md](./acr.md). It gives the result and the reasoning for every criterion, and says what it was checked with (also the screen readers NVDA and VoiceOver) and what it was not. It covers the widget only, not your website.
 
 ### How good are the translations?
 
