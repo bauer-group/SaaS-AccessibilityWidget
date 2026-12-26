@@ -4,6 +4,14 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [2.1.1](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.1.0...v2.1.1) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **demo:** removed the note about integrations on widget 1.x ([b1b9faf](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/b1b9fafe617b9ba872817bcd41e8f958b593f680))
+* **panel:** announced the value with every status ([3b47b61](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/3b47b616029af7848c305b0ca6005caabe350580))
+* **panel:** exposed the structure view as a list in Safari ([a730ff9](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/a730ff980cafc4f25e6ab8b580dc4f921ed0c3a8))
+
 ## [2.1.0](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.0.1...v2.1.0) (2026-12-26)
 
 ### 🚀 Features
