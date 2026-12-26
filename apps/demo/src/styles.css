@@ -1549,6 +1549,23 @@ html.i18n-cloak body {
   color: var(--ink-muted);
 }
 
+/* Easy read: 14 pt and full contrast, as its rules ask for. */
+.easy-read p,
+.easy-read ul {
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.easy-read-note {
+  margin-bottom: 48px;
+}
+
+.easy-read-note p {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
 .legal-doc address {
   font-style: normal;
   line-height: 1.7;
