@@ -48,7 +48,7 @@ The seven JS wrappers in the integrations repo are the canonical pattern — Rea
 - [ ] SSR guards (`typeof window`).
 - [ ] A smoke test (inject idempotency, config merge, SRI propagation) — see `packages/js/react/test/`.
 - [ ] Its own README with a usage example.
-- [ ] CLA signed (dual license).
+- [ ] Commits signed off (`git commit -s`). No CLA needed: integrations are MIT-licensed (the Drupal module GPL-2.0-or-later), see the [contribution terms](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/CLA.md).
 
 ---
 
@@ -102,4 +102,4 @@ Die sieben JS-Wrapper im Integrations-Repo sind das kanonische Muster — React 
 - [ ] SSR-Guards (`typeof window`).
 - [ ] Ein Smoke-Test (Inject-Idempotenz, Config-Merge, SRI-Propagierung) — siehe `packages/js/react/test/`.
 - [ ] Ein eigenes README mit Verwendungsbeispiel.
-- [ ] CLA unterzeichnet (Dual-Lizenz).
+- [ ] Commits mit Sign-off (`git commit -s`). Keine CLA nötig: Integrationen stehen unter MIT (das Drupal-Modul unter GPL-2.0-or-later), siehe die [Beitragsbedingungen](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/CLA.md#-deutsch).

@@ -120,7 +120,7 @@ Plus extend PROFILE_IDS in `widget.ts` and the translations in `i18n/*.ts`.
 2. Add code, write tests/snapshot
 3. Check the bundle-size budget (`pnpm --filter @bauer-group/accessibility-widget size`)
 4. PR with brief context: **why** this locale/integration/profile?
-5. On your first PR, sign the **[CLA](./CLA.md)** (the bot prompts automatically) — required because of the dual licensing (AGPL-3.0 / commercial).
+5. On your first PR, sign the **[CLA](./CLA.md)** (the bot prompts automatically) — required because of the dual licensing (AGPL-3.0 / commercial). This does not apply to integrations: they are MIT-licensed (the Drupal module GPL-2.0-or-later) and only need [signed-off commits](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/CLA.md).
 
 Each of these contributions makes the widget better for real users — and that is exactly the difference between a "1-click compliance overlay" and a **real** accessibility tool.
 
@@ -248,6 +248,6 @@ Plus PROFILE_IDS in `widget.ts` erweitern und Übersetzungen in `i18n/*.ts`.
 2. Code ergänzen, Tests/Snapshot schreiben
 3. Bundle-Size-Budget prüfen (`pnpm --filter @bauer-group/accessibility-widget size`)
 4. PR mit kurzem Kontext: **Warum** diese Locale/Integration/dieses Profil?
-5. Beim ersten PR das **[CLA](./CLA.md)** signieren (der Bot fordert automatisch auf) — nötig wegen der Dual-Lizenzierung (AGPL-3.0 / kommerziell).
+5. Beim ersten PR das **[CLA](./CLA.md)** signieren (der Bot fordert automatisch auf) — nötig wegen der Dual-Lizenzierung (AGPL-3.0 / kommerziell). Für Integrationen gilt das nicht: Sie stehen unter MIT (das Drupal-Modul unter GPL-2.0-or-later) und brauchen nur [Commits mit Sign-off](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations/blob/main/CLA.md#-deutsch).
 
 Jeder dieser Beiträge macht das Widget für reale Nutzer:innen besser — und genau das ist der Unterschied zwischen "1-Klick-Compliance-Overlay" und **echtem** Accessibility-Tool.
