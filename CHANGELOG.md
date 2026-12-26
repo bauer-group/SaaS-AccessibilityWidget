@@ -4,6 +4,13 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [2.1.2](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.1.1...v2.1.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **demo:** reworked the easy read page ([d07c8e4](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/d07c8e48c88fd3f8dc28a1881b6eb99f4332b896))
+* **i18n:** corrected wording in 34 languages ([7e8f9c6](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/7e8f9c6f07c6f320c6f9bec297ea0b13996458a0))
+
 ## [2.1.1](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.1.0...v2.1.1) (2026-12-26)
 
 ### 🐛 Bug Fixes
