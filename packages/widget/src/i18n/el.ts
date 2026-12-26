@@ -77,6 +77,9 @@ export const el: Translation = {
   },
   poweredBy: 'Υποστηρίζεται από',
   statementLink: 'Δήλωση προσβασιμότητας',
+  feedbackLink: 'Αναφορά εμποδίου',
+  easyLanguageLink: 'Κείμενο για όλους',
+  signLanguageLink: 'Νοηματική γλώσσα',
   speech: { pause: 'Παύση', speed: 'Ταχύτητα' },
   back: 'Πίσω',
   landmarks: {

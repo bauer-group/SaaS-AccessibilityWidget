@@ -50,6 +50,15 @@ export interface Translation {
    */
   poweredBy: string;
   statementLink: string;
+  /** Link to report a barrier (FEAT-12), shown with `config.feedbackUrl`. */
+  feedbackLink: string;
+  /**
+   * Link to the site's easy-to-read information (FEAT-12), by the name the
+   * format has in the language, e.g. "Leichte Sprache", "Facile à lire".
+   */
+  easyLanguageLink: string;
+  /** Link to the site's sign language information (FEAT-12). */
+  signLanguageLink: string;
   /**
    * Read-aloud controls, shown while reading (PLAT-09): the pause toggle
    * and the name of the speed radiogroup (0.75× … 1.5×).

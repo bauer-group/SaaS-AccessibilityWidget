@@ -77,6 +77,9 @@ export const hu: Translation = {
   },
   poweredBy: 'Működteti',
   statementLink: 'Akadálymentességi nyilatkozat',
+  feedbackLink: 'Akadály bejelentése',
+  easyLanguageLink: 'Könnyen érthető nyelv',
+  signLanguageLink: 'Jelnyelv',
   speech: { pause: 'Szünet', speed: 'Sebesség' },
   back: 'Vissza',
   landmarks: {

@@ -128,22 +128,66 @@ describe('non-modal panel (PLAT-06)', () => {
     expect(host.active()).toBe(host.fab);
   });
 
-  it('keeps Tab inside the sheet through the statement link, without the Powered by line', async () => {
+  it('keeps Tab inside the sheet through the host links, without the Powered by line', async () => {
     const host = await mountWidget({
       body: PAGE,
-      config: { statementUrl: '/statement', hidePoweredBy: true },
+      config: { statementUrl: '/statement', signLanguageUrl: '/sign', hidePoweredBy: true },
       viewport: { width: 375, height: 667 },
     });
     const panel = await host.openPanel();
     const close = panel.querySelector('[data-aw-action="close"]');
-    const link = panel.querySelector('.aw-statement-link');
+    const [link, last] = panel.querySelectorAll('.aw-footer-link');
     panel.querySelector<HTMLElement>('[data-aw-action="reset"]')!.focus();
     await userEvent.keyboard('{Tab}');
     expect(host.active()).toBe(link);
     await userEvent.keyboard('{Tab}');
+    expect(host.active()).toBe(last);
+    await userEvent.keyboard('{Tab}');
     expect(host.active()).toBe(close);
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(host.active()).toBe(link);
+    expect(host.active()).toBe(last);
+  });
+
+  // Without it, "#id" resolves to the test page's URL, not the frame's.
+  const SRCDOC_BASE = '<base href="about:srcdoc">';
+
+  it('closes the sheet when a host link leads into the page it covers', async () => {
+    const host = await mountWidget({
+      head: SRCDOC_BASE,
+      body: `${PAGE}<h2 id="contact" style="margin-top: 200vh">Contact</h2>`,
+      config: { feedbackUrl: '#contact' },
+      viewport: { width: 375, height: 667 },
+    });
+    const panel = await host.openPanel();
+    panel.querySelector<HTMLElement>('.aw-footer-link')!.click();
+    expect(host.ui.querySelector('[data-aw-panel]')).toBeNull();
+    const target = host.win.document.getElementById('contact')!;
+    await expect.poll(() => Math.round(target.getBoundingClientRect().top)).toBeLessThan(667);
+  });
+
+  it('keeps the non-modal panel open when a host link leads into the page', async () => {
+    const host = await mountWidget({
+      head: SRCDOC_BASE,
+      body: PAGE,
+      config: { feedbackUrl: '#text' },
+    });
+    const panel = await host.openPanel();
+    panel.querySelector<HTMLElement>('.aw-footer-link')!.click();
+    expect(host.ui.querySelector('[data-aw-panel]')).toBe(panel);
+  });
+
+  it('gives the host links a target height of 24 px, and larger text in XL mode', async () => {
+    const host = await mountWidget({
+      body: PAGE,
+      config: { statementUrl: '/statement', feedbackUrl: '/feedback' },
+    });
+    const panel = await host.openPanel();
+    const link = panel.querySelector<HTMLElement>('.aw-footer-link')!;
+    const size = () => parseFloat(host.win.getComputedStyle(link).fontSize);
+    expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+    const before = size();
+    panel.querySelector<HTMLElement>('[data-aw-action="oversized"]')!.click();
+    expect(size()).toBeGreaterThan(before);
   });
 
   // The sheet's own Tab took only buttons, links and selects: it skipped

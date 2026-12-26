@@ -77,6 +77,9 @@ export const lt: Translation = {
   },
   poweredBy: 'Teikia',
   statementLink: 'Pareiškimas dėl prieinamumo',
+  feedbackLink: 'Pranešti apie kliūtį',
+  easyLanguageLink: 'Lengvai suprantama kalba',
+  signLanguageLink: 'Gestų kalba',
   speech: { pause: 'Pauzė', speed: 'Greitis' },
   back: 'Atgal',
   landmarks: {

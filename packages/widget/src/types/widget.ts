@@ -264,6 +264,34 @@ export interface WidgetConfig {
   statementUrl?: string;
 
   /**
+   * URL where visitors report a barrier: a form or a `mailto:` address.
+   * Rendered as a link in the panel footer (label: `Translation.feedbackLink`)
+   * and checked like `statementUrl`. Not set: no link.
+   *
+   * @example
+   * ```ts
+   * { feedbackUrl: 'mailto:barrierefreiheit@example.com' }
+   * ```
+   */
+  feedbackUrl?: string;
+
+  /**
+   * URL of the site's information in easy-to-read language (German:
+   * "Leichte Sprache"). Rendered as a link in the panel footer (label:
+   * `Translation.easyLanguageLink`) and checked like `statementUrl`. The
+   * widget does not simplify any text itself. Not set: no link.
+   */
+  easyLanguageUrl?: string;
+
+  /**
+   * URL of the site's information in sign language, e.g. a page with videos.
+   * Rendered as a link in the panel footer (label:
+   * `Translation.signLanguageLink`) and checked like `statementUrl`. The
+   * widget does not translate anything itself. Not set: no link.
+   */
+  signLanguageUrl?: string;
+
+  /**
    * Optional free-form disclaimer text rendered in the panel footer above
    * the "Powered by" line. No default — if you want the footer to carry
    * guidance ("Feedback zur Barrierefreiheit bitte an die Hotline …"), set

@@ -77,6 +77,9 @@ export const et: Translation = {
   },
   poweredBy: 'Teenust pakub',
   statementLink: 'Juurdepääsetavuse avaldus',
+  feedbackLink: 'Teata juurdepääsetavuse probleemist',
+  easyLanguageLink: 'Lihtne keel',
+  signLanguageLink: 'Viipekeel',
   speech: { pause: 'Paus', speed: 'Kiirus' },
   back: 'Tagasi',
   landmarks: {

@@ -236,10 +236,16 @@ describe('axe-core on the widget UI (FEAT-11)', () => {
   });
 
   for (const colorScheme of ['light', 'dark'] as const) {
-    it(`a host statement link and disclaimer in the footer, ${colorScheme} mode`, async () => {
+    it(`the host links and disclaimer in the footer, ${colorScheme} mode`, async () => {
       await emulateMedia({ colorScheme });
       const host = await mountWidget({
-        config: { statementUrl: '/accessibility', disclaimer: 'Feedback: a11y@example.com' },
+        config: {
+          statementUrl: '/accessibility',
+          feedbackUrl: 'mailto:a11y@example.com',
+          easyLanguageUrl: '/easy',
+          signLanguageUrl: '/sign',
+          disclaimer: 'Feedback: a11y@example.com',
+        },
       });
       await expectClean(host, await host.openPanel());
     });

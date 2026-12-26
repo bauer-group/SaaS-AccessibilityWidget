@@ -77,6 +77,9 @@ export const cs: Translation = {
   },
   poweredBy: 'Poháněno',
   statementLink: 'Prohlášení o přístupnosti',
+  feedbackLink: 'Nahlásit bariéru',
+  easyLanguageLink: 'Snadné čtení',
+  signLanguageLink: 'Znakový jazyk',
   speech: { pause: 'Pozastavit', speed: 'Rychlost' },
   back: 'Zpět',
   landmarks: {

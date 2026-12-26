@@ -29,6 +29,9 @@ export interface ResolvedConfig {
   initialFeatures: Readonly<Partial<Record<FeatureId, boolean>>>;
   disabledFeatures: ReadonlySet<FeatureId>;
   statementUrl: string | null;
+  feedbackUrl: string | null;
+  easyLanguageUrl: string | null;
+  signLanguageUrl: string | null;
   disclaimer: string | null;
   hidePoweredBy: boolean;
   draggableFab: boolean;
@@ -66,7 +69,10 @@ export function resolveConfig(input: WidgetConfig | undefined, navLang: string):
     storageKey: resolveStorageKey(cfg.storageKey, debug),
     initialFeatures: resolveInitialFeatures(cfg.initialFeatures, debug),
     disabledFeatures: resolveDisabledFeatures(cfg.disabledFeatures, debug),
-    statementUrl: resolveStatementUrl(cfg.statementUrl, debug),
+    statementUrl: resolveUrl('statementUrl', cfg, debug),
+    feedbackUrl: resolveUrl('feedbackUrl', cfg, debug),
+    easyLanguageUrl: resolveUrl('easyLanguageUrl', cfg, debug),
+    signLanguageUrl: resolveUrl('signLanguageUrl', cfg, debug),
     disclaimer: resolveDisclaimer(cfg.disclaimer),
     hidePoweredBy: Boolean(cfg.hidePoweredBy),
     draggableFab: cfg.draggableFab ?? DEFAULTS.draggableFab,
@@ -187,17 +193,18 @@ function resolveDisclaimer(requested: WidgetConfig['disclaimer']): string | null
   return trimmed || null;
 }
 
-function resolveStatementUrl(
-  requested: WidgetConfig['statementUrl'],
+function resolveUrl(
+  field: 'statementUrl' | 'feedbackUrl' | 'easyLanguageUrl' | 'signLanguageUrl',
+  cfg: WidgetConfig,
   debug: boolean,
 ): string | null {
   // Allowlist (http/https/mailto + relative) instead of a scheme blocklist:
   // the host may interpolate user input, and the value ends up in an href.
-  const safe = safeUrl(requested);
-  const raw = String(requested ?? '').trim();
+  const safe = safeUrl(cfg[field]);
+  const raw = String(cfg[field] ?? '').trim();
   if (!safe && raw && debug)
     warnIfDebug(
-      `config.statementUrl "${raw}" is not an absolute http(s)/mailto URL or a relative path; ignoring`,
+      `config.${field} "${raw}" is not an absolute http(s)/mailto URL or a relative path; ignoring`,
     );
   return safe;
 }

@@ -17,6 +17,11 @@ import { init, type InitOptions } from '@bauer-group/accessibility-widget/esm';
 
 // The config global, typed by importing the package's types.
 export const config: WidgetConfig = { locale: 'de', position: 'bottom-left', storageKey: 'shop' };
+export const links: WidgetConfig = {
+  feedbackUrl: 'mailto:a11y@example.com',
+  easyLanguageUrl: '/easy',
+  signLanguageUrl: '/sign',
+};
 window.AccessibilityWidgetConfig = config;
 
 // @ts-expect-error not a corner

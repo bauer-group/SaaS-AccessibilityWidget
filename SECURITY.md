@@ -42,7 +42,7 @@ We answer within 5 business days. We disclose publicly after the fix is released
 ## Security properties of the widget
 
 - No network requests beyond loading its own files (CDN or self-hosted), no tracking, no cookies; settings stay in `localStorage` — see [docs/privacy.md](./docs/privacy.md).
-- No configuration value becomes markup: `statementUrl` accepts only absolute `http(s)` / `mailto:` URLs and relative paths (checked again where the link is rendered), `disclaimer` is plain text, and the panel is built with DOM APIs, never `innerHTML`.
+- No configuration value becomes markup: `statementUrl`, `feedbackUrl`, `easyLanguageUrl` and `signLanguageUrl` accept only absolute `http(s)` / `mailto:` URLs and relative paths (checked again where the link is rendered), `disclaimer` is plain text, and the panel is built with DOM APIs, never `innerHTML`.
 - Works under a strict Content Security Policy without `'unsafe-inline'` or `'unsafe-eval'`, and under Trusted Types with a policy that allows exactly the core URL — see [docs/csp.md](./docs/csp.md).
 - From the official CDN's versioned paths, the loader loads the core with the SRI digest of its own build.
 - No secrets in the repository: `.env` is git-ignored, `.env.example` documents the variables; npm publishing uses OIDC trusted publishing, no npm token.
@@ -114,7 +114,7 @@ Antwort innerhalb von 5 Werktagen. Öffentliche Offenlegung nach Veröffentlichu
 ### Sicherheitseigenschaften des Widgets
 
 - Keine Netzanfragen außer zum Laden der eigenen Dateien (CDN oder Self-Hosting), kein Tracking, keine Cookies; Einstellungen bleiben im `localStorage` — siehe [docs/privacy.md](./docs/privacy.md#-deutsch).
-- Kein Konfigurationswert wird zu Markup: `statementUrl` akzeptiert nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade (beim Rendern des Links erneut geprüft), `disclaimer` ist reiner Text, und das Panel entsteht über DOM-APIs, nie über `innerHTML`.
+- Kein Konfigurationswert wird zu Markup: `statementUrl`, `feedbackUrl`, `easyLanguageUrl` und `signLanguageUrl` akzeptieren nur absolute `http(s)`-/`mailto:`-URLs und relative Pfade (beim Rendern des Links erneut geprüft), `disclaimer` ist reiner Text, und das Panel entsteht über DOM-APIs, nie über `innerHTML`.
 - Läuft unter einer strikten Content Security Policy ohne `'unsafe-inline'` oder `'unsafe-eval'` und unter Trusted Types mit einer Policy, die genau die Core-URL erlaubt — siehe [docs/csp.md](./docs/csp.md).
 - Von den versionierten Pfaden des offiziellen CDN lädt der Loader den Core mit dem SRI-Digest seines eigenen Builds.
 - Keine Secrets im Repository: `.env` ist git-ignoriert, `.env.example` dokumentiert die Variablen; npm-Publishing nutzt OIDC Trusted Publishing, kein npm-Token.

@@ -77,6 +77,9 @@ export const th: Translation = {
   },
   poweredBy: 'ขับเคลื่อนโดย',
   statementLink: 'คำประกาศการเข้าถึง',
+  feedbackLink: 'แจ้งอุปสรรคในการเข้าถึง',
+  easyLanguageLink: 'ฉบับอ่านง่าย',
+  signLanguageLink: 'ภาษามือ',
   speech: { pause: 'หยุดชั่วคราว', speed: 'ความเร็ว' },
   back: 'กลับ',
   landmarks: {

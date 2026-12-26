@@ -78,6 +78,9 @@ export const pl: Translation = {
   },
   poweredBy: 'Dostarczone przez',
   statementLink: 'Oświadczenie o dostępności',
+  feedbackLink: 'Zgłoś barierę',
+  easyLanguageLink: 'Tekst łatwy do czytania',
+  signLanguageLink: 'Język migowy',
   speech: { pause: 'Pauza', speed: 'Tempo' },
   back: 'Wstecz',
   landmarks: {

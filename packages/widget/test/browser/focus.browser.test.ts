@@ -84,7 +84,7 @@ describe('focus indicator of the widget controls (A11Y-07)', () => {
     // statement link #0058a3 (2.39:1, WCAG 1.4.3) on the dark panel.
     const close = panel.querySelector('.aw-close svg')!;
     expect(contrast(host.win.getComputedStyle(close).stroke, surface)).toBeGreaterThanOrEqual(3);
-    const link = panel.querySelector('.aw-statement-link')!;
+    const link = panel.querySelector('.aw-footer-link')!;
     expect(contrast(host.win.getComputedStyle(link).color, surface)).toBeGreaterThanOrEqual(4.5);
     await expectRingsAroundPanel(host, panel);
   });

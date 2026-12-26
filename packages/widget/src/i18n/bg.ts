@@ -77,6 +77,9 @@ export const bg: Translation = {
   },
   poweredBy: 'Предоставено от',
   statementLink: 'Декларация за достъпност',
+  feedbackLink: 'Съобщаване за бариера',
+  easyLanguageLink: 'Лесно за четене',
+  signLanguageLink: 'Жестов език',
   speech: { pause: 'Пауза', speed: 'Скорост' },
   back: 'Назад',
   landmarks: {

@@ -78,6 +78,9 @@ export const mt: Translation = {
   },
   poweredBy: 'Ipprovdut minn',
   statementLink: 'Dikjarazzjoni tal-aċċessibbiltà',
+  feedbackLink: 'Irrapporta ostaklu',
+  easyLanguageLink: 'Faċli biex taqra',
+  signLanguageLink: 'Lingwa tas-sinjali',
   speech: { pause: 'Pawża', speed: 'Veloċità' },
   back: 'Lura',
   landmarks: {

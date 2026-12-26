@@ -515,7 +515,7 @@ describe('core.open / close', () => {
   it('a valid open({ statementUrl }) overrides config.statementUrl', () => {
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
     api().open({ statementUrl: 'https://example.com/a11y' });
-    expect(ui().querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href')).toBe(
+    expect(ui().querySelector<HTMLAnchorElement>('.aw-footer-link')?.getAttribute('href')).toBe(
       'https://example.com/a11y',
     );
   });
@@ -523,7 +523,7 @@ describe('core.open / close', () => {
   it('validates open({ statementUrl }) and falls back to config.statementUrl', () => {
     window.AccessibilityWidgetConfig = { storageKey: STORAGE, statementUrl: '/statement' };
     api().open({ statementUrl: 'java\tscript:alert(1)' });
-    expect(ui().querySelector<HTMLAnchorElement>('.aw-statement-link')?.getAttribute('href')).toBe(
+    expect(ui().querySelector<HTMLAnchorElement>('.aw-footer-link')?.getAttribute('href')).toBe(
       '/statement',
     );
   });
@@ -535,7 +535,7 @@ describe('core.open / close', () => {
       window.AccessibilityWidgetConfig = { storageKey: STORAGE };
       api().open({});
       expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
-      expect(ui().querySelector('.aw-statement-link')).toBeNull();
+      expect(ui().querySelector('.aw-footer-link')).toBeNull();
     } finally {
       delete proto.statementUrl;
     }
@@ -544,7 +544,7 @@ describe('core.open / close', () => {
   it('renders no statement link for an unsafe open({ statementUrl }) without config', () => {
     api().open({ statementUrl: '\njavascript:alert(1)' });
     expect(ui().querySelector('[data-aw-panel]')).not.toBeNull();
-    expect(ui().querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('.aw-footer-link')).toBeNull();
   });
 
   it('setLocale() while the panel is open re-renders in the new language', () => {

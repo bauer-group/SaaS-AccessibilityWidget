@@ -78,6 +78,9 @@ export const da: Translation = {
   },
   poweredBy: 'Leveret af',
   statementLink: 'Tilgængelighedserklæring',
+  feedbackLink: 'Rapportér en barriere',
+  easyLanguageLink: 'Letlæst',
+  signLanguageLink: 'Tegnsprog',
   speech: { pause: 'Pause', speed: 'Hastighed' },
   back: 'Tilbage',
   landmarks: {

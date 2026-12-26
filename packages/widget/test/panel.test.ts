@@ -1284,12 +1284,12 @@ describe('accessibility statement link (statementUrl)', () => {
 
   it('renders no link when statementUrl is omitted', () => {
     mounted = mountWithStatement();
-    expect(ui().querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('.aw-footer-link')).toBeNull();
   });
 
   it('renders a relative URL as same-tab link — no target attribute', () => {
     mounted = mountWithStatement('/barrierefreiheit.html');
-    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-footer-link');
     expect(link?.getAttribute('href')).toBe('/barrierefreiheit.html');
     expect(link?.hasAttribute('target')).toBe(false);
     expect(link?.hasAttribute('rel')).toBe(false);
@@ -1299,7 +1299,7 @@ describe('accessibility statement link (statementUrl)', () => {
     // External origins: open in a new tab so the panel stays put,
     // rel guards against reverse-tabnabbing + referrer leakage.
     mounted = mountWithStatement('https://example.com/a11y');
-    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-footer-link');
     expect(link?.getAttribute('href')).toBe('https://example.com/a11y');
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
@@ -1307,18 +1307,18 @@ describe('accessibility statement link (statementUrl)', () => {
 
   it('renders no link for scheme-relative URLs (//host/...)', () => {
     mounted = mountWithStatement('//cdn.example.com/a11y.html');
-    expect(ui().querySelector('.aw-statement-link')).toBeNull();
+    expect(ui().querySelector('.aw-footer-link')).toBeNull();
   });
 
   it('keeps hash-fragment URLs in same tab', () => {
     mounted = mountWithStatement('#a11y');
-    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-footer-link');
     expect(link?.hasAttribute('target')).toBe(false);
   });
 
   it('renders a mailto: link in the same tab', () => {
     mounted = mountWithStatement('mailto:a11y@example.com');
-    const link = ui().querySelector<HTMLAnchorElement>('.aw-statement-link');
+    const link = ui().querySelector<HTMLAnchorElement>('.aw-footer-link');
     expect(link?.getAttribute('href')).toBe('mailto:a11y@example.com');
     expect(link?.hasAttribute('target')).toBe(false);
   });
@@ -1327,9 +1327,73 @@ describe('accessibility statement link (statementUrl)', () => {
     'renders no link for the unsafe scheme %j',
     (url) => {
       mounted = mountWithStatement(url);
-      expect(ui().querySelector('.aw-statement-link')).toBeNull();
+      expect(ui().querySelector('.aw-footer-link')).toBeNull();
     },
   );
+});
+
+describe('host links in the footer (FEAT-12)', () => {
+  const links = (): HTMLAnchorElement[] => [
+    ...ui().querySelectorAll<HTMLAnchorElement>('.aw-footer-link'),
+  ];
+
+  it('renders none without config', () => {
+    mounted = mount().handle;
+    expect(links()).toHaveLength(0);
+  });
+
+  it('renders each configured link with its label, the statement first', () => {
+    mounted = mount(undefined, {
+      statementUrl: '/statement',
+      feedbackUrl: 'mailto:a11y@example.com',
+      easyLanguageUrl: '/easy',
+      signLanguageUrl: 'https://example.com/sign',
+    }).handle;
+    expect(links().map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel])).toEqual([
+      ['Accessibility statement', '/statement', '', ''],
+      ['Report a barrier', 'mailto:a11y@example.com', '', ''],
+      ['Easy read', '/easy', '', ''],
+      ['Sign language', 'https://example.com/sign', '_blank', 'noopener noreferrer'],
+    ]);
+  });
+
+  it('drops an unsafe URL and keeps the others', () => {
+    mounted = mount(undefined, {
+      feedbackUrl: 'java\tscript:alert(1)',
+      easyLanguageUrl: '//evil.example/easy',
+      signLanguageUrl: '/sign',
+    }).handle;
+    expect(links().map((a) => a.getAttribute('href'))).toEqual(['/sign']);
+  });
+
+  it('checks the URL again where it renders the link', () => {
+    mounted = {
+      ...openPanel({
+        ui: widgetUi()!,
+        // As if a caller had skipped resolveConfig().
+        config: { ...buildConfig(), feedbackUrl: 'javascript:alert(1)' },
+        locale: 'en',
+        state: createDefaultState(),
+        dispatch: () => {},
+      }),
+      setLocale: () => {},
+    };
+    expect(links()).toHaveLength(0);
+  });
+
+  it('switches the labels with the language of the open panel', () => {
+    mounted = mount(undefined, {
+      feedbackUrl: '/feedback',
+      easyLanguageUrl: '/easy',
+      signLanguageUrl: '/sign',
+    }).handle;
+    mounted.setLocale('de');
+    expect(links().map((a) => a.textContent)).toEqual([
+      'Barriere melden',
+      'Leichte Sprache',
+      'Gebärdensprache',
+    ]);
+  });
 });
 
 describe('read aloud (PLAT-09)', () => {

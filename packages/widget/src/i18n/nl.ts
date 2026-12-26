@@ -78,6 +78,9 @@ export const nl: Translation = {
   },
   poweredBy: 'Aangedreven door',
   statementLink: 'Toegankelijkheidsverklaring',
+  feedbackLink: 'Toegankelijkheidsprobleem melden',
+  easyLanguageLink: 'Makkelijk lezen',
+  signLanguageLink: 'Gebarentaal',
   speech: { pause: 'Pauze', speed: 'Snelheid' },
   back: 'Terug',
   landmarks: {

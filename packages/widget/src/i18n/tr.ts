@@ -77,6 +77,9 @@ export const tr: Translation = {
   },
   poweredBy: 'Geliştiren',
   statementLink: 'Erişilebilirlik beyanı',
+  feedbackLink: 'Erişilebilirlik sorunu bildir',
+  easyLanguageLink: 'Kolay okunur',
+  signLanguageLink: 'İşaret dili',
   speech: { pause: 'Duraklat', speed: 'Hız' },
   back: 'Geri',
   landmarks: {

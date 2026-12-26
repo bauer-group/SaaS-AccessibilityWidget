@@ -77,6 +77,9 @@ export const es: Translation = {
   },
   poweredBy: 'Desarrollado por',
   statementLink: 'Declaración de accesibilidad',
+  feedbackLink: 'Informar de una barrera',
+  easyLanguageLink: 'Lectura fácil',
+  signLanguageLink: 'Lengua de signos',
   speech: { pause: 'Pausa', speed: 'Velocidad' },
   back: 'Atrás',
   landmarks: {

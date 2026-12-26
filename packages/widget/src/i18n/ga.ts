@@ -77,6 +77,9 @@ export const ga: Translation = {
   },
   poweredBy: 'Arna chur ar fáil ag',
   statementLink: 'Ráiteas inrochtaineachta',
+  feedbackLink: 'Tuairiscigh bacainn',
+  easyLanguageLink: 'Éasca le léamh',
+  signLanguageLink: 'Teanga chomharthaíochta',
   speech: { pause: 'Sos', speed: 'Luas' },
   back: 'Siar',
   landmarks: {

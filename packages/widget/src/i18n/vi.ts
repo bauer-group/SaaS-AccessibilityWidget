@@ -77,6 +77,9 @@ export const vi: Translation = {
   },
   poweredBy: 'Cung cấp bởi',
   statementLink: 'Tuyên bố trợ năng',
+  feedbackLink: 'Báo cáo rào cản tiếp cận',
+  easyLanguageLink: 'Bản dễ đọc',
+  signLanguageLink: 'Ngôn ngữ ký hiệu',
   speech: { pause: 'Tạm dừng', speed: 'Tốc độ' },
   back: 'Quay lại',
   landmarks: {

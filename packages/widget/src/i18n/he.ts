@@ -77,6 +77,9 @@ export const he: Translation = {
   },
   poweredBy: 'מופעל על ידי',
   statementLink: 'הצהרת נגישות',
+  feedbackLink: 'דיווח על בעיית נגישות',
+  easyLanguageLink: 'פישוט לשוני',
+  signLanguageLink: 'שפת הסימנים',
   speech: { pause: 'השהיה', speed: 'מהירות' },
   back: 'חזרה',
   landmarks: {

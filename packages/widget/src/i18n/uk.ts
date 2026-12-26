@@ -77,6 +77,9 @@ export const uk: Translation = {
   },
   poweredBy: 'Працює на',
   statementLink: 'Декларація доступності',
+  feedbackLink: 'Повідомити про бар’єр',
+  easyLanguageLink: 'Легке читання',
+  signLanguageLink: 'Жестова мова',
   speech: { pause: 'Пауза', speed: 'Швидкість' },
   back: 'Назад',
   landmarks: {

@@ -78,6 +78,9 @@ export const sk: Translation = {
   },
   poweredBy: 'Poskytuje',
   statementLink: 'Vyhlásenie o prístupnosti',
+  feedbackLink: 'Nahlásiť bariéru',
+  easyLanguageLink: 'Ľahko čitateľný text',
+  signLanguageLink: 'Posunkový jazyk',
   speech: { pause: 'Pozastaviť', speed: 'Rýchlosť' },
   back: 'Späť',
   landmarks: {

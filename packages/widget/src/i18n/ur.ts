@@ -78,6 +78,9 @@ export const ur: Translation = {
   },
   poweredBy: 'پاورڈ بائی',
   statementLink: 'رسائی بیان',
+  feedbackLink: 'رکاوٹ کی اطلاع دیں',
+  easyLanguageLink: 'آسان زبان',
+  signLanguageLink: 'اشاروں کی زبان',
   speech: { pause: 'توقف', speed: 'رفتار' },
   back: 'واپس',
   landmarks: {

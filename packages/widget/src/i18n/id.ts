@@ -77,6 +77,9 @@ export const id: Translation = {
   },
   poweredBy: 'Didukung oleh',
   statementLink: 'Pernyataan aksesibilitas',
+  feedbackLink: 'Laporkan hambatan',
+  easyLanguageLink: 'Versi mudah dibaca',
+  signLanguageLink: 'Bahasa isyarat',
   speech: { pause: 'Jeda', speed: 'Kecepatan' },
   back: 'Kembali',
   landmarks: {

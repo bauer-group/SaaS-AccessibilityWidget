@@ -79,6 +79,9 @@ export const ro: Translation = {
   },
   poweredBy: 'Oferit de',
   statementLink: 'Declarație de accesibilitate',
+  feedbackLink: 'Raportează o barieră',
+  easyLanguageLink: 'Ușor de citit',
+  signLanguageLink: 'Limba semnelor',
   speech: { pause: 'Pauză', speed: 'Viteză' },
   back: 'Înapoi',
   landmarks: {

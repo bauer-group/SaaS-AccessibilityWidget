@@ -77,6 +77,9 @@ export const ru: Translation = {
   },
   poweredBy: 'Работает на',
   statementLink: 'Декларация о доступности',
+  feedbackLink: 'Сообщить о барьере',
+  easyLanguageLink: 'Ясный язык',
+  signLanguageLink: 'Жестовый язык',
   speech: { pause: 'Пауза', speed: 'Скорость' },
   back: 'Назад',
   landmarks: {

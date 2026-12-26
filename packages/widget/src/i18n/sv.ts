@@ -78,6 +78,9 @@ export const sv: Translation = {
   },
   poweredBy: 'Driven av',
   statementLink: 'Tillgänglighetsredogörelse',
+  feedbackLink: 'Rapportera bristande tillgänglighet',
+  easyLanguageLink: 'Lättläst',
+  signLanguageLink: 'Teckenspråk',
   speech: { pause: 'Paus', speed: 'Hastighet' },
   back: 'Tillbaka',
   landmarks: {

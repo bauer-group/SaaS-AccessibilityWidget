@@ -22,6 +22,9 @@ describe('i18n completeness', () => {
       for (const mode of CONTRAST_MODES) {
         expect(T.contrastLabels[mode], `${locale}.contrastLabels.${mode}`).toBeTruthy();
       }
+      for (const link of ['feedbackLink', 'easyLanguageLink', 'signLanguageLink'] as const) {
+        expect(T[link], `${locale}.${link}`).toBeTruthy();
+      }
     }
   });
 });

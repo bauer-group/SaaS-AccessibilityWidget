@@ -77,6 +77,9 @@ export const sl: Translation = {
   },
   poweredBy: 'Omogoča',
   statementLink: 'Izjava o dostopnosti',
+  feedbackLink: 'Prijavi oviro',
+  easyLanguageLink: 'Lahko branje',
+  signLanguageLink: 'Znakovni jezik',
   speech: { pause: 'Premor', speed: 'Hitrost' },
   back: 'Nazaj',
   landmarks: {

@@ -77,6 +77,9 @@ export const ko: Translation = {
   },
   poweredBy: '제공',
   statementLink: '접근성 선언문',
+  feedbackLink: '접근성 문제 신고',
+  easyLanguageLink: '쉬운 정보',
+  signLanguageLink: '수어',
   speech: { pause: '일시 정지', speed: '속도' },
   back: '뒤로',
   landmarks: {

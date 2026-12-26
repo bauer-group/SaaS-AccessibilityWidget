@@ -77,6 +77,9 @@ export const fi: Translation = {
   },
   poweredBy: 'Palvelun tarjoaa',
   statementLink: 'Saavutettavuusseloste',
+  feedbackLink: 'Ilmoita saavutettavuusongelmasta',
+  easyLanguageLink: 'Selkokieli',
+  signLanguageLink: 'Viittomakieli',
   speech: { pause: 'Tauko', speed: 'Nopeus' },
   back: 'Takaisin',
   landmarks: {

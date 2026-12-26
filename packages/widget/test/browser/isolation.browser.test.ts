@@ -105,7 +105,7 @@ describe('style isolation (PLAT-04)', () => {
 
     const panel = await host.openPanel();
     expect(css(panel.querySelector('.aw-feat-label')!).fontFamily).not.toContain('Atkinson');
-    expect(css(panel.querySelector('.aw-statement-link')!).backgroundColor).not.toBe(
+    expect(css(panel.querySelector('.aw-footer-link')!).backgroundColor).not.toBe(
       'rgb(255, 253, 231)',
     );
     expect(css(host.fab).cursor).toBe('pointer');

@@ -127,6 +127,10 @@ export function settingStatus(
 /** A status line, in the strings and the language the panel shows. */
 export type Message = (T: Translation, lang: Locale) => string;
 
+/** True if `link` differs from the page's URL at most in the fragment. */
+const samePage = (link: HTMLAnchorElement): boolean =>
+  link.href.split('#')[0] === location.href.split('#')[0];
+
 interface PanelContext {
   /**
    * The widget's shadow root (PLAT-04): the FAB is in it, the panel goes
@@ -513,7 +517,10 @@ export function openPanel(ctx: PanelContext): PanelHandle {
           i18n(make('span'), (T) => T.reset),
         ],
       }),
-      buildStatementLink(),
+      buildFooterLink(ctx.statementUrl, (T) => T.statementLink),
+      buildFooterLink(ctx.config.feedbackUrl, (T) => T.feedbackLink),
+      buildFooterLink(ctx.config.easyLanguageUrl, (T) => T.easyLanguageLink),
+      buildFooterLink(ctx.config.signLanguageUrl, (T) => T.signLanguageLink),
       // Host-supplied disclaimer, no default. Kept as plain text so an
       // accidental HTML string doesn't become a markup injection vector.
       ctx.config.disclaimer
@@ -658,25 +665,29 @@ export function openPanel(ctx: PanelContext): PanelHandle {
     return li;
   }
 
-  function buildStatementLink(): HTMLAnchorElement | null {
+  /** A link of the host (FEAT-12: statement, feedback, easy and sign language). */
+  function buildFooterLink(
+    url: string | null | undefined,
+    label: (T: Translation) => string,
+  ): HTMLAnchorElement | null {
     // Re-checked at the sink so no caller can hand an unvetted scheme to href.
-    const href = safeUrl(ctx.statementUrl);
+    const href = safeUrl(url);
     if (!href) return null;
     // Absolute http(s) URLs point at a different origin; open those in a new
     // tab so the user doesn't lose their panel state when reading the
-    // statement. rel=noopener+noreferrer is the standard hardening against
+    // page. rel=noopener+noreferrer is the standard hardening against
     // reverse-tabnabbing + referrer leakage on _blank.
     const isExternal = /^https?:\/\//i.test(href);
     return i18n(
       make('a', {
-        class: 'aw-statement-link',
+        class: 'aw-footer-link',
         attrs: {
           href,
           target: isExternal && '_blank',
           rel: isExternal && 'noopener noreferrer',
         },
       }),
-      (T) => T.statementLink,
+      label,
     );
   }
 
@@ -873,6 +884,11 @@ export function openPanel(ctx: PanelContext): PanelHandle {
   root.addEventListener(
     'click',
     (ev) => {
+      const link = (ev.target as Element).closest('a');
+      // A link into this page: the full-screen sheet would cover its target.
+      // The link still navigates, and that moves the focus on from the FAB.
+      if (link?.hash && !link.target && isSheet() && samePage(link))
+        ctx.dispatch({ type: 'close' });
       const el = (ev.target as Element).closest('button');
       if (!el || el.getAttribute('aria-disabled') === 'true') return;
       const feature = el.closest('[data-feature]')?.getAttribute('data-feature');

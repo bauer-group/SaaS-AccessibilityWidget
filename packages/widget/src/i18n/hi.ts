@@ -77,6 +77,9 @@ export const hi: Translation = {
   },
   poweredBy: 'द्वारा संचालित',
   statementLink: 'सुगम्यता वक्तव्य',
+  feedbackLink: 'बाधा की सूचना दें',
+  easyLanguageLink: 'सरल भाषा',
+  signLanguageLink: 'सांकेतिक भाषा',
   speech: { pause: 'रोकें', speed: 'गति' },
   back: 'वापस',
   landmarks: {

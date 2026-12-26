@@ -77,6 +77,9 @@ export const zh: Translation = {
   },
   poweredBy: '技术支持',
   statementLink: '无障碍声明',
+  feedbackLink: '报告无障碍问题',
+  easyLanguageLink: '易读版',
+  signLanguageLink: '手语',
   speech: { pause: '暂停', speed: '语速' },
   back: '返回',
   landmarks: {

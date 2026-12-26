@@ -77,6 +77,9 @@ export const bn: Translation = {
   },
   poweredBy: 'দ্বারা চালিত',
   statementLink: 'অ্যাক্সেসযোগ্যতা বিবৃতি',
+  feedbackLink: 'অ্যাক্সেসযোগ্যতার সমস্যা জানান',
+  easyLanguageLink: 'সহজ ভাষা',
+  signLanguageLink: 'ইশারা ভাষা',
   speech: { pause: 'বিরতি', speed: 'গতি' },
   back: 'ফিরে যান',
   landmarks: {

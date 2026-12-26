@@ -77,6 +77,9 @@ export const fa: Translation = {
   },
   poweredBy: 'قدرت‌گرفته از',
   statementLink: 'بیانیهٔ دسترس‌پذیری',
+  feedbackLink: 'گزارش مانع دسترسی',
+  easyLanguageLink: 'آسان‌خوان',
+  signLanguageLink: 'زبان اشاره',
   speech: { pause: 'مکث', speed: 'سرعت' },
   back: 'بازگشت',
   landmarks: {

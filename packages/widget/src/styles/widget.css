@@ -602,6 +602,9 @@ button.aw-feat {
 }
 /* A11Y-06: in XL mode the descriptions are permanent text below the tiles,
    nothing to hover, focus or dismiss. Rows grow with the text. */
+.aw-panel--xl .aw-footer-link {
+  font-size: 16px;
+}
 .aw-panel--xl .aw-feat-grid {
   grid-auto-rows: auto;
 }
@@ -680,9 +683,11 @@ button.aw-feat {
   background: #c00;
   color: #fff;
 }
-.aw-statement-link {
+.aw-footer-link {
   display: block;
-  margin-top: 10px;
+  margin-top: 6px;
+  /* 24 px high (WCAG 2.5.8). */
+  padding: 2px 0;
   text-align: center;
   color: #0058a3;
   text-decoration: underline;
@@ -858,7 +863,7 @@ button.aw-feat {
     --aw-feat-hover: #2c2c2c;
   }
   .aw-title,
-  .aw-statement-link {
+  .aw-footer-link {
     color: #6ea8e6;
   }
   /* The close icon: 10.7:1; #444 reached 1.77:1 (WCAG 1.4.11). */

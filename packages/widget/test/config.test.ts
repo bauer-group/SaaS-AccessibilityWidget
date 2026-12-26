@@ -317,6 +317,36 @@ describe('resolveConfig — statementUrl', () => {
   });
 });
 
+describe('resolveConfig — host links (FEAT-12)', () => {
+  const FIELDS = ['feedbackUrl', 'easyLanguageUrl', 'signLanguageUrl'] as const;
+
+  it.each(FIELDS)('%s defaults to null', (field) => {
+    expect(resolveConfig(undefined, 'de')[field]).toBeNull();
+    expect(resolveConfig({ [field]: '  ' }, 'de')[field]).toBeNull();
+  });
+
+  it.each(FIELDS)('%s takes http(s), mailto and relative URLs only', (field) => {
+    for (const url of ['/page', 'https://example.com/a', 'mailto:a11y@example.com'])
+      expect(resolveConfig({ [field]: url }, 'de')[field]).toBe(url);
+    for (const url of [
+      'javascript:alert(1)',
+      'java\tscript:alert(1)',
+      'data:text/html,x',
+      '//evil',
+    ])
+      expect(resolveConfig({ [field]: url }, 'de')[field]).toBeNull();
+  });
+
+  it.each(FIELDS)('names %s in the debug warning about a rejected URL', (field) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    window.AccessibilityWidgetConfig = { debug: true };
+    resolveConfig({ [field]: 'javascript:alert(1)', debug: true }, 'de');
+    delete window.AccessibilityWidgetConfig;
+    expect(warn.mock.calls.flat().join(' ')).toContain(`config.${field} "javascript:alert(1)"`);
+    warn.mockRestore();
+  });
+});
+
 describe('resolveConfig — disclaimer / hidePoweredBy', () => {
   it('disclaimer defaults to null (no footer paragraph)', () => {
     expect(resolveConfig(undefined, 'de').disclaimer).toBeNull();

@@ -77,6 +77,9 @@ export const ar: Translation = {
   },
   poweredBy: 'بدعم من',
   statementLink: 'بيان إمكانية الوصول',
+  feedbackLink: 'الإبلاغ عن عائق',
+  easyLanguageLink: 'نسخة سهلة القراءة',
+  signLanguageLink: 'لغة الإشارة',
   speech: { pause: 'إيقاف مؤقت', speed: 'السرعة' },
   back: 'رجوع',
   landmarks: {
