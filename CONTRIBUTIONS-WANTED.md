@@ -44,7 +44,7 @@ Register it as [CONTRIBUTING.md](./CONTRIBUTING.md) describes (locale list, `all
 
 ## 🟢 Contribution 2 — New framework/platform integration
 
-**Repo**: [bauer-group/SaaS-AccessibilityWidgetIntegrations](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (`js/`, `cms/`, `shops/`) — guide in [docs/authoring-integrations.md](./docs/authoring-integrations.md)
+**Repo**: [bauer-group/SaaS-AccessibilityWidgetIntegrations](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (`packages/js`, `packages/cms`, `packages/shop`) — guide in [docs/authoring-integrations.md](./docs/authoring-integrations.md)
 
 **Currently present**:
 
@@ -65,7 +65,7 @@ Register it as [CONTRIBUTING.md](./CONTRIBUTING.md) describes (locale list, `all
 | **Hugo** / **Eleventy** / **Jekyll** shortcode | Static-site generators are often overlooked | 20 min                       |
 | **Joomla** / **Craft CMS**                     | Traditional CMS niches                      | 60 min                       |
 
-**Pattern** (JS): React/Vue are identical except for 20 lines — look at `packages/js/react/src/AccessibilityWidget.tsx` in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) and port the pattern.
+**Pattern** (JS): the wrappers share the generated `loadWidget()` and only connect it to their framework — look at `packages/js/react/src/AccessibilityWidget.tsx` in the [integrations repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) and port the pattern.
 
 **Trade-offs**:
 
@@ -172,7 +172,7 @@ Registrieren, wie es [CONTRIBUTING.md](./CONTRIBUTING.md#-deutsch) beschreibt (L
 
 ### 🟢 Beitrag 2 — Neues Framework-/Plattform-Integration
 
-**Repo**: [bauer-group/SaaS-AccessibilityWidgetIntegrations](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (`js/`, `cms/`, `shops/`) — Anleitung in [docs/authoring-integrations.md](./docs/authoring-integrations.md)
+**Repo**: [bauer-group/SaaS-AccessibilityWidgetIntegrations](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) (`packages/js`, `packages/cms`, `packages/shop`) — Anleitung in [docs/authoring-integrations.md](./docs/authoring-integrations.md)
 
 **Aktuell vorhanden**:
 
@@ -193,7 +193,7 @@ Registrieren, wie es [CONTRIBUTING.md](./CONTRIBUTING.md#-deutsch) beschreibt (L
 | **Hugo** / **Eleventy** / **Jekyll** Shortcode | Static-Site-Generators sind oft übersehen  | 20 min                      |
 | **Joomla** / **Craft CMS**                     | Traditionelle CMS-Nischen                  | 60 min                      |
 
-**Muster** (JS): React/Vue sind identisch bis auf 20 Zeilen — schauen Sie `packages/js/react/src/AccessibilityWidget.tsx` im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) an und portieren Sie das Pattern.
+**Muster** (JS): Die Wrapper teilen sich das generierte `loadWidget()` und binden es nur an ihr Framework an — schauen Sie `packages/js/react/src/AccessibilityWidget.tsx` im [Integrations-Repo](https://github.com/bauer-group/SaaS-AccessibilityWidgetIntegrations) an und portieren Sie das Pattern.
 
 **Trade-offs**:
 
