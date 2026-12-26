@@ -55,12 +55,16 @@ updates:
     # House rule: actions are pinned to floating major tags (@v6), which their
     # maintainers move to each release of that major, so only a new major
     # needs a PR. Per GitHub's docs, ignore applies to security updates too:
-    # this rule also holds back minor and patch security fixes. The one
-    # exact pin, DataDog/contributor-assistant-github-action (cla.yml), is
-    # therefore updated by hand: it runs with write access, so it is pinned
-    # to a commit and its releases are reviewed before use. Watch that
-    # repository's releases. Add no other exact pin while this rule
-    # matches '*'.
+    # these rules also hold back minor and patch security fixes. They name
+    # the owners of the actions pinned to a major tag. Not listed on purpose:
+    # DataDog/contributor-assistant-github-action (cla.yml). It publishes no
+    # floating major tag, so it is pinned to a release tag and gets a PR for
+    # every release. Add the owner of a new action here if the action is
+    # pinned to a major tag.
     ignore:
-      - dependency-name: '*'
+      - dependency-name: 'actions/*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: 'lycheeverse/*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: 'pnpm/*'
         update-types: ['version-update:semver-minor', 'version-update:semver-patch']

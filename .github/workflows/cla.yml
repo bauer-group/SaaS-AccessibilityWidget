@@ -12,10 +12,9 @@
 #
 # Action: contributor-assistant/github-action is archived, so this uses the
 # fork that DataDog maintains (same inputs, signature format and allowlist
-# logic; runs on Node 24). It runs with write access under
-# pull_request_target, so it is pinned to a commit: a tag can be moved.
-# Dependabot does not propose its minor or patch releases (see the ignore rule
-# in dependabot.yml); update the pin by hand after diffing dist/index.js.
+# logic; runs on Node 24). The fork publishes no floating v2 tag, so this pins
+# the release tag and Dependabot opens a PR for every new release. Not @main:
+# the action runs with write access under pull_request_target.
 #
 # CLA link: points to CLA.md at a fixed commit, so it stays provable which text
 # a contributor accepted. When the agreement text changes, update both links
@@ -61,7 +60,7 @@ jobs:
           github.event_name == 'pull_request_target' ||
           github.event.comment.body == 'recheck' ||
           github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'
-        uses: DataDog/contributor-assistant-github-action@627250dcdab9def82b7078665b588f5bfc6015b4 # v2.6.2
+        uses: DataDog/contributor-assistant-github-action@v2.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
