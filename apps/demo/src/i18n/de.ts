@@ -14,6 +14,8 @@ export const de: Dict = {
       playground: 'Playground — Accessibility Widget',
       statement: 'Erklärung zur Barrierefreiheit — Accessibility Widget',
       impressum: 'Impressum — Accessibility Widget',
+      easyRead: 'Leichte Sprache — Accessibility Widget',
+      signLanguage: 'Gebärdensprache — Accessibility Widget',
       scanner: 'Scanner-Testziel — Accessibility Widget',
     },
     description:
@@ -82,6 +84,8 @@ export const de: Dict = {
     lightT: 'Leichtgewichtig per Design',
     lightB:
       'Ein ~8,5 KB Loader — kleiner als die meisten Analytics-Snippets. Der schwerere Core wird bei Bedarf nachgeladen und ist beim Build budget-gedeckelt.',
+    links:
+      'Deine eigenen Angebote im Panel: Links zu deiner Barrierefreiheitserklärung, zum Melden einer Barriere und zu deinen Seiten in Leichter Sprache und Gebärdensprache. Diese Demo setzt alle vier; jeder erscheint nur, wenn du ihn <a href="/configuration.html#cfg-legal">konfigurierst</a>.',
     explore:
       'Entdecke das Widget: <a href="/configuration.html">Konfiguration</a> · <a href="/api.html">API</a> · <a href="/events.html">Events</a> · <a href="/playground.html">Playground</a>.',
   },
@@ -273,6 +277,8 @@ export const de: Dict = {
     npmLink: 'Quellcode (npm)',
     statement: 'Barrierefreiheitserklärung',
     impressum: 'Impressum',
+    easyRead: 'Leichte Sprache',
+    signLanguage: 'Gebärdensprache',
   },
 
   statement: {
@@ -311,6 +317,19 @@ export const de: Dict = {
     back: '← Zurück zur Demo',
     address:
       '<strong>BAUER GROUP</strong><br />3 Ana Politkovskaia Street<br />Building 6<br />0186 Tbilisi<br />Georgien<br /><br />Telefon: <a href="tel:+995322501220">+995 32 250 12 20</a><br />E-Mail: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a>',
+  },
+
+  easyRead: {
+    title: 'Diese Website in Leichter Sprache',
+    back: '← Zurück zur Demo',
+    body: '<p>Das ist eine Website über ein kleines Programm.<br />Das Programm heißt: <strong>Accessibility Widget</strong>.<br />Der Name ist Englisch.<br />Ein Widget ist ein kleiner Helfer auf einer Website.</p><h2>Was macht das Widget?</h2><p>Manche Menschen können Websites schlecht lesen.<br />Das Widget kann das Aussehen von einer Website ändern.<br />Zum Beispiel:</p><ul><li>Sie können die Schrift größer machen.</li><li>Sie können stärkere Farben wählen.</li><li>Sie können Bewegungen anhalten.</li><li>Das Widget kann Ihnen den Text vorlesen.</li></ul><h2>Wie öffne ich das Widget?</h2><p>Unten auf der Website ist ein runder Knopf.<br />Drücken Sie auf den Knopf.<br />Dann geht ein Fenster auf.<br />In dem Fenster wählen Sie aus, was Sie brauchen.</p><h2>Wie mache ich alles wieder normal?</h2><p>In dem Fenster ist ein Knopf: <strong>Alle Einstellungen zurücksetzen</strong>.<br />Drücken Sie auf den Knopf.<br />Dann sieht die Website wieder so aus wie vorher.</p><h2>Haben Sie ein Problem mit der Website?</h2><p>Bitte sagen Sie uns das.<br />Schreiben Sie eine E-Mail an: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a><br />Oder rufen Sie an: <a href="tel:+995322501220">+995 32 250 12 20</a></p><h2>Mehr Informationen</h2><p>Es gibt auch eine <a href="/barrierefreiheit.html">Erklärung zur Barriere-Freiheit</a>.<br />Barriere-Freiheit heißt: Alle Menschen können die Website gut benutzen.<br />Dort steht, was schon gut geht.<br />Und dort stehen die Probleme von der Website.<br />Der Text dort ist schwerer zu lesen.</p>',
+    note: 'Für Website-Betreiber: Diese Seite ist in dieser Demo das Ziel von <code>easyLanguageUrl</code>. Der Text orientiert sich an den Regeln für Leichte Sprache. Menschen aus der Zielgruppe haben ihn nicht geprüft, und es fehlen erklärende Bilder. Für deine eigene Seite solltest du beides einplanen.',
+  },
+
+  signLanguage: {
+    title: 'Gebärdensprache',
+    back: '← Zurück zur Demo',
+    body: '<p>In dieser Demo gibt es <strong>kein Video in Gebärdensprache</strong>. Die Seite zeigt, wohin der Link „Gebärdensprache“ im Panel des Widgets führt: auf eine Seite deiner eigenen Website mit deinen Videos.</p><h2>Was auf eine solche Seite gehört</h2><p>Öffentliche Stellen des Bundes müssen auf ihrer Startseite in Deutscher Gebärdensprache und in Leichter Sprache erläutern (§ 4 der <a href="https://www.gesetze-im-internet.de/bitv_2_0/" rel="noopener">BITV 2.0</a>):</p><ul><li>die wesentlichen Inhalte der Website,</li><li>wie man sich auf ihr zurechtfindet,</li><li>die wesentlichen Inhalte der Erklärung zur Barrierefreiheit,</li><li>wo es auf der Website weitere Inhalte in Deutscher Gebärdensprache und in Leichter Sprache gibt.</li></ul><p>Auch für andere Websites ist das ein guter Anfang.</p><h2>Was das Widget macht</h2><p>Es zeigt den Link, wenn <code>signLanguageUrl</code> gesetzt ist. Es übersetzt selbst nichts und zeigt keinen Avatar: Gebärdensprachen sind eigenständige Sprachen. Für gute Videos braucht es Menschen, die gebärden.</p>',
   },
 
   config: {
@@ -373,6 +392,18 @@ export const de: Dict = {
       statementUrl: {
         l: 'Statement-URL',
         d: 'Link zu deiner Barrierefreiheitserklärung (im Footer gerendert). Standard: kein Link. javascript:/data: werden abgelehnt.',
+      },
+      feedbackUrl: {
+        l: 'Feedback-URL',
+        d: 'Link „Barriere melden“ im Footer: ein Formular oder eine mailto:-Adresse. Standard: kein Link.',
+      },
+      easyLanguageUrl: {
+        l: 'URL Leichte Sprache',
+        d: 'Link zu deiner eigenen Seite in Leichter Sprache im Footer. Standard: kein Link.',
+      },
+      signLanguageUrl: {
+        l: 'URL Gebärdensprache',
+        d: 'Link zu deiner eigenen Seite oder deinem Video in Gebärdensprache im Footer. Standard: kein Link.',
       },
       disclaimer: { l: 'Disclaimer', d: 'Freier Footer-Text (reiner Text — kein HTML).' },
       hidePoweredBy: {

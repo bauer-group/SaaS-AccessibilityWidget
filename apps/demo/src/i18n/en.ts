@@ -17,6 +17,8 @@ export const en = {
       playground: 'Playground — Accessibility Widget',
       statement: 'Accessibility statement — Accessibility Widget',
       impressum: 'Legal notice — Accessibility Widget',
+      easyRead: 'Easy read — Accessibility Widget',
+      signLanguage: 'Sign language — Accessibility Widget',
       scanner: 'Scanner test target — Accessibility Widget',
     },
     description:
@@ -85,6 +87,8 @@ export const en = {
     lightT: 'Lightweight by design',
     lightB:
       'A ~8.5 KB loader — smaller than most analytics snippets. The heavier core is lazy-loaded on demand and budget-enforced at build time.',
+    links:
+      'Your own offers in the panel: links to your accessibility statement, to report a barrier, and to your easy-read and sign language pages. This demo sets all four; each shows only if you <a href="/configuration.html#cfg-legal">configure</a> it.',
     explore:
       'Explore the widget: <a href="/configuration.html">Configuration</a> · <a href="/api.html">API</a> · <a href="/events.html">Events</a> · <a href="/playground.html">Playground</a>.',
   },
@@ -277,6 +281,8 @@ export const en = {
     npmLink: 'Source (npm)',
     statement: 'Accessibility statement',
     impressum: 'Legal notice',
+    easyRead: 'Easy read',
+    signLanguage: 'Sign language',
   },
 
   statement: {
@@ -315,6 +321,19 @@ export const en = {
     back: '← Back to the demo',
     address:
       '<strong>BAUER GROUP</strong><br />3 Ana Politkovskaia Street<br />Building 6<br />0186 Tbilisi<br />Georgia<br /><br />Phone: <a href="tel:+995322501220">+995 32 250 12 20</a><br />E-Mail: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a>',
+  },
+
+  easyRead: {
+    title: 'This website in easy read',
+    back: '← Back to the demo',
+    body: '<p>This is a website about a small program.<br />The program is called <strong>Accessibility Widget</strong>.<br />A widget is a small helper on a website.</p><h2>What does the widget do?</h2><p>Some people find websites hard to read.<br />The widget can change how a website looks.<br />For example:</p><ul><li>You can make the text bigger.</li><li>You can choose stronger colours.</li><li>You can stop things that move.</li><li>The widget can read the text to you.</li></ul><h2>How do I open the widget?</h2><p>There is a round button at the bottom of the website.<br />Press the button.<br />Then a window opens.<br />In the window you choose what you need.</p><h2>How do I go back?</h2><p>There is a button in the window: <strong>Reset all settings</strong>.<br />Press the button.<br />Then the website looks the same as before.</p><h2>Is something hard to use?</h2><p>Please tell us.<br />Write an e-mail to: <a href="mailto:info@ge.bauer-group.com">info@ge.bauer-group.com</a><br />Or call us: <a href="tel:+995322501220">+995 32 250 12 20</a></p><h2>More information</h2><p>We also have an <a href="/barrierefreiheit.html">accessibility statement</a>.<br />Accessibility means: everyone can use the website well.<br />It says what already works well.<br />And it says what does not work yet.<br />The text there is harder to read.</p>',
+    note: 'For website owners: this page is the target of <code>easyLanguageUrl</code> in this demo. Its text is based on the usual rules for easy read. It has not been checked by people from the target group and has no pictures to support the text. Plan both for your own page.',
+  },
+
+  signLanguage: {
+    title: 'Sign language',
+    back: '← Back to the demo',
+    body: '<p>This demo has <strong>no sign language video</strong>. The page shows where the link “Sign language” in the widget’s panel leads: to a page of your own website with your videos.</p><h2>What belongs on such a page</h2><p>German federal public bodies must explain on their start page, in German Sign Language and in Leichte Sprache, the German form of easy read (§ 4 of the <a href="https://www.gesetze-im-internet.de/bitv_2_0/" rel="noopener">BITV 2.0</a>, German text):</p><ul><li>the main content of the website,</li><li>how to find your way around it,</li><li>the main points of the accessibility statement,</li><li>where the website offers more in German Sign Language and Leichte Sprache.</li></ul><p>For other websites this is a good starting point, too.</p><h2>What the widget does</h2><p>It shows the link when <code>signLanguageUrl</code> is set. It translates nothing itself and shows no avatar: a sign language is a language of its own and needs people who sign it.</p>',
   },
 
   config: {
@@ -377,6 +396,18 @@ export const en = {
       statementUrl: {
         l: 'Statement URL',
         d: 'Link to your accessibility statement (rendered in the footer). Default: no link. javascript:/data: are rejected.',
+      },
+      feedbackUrl: {
+        l: 'Feedback URL',
+        d: 'Link “Report a barrier” in the footer: a form or a mailto: address. Default: no link.',
+      },
+      easyLanguageUrl: {
+        l: 'Easy read URL',
+        d: 'Link to your own easy-to-read page in the footer. Default: no link.',
+      },
+      signLanguageUrl: {
+        l: 'Sign language URL',
+        d: 'Link to your own sign language page or video in the footer. Default: no link.',
       },
       disclaimer: { l: 'Disclaimer', d: 'Free-form footer text (plain text — no HTML).' },
       hidePoweredBy: {

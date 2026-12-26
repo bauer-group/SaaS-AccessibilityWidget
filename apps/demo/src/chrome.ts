@@ -65,6 +65,8 @@ function footerHtml(): string {
 <div class="footer__meta">
   <p>
     <a href="/barrierefreiheit.html" data-i18n="footer.statement">Accessibility statement</a> ·
+    <a href="/leichte-sprache.html" data-i18n="footer.easyRead">Easy read</a> ·
+    <a href="/gebaerdensprache.html" data-i18n="footer.signLanguage">Sign language</a> ·
     <a href="/impressum.html" data-i18n="footer.impressum">Legal notice</a>
   </p>
 </div>`;

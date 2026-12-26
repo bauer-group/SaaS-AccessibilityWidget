@@ -10,15 +10,16 @@ Interactive landing page, playground, configuration, API and events reference an
 
 ## What the demo shows
 
-| Page                                      | Purpose                                                                                                                                                     |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html` (Home)                       | Hero with the one-line embed and bundle sizes, features, install (CDN, npm, integrations repo, migration guide), compliance cards, FAQ                      |
-| `playground.html`                         | 5 profile quick actions via `applyProfile()`, widget language select with all 39 locales (`setLocale()`, Auto reloads), reset, sample content and animation |
-| `configuration.html`                      | Every `AccessibilityWidgetConfig` option as a control, starting from the running config: live snippet, panel preview, "Apply & reload"                      |
-| `api.html`                                | Runtime-API explorer for the 11 methods and the `version` property of `window.AccessibilityWidget` (`on()` on the Events page), reference table, live state |
-| `events.html`                             | Live log of the 7 events (`stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error`) and their reference                          |
-| `barrierefreiheit.html`, `impressum.html` | Accessibility statement (BFSG Annex 3) and legal notice                                                                                                     |
-| `/test/scanner-target.html`               | Scanner test target (noindex, not linked) with **deliberate** WCAG violations for axe/pa11y/Lighthouse                                                      |
+| Page                                            | Purpose                                                                                                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html` (Home)                             | Hero with the one-line embed and bundle sizes, features, install (CDN, npm, integrations repo, migration guide), compliance cards, FAQ                      |
+| `playground.html`                               | 5 profile quick actions via `applyProfile()`, widget language select with all 39 locales (`setLocale()`, Auto reloads), reset, sample content and animation |
+| `configuration.html`                            | Every `AccessibilityWidgetConfig` option as a control, starting from the running config: live snippet, panel preview, "Apply & reload"                      |
+| `api.html`                                      | Runtime-API explorer for the 11 methods and the `version` property of `window.AccessibilityWidget` (`on()` on the Events page), reference table, live state |
+| `events.html`                                   | Live log of the 7 events (`stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error`) and their reference                          |
+| `barrierefreiheit.html`, `impressum.html`       | Accessibility statement (BFSG Annex 3) and legal notice                                                                                                     |
+| `leichte-sprache.html`, `gebaerdensprache.html` | Targets of `easyLanguageUrl` and `signLanguageUrl` in the demo; the sign language page has no video                                                         |
+| `/test/scanner-target.html`                     | Scanner test target (noindex, not linked) with **deliberate** WCAG violations for axe/pa11y/Lighthouse                                                      |
 
 ## Dev workflow
 
@@ -88,6 +89,8 @@ apps/demo/
 ├── events.html                        Live event log + reference
 ├── barrierefreiheit.html              Accessibility statement (BFSG Annex 3)
 ├── impressum.html                     Legal notice
+├── leichte-sprache.html              Easy-read page (target of easyLanguageUrl)
+├── gebaerdensprache.html              Sign language page, no video (target of signLanguageUrl)
 ├── test/
 │   └── scanner-target.html            Scanner test target (noindex, not linked)
 ├── src/
@@ -127,15 +130,16 @@ Interaktive Landing-Page, Playground, Referenz für Konfiguration, API und Event
 
 ### Was die Demo zeigt
 
-| Seite                                     | Zweck                                                                                                                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html` (Startseite)                 | Hero mit der Ein-Zeilen-Einbindung und den Bundle-Größen, Features, Integration (CDN, npm, Integrations-Repo, Migrationsleitfaden), Compliance-Karten, FAQ                |
-| `playground.html`                         | 5 Profil-Quick-Actions via `applyProfile()`, Auswahl der Widget-Sprache mit allen 39 Locales (`setLocale()`, „Auto“ lädt neu), Zurücksetzen, Beispielinhalt und Animation |
-| `configuration.html`                      | Jede `AccessibilityWidgetConfig`-Option als Steuerelement, ausgehend von der laufenden Konfiguration: Live-Snippet, Panel-Vorschau, „Anwenden & neu laden“                |
-| `api.html`                                | Runtime-API-Explorer für die 11 Methoden und die Eigenschaft `version` von `window.AccessibilityWidget` (`on()` auf der Events-Seite), Referenztabelle, Live-State        |
-| `events.html`                             | Live-Log der 7 Events (`stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error`) und ihre Referenz                                             |
-| `barrierefreiheit.html`, `impressum.html` | Erklärung zur Barrierefreiheit (Anlage 3 BFSG) und Impressum                                                                                                              |
-| `/test/scanner-target.html`               | Scanner-Testziel (noindex, nicht verlinkt) mit **bewussten** WCAG-Violations für axe/pa11y/Lighthouse                                                                     |
+| Seite                                           | Zweck                                                                                                                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html` (Startseite)                       | Hero mit der Ein-Zeilen-Einbindung und den Bundle-Größen, Features, Integration (CDN, npm, Integrations-Repo, Migrationsleitfaden), Compliance-Karten, FAQ                |
+| `playground.html`                               | 5 Profil-Quick-Actions via `applyProfile()`, Auswahl der Widget-Sprache mit allen 39 Locales (`setLocale()`, „Auto“ lädt neu), Zurücksetzen, Beispielinhalt und Animation |
+| `configuration.html`                            | Jede `AccessibilityWidgetConfig`-Option als Steuerelement, ausgehend von der laufenden Konfiguration: Live-Snippet, Panel-Vorschau, „Anwenden & neu laden“                |
+| `api.html`                                      | Runtime-API-Explorer für die 11 Methoden und die Eigenschaft `version` von `window.AccessibilityWidget` (`on()` auf der Events-Seite), Referenztabelle, Live-State        |
+| `events.html`                                   | Live-Log der 7 Events (`stateChange`, `open`, `close`, `profileApplied`, `localeChanged`, `reset`, `error`) und ihre Referenz                                             |
+| `barrierefreiheit.html`, `impressum.html`       | Erklärung zur Barrierefreiheit (Anlage 3 BFSG) und Impressum                                                                                                              |
+| `leichte-sprache.html`, `gebaerdensprache.html` | Ziele von `easyLanguageUrl` und `signLanguageUrl` in der Demo; die Gebärdensprach-Seite hat kein Video                                                                    |
+| `/test/scanner-target.html`                     | Scanner-Testziel (noindex, nicht verlinkt) mit **bewussten** WCAG-Violations für axe/pa11y/Lighthouse                                                                     |
 
 ### Dev-Workflow
 
@@ -205,6 +209,8 @@ apps/demo/
 ├── events.html                        Live-Event-Log + Referenz
 ├── barrierefreiheit.html              Erklärung zur Barrierefreiheit (Anlage 3 BFSG)
 ├── impressum.html                     Impressum
+├── leichte-sprache.html              Seite in Leichter Sprache (Ziel von easyLanguageUrl)
+├── gebaerdensprache.html              Gebärdensprach-Seite, ohne Video (Ziel von signLanguageUrl)
 ├── test/
 │   └── scanner-target.html            Scanner-Testziel (noindex, nicht verlinkt)
 ├── src/

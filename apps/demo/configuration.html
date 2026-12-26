@@ -55,6 +55,9 @@
           position: 'bottom-right',
           primaryColor: '#0058a3',
           statementUrl: '/barrierefreiheit.html',
+          feedbackUrl: '/barrierefreiheit.html#feedback',
+          easyLanguageUrl: '/leichte-sprache.html',
+          signLanguageUrl: '/gebaerdensprache.html',
           draggableFab: true,
           hideOnPrint: true,
           debug: true,
@@ -527,7 +530,7 @@
 
             <!-- Legal -->
             <fieldset class="cfg-group">
-              <legend data-i18n="config.grp.legal">Legal &amp; compliance</legend>
+              <legend id="cfg-legal" data-i18n="config.grp.legal">Legal &amp; compliance</legend>
 
               <div class="cfg-row">
                 <label class="cfg-label" for="cfg-statementUrl" data-i18n="config.f.statementUrl.l"
@@ -546,6 +549,70 @@
                   data-cfg="statementUrl"
                   data-cfg-type="string"
                   placeholder="/barrierefreiheit.html"
+                />
+              </div>
+
+              <div class="cfg-row">
+                <label class="cfg-label" for="cfg-feedbackUrl" data-i18n="config.f.feedbackUrl.l"
+                  >Feedback URL</label
+                >
+                <span class="cfg-badge cfg-badge--reload" data-i18n="config.badgeReload"
+                  >reload</span
+                >
+                <p class="cfg-desc" data-i18n="config.f.feedbackUrl.d">
+                  Link “Report a barrier” in the footer: a form or a mailto: address. Default: no
+                  link.
+                </p>
+                <input
+                  id="cfg-feedbackUrl"
+                  type="text"
+                  data-cfg="feedbackUrl"
+                  data-cfg-type="string"
+                  placeholder="mailto:accessibility@example.com"
+                />
+              </div>
+
+              <div class="cfg-row">
+                <label
+                  class="cfg-label"
+                  for="cfg-easyLanguageUrl"
+                  data-i18n="config.f.easyLanguageUrl.l"
+                  >Easy read URL</label
+                >
+                <span class="cfg-badge cfg-badge--reload" data-i18n="config.badgeReload"
+                  >reload</span
+                >
+                <p class="cfg-desc" data-i18n="config.f.easyLanguageUrl.d">
+                  Link to your own easy-to-read page in the footer. Default: no link.
+                </p>
+                <input
+                  id="cfg-easyLanguageUrl"
+                  type="text"
+                  data-cfg="easyLanguageUrl"
+                  data-cfg-type="string"
+                  placeholder="/easy-read.html"
+                />
+              </div>
+
+              <div class="cfg-row">
+                <label
+                  class="cfg-label"
+                  for="cfg-signLanguageUrl"
+                  data-i18n="config.f.signLanguageUrl.l"
+                  >Sign language URL</label
+                >
+                <span class="cfg-badge cfg-badge--reload" data-i18n="config.badgeReload"
+                  >reload</span
+                >
+                <p class="cfg-desc" data-i18n="config.f.signLanguageUrl.d">
+                  Link to your own sign language page or video in the footer. Default: no link.
+                </p>
+                <input
+                  id="cfg-signLanguageUrl"
+                  type="text"
+                  data-cfg="signLanguageUrl"
+                  data-cfg-type="string"
+                  placeholder="/sign-language.html"
                 />
               </div>
 
