@@ -50,17 +50,17 @@
     "demo:preview": "pnpm --filter @bauer-group/accessibility-widget-demo preview"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/client-s3": "^3.1196.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "cloudflare": "^7.5.0",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "turbo": "^2.11.17",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "prettier": {
     "printWidth": 100,
