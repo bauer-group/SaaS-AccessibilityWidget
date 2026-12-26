@@ -22,7 +22,7 @@ export const id: Translation = {
     textSpacing: 'Jarak teks',
     textAlign: 'Ratakan teks ke kiri',
     contrast: 'Kontras',
-    grayscale: 'Skala abu',
+    grayscale: 'Skala abu-abu',
     saturation: 'Saturasi',
     invertColors: 'Balik warna',
     dyslexiaFont: 'Font mudah dibaca',
@@ -59,7 +59,7 @@ export const id: Translation = {
   },
   textAlignRight: 'Ratakan teks ke kanan',
   values: { off: 'Mati', on: 'Nyala' },
-  contrastLabels: { off: 'Normal', high: 'Tinggi', dark: 'Gelap', invert: 'Balik' },
+  contrastLabels: { off: 'Normal', high: 'Tinggi', dark: 'Gelap', invert: 'Terbalik' },
   aria: {
     dialog: 'Pengaturan aksesibilitas',
     decrease: 'Kurangi',

@@ -19,7 +19,7 @@ export const nl: Translation = {
     fontSize: 'Lettergrootte',
     lineHeight: 'Regelafstand',
     letterSpacing: 'Letterafstand',
-    textSpacing: 'Tekstafstanden',
+    textSpacing: 'Tekstafstand',
     textAlign: 'Tekst links uitlijnen',
     contrast: 'Contrast',
     grayscale: 'Grijstinten',
@@ -44,7 +44,7 @@ export const nl: Translation = {
     textAlign:
       'Lijnt tekst uit aan het begin van elke regel in plaats van uitgevuld of gecentreerd.',
     contrast: 'Wisselt tussen normaal, hoog, donker en omgekeerd contrast.',
-    grayscale: 'Verwijdert kleur — handig bij lichtgevoeligheid.',
+    grayscale: 'Verwijdert kleur – handig bij lichtgevoeligheid.',
     saturation: 'Verlaagt of verhoogt de kleurverzadiging van de pagina.',
     invertColors: 'Keert alle kleuren op de pagina om.',
     dyslexiaFont: 'Zet tekst in een zeer goed leesbaar lettertype.',

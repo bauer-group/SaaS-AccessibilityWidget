@@ -45,7 +45,7 @@ export const fi: Translation = {
     contrast: 'Vaihtaa normaalin, suuren, tumman ja käänteisen kontrastin välillä.',
     grayscale: 'Poistaa värit — avuksi valoherkkyydessä.',
     saturation: 'Vähentää tai lisää sivun värien kylläisyyttä.',
-    invertColors: 'Kääntää kaikki sivun värit.',
+    invertColors: 'Muuttaa kaikki sivun värit käänteisiksi.',
     dyslexiaFont: 'Näyttää tekstin erittäin helppolukuisella fontilla.',
     highlightLinks: 'Alleviivaa ja korostaa jokaisen linkin.',
     pauseAnimations: 'Pysäyttää animaatiot ja siirtymät.',

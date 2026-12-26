@@ -22,7 +22,7 @@ describe('fallback language (V2-02)', () => {
       'German if configured',
       { fallbackLocale: 'de' },
       'de',
-      'Barrierefreiheit einstellen',
+      'Einstellungen zur Barrierefreiheit',
       'Barrierefreiheit',
     ],
     [

@@ -58,7 +58,7 @@ export const el: Translation = {
     structureNav: 'Παραθέτει επικεφαλίδες και ορόσημα της σελίδας για γρήγορη μετάβαση.',
   },
   textAlignRight: 'Στοίχιση κειμένου δεξιά',
-  values: { off: 'Ανεν.', on: 'Ενεργ.' },
+  values: { off: 'Ανενεργό', on: 'Ενεργό' },
   contrastLabels: { off: 'Κανονική', high: 'Υψηλή', dark: 'Σκοτεινή', invert: 'Ανεστραμμένη' },
   aria: {
     dialog: 'Ρυθμίσεις προσβασιμότητας',

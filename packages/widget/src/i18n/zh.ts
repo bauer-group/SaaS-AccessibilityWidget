@@ -33,7 +33,7 @@ export const zh: Translation = {
     focusOutline: '粗焦点框',
     readingMask: '阅读遮罩',
     readingGuide: '阅读引导',
-    tts: '朗读(文本转语音)',
+    tts: '朗读（文本转语音）',
     structureNav: '结构导航',
   },
   featureDescriptions: {
@@ -75,7 +75,7 @@ export const zh: Translation = {
     'bottom-right': '右下',
     reset: '重置位置',
   },
-  poweredBy: '技术支持',
+  poweredBy: '技术支持：',
   statementLink: '无障碍声明',
   feedbackLink: '报告无障碍问题',
   easyLanguageLink: '易读版',

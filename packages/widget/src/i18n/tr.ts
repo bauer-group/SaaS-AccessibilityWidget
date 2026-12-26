@@ -17,7 +17,7 @@ export const tr: Translation = {
   features: {
     h: 'Bireysel ayarlar',
     fontSize: 'Yazı boyutu',
-    lineHeight: 'Satır yüksekliği',
+    lineHeight: 'Satır aralığı',
     letterSpacing: 'Harf aralığı',
     textSpacing: 'Metin aralıkları',
     textAlign: 'Metni sola hizala',
@@ -55,7 +55,7 @@ export const tr: Translation = {
     readingMask: 'Yatay bir okuma şeridi dışında sayfayı karartır.',
     readingGuide: 'Yatay bir kılavuz çubuğu fareyi takip eder.',
     tts: 'Seçili metni veya sayfayı kendi dilinde sesli okur.',
-    structureNav: 'Atlanabilecek başlıkları ve sınır imlerini listeler.',
+    structureNav: 'Gidilebilecek başlıkları ve sınır imlerini listeler.',
   },
   textAlignRight: 'Metni sağa hizala',
   values: { off: 'Kapalı', on: 'Açık' },

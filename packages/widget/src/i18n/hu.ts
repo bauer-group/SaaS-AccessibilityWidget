@@ -17,7 +17,7 @@ export const hu: Translation = {
   features: {
     h: 'Egyedi beállítások',
     fontSize: 'Betűméret',
-    lineHeight: 'Sormagasság',
+    lineHeight: 'Sorköz',
     letterSpacing: 'Betűköz',
     textSpacing: 'Szövegtérközök',
     textAlign: 'Szöveg balra igazítása',
@@ -34,7 +34,7 @@ export const hu: Translation = {
     readingMask: 'Olvasómaszk',
     readingGuide: 'Olvasási segéd',
     tts: 'Felolvasás (TTS)',
-    structureNav: 'Struktúra-navigáció',
+    structureNav: 'Struktúranavigáció',
   },
   featureDescriptions: {
     fontSize: 'Három lépésben nagyítja az oldal szövegét.',
@@ -42,7 +42,7 @@ export const hu: Translation = {
     letterSpacing: 'Térközt ad a betűk közé a könnyebb olvasásért.',
     textSpacing: 'A WCAG 1.4.12 szerint állítja be a sor-, bekezdés-, betű- és szóközöket.',
     textAlign: 'Sorkizárás vagy középre igazítás helyett minden sor elejéhez igazítja a szöveget.',
-    contrast: 'Vált a normál, magas, sötét és invertált kontraszt között.',
+    contrast: 'Vált a normál, nagy, sötét és invertált kontraszt között.',
     grayscale: 'Eltávolítja a színeket — fényérzékenység esetén hasznos.',
     saturation: 'Csökkenti vagy növeli az oldal színeinek telítettségét.',
     invertColors: 'Megfordítja az oldal összes színét.',
@@ -55,11 +55,11 @@ export const hu: Translation = {
     readingMask: 'Elsötétíti az oldalt egy vízszintes olvasósáv kivételével.',
     readingGuide: 'Vízszintes vezetősáv követi az egeret.',
     tts: 'Felolvassa a kijelölt szöveget vagy az oldalt annak nyelvén.',
-    structureNav: 'Felsorolja a címsorokat és tájékozódási pontokat, ahová ugorhat.',
+    structureNav: 'Felsorolja a címsorokat és jelzőpontokat, ahová ugorhat.',
   },
   textAlignRight: 'Szöveg jobbra igazítása',
   values: { off: 'Ki', on: 'Be' },
-  contrastLabels: { off: 'Normál', high: 'Magas', dark: 'Sötét', invert: 'Invertált' },
+  contrastLabels: { off: 'Normál', high: 'Nagy', dark: 'Sötét', invert: 'Invertált' },
   aria: {
     dialog: 'Akadálymentességi beállítások',
     decrease: 'Csökkentés',
@@ -92,5 +92,5 @@ export const hu: Translation = {
     form: 'Űrlap',
     search: 'Keresés',
   },
-  structureNavEmpty: 'Ezen az oldalon nincsenek címsorok vagy tájékozódási pontok.',
+  structureNavEmpty: 'Ezen az oldalon nincsenek címsorok vagy jelzőpontok.',
 };

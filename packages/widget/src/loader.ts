@@ -209,7 +209,7 @@ type StringPer<T extends readonly unknown[]> = { [I in keyof T]: string };
  * array: the locale list ships in the loader anyway, for the state checks).
  */
 const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
-  'Barrierefreiheit einstellen', // de
+  'Einstellungen zur Barrierefreiheit', // de
   'Accessibility settings', // en
   'Réglages d’accessibilité', // fr
   'Ajustes de accesibilidad', // es
@@ -227,7 +227,7 @@ const LABELS: StringPer<typeof SUPPORTED_LOCALES> = [
   'Cài đặt trợ năng', // vi
   'تنظیمات دسترس‌پذیری', // fa
   'رسائی کی ترتیبات', // ur
-  'การตั้งค่าการเข้าถึง', // th
+  'การตั้งค่าการช่วยการเข้าถึง', // th
   'Pengaturan aksesibilitas', // id
   'הגדרות נגישות', // he
   'Toegankelijkheidsinstellingen', // nl

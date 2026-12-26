@@ -34,7 +34,7 @@ export const et: Translation = {
     readingMask: 'Lugemismask',
     readingGuide: 'Lugemisjoonlaud',
     tts: 'Ettelugemine (TTS)',
-    structureNav: 'Struktuuri navigeerimine',
+    structureNav: 'Struktuuris navigeerimine',
   },
   featureDescriptions: {
     fontSize: 'Suurendab lehe teksti kolmes astmes.',

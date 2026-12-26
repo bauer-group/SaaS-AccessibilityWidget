@@ -227,7 +227,7 @@ describe('locale detection', () => {
 
   // The labels are an array in the order of SUPPORTED_LOCALES: check each.
   const FAB_LABELS: Record<string, string> = {
-    de: 'Barrierefreiheit einstellen',
+    de: 'Einstellungen zur Barrierefreiheit',
     en: 'Accessibility settings',
     fr: 'Réglages d’accessibilité',
     es: 'Ajustes de accesibilidad',
@@ -245,7 +245,7 @@ describe('locale detection', () => {
     vi: 'Cài đặt trợ năng',
     fa: 'تنظیمات دسترس‌پذیری',
     ur: 'رسائی کی ترتیبات',
-    th: 'การตั้งค่าการเข้าถึง',
+    th: 'การตั้งค่าการช่วยการเข้าถึง',
     id: 'Pengaturan aksesibilitas',
     he: 'הגדרות נגישות',
     nl: 'Toegankelijkheidsinstellingen',
@@ -595,10 +595,10 @@ describe('FAB aria-expanded sync via events', () => {
     expect(name()).toEqual(['fr', 'Réglages d’accessibilité']);
     // Not a language of the widget: the configured one, as after a reset.
     fire({ locale: 'xx' });
-    expect(name()).toEqual(['de', 'Barrierefreiheit einstellen']);
+    expect(name()).toEqual(['de', 'Einstellungen zur Barrierefreiheit']);
     fire({ locale: 'fr' });
     fire();
-    expect(name()).toEqual(['de', 'Barrierefreiheit einstellen']);
+    expect(name()).toEqual(['de', 'Einstellungen zur Barrierefreiheit']);
     expect(errors).toEqual([]);
   });
 });

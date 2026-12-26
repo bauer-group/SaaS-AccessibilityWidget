@@ -3,8 +3,8 @@ import type { Translation } from './types.js';
 export const it: Translation = {
   title: 'Accessibilità',
   close: 'Chiudi',
-  reset: 'Reimposta tutte le impostazioni',
-  resetDone: 'Impostazioni reimpostate.',
+  reset: 'Ripristina tutte le impostazioni',
+  resetDone: 'Impostazioni ripristinate.',
   loading: 'Caricamento…',
   profiles: {
     h: 'Profili',
@@ -17,7 +17,7 @@ export const it: Translation = {
   features: {
     h: 'Impostazioni individuali',
     fontSize: 'Dimensione testo',
-    lineHeight: 'Altezza riga',
+    lineHeight: 'Interlinea',
     letterSpacing: 'Spaziatura lettere',
     textSpacing: 'Spaziatura testo',
     textAlign: 'Allinea testo a sinistra',

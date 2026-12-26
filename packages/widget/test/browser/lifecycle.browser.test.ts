@@ -236,7 +236,7 @@ describe('settings across tabs (PLAT-11)', () => {
     // The FAB's name follows the language too (WCAG 3.1.2).
     expect([b.fab.lang, b.fab.getAttribute('aria-label')]).toEqual([
       'de',
-      'Barrierefreiheit einstellen',
+      'Einstellungen zur Barrierefreiheit',
     ]);
     expect(b.fab.getAttribute('aria-expanded')).toBe('true');
     for (let i = 0; i < 3; i++) await nextFrame(b.win);

@@ -58,7 +58,7 @@ export const ar: Translation = {
     structureNav: 'يعرض العناوين ومعالم الصفحة للانتقال إليها.',
   },
   textAlignRight: 'محاذاة النص لليمين',
-  values: { off: 'مغلق', on: 'مفعل' },
+  values: { off: 'غير مفعل', on: 'مفعل' },
   contrastLabels: { off: 'عادي', high: 'مرتفع', dark: 'داكن', invert: 'مقلوب' },
   aria: {
     dialog: 'إعدادات إمكانية الوصول',

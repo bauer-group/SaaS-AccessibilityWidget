@@ -5,7 +5,7 @@ export const sl: Translation = {
   close: 'Zapri',
   reset: 'Ponastavi vse nastavitve',
   resetDone: 'Nastavitve so ponastavljene.',
-  loading: 'Nalaganje…',
+  loading: 'Nalaganje …',
   profiles: {
     h: 'Profili',
     easierToSee: 'Boljša vidljivost',

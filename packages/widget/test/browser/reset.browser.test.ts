@@ -136,7 +136,7 @@ describe('one reset in place (ARCH-07)', () => {
     expect((await host.openPanel()).lang).toBe('en');
     // And the language chosen next.
     await api.setLocale('de');
-    expect(name(host)).toEqual(['de', 'Barrierefreiheit einstellen']);
+    expect(name(host)).toEqual(['de', 'Einstellungen zur Barrierefreiheit']);
   });
 
   it('confirms a reset that switches the panel to a language still to load (WCAG 4.1.3)', async () => {

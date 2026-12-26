@@ -15,7 +15,7 @@ export const da: Translation = {
     fewerDistractions: 'Færre forstyrrelser',
   },
   features: {
-    h: 'Enkelte indstillinger',
+    h: 'Individuelle indstillinger',
     fontSize: 'Skriftstørrelse',
     lineHeight: 'Linjeafstand',
     letterSpacing: 'Bogstavafstand',
@@ -44,7 +44,7 @@ export const da: Translation = {
     textAlign:
       'Stiller teksten op ved begyndelsen af hver linje i stedet for at justere eller centrere den.',
     contrast: 'Skifter mellem normal, høj, mørk og inverteret kontrast.',
-    grayscale: 'Fjerner farverne — nyttigt ved lysfølsomhed.',
+    grayscale: 'Fjerner farverne – nyttigt ved lysfølsomhed.',
     saturation: 'Sænker eller øger farvemætningen på siden.',
     invertColors: 'Inverterer alle farver på siden.',
     dyslexiaFont: 'Viser teksten med en meget letlæselig skrifttype.',

@@ -17,7 +17,7 @@ export const fr: Translation = {
   features: {
     h: 'Réglages individuels',
     fontSize: 'Taille du texte',
-    lineHeight: 'Hauteur de ligne',
+    lineHeight: 'Interligne',
     letterSpacing: 'Espacement des lettres',
     textSpacing: 'Espacement du texte',
     textAlign: 'Aligner le texte à gauche',
@@ -27,7 +27,7 @@ export const fr: Translation = {
     invertColors: 'Inverser les couleurs',
     dyslexiaFont: 'Police lisible',
     highlightLinks: 'Surligner les liens',
-    pauseAnimations: 'Pauser les animations',
+    pauseAnimations: 'Suspendre les animations',
     hideImages: 'Masquer les images',
     bigCursor: 'Grand curseur',
     focusOutline: 'Contour de focus épais',
