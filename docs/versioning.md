@@ -30,8 +30,8 @@ Every release is published under **two** roots:
 | **Immutable** | `…/accessibility-widget/2.x.y/…` | `public, max-age=31536000, immutable`    | **SRI-pinnable**, never changes                        |
 | **Floating**  | `…/accessibility-widget/v2/…`    | `public, max-age=300, s-maxage=31536000` | auto patch/minor within the major; purged each release |
 
-- **Immutable** `…/<x.y.z>/…` — content is frozen for that version. Safe to pin with SRI. Never overwritten or purged.
-- **Floating** `…/v<major>/…` — always points at the newest release of that major. Exactly this URL is invalidated in the CDN cache on each release. **Do not** pin it with SRI (its content changes).
+- **Immutable** `…/<x.y.z>/…` — content is frozen for that version. Safe to pin with SRI. Never overwritten. The deploy clears this path from the CDN cache once, so that a 404 cached before the release does not hide the files.
+- **Floating** `…/v<major>/…` — always points at the newest release of that major. This path is cleared from the CDN cache on each release. **Do not** pin it with SRI (its content changes).
 - A loader served from `…/v<major>/…` loads the core (since 2.0 with the widget CSS in it; 1.x also a stylesheet) from the immutable `…/<version>/…` directory of **its own** release, verified against the SRI hashes baked into it. A browser-cached older floating loader therefore never pairs with a newer core.
 
 ### Major versions
@@ -111,8 +111,8 @@ Jedes Release wird unter **zwei** Roots veröffentlicht:
 | **Immutable** | `…/accessibility-widget/2.x.y/…` | `public, max-age=31536000, immutable`    | **SRI-pinnbar**, ändert sich nie                            |
 | **Floating**  | `…/accessibility-widget/v2/…`    | `public, max-age=300, s-maxage=31536000` | autom. Patch/Minor innerhalb des Majors; je Release gepurgt |
 
-- **Immutable** `…/<x.y.z>/…` — der Inhalt ist für diese Version eingefroren. Sicher per SRI pinnbar. Wird nie überschrieben oder gepurgt.
-- **Floating** `…/v<major>/…` — zeigt stets auf das neueste Release dieses Majors. Genau diese URL wird bei jedem Release im CDN-Cache invalidiert. **Nicht** per SRI pinnen (ihr Inhalt ändert sich).
+- **Immutable** `…/<x.y.z>/…` — der Inhalt ist für diese Version eingefroren. Sicher per SRI pinnbar. Wird nie überschrieben. Das Deploy leert diesen Pfad einmal im CDN-Cache, damit ein vor dem Release gecachter 404 die Dateien nicht verdeckt.
+- **Floating** `…/v<major>/…` — zeigt stets auf das neueste Release dieses Majors. Dieser Pfad wird bei jedem Release im CDN-Cache geleert. **Nicht** per SRI pinnen (ihr Inhalt ändert sich).
 - Ein von `…/v<major>/…` geladener Loader holt den Core (seit 2.0 mit dem Widget-CSS darin; 1.x zusätzlich ein Stylesheet) aus dem unveränderlichen `…/<version>/…`-Verzeichnis **seines eigenen** Releases, geprüft gegen die in ihn eingebackenen SRI-Hashes. Ein im Browser gecachter älterer Floating-Loader passt dadurch nie zu einem neueren Core.
 
 #### Major-Versionen

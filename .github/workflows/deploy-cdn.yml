@@ -23,7 +23,9 @@ name: 🚚 Deploy CDN Zones
 # <x.y.z>/ root is write-once. If it already holds a DIFFERENT build the deploy
 # fails before writing anything; an identical build skips the root and only
 # refreshes the floating v<major>/ alias (never rolled back to an older
-# version). Only the floating root is sync-deleted.
+# version). Only the floating root is sync-deleted. Every deploy purges both
+# roots from the CDN cache, so re-deploying a released version also clears a
+# 404 that was cached before its upload.
 #
 # Secrets are repository secrets (passed with `secrets: inherit` by the
 # caller); the deploy job runs in the cdn-production environment.

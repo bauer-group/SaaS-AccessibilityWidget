@@ -4,11 +4,11 @@
 //   * immutable  accessibility-widget/<x.y.z>/…  — bytes never change, cached
 //                forever (`max-age=31536000, immutable`), safe to pin `integrity=`.
 //   * floating   accessibility-widget/v<major>/… — always the latest patch within
-//                the major, short edge TTL + per-URL purge each deploy (no SRI pin).
+//                the major, purged each deploy (no SRI pin).
 //
 // Each deploy uploads the SAME built bytes to BOTH roots with DIFFERENT
-// Cache-Control, then purges ONLY the floating URLs. The version comes from
-// <source>/integrity.json (written by the build) — no git/tag plumbing here.
+// Cache-Control, then purges both roots from the CDN cache. The version comes
+// from <source>/integrity.json (written by the build) — no git/tag plumbing here.
 // The immutable root goes first: the floating loader references it.
 //
 // Steps per prefix:
@@ -25,13 +25,18 @@
 //      longer present, tracked by a per-prefix `.deploy-manifest.json`.
 //      Objects the adapter never wrote are never touched, so the shared
 //      `bg-widgets` bucket safely holds other projects' assets alongside ours.
-//   3. (floating only) Purge the matching URLs on the Cloudflare zone.
+//   3. Purge the prefix on the Cloudflare zone, also when step 0 skipped the
+//      upload. The immutable root needs it too: a request BEFORE the upload
+//      leaves a cached 404 that outlives the release, and re-running the
+//      deploy of a version clears it. By prefix, not by URL: the cache key
+//      holds the Origin header, and a purge by URL misses every copy that was
+//      requested with one (`crossorigin`, fetch).
 //
 // Set `dualPath` in the zone config to enable this; without it the adapter
 // falls back to the legacy single-`prefix` behaviour (one mutable root).
 //
 // R2 docs:     https://developers.cloudflare.com/r2/api/s3/api/
-// Purge docs:  https://developers.cloudflare.com/api/operations/zone-purge
+// Purge docs:  https://developers.cloudflare.com/cache/how-to/purge-cache/purge_by_prefix/
 
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import Cloudflare from 'cloudflare';
@@ -47,10 +52,6 @@ import {
   writeManifest,
 } from './s3-sync.mjs';
 import { contentTypeFor, includeFilter, mapLimit, requireEnv, toPosix, walk } from './utils.mjs';
-
-// Cloudflare's purge-by-URL endpoint accepts up to 30 URLs per call
-// on Free / Pro / Business plans (500 on Enterprise). Batch accordingly.
-const PURGE_BATCH_SIZE = 30;
 
 // Written by the widget build; carries the version and the SRI digests and
 // doubles as the "root complete" marker (uploaded last).
@@ -71,8 +72,7 @@ async function readBuiltIntegrity(source) {
 }
 
 // Upload every file to `prefix/` (integrity.json last), then sync-delete
-// obsolete keys this adapter wrote previously (per-prefix manifest). Returns
-// the uploaded keys so the caller can purge the matching URLs.
+// obsolete keys this adapter wrote previously (per-prefix manifest).
 async function uploadTree({
   s3,
   bucket,
@@ -156,14 +156,12 @@ async function uploadTree({
       : `    uploaded ${files.length} file(s) (${mb} MB)` +
           (deletedCount > 0 ? `, deleted ${deletedCount} obsolete key(s)` : '')
   );
-
-  return uploadedRels.map(makeKey);
 }
 
 // Run the passes in order (immutable before floating), consulting each pass's
-// guard against the integrity.json already published in its root. Returns the
-// keys to purge. Exported so immutable.test.mjs can drive it with a fake S3
-// client (anything with an async send(command)).
+// guard against the integrity.json already published in its root. Exported so
+// immutable.test.mjs can drive it with a fake S3 client (anything with an async
+// send(command)).
 export async function runPasses({
   s3,
   bucket,
@@ -175,7 +173,6 @@ export async function runPasses({
   dryRun,
   logger,
 }) {
-  const purgeKeys = [];
   for (const pass of passes) {
     logger.log(`\n  [${pass.label}]`);
     if (pass.guard) {
@@ -186,7 +183,7 @@ export async function runPasses({
       logger.log(`    guard:    ${action} — ${reason}`);
       if (action === 'skip') continue;
     }
-    const keys = await uploadTree({
+    await uploadTree({
       s3,
       bucket,
       source,
@@ -198,9 +195,18 @@ export async function runPasses({
       dryRun,
       logger,
     });
-    if (pass.purge) purgeKeys.push(...keys);
   }
-  return purgeKeys;
+}
+
+// The cache prefixes to purge: every purged pass on every origin, whether its
+// upload ran or was skipped. Host and path without a scheme, as the API wants
+// them. The trailing slash keeps `v2/` from matching `v20/`.
+export function purgePrefixes(origins, passes) {
+  const hosts = origins.map((origin) => origin.replace(/^https?:\/\//, '').replace(/\/+$/, ''));
+  return passes
+    .filter((pass) => pass.purge)
+    .map((pass) => pass.prefix.replace(/^\/+|\/+$/g, ''))
+    .flatMap((path) => hosts.map((host) => (path ? `${host}/${path}/` : `${host}/`)));
 }
 
 export async function deploy({ source, config, dryRun, logger = console }) {
@@ -294,7 +300,7 @@ export async function deploy({ source, config, dryRun, logger = console }) {
         label: 'immutable',
         prefix: `${basePrefix}/${version}`,
         cacheControl: versioned.cacheControl ?? 'public, max-age=31536000, immutable',
-        purge: versioned.purge ?? false,
+        purge: versioned.purge ?? true,
         // Write-once: never pruned, never overwritten with different bytes.
         syncDelete: false,
         guard: planImmutable,
@@ -315,9 +321,8 @@ export async function deploy({ source, config, dryRun, logger = console }) {
     passes = [{ label: 'single', prefix, cacheControl, purge: !purgeEverything, syncDelete }];
   }
 
-  let purgeKeys;
   try {
-    purgeKeys = await runPasses({
+    await runPasses({
       s3,
       bucket,
       source,
@@ -344,23 +349,15 @@ export async function deploy({ source, config, dryRun, logger = console }) {
     return;
   }
 
-  const urls = origins.flatMap((origin) => purgeKeys.map((key) => `${origin}/${key}`));
-  if (urls.length === 0) {
-    logger.log(`\n  purge:    nothing to purge (no floating URLs uploaded)`);
+  const prefixes = purgePrefixes(origins, passes);
+  if (prefixes.length === 0) {
+    logger.log(`\n  purge:    nothing to purge (purge is off for every root)`);
     return;
   }
-
-  logger.log(
-    `\n  purge:    ${urls.length} URL(s) across ${origins.length} origin(s) on zone ${zoneId}`
-  );
-  for (let i = 0; i < urls.length; i += PURGE_BATCH_SIZE) {
-    const batch = urls.slice(i, i + PURGE_BATCH_SIZE);
-    const batchNum = Math.floor(i / PURGE_BATCH_SIZE) + 1;
-    if (dryRun) {
-      logger.log(`  [dry-run] purge batch ${batchNum} (${batch.length} URL(s))`);
-      continue;
-    }
-    await cf.cache.purge({ zone_id: zoneId, files: batch });
-    logger.log(`  ✓ purged ${batch.length} URL(s) (batch ${batchNum})`);
+  if (dryRun) {
+    logger.log(`\n  [dry-run] would purge ${prefixes.join(', ')}`);
+    return;
   }
+  await cf.cache.purge({ zone_id: zoneId, prefixes });
+  logger.log(`\n  ✓ purged ${prefixes.join(', ')}`);
 }

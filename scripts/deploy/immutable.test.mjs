@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
-import { runPasses } from './cloudflare.mjs';
+import { purgePrefixes, runPasses } from './cloudflare.mjs';
 import { compareVersions, planFloating, planImmutable, sameIntegrity } from './immutable.mjs';
 
 const integrity = (version, loader = 'sha384-AAA') => ({
@@ -112,7 +112,7 @@ describe('runPasses (fake S3)', () => {
     {
       label: 'immutable',
       prefix: 'aw/1.2.3',
-      purge: false,
+      purge: true,
       syncDelete: false,
       guard: planImmutable,
     },
@@ -133,19 +133,13 @@ describe('runPasses (fake S3)', () => {
 
   test('first release: uploads both roots, integrity.json last, no versioned manifest', async () => {
     const s3 = fakeS3({});
-    const purge = await run(s3);
+    await run(s3);
     const versioned = s3.puts.filter((k) => k.startsWith('aw/1.2.3/'));
     assert.deepEqual(versioned.at(-1), 'aw/1.2.3/integrity.json');
     assert.equal(versioned.length, 4, 'no .deploy-manifest.json in the immutable root');
     assert.ok(versioned.includes('aw/1.2.3/i18n/fr.json'), 'nested files keep their directory');
     assert.ok(s3.puts.includes('aw/v1/.deploy-manifest.json'), 'floating keeps sync-delete');
     assert.ok(s3.puts.indexOf('aw/1.2.3/integrity.json') < s3.puts.indexOf('aw/v1/loader.min.js'));
-    assert.deepEqual(purge.sort(), [
-      'aw/v1/core.min.js',
-      'aw/v1/i18n/fr.json',
-      'aw/v1/integrity.json',
-      'aw/v1/loader.min.js',
-    ]);
   });
 
   test('re-run of the same release: skips the immutable root, refreshes the alias', async () => {
@@ -163,8 +157,25 @@ describe('runPasses (fake S3)', () => {
 
   test('redeploy of an old release: keeps the newer floating alias', async () => {
     const s3 = fakeS3({ 'aw/v1/integrity.json': text(integrity('1.3.0')) });
-    const purge = await run(s3);
+    await run(s3);
     assert.equal(s3.puts.filter((k) => k.startsWith('aw/v1/')).length, 0);
-    assert.deepEqual(purge, []);
+  });
+
+  // A 404 cached before the upload hid files of the immutable root for hours,
+  // so that root is purged as well, and a re-run that uploads nothing repairs it.
+  test('purges both roots as prefixes that match no other version', () => {
+    assert.deepEqual(purgePrefixes(['https://cdn.example', 'https://b.example/'], passes()), [
+      'cdn.example/aw/1.2.3/',
+      'b.example/aw/1.2.3/',
+      'cdn.example/aw/v1/',
+      'b.example/aw/v1/',
+    ]);
+    assert.deepEqual(
+      purgePrefixes(
+        ['https://cdn.example'],
+        passes().map((pass) => ({ ...pass, purge: false })),
+      ),
+      [],
+    );
   });
 });
