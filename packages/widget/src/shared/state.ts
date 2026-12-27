@@ -16,6 +16,7 @@ import {
   POSITIONS,
   LEGACY_PROFILE_IDS,
   PROFILE_IDS,
+  type FeatureId,
   type WidgetState,
 } from '../types/widget.js';
 import { SUPPORTED_LOCALES } from '../types/locale.js';
@@ -27,7 +28,11 @@ const LETTER_SPACING = [0, 0.05, 0.12] as const;
 // Colour saturation (FEAT-14): the default first, then lower and higher.
 const SATURATION = [1, 0.5, 2] as const;
 
-/** The steps of each level setting; the first is the default. */
+/**
+ * The steps of each level setting: the first is the default, which the panel
+ * shows as off; the second is in force for a feature switched on without a
+ * level (useFirstStep()).
+ */
 export const STEPS = {
   fontSize: FONT_SIZE,
   lineHeight: LINE_HEIGHT,
@@ -120,9 +125,25 @@ export type HostState = Pick<
 >;
 
 /**
+ * Give the features of `s` that are on at their default level, which counts
+ * as off, their first step after it: what a plain `true` means in the host's
+ * initialFeatures and in set(). With `only`, that feature alone.
+ */
+export function useFirstStep(s: HostState, only?: FeatureId): void {
+  const out = s as unknown as Rec;
+  for (const [key, steps] of LEVELS) {
+    // fontSizeLevel belongs to fontSize, contrastMode to contrast.
+    const id = key.replace(/Level|Mode/, '') as FeatureId;
+    if (s.features[id] && out[key] === steps[0] && (!only || only === id)) out[key] = steps[1];
+  }
+}
+
+/**
  * The features and levels of stored JSON, checked as in sanitizeState():
  * all the prepaint script (prepaint.ts) needs, without the lists of the
  * locales, corners, speeds and profiles, which it would otherwise ship.
+ * Features from `initial` come without a level, so they get their first
+ * step; stored ones keep the level stored with them.
  */
 export function sanitizeHostState(raw: unknown, initial?: unknown): HostState {
   const p = obj(raw);
@@ -130,6 +151,7 @@ export function sanitizeHostState(raw: unknown, initial?: unknown): HostState {
   const s = { features: {} } as HostState;
   for (const id of FEATURE_IDS) s.features[id] = !!features[id];
   copyFields(LEVELS, p, s, true);
+  if (!p.features) useFirstStep(s);
   return s;
 }
 

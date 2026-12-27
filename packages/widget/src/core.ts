@@ -28,6 +28,7 @@ import {
   sanitizeState,
   STEPS,
   TTS_RATES,
+  useFirstStep,
 } from './shared/state.js';
 import { openPanel, settingStatus, type Message, type PanelHandle } from './panel/panel.js';
 import { dispatchWidgetEvent, type WidgetEventSource } from './util/events.js';
@@ -194,7 +195,10 @@ function setting(
   if (hasOwn(next.features, id)) {
     const feature = (control = id as FeatureId);
     if (feature === 'tts') read(Boolean(value), next, cfg, source);
-    else next.features[feature] = Boolean(value);
+    else {
+      next.features[feature] = Boolean(value);
+      useFirstStep(next, feature);
+    }
   } else if (id === 'contrastMode') {
     // A mode, like a level, applies only while its feature is on, so the
     // mode and level setters switch the feature like the panel does: on

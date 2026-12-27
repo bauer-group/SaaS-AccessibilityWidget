@@ -285,7 +285,10 @@ const BUDGETS: Record<string, { gzip: number }> = {
   // PLAT-04 (2.0) made it 31 B smaller: with the widget's UI in a shadow
   // root, the host rules need no exclusions for it; the read-aloud rule
   // for aria-hidden content moved in from widget.css.
-  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 712 },
+  // +64 B for a fix after 2.1.2: `true` in initialFeatures gives a feature
+  // with levels its first step before first paint too; it had no effect.
+  // The 40 B slack stays.
+  'accessibility-widget-prepaint.min.js': { gzip: 2 * 1024 + 776 },
   // DOC-10: the ESM entry (`./esm`), which a bundled app ships in its own
   // bundle: init() only (config merge, loader tag, this version's CDN URL
   // and loader digest), none of the widget. 975 B when it was added.

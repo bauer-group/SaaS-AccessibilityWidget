@@ -233,6 +233,10 @@ export interface WidgetConfig {
    * applies the CSS features itself; reading mask, reading guide and pause
    * animations also load the core in idle time.
    *
+   * A feature with levels starts at its first step: `fontSize` 1.2,
+   * `lineHeight` 1.8, `letterSpacing` 0.05 em, `contrast` 'high',
+   * `saturation` 0.5 (less colour).
+   *
    * @example Public-sector site that wants a visible focus ring by default
    * ```ts
    * { initialFeatures: { focusOutline: true, highlightLinks: true } }

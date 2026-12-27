@@ -48,7 +48,9 @@ export interface AccessibilityWidgetApi {
    * Turn a feature on or off (`set('fontSize', true)`), or set `contrastMode`,
    * `fontSizeLevel`, `lineHeightLevel`, `letterSpacingLevel`,
    * `saturationLevel` (0.5, 1 or 2), `oversized` or `ttsRate` (the
-   * read-aloud speed: 0.75, 1, 1.25 or 1.5). Unknown ids are ignored.
+   * read-aloud speed: 0.75, 1, 1.25 or 1.5). Unknown ids are ignored. A
+   * feature with levels comes on at the level last chosen, else at its
+   * first step, as in `initialFeatures`.
    */
   set(id: string, value: unknown): Promise<void>;
   /**

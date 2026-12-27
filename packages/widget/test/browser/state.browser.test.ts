@@ -20,6 +20,33 @@ describe('state and loading in a real browser', () => {
     expect(localStorage.getItem(host.storageKey)).toBeNull();
   });
 
+  // `true` left the level at its default, so none of these showed.
+  it('shows initialFeatures with levels at their first step, before the core loads', async () => {
+    const host = await mountWidget({
+      config: {
+        initialFeatures: {
+          fontSize: true,
+          lineHeight: true,
+          letterSpacing: true,
+          contrast: true,
+          saturation: true,
+        },
+      },
+      body: '<main><p id="text" style="font-size: 20px">Host text</p></main>',
+    });
+    const text = host.win.getComputedStyle(host.doc.getElementById('text')!);
+    expect(host.win.getComputedStyle(host.doc.body).zoom).toBe('1.2');
+    // Relative to the font size, which some engines report with the zoom.
+    const size = parseFloat(text.fontSize);
+    expect(parseFloat(text.lineHeight) / size).toBeCloseTo(1.8, 2);
+    expect(parseFloat(text.letterSpacing) / size).toBeCloseTo(0.05, 2);
+    const { filter } = host.win.getComputedStyle(host.doc.documentElement);
+    expect(filter).toContain('contrast(1.5)');
+    expect(filter).toContain('saturate(0.5)');
+    expect(host.doc.querySelector('script[src*="accessibility-widget-core"]')).toBeNull();
+    expect(localStorage.getItem(host.storageKey)).toBeNull();
+  });
+
   // ARCH-06: reading mask and guide come back after a reload, without the panel.
   it('restores a stored reading mask and guide without opening the panel', async () => {
     const host = await mountWidget({

@@ -463,6 +463,68 @@ describe('initialFeatures', () => {
   });
 });
 
+// `true` for a feature with levels used to leave its level at the default,
+// which has no effect on the page.
+describe('a feature with levels, switched on without one', () => {
+  const html = document.documentElement;
+  const CASES = [
+    ['fontSize', 'fontSizeLevel', 1.2, 'data-aw-font-scale', '1.2', 1.6],
+    ['lineHeight', 'lineHeightLevel', 1.8, 'data-aw-line-height', '1.8', 2],
+    ['letterSpacing', 'letterSpacingLevel', 0.05, 'data-aw-letter-spacing', '0.05em', 0.12],
+    ['contrast', 'contrastMode', 'high', 'data-aw-contrast', 'high', 'dark'],
+    ['saturation', 'saturationLevel', 0.5, 'data-aw-saturation', 'low', 2],
+  ] as const;
+
+  /** The value the open panel shows for `id`. */
+  function shown(id: string): string | null {
+    const tile = ui().querySelector(`[data-feature="${id}"]`)!;
+    return id === 'contrast'
+      ? tile.querySelector('[aria-checked="true"]')!.getAttribute('data-v')
+      : tile.querySelector('.aw-feat-badge')!.textContent;
+  }
+
+  it.each(CASES)('initialFeatures: %s starts at its first step', (id, key, level, attr, value) => {
+    window.AccessibilityWidgetConfig = { storageKey: STORAGE, initialFeatures: { [id]: true } };
+    api().open({});
+    expect(api().getState()[key]).toBe(level);
+    expect(html.getAttribute(attr)).toBe(value);
+    expect(shown(id)).toBe(String(level));
+    expect(localStorage.getItem(STORAGE)).toBeNull();
+
+    // Off by the visitor, then back with the reset, level included.
+    api().set(id, false);
+    expect(html.hasAttribute(attr)).toBe(false);
+    api().reset();
+    expect(api().getState()[key]).toBe(level);
+    expect(html.getAttribute(attr)).toBe(value);
+    expect(shown(id)).toBe(String(level));
+  });
+
+  it.each(CASES)('set(%s, true) uses its first step', (id, key, level, attr, value) => {
+    api().open({});
+    api().set(id, true);
+    expect(loadState(STORAGE)).toMatchObject({ features: { [id]: true }, [key]: level });
+    expect(html.getAttribute(attr)).toBe(value);
+    expect(shown(id)).toBe(String(level));
+  });
+
+  it.each(CASES)('set(%s, true) keeps a level chosen before', (id, key, _level, _attr, _v, top) => {
+    api().set(key, top);
+    api().set(id, false);
+    api().set(id, true);
+    expect(loadState(STORAGE)).toMatchObject({ features: { [id]: true }, [key]: top });
+  });
+
+  it('changes the level of no other feature', () => {
+    saveState(STORAGE, {
+      ...loadState(STORAGE),
+      features: { ...loadState(STORAGE).features, contrast: true },
+    });
+    api().set('fontSize', true);
+    expect(loadState(STORAGE)).toMatchObject({ fontSizeLevel: 1.2, contrastMode: 'off' });
+  });
+});
+
 describe('core.open / close', () => {
   it('creates a dialog on open() and removes it on close()', () => {
     api().open({});

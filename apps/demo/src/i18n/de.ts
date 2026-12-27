@@ -381,7 +381,7 @@ export const de: Dict = {
       storageKey: { l: 'Storage-Key', d: 'localStorage-Schlüssel für Nutzereinstellungen.' },
       initialFeatures: {
         l: 'Initiale Features',
-        d: 'Für Erstbesucher aktiviert (vor jedem gespeicherten Zustand).',
+        d: 'Für Erstbesucher aktiviert (vor jedem gespeicherten Zustand). Features mit Stufen starten auf ihrer ersten Stufe, z. B. Schriftgröße 1.2.',
       },
       disabledFeatures: {
         l: 'Deaktivierte Features',

@@ -384,7 +384,7 @@ export const en = {
       storageKey: { l: 'Storage key', d: 'localStorage key for user preferences.' },
       initialFeatures: {
         l: 'Initial features',
-        d: 'Enabled for first-time visitors (before any saved state).',
+        d: 'Enabled for first-time visitors (before any saved state). Features with levels start at their first step, e.g. font size 1.2.',
       },
       disabledFeatures: {
         l: 'Disabled features',

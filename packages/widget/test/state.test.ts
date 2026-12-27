@@ -114,6 +114,22 @@ describe('state module', () => {
       localStorage.setItem('aw-seed', '{not json');
       expect(loadState('aw-seed', initial).features).toMatchObject(initial);
     });
+
+    it('leave the levels of the features they do not switch on at their default', () => {
+      expect(loadState('aw-seed', { fontSize: true, contrast: false })).toEqual({
+        ...createDefaultState(),
+        features: { ...createDefaultState().features, fontSize: true },
+        fontSizeLevel: 1.2,
+      });
+    });
+
+    it('change no stored level, not even a default one stored with its feature on', () => {
+      localStorage.setItem(
+        'aw-seed',
+        JSON.stringify({ features: { fontSize: true }, fontSizeLevel: 1 }),
+      );
+      expect(loadState('aw-seed', { fontSize: true }).fontSizeLevel).toBe(1);
+    });
   });
 
   // ARCH-06: read aloud and structure navigation are session-only toggles.

@@ -111,9 +111,9 @@ Every official EU language plus 15 other languages with at least ~8 million spea
 
 ### First-visit experience
 
-| Field             | Type                                  | Default | Purpose                                                                                                                                            |
-| ----------------- | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features enabled while nothing is stored. Applied without storing anything; the first change stores them along with it, then the stored state wins |
+| Field             | Type                                  | Default | Purpose                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features enabled while nothing is stored. Applied without storing anything; the first change stores them along with it, then the stored state wins. `true` for a feature with levels means its first step: `fontSize` 1.2, `lineHeight` 1.8, `letterSpacing` 0.05 em, `contrast` `'high'`, `saturation` 0.5 (less colour) |
 
 ### Feature-gating
 
@@ -244,7 +244,7 @@ In the panel a profile is a toggle that names the settings it switches on in its
 | `open(opts?)`       | `Promise<void>`       | Open the panel (loads the core on demand)                                                                                                                                                               |
 | `close()`           | `void`                | Close the panel                                                                                                                                                                                         |
 | `reset()`           | `Promise<void>`       | Reset all settings in place, like the panel's reset button: stored settings cleared, the page as on a first visit; no reload                                                                            |
-| `set(id, value)`    | `Promise<void>`       | Toggle a single feature                                                                                                                                                                                 |
+| `set(id, value)`    | `Promise<void>`       | Toggle a single feature; `true` brings one with levels on at the level last chosen, else at its first step                                                                                              |
 | `applyProfile(id)`  | `Promise<boolean>`    | Apply a profile preset (see above)                                                                                                                                                                      |
 | `setLocale(locale)` | `Promise<boolean>`    | Switch language at runtime (persistent, panel re-renders live)                                                                                                                                          |
 | `setPosition(pos)`  | `Promise<void>`       | Set the FAB to `{ x, y }` or back to the config anchor with `null`, like the panel's "Reset position" (also drops a corner chosen in the panel and forgets where the panel was dragged); loads the core |
@@ -440,9 +440,9 @@ Der Core bringt das Widget-CSS mit und übernimmt es in den Shadow Root des Widg
 
 #### First-Visit-Experience
 
-| Feld              | Typ                                   | Default | Zweck                                                                                                                                               |
-| ----------------- | ------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features, die an sind, solange nichts gespeichert ist. Wirken ohne Speichern; die erste Änderung speichert sie mit, danach gewinnt das Gespeicherte |
+| Feld              | Typ                                   | Default | Zweck                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialFeatures` | `Partial<Record<FeatureId, boolean>>` | `{}`    | Features, die an sind, solange nichts gespeichert ist. Wirken ohne Speichern; die erste Änderung speichert sie mit, danach gewinnt das Gespeicherte. `true` heißt bei Features mit Stufen die erste Stufe: `fontSize` 1.2, `lineHeight` 1.8, `letterSpacing` 0.05 em, `contrast` `'high'`, `saturation` 0.5 (weniger Farbe) |
 
 #### Feature-Gating
 
@@ -573,7 +573,7 @@ Im Panel ist ein Profil ein Umschalter, der die Einstellungen, die er einschalte
 | `open(opts?)`       | `Promise<void>`       | Panel öffnen (lädt Core bei Bedarf)                                                                                                                                                               |
 | `close()`           | `void`                | Panel schließen                                                                                                                                                                                   |
 | `reset()`           | `Promise<void>`       | Alle Einstellungen ohne Neuladen zurücksetzen, wie der Reset-Button im Panel: gespeicherte Einstellungen gelöscht, die Seite wie beim ersten Besuch                                               |
-| `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln                                                                                                                                                                         |
+| `set(id, value)`    | `Promise<void>`       | Einzelnes Feature toggeln; `true` schaltet eines mit Stufen auf der zuletzt gewählten Stufe ein, sonst auf der ersten                                                                             |
 | `applyProfile(id)`  | `Promise<boolean>`    | Profil-Preset anwenden (siehe oben)                                                                                                                                                               |
 | `setLocale(locale)` | `Promise<boolean>`    | Sprache zur Laufzeit wechseln (persistent, Panel rerendert live)                                                                                                                                  |
 | `setPosition(pos)`  | `Promise<void>`       | FAB an `{ x, y }` setzen oder mit `null` auf Config-Anker zurück, wie „Position zurücksetzen“ im Panel (verwirft auch eine im Panel gewählte Ecke und die gezogene Panel-Position); lädt den Core |

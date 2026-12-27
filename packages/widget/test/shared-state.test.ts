@@ -237,6 +237,30 @@ const STORED: [name: string, stored: string, config?: WidgetConfig][] = [
     '{not json',
     { initialFeatures: { highlightLinks: true } },
   ],
+  [
+    'only a FAB position, with initialFeatures that have levels',
+    json({ fabPosition: { x: 1, y: 2 } }),
+    {
+      initialFeatures: {
+        fontSize: true,
+        lineHeight: true,
+        letterSpacing: true,
+        contrast: true,
+        saturation: true,
+      },
+    },
+  ],
+  [
+    'features saved on at their default levels, which initialFeatures leave alone',
+    json({
+      features: savedFeatures(['fontSize', 'letterSpacing', 'contrast', 'saturation']),
+      fontSizeLevel: 1,
+      letterSpacingLevel: 0,
+      saturationLevel: 1,
+      contrastMode: 'off',
+    }),
+    { initialFeatures: { fontSize: true, contrast: true } },
+  ],
 ];
 
 beforeEach(() => {
