@@ -4,6 +4,13 @@ All notable changes to this project are documented here. This file is maintained
 automatically by [semantic-release](https://github.com/semantic-release/semantic-release)
 on every release to `main`.
 
+## [2.1.3](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.1.2...v2.1.3) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **demo:** removed the phone number as a help contact ([07aab78](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/07aab7874c7f7649d83ddde0219d5665c1ee5b2a))
+* **state:** gave features with levels an effect when only switched on ([37fbcfe](https://github.com/bauer-group/SaaS-AccessibilityWidget/commit/37fbcfe3216abd143b4577f0097994e202988797))
+
 ## [2.1.2](https://github.com/bauer-group/SaaS-AccessibilityWidget/compare/v2.1.1...v2.1.2) (2026-12-26)
 
 ### 🐛 Bug Fixes
